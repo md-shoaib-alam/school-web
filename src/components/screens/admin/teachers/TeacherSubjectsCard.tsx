@@ -58,6 +58,7 @@ export function TeacherSubjectsCard({
               className="h-9 text-xs rounded-xl bg-muted "
               onKeyDown={(e) => {
                 if (e.key === "Enter" && formData.newSubjectInput.trim()) {
+                  if (e.nativeEvent.isComposing || e.keyCode === 229) return;
                   e.preventDefault();
                   setFormData({
                     ...formData,

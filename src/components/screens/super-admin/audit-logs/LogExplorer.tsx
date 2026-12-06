@@ -331,7 +331,7 @@ export function LogExplorer({
   }, [rows]);
 
   const breakdown = useMemo(() => {
-    const sorted = [...actionTypes].sort((a, b) => b.count - a.count);
+    const sorted = actionTypes.toSorted((a, b) => b.count - a.count);
     const top = sorted.slice(0, 14);
     const busiest = Math.max(1, ...top.map((item) => item.count));
     return { top, busiest, grandTotal: actionTypes.reduce((sum, item) => sum + item.count, 0) };

@@ -143,7 +143,7 @@ export function LinkChildDialog({
   }, [filteredStudents, searchQuery]);
 
   const sortedClasses = useMemo(() => {
-    return [...classes].sort((a, b) => {
+    return classes.toSorted((a, b) => {
       const nameCompare = a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" });
       if (nameCompare !== 0) return nameCompare;
       return a.section.localeCompare(b.section, undefined, { sensitivity: "base" });

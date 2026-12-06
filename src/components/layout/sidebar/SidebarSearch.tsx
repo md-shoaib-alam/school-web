@@ -69,6 +69,7 @@ export function SidebarSearch({ value, onChange, sidebarOpen, onSubmit }: Sideba
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === "Enter") {
+              if (event.nativeEvent.isComposing || event.keyCode === 229) return;
               event.preventDefault();
               onSubmit();
             } else if (event.key === "Escape") {

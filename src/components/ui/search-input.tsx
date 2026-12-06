@@ -71,11 +71,12 @@ export function SearchInput({
       />
       <Input
         id={id}
-        type="text"
+        type="search"
         name={id}
         autoComplete="off"
         autoCorrect="off"
         spellCheck={false}
+        enterKeyHint="search"
         role="searchbox"
         aria-label={placeholder}
         placeholder={placeholder}

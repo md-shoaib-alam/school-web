@@ -513,6 +513,7 @@ export function RoadmapPanel() {
                               onChange={e => setNewTodoTexts(prev => ({ ...prev, [item.id]: e.target.value }))}
                               onKeyDown={e => {
                                 if (e.key === 'Enter') {
+                                  if (e.nativeEvent.isComposing || e.keyCode === 229) return;
                                   e.preventDefault();
                                   handleAddTodo(item.id);
                                 }

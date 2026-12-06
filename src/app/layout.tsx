@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono, Manrope } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono, Manrope, Inter } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -7,6 +7,10 @@ import { MonitoringProvider } from "@/components/monitoring-provider";
 import { GlobalErrorBoundary } from "@/components/error-boundary";
 import JsonLd from "@/components/json-ld";
 import { OfflineGuard } from "@/components/offline-guard";
+
+export const viewport: Viewport = {
+  colorScheme: "light dark",
+};
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -21,6 +25,13 @@ const geistMono = Geist_Mono({
 const manrope = Manrope({
   variable: "--font-manrope",
   subsets: ["latin"],
+});
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
 });
 
 import { generateAdvancedMetadata } from "@/lib/seo/metadata";
@@ -38,7 +49,7 @@ export default function RootLayout({
         <JsonLd />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${manrope.variable} font-sans antialiased bg-background text-foreground`}
+        className={`${geistSans.variable} ${geistMono.variable} ${manrope.variable} ${inter.variable} font-sans antialiased bg-background text-foreground`}
         suppressHydrationWarning
       >
         <ThemeProvider

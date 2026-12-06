@@ -30,7 +30,7 @@ for (const role of roles) {
   assert(!stray, `${role}: ungrouped tabs -> ${stray?.items.map((i) => i.key).join(", ")}`);
   const seen = groups.flatMap((group) => group.items.map((i) => i.key));
   assert.equal(seen.length, new Set(seen).size, `${role}: a tab is listed in two sections`);
-  assert.deepEqual([...keys].sort(), [...seen].sort(), `${role}: tabs lost or invented`);
+  assert.deepEqual(keys.toSorted(), seen.toSorted(), `${role}: tabs lost or invented`);
 }
 
 assert(

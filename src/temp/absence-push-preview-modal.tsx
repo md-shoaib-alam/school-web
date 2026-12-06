@@ -58,6 +58,9 @@ export function AbsencePushPreviewModal({
     }
   };
 
+  // Dev-only aid: hidden in production builds (see src/temp/README.md).
+  if (process.env.NODE_ENV !== "development") return null;
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>

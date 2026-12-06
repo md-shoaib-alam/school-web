@@ -113,7 +113,7 @@ export function ListView({
         const daySlots = slotsByDay.get(day) || [];
 
         // Sort slots by startTime
-        const sortedSlots = [...daySlots].sort((a, b) =>
+        const sortedSlots = daySlots.toSorted((a, b) =>
           a.startTime.localeCompare(b.startTime)
         );
 
