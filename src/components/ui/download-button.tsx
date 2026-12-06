@@ -146,7 +146,7 @@ export function DownloadButton({
           </svg>
         </span>
 
-        {/* Downloading Spinner (Delorence 10-dot radial spinner) */}
+        {/* Downloading Animated Arrow Glyph */}
         <span
           className={cn(
             "absolute inset-0 flex items-center justify-center transition-all duration-200 ease-spring",
@@ -154,21 +154,22 @@ export function DownloadButton({
           )}
         >
           <svg
-            className="size-3.5 animate-spin text-foreground shrink-0"
+            className="size-3.5 text-foreground shrink-0 overflow-visible"
             viewBox="0 0 20 20"
-            fill="currentColor"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.8}
+            strokeLinecap="round"
+            strokeLinejoin="round"
             aria-hidden="true"
           >
-            {Array.from({ length: 10 }, (_, i) => (
-              <circle
-                key={i}
-                cx="10"
-                cy="2.6"
-                r="1.35"
-                transform={`rotate(${i * 36} 10 10)`}
-                opacity={0.15 + 0.85 * ((i + 1) / 10)}
-              />
-            ))}
+            <path
+              d="M4 14.5v1a1.5 1.5 0 0 0 1.5 1.5h9a1.5 1.5 0 0 0 1.5-1.5v-1"
+              className="stroke-foreground/60"
+            />
+            <g className="animate-download-arrow">
+              <path d="M10 2.5v9M6.5 8 10 11.5 13.5 8" className="stroke-foreground" />
+            </g>
           </svg>
         </span>
 

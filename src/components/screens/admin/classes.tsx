@@ -162,7 +162,7 @@ export function AdminClasses() {
           c.name.toLowerCase().includes(s) || (c.classTeacher || "").toLowerCase().includes(s),
       );
     }
-    return [...list].sort((a, b) => 
+    return list.toSorted((a, b) => 
       a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
     );
   }, [classesData, sectionFilter, classSearch]);

@@ -390,7 +390,7 @@ export function StudentProfileView({
             asChild
             variant="outline"
             size="sm"
-            className="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-medium text-foreground rounded-xl hover:bg-accent"
+            className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 text-xs font-medium text-foreground rounded-xl hover:bg-accent"
           >
             <a href={admissionFormHref} target="_blank" rel="noopener noreferrer" title="Open admission form in a new tab">
               <Printer className="size-3.5" />
@@ -403,7 +403,8 @@ export function StudentProfileView({
             onDownload={handleDirectDownload}
             aria-label="Download admission form PDF"
             title="Download PDF"
-            className="size-9 rounded-xl"
+            label="Download"
+            className="rounded-xl"
           />
 
           {/* More actions menu button */}

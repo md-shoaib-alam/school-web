@@ -96,7 +96,7 @@ export function WorkingDaysDialog({
             const MON_SAT = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
             const SUN_THU = ["sunday", "monday", "tuesday", "wednesday", "thursday"];
             const SAT_THU = ["saturday", "sunday", "monday", "tuesday", "wednesday", "thursday"];
-            const sorted = (arr: string[]) => [...arr].sort().join(",");
+            const sorted = (arr: string[]) => arr.toSorted().join(",");
             const draftSorted = sorted(draft);
             const isActive = (preset: string[]) => draftSorted === sorted(preset);
             const activeClass = "border-emerald-500 bg-emerald-50 text-emerald-700 dark:border-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400";

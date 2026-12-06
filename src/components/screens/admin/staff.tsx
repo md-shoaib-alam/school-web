@@ -323,7 +323,7 @@ export function AdminStaff() {
     let list = (staffResponse?.staff || []) as StaffMember[];
     
     // 🔡 Sort alphabetically (Natural Sort: 1, 2, 10)
-    return [...list].sort((a, b) => 
+    return list.toSorted((a, b) => 
       a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
     );
   }, [staffResponse]);

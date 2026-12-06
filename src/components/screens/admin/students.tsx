@@ -181,7 +181,7 @@ function AdminStudentsContent() {
 
   const students = useMemo(() => {
     const list = studentData?.students || [];
-    return [...list].sort((a, b) =>
+    return list.toSorted((a, b) =>
       a.name.localeCompare(b.name, undefined, {
         numeric: true,
         sensitivity: "base",

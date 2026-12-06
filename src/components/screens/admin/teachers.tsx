@@ -203,7 +203,7 @@ export function AdminTeachers() {
 
   const teachers = useMemo(() => {
     const list = teachersData?.teachers || [];
-    return [...list].sort((a, b) => 
+    return list.toSorted((a, b) => 
       a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
     );
   }, [teachersData]);

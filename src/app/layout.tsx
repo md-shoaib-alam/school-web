@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Manrope, Inter } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
@@ -7,6 +7,10 @@ import { MonitoringProvider } from "@/components/monitoring-provider";
 import { GlobalErrorBoundary } from "@/components/error-boundary";
 import JsonLd from "@/components/json-ld";
 import { OfflineGuard } from "@/components/offline-guard";
+
+export const viewport: Viewport = {
+  colorScheme: "light dark",
+};
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
