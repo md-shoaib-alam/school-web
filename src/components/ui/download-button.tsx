@@ -15,7 +15,7 @@ export interface DownloadButtonProps {
   /** Accessible title and tooltip. Defaults to "Download PDF". */
   title?: string;
   size?: "sm" | "md" | "lg";
-  variant?: "outline" | "ghost" | "default";
+  variant?: "outline" | "ghost" | "default" | "theme" | "emerald";
   className?: string;
   disabled?: boolean;
   "aria-label"?: string;
@@ -28,15 +28,17 @@ const BOX_SIZE = {
 };
 
 const LABEL_PADDING = {
-  sm: "h-8 px-3 text-xs",
+  sm: "h-8 px-2.5 sm:px-3 text-xs",
   md: "h-9 px-3.5 text-xs",
   lg: "h-10 px-4 text-sm",
 };
 
-const VARIANT_REST: Record<"outline" | "ghost" | "default", string> = {
+const VARIANT_REST: Record<"outline" | "ghost" | "default" | "theme" | "emerald", string> = {
   outline: "border border-border bg-card text-foreground hover:bg-accent hover:text-accent-foreground shadow-xs",
   ghost: "border border-transparent text-muted-foreground hover:bg-accent hover:text-foreground",
   default: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs",
+  theme: "border border-emerald-600/30 bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs active:bg-emerald-700",
+  emerald: "border border-emerald-500/30 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 dark:bg-emerald-950/40 dark:border-emerald-800/60 shadow-2xs",
 };
 
 export function DownloadButton({
@@ -117,8 +119,16 @@ export function DownloadButton({
         label ? LABEL_PADDING[size] : BOX_SIZE[size],
         // State styles
         state === "idle" && VARIANT_REST[variant],
-        state === "downloading" && "border border-border bg-muted/80 text-muted-foreground cursor-wait",
-        state === "downloaded" && "border border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+        state === "downloading" &&
+          (variant === "theme"
+            ? "border border-emerald-600 bg-emerald-700 text-white/95 cursor-wait shadow-xs"
+            : variant === "emerald"
+            ? "border border-emerald-500/40 bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 cursor-wait"
+            : "border border-border bg-muted/80 text-muted-foreground cursor-wait"),
+        state === "downloaded" &&
+          (variant === "theme"
+            ? "border border-emerald-600 bg-emerald-600 text-white shadow-xs"
+            : "border border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"),
         state === "failed" && "border border-destructive/40 bg-destructive/10 text-destructive",
         className
       )}
@@ -132,7 +142,7 @@ export function DownloadButton({
           )}
         >
           <svg
-            className="size-3.5 text-foreground transition-transform duration-200 group-hover:translate-y-0.5"
+            className="size-3.5 text-current transition-transform duration-200 group-hover:translate-y-0.5"
             viewBox="0 0 20 20"
             fill="none"
             stroke="currentColor"
@@ -154,7 +164,7 @@ export function DownloadButton({
           )}
         >
           <svg
-            className="size-3.5 text-foreground shrink-0 overflow-visible"
+            className="size-3.5 text-current shrink-0 overflow-visible"
             viewBox="0 0 20 20"
             fill="none"
             stroke="currentColor"
@@ -165,10 +175,10 @@ export function DownloadButton({
           >
             <path
               d="M4 14.5v1a1.5 1.5 0 0 0 1.5 1.5h9a1.5 1.5 0 0 0 1.5-1.5v-1"
-              className="stroke-foreground/60"
+              className="stroke-current/60"
             />
             <g className="animate-download-arrow">
-              <path d="M10 2.5v9M6.5 8 10 11.5 13.5 8" className="stroke-foreground" />
+              <path d="M10 2.5v9M6.5 8 10 11.5 13.5 8" className="stroke-current" />
             </g>
           </svg>
         </span>
@@ -182,7 +192,10 @@ export function DownloadButton({
         >
           <svg
             key={run}
-            className="size-3.5 text-emerald-600 dark:text-emerald-400 shrink-0"
+            className={cn(
+              "size-3.5 shrink-0",
+              variant === "theme" ? "text-white" : "text-emerald-600 dark:text-emerald-400"
+            )}
             viewBox="0 0 20 20"
             fill="none"
             stroke="currentColor"
