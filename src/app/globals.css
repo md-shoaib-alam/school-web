@@ -555,19 +555,14 @@
    outside the chip, like the reference, so the drain reads against the button's own border. */
 .copy-ring {
   position: absolute;
-  inset: -3px;
-  width: calc(100% + 6px);
-  height: calc(100% + 6px);
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
   overflow: visible;
   pointer-events: none;
 }
 
 .copy-ring rect {
-  x: 1px;
-  y: 1px;
-  width: calc(100% - 2px);
-  height: calc(100% - 2px);
-  rx: 11px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.5;
