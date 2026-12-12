@@ -1,4 +1,5 @@
 import {
+  Sparkles,
   School,
   LayoutDashboard,
   Users,
@@ -202,6 +203,12 @@ export const navItems: Record<UserRole, NavItem[]> = {
     },
 
     // System
+    {
+      key: "ai-settings",
+      label: "AI & Token Quotas",
+      icon: <Sparkles className="size-4" />,
+      rootOnly: true,
+    },
     {
       key: "settings",
       label: "Platform Settings",

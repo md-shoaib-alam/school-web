@@ -143,6 +143,10 @@ export function Header({ items, resolvedScreen, layoutPref = "comprehensive", on
           <h1 className="text-sm sm:text-base md:text-lg font-semibold text-foreground truncate">
             {resolvedScreen === "profile"
               ? "My Profile"
+              : resolvedScreen === "ai"
+              ? "Ask AI"
+              : resolvedScreen === "ai-connect"
+              ? "AI Connect"
               : items.find((i) => i.key === resolvedScreen)?.label || "Dashboard"}
           </h1>
         )}

@@ -626,7 +626,7 @@ function AdminStudentsContent() {
                 <button
                   type="button"
                   onClick={handleOpenCreate}
-                  className="inline-flex items-center gap-1.5 bg-[#0D9488] hover:bg-[#0F766E] text-white px-3.5 h-9 text-[13px] font-medium transition-colors border-r border-[#0F766E]/40 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 bg-brand hover:bg-brand/90 text-brand-foreground px-3.5 h-9 text-[13px] font-medium transition-colors border-r border-white/20 cursor-pointer"
                 >
                   <Plus className="size-4" strokeWidth={2.5} />
                   Add Student
@@ -635,7 +635,7 @@ function AdminStudentsContent() {
                   <DropdownMenuTrigger asChild>
                     <button
                       type="button"
-                      className="bg-[#0D9488] hover:bg-[#0F766E] text-white px-2.5 h-9 transition-colors inline-flex items-center justify-center cursor-pointer"
+                      className="bg-brand hover:bg-brand/90 text-brand-foreground px-2.5 h-9 transition-colors inline-flex items-center justify-center cursor-pointer"
                       aria-label="More student creation options"
                     >
                       <ChevronDown className="size-3.5" />

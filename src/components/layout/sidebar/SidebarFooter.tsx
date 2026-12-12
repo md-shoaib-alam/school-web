@@ -11,7 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Settings, User, Crown, KeyRound, LogOut } from "lucide-react";
+import { Settings, User, Crown, KeyRound, LogOut, Sparkles } from "lucide-react";
 import type { AppUser } from "@/store/use-app-store";
 
 interface SidebarFooterProps {
@@ -132,7 +132,7 @@ export function SidebarFooter({
           className={cn(
             "transition-all duration-300 ease-spring overflow-hidden",
             sidebarOpen
-              ? "max-h-48 opacity-100"
+              ? "max-h-64 opacity-100"
               : "max-h-0 opacity-0 pointer-events-none p-0 m-0 border-0"
           )}
         >
@@ -149,14 +149,25 @@ export function SidebarFooter({
                 <p className="text-[10px] text-muted-foreground font-medium truncate">Contact our support team</p>
               </div>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onNavigate(isSuperAdmin ? "settings" : currentUser.role === "admin" ? "school-settings" : "tickets")}
-              className="w-full h-8 text-xs font-semibold rounded-xl bg-card text-brand hover:bg-accent shadow-2xs"
-            >
-              Help & Support
-            </Button>
+            <div className="grid grid-cols-2 gap-1.5">
+              <Button
+                variant="default"
+                size="sm"
+                onClick={() => onNavigate("ai")}
+                className="w-full h-8 px-2 text-[11px] font-semibold rounded-xl bg-brand hover:bg-brand/90 text-brand-foreground gap-1 shadow-2xs cursor-pointer focus-visible:ring-2 focus-visible:ring-brand/50"
+              >
+                <Sparkles className="size-3.5 shrink-0" />
+                <span className="truncate">Ask AI</span>
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => onNavigate(isSuperAdmin ? "settings" : currentUser.role === "admin" ? "school-settings" : "tickets")}
+                className="w-full h-8 px-2 text-[11px] font-semibold rounded-xl bg-card text-brand hover:bg-accent shadow-2xs cursor-pointer"
+              >
+                <span className="truncate">Help & Support</span>
+              </Button>
+            </div>
           </div>
         </div>
       )}

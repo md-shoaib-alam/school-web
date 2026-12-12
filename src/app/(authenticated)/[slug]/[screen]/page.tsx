@@ -22,6 +22,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
 
+  if (screen === 'ai' || screen === 'ai-connect') {
+    return {
+      title: `${displaySlug} | SchoolSaaS`,
+      description: `AI Assistant for ${displaySlug} on SchoolSaaS.`,
+    };
+  }
+
   return {
     title: `${displayScreen} | ${displaySlug} | SchoolSaaS`,
     description: `Manage ${displayScreen} for ${displaySlug}. Access all your school management tools on SchoolSaaS.`,
