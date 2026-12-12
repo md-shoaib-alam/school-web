@@ -1,6 +1,6 @@
 "use client";
 
-import { useReducer, useEffect, useCallback, useMemo, useState } from "react";
+import { useReducer, useEffect, useCallback, useMemo, useState, Suspense } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,137 +10,153 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Plus, Eye, RotateCcw } from "lucide-react";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Plus,
+  Eye,
+  ArrowUp,
+  ArrowDown,
+  SlidersHorizontal,
+  Upload,
+  ChevronDown,
+  MoreHorizontal,
+  RotateCcw,
+  TrendingUp,
+  RotateCw,
+  Settings,
+  PieChart,
+  ChevronLeft,
+} from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { SearchInput } from "@/components/ui/search-input";
 import { toast } from "sonner";
-import { isTenDigitMobile } from "@/lib/format";
 import { apiFetch } from "@/lib/api";
 import { useModulePermissions } from "@/hooks/use-permissions";
 import { useAppStore } from "@/store/use-app-store";
-import { useStudents } from "@/lib/graphql/hooks/academic.hooks";
 import { ClassSelect } from "@/components/ui/class-select";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/graphql/keys";
-import { useSearchParams, useRouter, usePathname } from "next/navigation";
-import { Suspense } from "react";
+import { useSearchParams, useRouter, usePathname, useParams } from "next/navigation";
+import { useAcademicYears } from "@/hooks/use-academic-years";
+import {
+  profilePathOf,
+  studentRefFromPathname,
+  studentRefOf,
+  updateInfoPathOf,
+  updateInfoRefFromPathname,
+} from "./students/student-ref";
 
 // Sub-components
-import { StudentTable } from "./students/StudentTable";
-import { StudentDialog } from "./students/StudentDialog";
+import { RosterTable } from "./students/RosterTable";
+import { ColumnsPopover } from "./students/ColumnsPopover";
+import { NewAdmissionView } from "./students/NewAdmissionView";
+import { UpdateInformationView } from "./students/UpdateInformationView";
+import { ImportView } from "./students/ImportView";
+import { AdminStudentsSettings } from "./students/StudentSettingsView";
+import { AdminStudentReports } from "./students/StudentReportsView";
 import { StudentSkeleton } from "./students/StudentSkeleton";
 import { StudentProfileSkeleton } from "./students/StudentProfileSkeleton";
 import { Pagination } from "./students/Pagination";
-import { ImportExportButtons } from "./students/ImportExportButtons";
 import { StudentProfileView } from "./students/StudentProfileView";
 
 // Types
-import type { StudentInfo, ClassInfo, StudentFormData } from "./students/types";
+import { DEFAULT_VISIBLE, MOBILE_VISIBLE, ROSTER_COLUMNS, type RosterRow } from "./students/columns";
+import type { StudentInfo } from "./students/types";
 
-const ITEMS_PER_PAGE = 15;
-
-const emptyFormData: StudentFormData = {
-  name: "",
-  email: "",
-  username: "",
-  password: "",
-  phone: "",
-  rollNumber: "",
-  classId: "",
-  gender: "male",
-  dateOfBirth: "",
-  bloodGroup: "",
-  house: "",
-  transportEnabled: false,
-  routeId: "",
-  pickupPoint: "",
-  avatar: "",
-};
+const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
+const CATEGORIES = [
+  { value: "general", label: "General" },
+  { value: "obc", label: "OBC" },
+  { value: "sc", label: "SC" },
+  { value: "st", label: "ST" },
+];
+const SORT_OPTIONS = [
+  { value: "name", label: "Name" },
+  { value: "firstName", label: "First name" },
+  { value: "lastName", label: "Last name" },
+  { value: "rollNumber", label: "Roll no." },
+  { value: "admissionNo", label: "Admission no." },
+  { value: "dateOfBirth", label: "DOB" },
+  { value: "admissionDate", label: "Admission date" },
+  { value: "className", label: "Class" },
+  { value: "createdAt", label: "Newest" },
+];
 
 type State = {
   search: string;
   classFilter: string;
   statusFilter: string;
   genderFilter: string;
+  categoryFilter: string;
+  bloodGroupFilter: string;
+  rteFilter: string;
+  sort: string;
+  sortDir: "asc" | "desc";
   currentPage: number;
   itemsPerPage: number;
-  dialogOpen: boolean;
-  dialogMode: "create" | "edit";
-  editingStudent: StudentInfo | null;
-  formData: StudentFormData;
-  submitting: boolean;
 };
 
 type Action =
-  | { type: 'SET_SEARCH'; payload: string }
-  | { type: 'SET_CLASS_FILTER'; payload: string }
-  | { type: 'SET_STATUS_FILTER'; payload: string }
-  | { type: 'SET_GENDER_FILTER'; payload: string }
-  | { type: 'SET_CURRENT_PAGE'; payload: number }
-  | { type: 'SET_ITEMS_PER_PAGE'; payload: number }
-  | { type: 'OPEN_CREATE' }
-  | { type: 'OPEN_EDIT'; payload: StudentInfo }
-  | { type: 'CLOSE_DIALOG' }
-  | { type: 'SET_FORM_DATA'; payload: StudentFormData }
-  | { type: 'SET_SUBMITTING'; payload: boolean };
+  | { type: "SET_SEARCH"; payload: string }
+  | { type: "SET_CLASS_FILTER"; payload: string }
+  | { type: "SET_STATUS_FILTER"; payload: string }
+  | { type: "SET_GENDER_FILTER"; payload: string }
+  | { type: "SET_CATEGORY_FILTER"; payload: string }
+  | { type: "SET_BLOOD_GROUP_FILTER"; payload: string }
+  | { type: "SET_RTE_FILTER"; payload: string }
+  | { type: "SET_SORT"; payload: string }
+  | { type: "SET_SORT_DIR"; payload: "asc" | "desc" }
+  | { type: "SET_CURRENT_PAGE"; payload: number }
+  | { type: "SET_ITEMS_PER_PAGE"; payload: number };
 
 const initialState: State = {
   search: "",
   classFilter: "all",
   statusFilter: "active",
   genderFilter: "all",
+  categoryFilter: "all",
+  bloodGroupFilter: "all",
+  rteFilter: "all",
+  sort: "name",
+  sortDir: "asc",
   currentPage: 1,
-  itemsPerPage: 15,
-  dialogOpen: false,
-  dialogMode: "create",
-  editingStudent: null,
-  formData: emptyFormData,
-  submitting: false,
+  itemsPerPage: 25,
 };
 
 function reducer(state: State, action: Action): State {
   switch (action.type) {
-    case 'SET_SEARCH':
+    case "SET_SEARCH":
       return { ...state, search: action.payload, currentPage: 1 };
-    case 'SET_CLASS_FILTER':
+    case "SET_CLASS_FILTER":
       return { ...state, classFilter: action.payload, currentPage: 1 };
-    case 'SET_STATUS_FILTER':
+    case "SET_STATUS_FILTER":
       return { ...state, statusFilter: action.payload, currentPage: 1 };
-    case 'SET_GENDER_FILTER':
+    case "SET_GENDER_FILTER":
       return { ...state, genderFilter: action.payload, currentPage: 1 };
-    case 'SET_CURRENT_PAGE':
+    case "SET_CATEGORY_FILTER":
+      return { ...state, categoryFilter: action.payload, currentPage: 1 };
+    case "SET_BLOOD_GROUP_FILTER":
+      return { ...state, bloodGroupFilter: action.payload, currentPage: 1 };
+    case "SET_RTE_FILTER":
+      return { ...state, rteFilter: action.payload, currentPage: 1 };
+    case "SET_SORT":
+      return { ...state, sort: action.payload, currentPage: 1 };
+    case "SET_SORT_DIR":
+      return { ...state, sortDir: action.payload, currentPage: 1 };
+    case "SET_CURRENT_PAGE":
       return { ...state, currentPage: action.payload };
-    case 'SET_ITEMS_PER_PAGE':
+    case "SET_ITEMS_PER_PAGE":
       return { ...state, itemsPerPage: action.payload, currentPage: 1 };
-    case 'OPEN_CREATE':
-      return { ...state, dialogMode: "create", formData: emptyFormData, dialogOpen: true };
-    case 'OPEN_EDIT':
-      return {
-        ...state,
-        dialogMode: "edit",
-        editingStudent: action.payload,
-        formData: {
-          name: action.payload.name,
-          email: action.payload.email,
-          phone: action.payload.phone || "",
-          rollNumber: action.payload.rollNumber,
-          classId: action.payload.classId || "",
-          gender: action.payload.gender || "male",
-          dateOfBirth: action.payload.dateOfBirth || "",
-          bloodGroup: action.payload.bloodGroup || "",
-          house: action.payload.house || "",
-          avatar: action.payload.avatar || "",
-          transportEnabled: !!action.payload.transport,
-          routeId: action.payload.transport?.routeId || "",
-          pickupPoint: action.payload.transport?.pickupPoint || "",
-        },
-        dialogOpen: true,
-      };
-    case 'CLOSE_DIALOG':
-      return { ...state, dialogOpen: false };
-    case 'SET_FORM_DATA':
-      return { ...state, formData: action.payload };
-    case 'SET_SUBMITTING':
-      return { ...state, submitting: action.payload };
     default:
       return state;
   }
@@ -149,6 +165,7 @@ function reducer(state: State, action: Action): State {
 function AdminStudentsContent() {
   const { currentTenantId } = useAppStore();
   const { canCreate, canEdit, canDelete } = useModulePermissions("students");
+  const queryClient = useQueryClient();
 
   const [state, dispatch] = useReducer(reducer, initialState);
   const {
@@ -156,108 +173,267 @@ function AdminStudentsContent() {
     classFilter,
     statusFilter,
     genderFilter,
+    categoryFilter,
+    bloodGroupFilter,
+    rteFilter,
+    sort,
+    sortDir,
     currentPage,
     itemsPerPage,
-    dialogOpen,
-    dialogMode,
-    editingStudent,
-    formData,
-    submitting,
   } = state;
-
-
-  const queryClient = useQueryClient();
-
-  // Queries
-  const { data: studentData, isLoading: loadingStudents } = useStudents(
-    currentTenantId || undefined,
-    classFilter === "all" ? undefined : classFilter,
-    search || undefined,
-    statusFilter,
-    genderFilter,
-    currentPage,
-    itemsPerPage,
-  );
-
-  const students = useMemo(() => {
-    const list = studentData?.students || [];
-    return list.toSorted((a, b) =>
-      a.name.localeCompare(b.name, undefined, {
-        numeric: true,
-        sensitivity: "base",
-      }),
-    );
-  }, [studentData]);
-  const totalItems = studentData?.total || 0;
-  const totalPages = studentData?.totalPages || 1;
-  const loading = loadingStudents; // only true on first load, not on search refetches
 
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const classIdParam = searchParams.get("classId");
-  const pageParam = searchParams.get("page");
-  const limitParam = searchParams.get("limit");
-  const studentUrlParam = searchParams.get("student") || searchParams.get("studentId");
+  const params = useParams();
+  const { academicYears = [] } = useAcademicYears();
+
+  const currentYearName = useMemo(() => {
+    const active = academicYears.find((y: any) => y.isCurrent) ?? academicYears[0];
+    return active?.name || `${new Date().getFullYear()}-${new Date().getFullYear() + 1}`;
+  }, [academicYears]);
+
+  const rosterBasePath = useMemo(() => {
+    const segs = pathname.split("/").filter(Boolean);
+    const slugSeg = (typeof params.slug === "string" ? params.slug : segs[0]) || "";
+    const yearSeg = segs[1] && /^20\d{2}-\d{2,4}$/.test(segs[1]) ? segs[1] : currentYearName;
+    return `/${slugSeg}/${yearSeg}/students/list`;
+  }, [pathname, params.slug, currentYearName]);
+
+  const pathSub = useMemo(() => {
+    const segs = pathname.split("/").filter(Boolean);
+    const idx = segs.indexOf("students");
+    return idx !== -1 ? segs[idx + 1] ?? null : null;
+  }, [pathname]);
+
+  const actionUrlParam = searchParams.get("action");
+  const pathProfileRef = studentRefFromPathname(pathname);
+  const pathEditRef = updateInfoRefFromPathname(pathname);
+  const editUrlParam = pathEditRef || searchParams.get("edit");
+  const studentUrlParam = pathProfileRef || searchParams.get("student") || searchParams.get("studentId");
+
+  const isNewAdmission = actionUrlParam === "new" || pathSub === "admissions";
+  const isImportView = actionUrlParam === "import" || pathSub === "import";
+  const isSettingsView = actionUrlParam === "settings" || pathSub === "settings";
+  const isReportsView = actionUrlParam === "reports" || pathSub === "reports";
+
+  const [rows, setRows] = useState<RosterRow[]>([]);
+  const [totalItems, setTotalItems] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [reloadTick, setReloadTick] = useState(0);
+
+  useEffect(() => {
+    if (!currentTenantId) return;
+    if (studentUrlParam || editUrlParam || isNewAdmission || isImportView || isSettingsView || isReportsView) return;
+    const controller = new AbortController();
+    setLoading(true);
+
+    const params = new URLSearchParams({
+      page: String(currentPage),
+      limit: String(itemsPerPage),
+      sort,
+      dir: sortDir,
+    });
+    if (search) params.set("search", search);
+    if (classFilter !== "all") params.set("classId", classFilter);
+    if (genderFilter !== "all") params.set("gender", genderFilter);
+    if (statusFilter !== "all") params.set("status", statusFilter);
+    if (categoryFilter !== "all") params.set("category", categoryFilter);
+    if (bloodGroupFilter !== "all") params.set("bloodGroup", bloodGroupFilter);
+    if (rteFilter !== "all") params.set("rte", rteFilter);
+
+    apiFetch(`/api/student-roster?${params.toString()}`, { signal: controller.signal })
+      .then(async (res) => {
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.error || `Request failed (${res.status})`);
+        }
+        return res.json();
+      })
+      .then((data) => {
+        setRows(data.items ?? []);
+        setTotalItems(data.totalItems ?? 0);
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (err.name === "AbortError") return;
+        setLoading(false);
+        toast.error(err.message || "Failed to load students");
+      });
+
+    return () => controller.abort();
+  }, [
+    currentTenantId,
+    studentUrlParam,
+    editUrlParam,
+    isNewAdmission,
+    isImportView,
+    isSettingsView,
+    isReportsView,
+    search,
+    classFilter,
+    genderFilter,
+    statusFilter,
+    categoryFilter,
+    bloodGroupFilter,
+    rteFilter,
+    sort,
+    sortDir,
+    currentPage,
+    itemsPerPage,
+    reloadTick,
+  ]);
+
+  const totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
 
   // Sync initial URL search params into state (run once on mount)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (classIdParam) {
-      dispatch({ type: 'SET_CLASS_FILTER', payload: classIdParam });
+    const sp = new URLSearchParams(window.location.search);
+    const classIdParam = sp.get("classId");
+    const searchParam = sp.get("search");
+    const sortParam = sp.get("sort");
+    const dirParam = sp.get("dir");
+    const limitParam = sp.get("limit");
+    const pageParam = sp.get("page");
+
+    if (classIdParam) dispatch({ type: "SET_CLASS_FILTER", payload: classIdParam });
+    if (searchParam) dispatch({ type: "SET_SEARCH", payload: searchParam });
+    if (sortParam && SORT_OPTIONS.some((o) => o.value === sortParam)) {
+      dispatch({ type: "SET_SORT", payload: sortParam });
+    }
+    if (dirParam === "asc" || dirParam === "desc") {
+      dispatch({ type: "SET_SORT_DIR", payload: dirParam });
     }
     const parsedLimit = limitParam ? Number(limitParam) : NaN;
     if (Number.isInteger(parsedLimit) && parsedLimit > 0) {
-      dispatch({ type: 'SET_ITEMS_PER_PAGE', payload: parsedLimit });
+      dispatch({ type: "SET_ITEMS_PER_PAGE", payload: parsedLimit });
     }
     const parsedPage = pageParam ? Number(pageParam) : NaN;
     if (Number.isInteger(parsedPage) && parsedPage > 0) {
-      dispatch({ type: 'SET_CURRENT_PAGE', payload: parsedPage });
+      dispatch({ type: "SET_CURRENT_PAGE", payload: parsedPage });
     }
-  }, []); // Only on mount — URL seeds the initial state
+  }, []);
 
-  // Update browser URL query params whenever pagination or filters change
-  const updateUrlParams = useCallback((page: number, limit: number, searchVal?: string, classVal?: string) => {
+  // Canonicalize `/slug/students` to `/slug/<academicYear>/students/list` on the roster view
+  useEffect(() => {
+    if (studentUrlParam || editUrlParam || isNewAdmission || isImportView || isSettingsView || isReportsView) {
+      return;
+    }
+    if (pathname !== rosterBasePath) {
+      const q = searchParams.toString();
+      router.replace(q ? `${rosterBasePath}?${q}` : rosterBasePath, { scroll: false });
+    }
+  }, [
+    pathname,
+    rosterBasePath,
+    router,
+    searchParams,
+    studentUrlParam,
+    editUrlParam,
+    isNewAdmission,
+    isImportView,
+    isSettingsView,
+    isReportsView,
+  ]);
+
+  // Keep the browser URL in sync with the active filters, sort and pagination
+  const syncUrl = useCallback(
+    (next: Partial<State>) => {
+      const merged = { ...state, ...next };
+      const params = new URLSearchParams(searchParams.toString());
+      const setOrDelete = (key: string, value: string, keep: boolean) => {
+        if (keep) params.set(key, value);
+        else params.delete(key);
+      };
+      setOrDelete("page", String(merged.currentPage), merged.currentPage > 1);
+      setOrDelete("limit", String(merged.itemsPerPage), merged.itemsPerPage !== 25);
+      setOrDelete("search", merged.search, Boolean(merged.search));
+      setOrDelete("classId", merged.classFilter, merged.classFilter !== "all");
+      setOrDelete("gender", merged.genderFilter, merged.genderFilter !== "all");
+      setOrDelete("status", merged.statusFilter, merged.statusFilter !== "active");
+      setOrDelete("category", merged.categoryFilter, merged.categoryFilter !== "all");
+      setOrDelete("bloodGroup", merged.bloodGroupFilter, merged.bloodGroupFilter !== "all");
+      setOrDelete("rte", merged.rteFilter, merged.rteFilter !== "all");
+      setOrDelete("sort", merged.sort, merged.sort !== "name");
+      setOrDelete("dir", merged.sortDir, merged.sortDir !== "asc");
+
+      const newQuery = params.toString();
+      router.replace(newQuery ? `${rosterBasePath}?${newQuery}` : rosterBasePath, { scroll: false });
+    },
+    [rosterBasePath, router, searchParams, state],
+  );
+
+  // --- Full-page navigation handlers ---
+
+  const openActionView = (action: "new" | "import" | "settings" | "reports") => {
     const params = new URLSearchParams(searchParams.toString());
-    if (page > 1) params.set("page", String(page)); else params.delete("page");
-    if (limit !== 15) params.set("limit", String(limit)); else params.delete("limit");
-    if (searchVal) params.set("search", searchVal); else params.delete("search");
-    if (classVal && classVal !== "all") params.set("classId", classVal); else if (classVal === "all") params.delete("classId");
+    params.delete("student");
+    params.delete("studentId");
+    params.delete("edit");
+    params.set("action", action);
+    router.push(`${pathname}?${params.toString()}`, { scroll: false });
+  };
 
-    const newQuery = params.toString();
-    const newPath = newQuery ? `${pathname}?${newQuery}` : pathname;
-    router.replace(newPath, { scroll: false });
-  }, [pathname, router, searchParams]);
+  const handleOpenImport = () => openActionView("import");
 
-  // --- Handlers ---
+  const handleOpenCreate = () => openActionView("new");
 
-  const handleOpenCreate = () => dispatch({ type: 'OPEN_CREATE' });
+  const handleCloseCreate = useCallback(() => {
+    const sp = new URLSearchParams(searchParams.toString());
+    sp.delete("action");
+    sp.delete("reportView");
+    sp.delete("edit");
+    const newQuery = sp.toString();
+    router.replace(newQuery ? `${rosterBasePath}?${newQuery}` : rosterBasePath, { scroll: false });
+  }, [rosterBasePath, router, searchParams]);
 
-  const handleOpenEdit = (student: StudentInfo) => dispatch({ type: 'OPEN_EDIT', payload: student });
+  const handleOpenEdit = (student: StudentInfo) => {
+    const ref = studentRefOf(student as any);
+    router.push(updateInfoPathOf(rosterBasePath, ref), { scroll: false });
+  };
+
+  const handleCloseEdit = useCallback(
+    (ref?: string) => {
+      const target = ref ? profilePathOf(rosterBasePath, ref) : rosterBasePath;
+      router.replace(target, { scroll: false });
+    },
+    [rosterBasePath, router],
+  );
 
   const [viewingStudentSnapshot, setViewingStudentSnapshot] = useState<StudentInfo | null>(null);
 
-  // Synchronize URL ?student= query parameter into viewingStudent on initial load, refresh, or URL change
+  const handleCloseView = useCallback(() => {
+    setViewingStudentSnapshot(null);
+    const sp = new URLSearchParams(searchParams.toString());
+    sp.delete("student");
+    sp.delete("studentId");
+    const newQuery = sp.toString();
+    router.replace(newQuery ? `${rosterBasePath}?${newQuery}` : rosterBasePath, { scroll: false });
+  }, [rosterBasePath, router, searchParams]);
+
   useEffect(() => {
-    if (!studentUrlParam) {
-      if (viewingStudentSnapshot) {
+    if (!studentUrlParam || editUrlParam || isNewAdmission || isImportView || isSettingsView || isReportsView) {
+      if (!studentUrlParam && viewingStudentSnapshot) {
         setViewingStudentSnapshot(null);
       }
       return;
     }
 
-    // 1. Check if student is already in current students list
-    const found = students.find(
-      (s) => s.id === studentUrlParam || s.rollNumber === studentUrlParam || (s as any).username === studentUrlParam
+    const found = rows.find(
+      (s) =>
+        s.admissionNo === studentUrlParam ||
+        s.id === studentUrlParam ||
+        s.rollNumber === studentUrlParam ||
+        s.username === studentUrlParam,
     );
     if (found) {
       if (viewingStudentSnapshot?.id !== found.id) {
-        setViewingStudentSnapshot(found);
+        setViewingStudentSnapshot(found as unknown as StudentInfo);
       }
       return;
     }
 
-    // 2. If not in current page list, fetch this specific student by search
     let isMounted = true;
     (async () => {
       try {
@@ -266,7 +442,11 @@ function AdminStudentsContent() {
           const data = await res.json();
           const items = Array.isArray(data) ? data : data.students || data.items || [];
           const match = items.find(
-            (s: any) => s.id === studentUrlParam || s.rollNumber === studentUrlParam || s.username === studentUrlParam
+            (s: any) =>
+              s.admissionNo === studentUrlParam ||
+              s.id === studentUrlParam ||
+              s.rollNumber === studentUrlParam ||
+              s.username === studentUrlParam,
           );
           if (match && isMounted) {
             setViewingStudentSnapshot(match);
@@ -287,193 +467,130 @@ function AdminStudentsContent() {
     return () => {
       isMounted = false;
     };
-  }, [studentUrlParam, students, currentTenantId]);
+  }, [studentUrlParam, editUrlParam, isNewAdmission, rows, currentTenantId, viewingStudentSnapshot, handleCloseView]);
 
-  // Derive viewing student dynamically from the latest students list
   const viewingStudent = useMemo(() => {
     if (!viewingStudentSnapshot) return null;
-    return students.find((s) => s.id === viewingStudentSnapshot.id) || viewingStudentSnapshot;
-  }, [students, viewingStudentSnapshot]);
+    const live = rows.find((s) => s.id === viewingStudentSnapshot.id);
+    return (live as unknown as StudentInfo) || viewingStudentSnapshot;
+  }, [rows, viewingStudentSnapshot]);
 
   const handleOpenView = (student: StudentInfo) => {
     setViewingStudentSnapshot(student);
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("student", student.rollNumber || (student as any).username || student.id);
-    const newQuery = params.toString();
-    router.push(newQuery ? `${pathname}?${newQuery}` : pathname, { scroll: false });
+    const ref = studentRefOf(student as any);
+    router.push(profilePathOf(rosterBasePath, ref), { scroll: false });
   };
 
-  const handleCloseView = () => {
-    setViewingStudentSnapshot(null);
-    const params = new URLSearchParams(searchParams.toString());
-    params.delete("student");
-    params.delete("studentId");
-    const newQuery = params.toString();
-    router.replace(newQuery ? `${pathname}?${newQuery}` : pathname, { scroll: false });
-  };
+  const [visibleCols, setVisibleCols] = useState<Set<string>>(() =>
+    typeof window !== "undefined" && window.matchMedia("(min-width: 768px)").matches
+      ? DEFAULT_VISIBLE
+      : MOBILE_VISIBLE,
+  );
+  const activeColumns = useMemo(
+    () => ROSTER_COLUMNS.filter((c) => visibleCols.has(c.key)),
+    [visibleCols],
+  );
 
-  const handleSubmit = async () => {
-    const isCreate = dialogMode === "create";
+  // --- Full-page Settings ---
+  if (isSettingsView) {
+    return (
+      <div className="space-y-6 pb-10">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={handleCloseCreate}
+            className="inline-flex items-center gap-2 rounded-full border border-emerald-200/70 bg-emerald-50/80 px-4 py-1.5 text-slate-800 shadow-xs transition-all hover:bg-emerald-100/80 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 cursor-pointer"
+          >
+            <ChevronLeft className="size-4 stroke-[2.5] text-slate-700 dark:text-zinc-300" />
+            <span className="text-[13px] font-semibold tracking-tight">Back to Students</span>
+          </button>
+          <div className="flex items-center gap-1.5 text-[13px] text-slate-500 dark:text-zinc-400">
+            <button type="button" onClick={handleCloseCreate} className="hover:text-slate-800 dark:hover:text-zinc-200 cursor-pointer">
+              Students
+            </button>
+            <span>›</span>
+            <span className="font-medium text-slate-700 dark:text-zinc-200">Settings</span>
+          </div>
+        </div>
+        <AdminStudentsSettings />
+      </div>
+    );
+  }
 
-    // Required fields validation
-    if (!formData.name || !formData.rollNumber || !formData.classId) {
-      toast.error("Name, Roll Number, and Class are required");
-      return;
-    }
+  // --- Full-page Reports ---
+  if (isReportsView) {
+    return (
+      <div className="space-y-6 pb-10">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={handleCloseCreate}
+            className="inline-flex items-center gap-2 rounded-full border border-emerald-200/70 bg-emerald-50/80 px-4 py-1.5 text-slate-800 shadow-xs transition-all hover:bg-emerald-100/80 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 cursor-pointer"
+          >
+            <ChevronLeft className="size-4 stroke-[2.5] text-slate-700 dark:text-zinc-300" />
+            <span className="text-[13px] font-semibold tracking-tight">Back to Students</span>
+          </button>
+          <div className="flex items-center gap-1.5 text-[13px] text-slate-500 dark:text-zinc-400">
+            <button type="button" onClick={handleCloseCreate} className="hover:text-slate-800 dark:hover:text-zinc-200 cursor-pointer">
+              Students
+            </button>
+            <span>›</span>
+            <span className="font-medium text-slate-700 dark:text-zinc-200">Reports</span>
+          </div>
+        </div>
+        <AdminStudentReports />
+      </div>
+    );
+  }
 
-    // Email format validation (only if provided)
-    if (formData.email && formData.email.trim()) {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(formData.email.trim())) {
-        toast.error("Please enter a valid email address");
-        return;
-      }
-    }
-
-    // Mobile is optional, but when present it is a 10-digit number (the +91 is a prefix, not data)
-    if (formData.phone && !isTenDigitMobile(formData.phone)) {
-      toast.error("Phone number must be 10 digits");
-      return;
-    }
-
-    // OPTIMISTIC UPDATE: Update the UI instantly if editing
-    if (!isCreate && editingStudent) {
-      const updatedStudent = { ...editingStudent, ...formData };
-      queryClient.setQueriesData(
-        { queryKey: queryKeys.students },
-        (old: any) => {
-          if (!old || !old.students) return old;
-          return {
-            ...old,
-            students: old.students.map((s: any) =>
-              s.id === editingStudent.id ? updatedStudent : s,
-            ),
-          };
-        },
-      );
-    }
-
-    toast.promise(
-      (async () => {
-        dispatch({ type: 'SET_SUBMITTING', payload: true });
-        try {
-          const url = "/api/students";
-          const method = isCreate ? "POST" : "PUT";
-
-          // Clean payload: omit empty strings for optional fields to avoid backend schema validation errors
-          const payload: Record<string, any> = {
-            name: formData.name.trim(),
-            rollNumber: formData.rollNumber.trim(),
-            classId: formData.classId,
-            gender: formData.gender || "male",
-            transportEnabled: Boolean(formData.transportEnabled),
-          };
-
-          if (!isCreate && editingStudent) {
-            payload.id = editingStudent.id;
-          }
-          if (formData.email?.trim()) {
-            payload.email = formData.email.trim();
-          }
-          if (formData.phone?.trim()) {
-            payload.phone = formData.phone.trim();
-          }
-          if (formData.username?.trim()) {
-            payload.username = formData.username.trim();
-          }
-          if (formData.password?.trim()) {
-            payload.password = formData.password.trim();
-          }
-          if (formData.dateOfBirth?.trim()) {
-            payload.dateOfBirth = formData.dateOfBirth.trim();
-          }
-          if (formData.bloodGroup?.trim()) {
-            payload.bloodGroup = formData.bloodGroup.trim();
-          }
-          if (formData.avatar) {
-            payload.avatar = formData.avatar;
-          }
-          if (formData.transportEnabled && formData.routeId?.trim()) {
-            payload.routeId = formData.routeId.trim();
-            if (formData.pickupPoint?.trim()) {
-              payload.pickupPoint = formData.pickupPoint.trim();
-            }
-          }
-
-          const res = await apiFetch(url, {
-            method,
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
-          });
-
-          if (!res.ok) {
-            const errData = await res.json().catch(() => ({}));
-            throw new Error(errData.error || `Failed to ${dialogMode} student`);
-          }
-
-          const resData = await res.json().catch(() => ({}));
-          dispatch({ type: 'CLOSE_DIALOG' });
-          // Refresh from server to ensure total accuracy
+  // --- Full-page Import ---
+  if (isImportView) {
+    return (
+      <ImportView
+        onDone={() => {
+          setReloadTick((t) => t + 1);
           queryClient.invalidateQueries({ queryKey: queryKeys.students });
-          queryClient.invalidateQueries({
-            queryKey: ["admin-dashboard", currentTenantId],
-          });
-          // The profile view caches by id, so a write has to clear that too.
-          if (!isCreate && editingStudent?.id) {
-            queryClient.invalidateQueries({ queryKey: ["student-detail", editingStudent.id] });
-          }
-          if (isCreate && resData.username) {
-            return `Student registered! School ID: ${resData.username}`;
-          }
-          return isCreate
-            ? "Student registered successfully"
-            : "Student details updated";
-        } finally {
-          dispatch({ type: 'SET_SUBMITTING', payload: false });
-        }
-      })(),
-      {
-        loading: isCreate
-          ? "Registering new student..."
-          : "Updating student details...",
-        success: (msg) => msg,
-        error: (err: any) => err.message,
-      },
+          handleCloseCreate();
+        }}
+        onCancel={handleCloseCreate}
+      />
     );
-  };
+  }
 
-  const handleDelete = async (id: string) => {
-    toast.promise(
-      (async () => {
-        const res = await apiFetch(`/api/students?id=${id}`, {
-          method: "DELETE",
-        });
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}));
-          throw new Error(err.error || "Failed to delete student");
-        }
-
-        // Refresh from server
-        queryClient.invalidateQueries({ queryKey: queryKeys.students });
-        queryClient.invalidateQueries({
-          queryKey: ["admin-dashboard", currentTenantId],
-        });
-
-        // Force a RED morphing pill for deletion
-        throw new Error("Student record removed");
-      })(),
-      {
-        loading: "Deleting student records...",
-        success: () => "", // Not reached
-        error: (err: any) => err.message, // Shows the red pill
-      },
+  // --- Full-page New Admission ---
+  if (isNewAdmission) {
+    return (
+      <NewAdmissionView
+        canCreate={canCreate}
+        onDone={() => {
+          setReloadTick((t) => t + 1);
+          handleCloseCreate();
+        }}
+        onCancel={handleCloseCreate}
+      />
     );
-  };
+  }
+
+  // --- Full-page Edit Student Information ---
+  if (editUrlParam) {
+    return (
+      <UpdateInformationView
+        key={editUrlParam}
+        studentRef={editUrlParam}
+        canEdit={canEdit}
+        onDone={() => {
+          setReloadTick((t) => t + 1);
+          setViewingStudentSnapshot(null);
+          handleCloseEdit(editUrlParam);
+        }}
+        onCancel={() => handleCloseEdit(editUrlParam)}
+      />
+    );
+  }
 
   if (studentUrlParam && !viewingStudent) return <StudentProfileSkeleton />;
-  if (loading) return <StudentSkeleton />;
 
-  // --- Profile view (full page replace, like teachers) ---
+  // --- Full-page Profile view ---
   if (viewingStudent) {
     return (
       <div className="space-y-6">
@@ -481,120 +598,290 @@ function AdminStudentsContent() {
           student={viewingStudent}
           onBack={handleCloseView}
           canEdit={canEdit}
-          onEdit={(s) => {
-            handleCloseView();
-            handleOpenEdit(s);
-          }}
-        />
-
-        <StudentDialog
-          open={dialogOpen}
-          onOpenChange={(open) => {
-            if (!open) dispatch({ type: 'CLOSE_DIALOG' });
-          }}
-          mode={dialogMode}
-          formData={formData}
-          setFormData={(fd) => dispatch({ type: 'SET_FORM_DATA', payload: fd })}
-          submitting={submitting}
-          onSubmit={handleSubmit}
+          onEdit={(s) => handleOpenEdit(s)}
         />
       </div>
     );
   }
 
-  return (
-    <div className="space-y-4 sm:space-y-6">
-      {/* Mobile Sticky Search Bar (Sticks to top header for entire page) */}
-      <div className="sticky -top-4 z-20 -mx-4 px-4 py-2.5 bg-background border-b border-border/40 sm:hidden">
-        <SearchInput
-          id="search_students_mobile"
-          value={search}
-          onChange={(val) => dispatch({ type: 'SET_SEARCH', payload: val })}
-          placeholder="Search by name..."
-          delay={400}
-          className="w-full"
-          inputClassName="h-9"
-        />
-      </div>
+  if (loading) return <StudentSkeleton />;
 
+  return (
+    <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col xl:flex-row gap-4 items-start xl:items-center justify-between">
-        <div className="flex flex-col sm:flex-row gap-3 w-full xl:w-auto flex-1">
-          <SearchInput
-            id="search_students"
-            value={search}
-            onChange={(val) => dispatch({ type: 'SET_SEARCH', payload: val })}
-            placeholder="Search by name..."
-            delay={400}
-            className="hidden sm:block flex-1 max-w-sm"
-            inputClassName="h-9 sm:h-10"
-          />
-          <ClassSelect
-            value={classFilter}
-            onValueChange={(v) => {
-              dispatch({ type: 'SET_CLASS_FILTER', payload: v });
-              updateUrlParams(1, itemsPerPage, search, v);
-            }}
-            showAllOption
-            className="w-full sm:w-44 h-9 sm:h-10"
-            placeholder="Filter by class"
-          />
-          <div className="grid grid-cols-2 gap-3 sm:flex sm:gap-3">
-            <Select
-              value={genderFilter}
-              onValueChange={(v) => {
-                dispatch({ type: 'SET_GENDER_FILTER', payload: v });
-                updateUrlParams(1, itemsPerPage, search, classFilter);
-              }}
-            >
-              <SelectTrigger className="w-full sm:w-36 h-9 sm:h-10">
-                <SelectValue placeholder="All Genders" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Genders</SelectItem>
-                <SelectItem value="male">Male</SelectItem>
-                <SelectItem value="female">Female</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select
-              value={statusFilter}
-              onValueChange={(v) => {
-                dispatch({ type: 'SET_STATUS_FILTER', payload: v });
-                updateUrlParams(1, itemsPerPage, search, classFilter);
-              }}
-            >
-              <SelectTrigger className="w-full sm:w-36 h-9 sm:h-10">
-                <SelectValue placeholder="All Statuses" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Statuses</SelectItem>
-                <SelectItem value="active">Active</SelectItem>
-                <SelectItem value="inactive">Inactive</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-[22px] font-bold tracking-tight font-[family-name:var(--font-lexend)] text-[#0F172A] dark:text-zinc-50">
+            All students
+          </h1>
+          <p className="mt-1 text-[13px] text-[#64748B] dark:text-zinc-400">
+            {totalItems} enrolled
+          </p>
         </div>
 
         {(canCreate || canEdit || canDelete) && (
-          <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
-            <ImportExportButtons
-              canCreate={canCreate}
-              tenantId={currentTenantId || ""}
-              onImportSuccess={() =>
-                queryClient.invalidateQueries({ queryKey: queryKeys.students })
-              }
-            />
+          <div className="flex items-center gap-2 shrink-0">
             {canCreate && (
-              <Button
-                className="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-700 text-white h-9 sm:h-10"
-                onClick={handleOpenCreate}
-              >
-                <Plus className="size-4 mr-2" />
-                Add Student
-              </Button>
+              <div className="inline-flex rounded-xl shadow-2xs overflow-hidden">
+                <button
+                  type="button"
+                  onClick={handleOpenCreate}
+                  className="inline-flex items-center gap-1.5 bg-[#0D9488] hover:bg-[#0F766E] text-white px-3.5 h-9 text-[13px] font-medium transition-colors border-r border-[#0F766E]/40 cursor-pointer"
+                >
+                  <Plus className="size-4" strokeWidth={2.5} />
+                  Add Student
+                </button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      className="bg-[#0D9488] hover:bg-[#0F766E] text-white px-2.5 h-9 transition-colors inline-flex items-center justify-center cursor-pointer"
+                      aria-label="More student creation options"
+                    >
+                      <ChevronDown className="size-3.5" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onSelect={handleOpenCreate} className="cursor-pointer">
+                      <Plus className="size-4 mr-2" />
+                      New Admission
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={handleOpenImport} className="cursor-pointer">
+                      <Upload className="size-4 mr-2" />
+                      Import Students
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
             )}
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="h-9 w-9 rounded-xl border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-2xs cursor-pointer"
+                  aria-label="More student actions"
+                >
+                  <MoreHorizontal className="size-4 text-slate-600 dark:text-zinc-300" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  onSelect={() => router.push(pathname.replace(/\/students(\/.*)?$/, "/promotions"))}
+                  className="cursor-pointer"
+                >
+                  <RotateCcw className="size-4 mr-2" />
+                  Class Change
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onSelect={() => router.push(pathname.replace(/\/students(\/.*)?$/, "/bulk-promote"))}
+                  className="cursor-pointer"
+                >
+                  <TrendingUp className="size-4 mr-2" />
+                  Bulk Promote
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onSelect={() => openActionView("reports")}
+                  className="cursor-pointer"
+                >
+                  <PieChart className="size-4 mr-2" />
+                  Reports
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onSelect={() => openActionView("settings")}
+                  className="cursor-pointer"
+                >
+                  <Settings className="size-4 mr-2" />
+                  Settings
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onSelect={() => setReloadTick((t) => t + 1)}
+                  className="cursor-pointer"
+                >
+                  <RotateCw className="size-4 mr-2" />
+                  Refresh list
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         )}
+      </div>
+
+      {/* Toolbar */}
+      <div className="flex flex-wrap items-center gap-2">
+        <SearchInput
+          id="search_students"
+          value={search}
+          onChange={(val) => {
+            dispatch({ type: "SET_SEARCH", payload: val });
+            syncUrl({ search: val });
+          }}
+          placeholder="Search students..."
+          delay={400}
+          className="w-full sm:w-60 md:w-64"
+          inputClassName="h-9 rounded-md border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[12.5px] placeholder:text-slate-400 dark:placeholder:text-zinc-500 shadow-2xs"
+        />
+
+        <Select
+          value={genderFilter}
+          onValueChange={(v) => {
+            dispatch({ type: "SET_GENDER_FILTER", payload: v });
+            syncUrl({ genderFilter: v });
+          }}
+        >
+          <SelectTrigger className="w-auto h-9 px-3 rounded-md border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 text-[12.5px] font-normal shadow-2xs gap-1.5 hover:bg-slate-50 dark:hover:bg-zinc-800">
+            <SelectValue placeholder="All genders" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All genders</SelectItem>
+            <SelectItem value="male">Male</SelectItem>
+            <SelectItem value="female">Female</SelectItem>
+          </SelectContent>
+        </Select>
+
+        <Select
+          value={statusFilter}
+          onValueChange={(v) => {
+            dispatch({ type: "SET_STATUS_FILTER", payload: v });
+            syncUrl({ statusFilter: v });
+          }}
+        >
+          <SelectTrigger className="w-auto h-9 px-3 rounded-md border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 text-[12.5px] font-normal shadow-2xs gap-1.5 hover:bg-slate-50 dark:hover:bg-zinc-800">
+            <SelectValue placeholder="All status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All status</SelectItem>
+            <SelectItem value="active">Active</SelectItem>
+            <SelectItem value="inactive">Inactive</SelectItem>
+          </SelectContent>
+        </Select>
+
+        <ClassSelect
+          value={classFilter}
+          onValueChange={(v) => {
+            dispatch({ type: "SET_CLASS_FILTER", payload: v });
+            syncUrl({ classFilter: v });
+          }}
+          showAllOption
+          className="w-auto h-9 px-3 rounded-md border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 text-[12.5px] font-normal shadow-2xs gap-1.5 hover:bg-slate-50 dark:hover:bg-zinc-800"
+          placeholder="All classes"
+        />
+
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-9 px-3 rounded-md border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 text-[12.5px] font-normal shadow-2xs hover:bg-slate-50 dark:hover:bg-zinc-800 inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <SlidersHorizontal className="size-3.5 text-slate-500 dark:text-zinc-400" />
+              <span>More</span>
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="start" className="w-[280px] rounded-lg p-3 space-y-3">
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-muted-foreground">Category</label>
+              <Select
+                value={categoryFilter}
+                onValueChange={(v) => {
+                  dispatch({ type: "SET_CATEGORY_FILTER", payload: v });
+                  syncUrl({ categoryFilter: v });
+                }}
+              >
+                <SelectTrigger className="w-full h-9 rounded-md text-[12.5px]">
+                  <SelectValue placeholder="All categories" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All categories</SelectItem>
+                  {CATEGORIES.map((c) => (
+                    <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-muted-foreground">Blood group</label>
+              <Select
+                value={bloodGroupFilter}
+                onValueChange={(v) => {
+                  dispatch({ type: "SET_BLOOD_GROUP_FILTER", payload: v });
+                  syncUrl({ bloodGroupFilter: v });
+                }}
+              >
+                <SelectTrigger className="w-full h-9 rounded-md text-[12.5px]">
+                  <SelectValue placeholder="All" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All</SelectItem>
+                  {BLOOD_GROUPS.map((b) => (
+                    <SelectItem key={b} value={b}>{b}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-muted-foreground">RTE</label>
+              <Select
+                value={rteFilter}
+                onValueChange={(v) => {
+                  dispatch({ type: "SET_RTE_FILTER", payload: v });
+                  syncUrl({ rteFilter: v });
+                }}
+              >
+                <SelectTrigger className="w-full h-9 rounded-md text-[12.5px]">
+                  <SelectValue placeholder="All" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All</SelectItem>
+                  <SelectItem value="yes">RTE only</SelectItem>
+                  <SelectItem value="no">Non-RTE only</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </PopoverContent>
+        </Popover>
+
+        {/* Unified Sort & Columns on the right */}
+        <div className="flex items-center gap-2 sm:ml-auto">
+          <div className="inline-flex items-center rounded-md border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-2xs divide-x divide-slate-200 dark:divide-zinc-700 h-9">
+            <Select
+              value={sort}
+              onValueChange={(v) => {
+                dispatch({ type: "SET_SORT", payload: v });
+                syncUrl({ sort: v });
+              }}
+            >
+              <SelectTrigger className="h-9 border-0 rounded-none rounded-l-md px-3 text-slate-700 dark:text-zinc-200 text-[12.5px] font-normal shadow-none bg-transparent hover:bg-slate-50 dark:hover:bg-zinc-800 gap-1.5">
+                <SelectValue placeholder="Sort by" />
+              </SelectTrigger>
+              <SelectContent>
+                {SORT_OPTIONS.map((o) => (
+                  <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <button
+              type="button"
+              className="h-9 px-2.5 inline-flex items-center justify-center text-slate-500 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors rounded-r-md cursor-pointer"
+              onClick={() => {
+                const dir = sortDir === "asc" ? "desc" : "asc";
+                dispatch({ type: "SET_SORT_DIR", payload: dir });
+                syncUrl({ sortDir: dir });
+              }}
+              title={sortDir === "asc" ? "Sorted Ascending (click for Descending)" : "Sorted Descending (click for Ascending)"}
+            >
+              {sortDir === "asc" ? (
+                <ArrowUp className="size-3.5 stroke-[2]" />
+              ) : (
+                <ArrowDown className="size-3.5 stroke-[2]" />
+              )}
+            </button>
+          </div>
+          <ColumnsPopover visible={visibleCols} onChange={setVisibleCols} />
+        </div>
       </div>
 
       {/* Read-only banner */}
@@ -610,18 +897,7 @@ function AdminStudentsContent() {
       {/* Table Content */}
       <Card className="border-none shadow-sm overflow-hidden">
         <CardContent className="p-0">
-          {loading ? (
-            <StudentSkeleton />
-          ) : (
-            <StudentTable
-              students={students}
-              canEdit={canEdit}
-              canDelete={canDelete}
-              onEdit={handleOpenEdit}
-              onDelete={handleDelete}
-              onView={handleOpenView}
-            />
-          )}
+          <RosterTable rows={rows} columns={activeColumns} onView={handleOpenView} />
         </CardContent>
       </Card>
 
@@ -632,25 +908,15 @@ function AdminStudentsContent() {
           totalItems={totalItems}
           itemsPerPage={itemsPerPage}
           onPageChange={(p) => {
-            dispatch({ type: 'SET_CURRENT_PAGE', payload: p });
-            updateUrlParams(p, itemsPerPage, search, classFilter);
+            dispatch({ type: "SET_CURRENT_PAGE", payload: p });
+            syncUrl({ currentPage: p });
           }}
           onLimitChange={(limit) => {
-            dispatch({ type: 'SET_ITEMS_PER_PAGE', payload: limit });
-            updateUrlParams(1, limit, search, classFilter);
+            dispatch({ type: "SET_ITEMS_PER_PAGE", payload: limit });
+            syncUrl({ itemsPerPage: limit });
           }}
         />
       )}
-
-      <StudentDialog
-        open={dialogOpen}
-        onOpenChange={(open) => dispatch({ type: open ? 'OPEN_CREATE' : 'CLOSE_DIALOG' })}
-        mode={dialogMode}
-        formData={formData}
-        setFormData={(fd) => dispatch({ type: 'SET_FORM_DATA', payload: fd })}
-        submitting={submitting}
-        onSubmit={handleSubmit}
-      />
     </div>
   );
 }

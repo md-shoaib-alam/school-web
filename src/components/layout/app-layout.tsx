@@ -58,13 +58,20 @@ function isTenantRootPath(p: string, currentUser: any, currentTenantSlug: string
          p === currentUser?.tenantSlug;
 }
 
+const YEAR_SEGMENT = /^20\d{2}-\d{2,4}$/;
+
 function resolveScreenFromPathname(
   pathname: string,
   currentUser: any,
   currentTenantSlug: string | null
 ): string {
   const parts = pathname.split("/").filter(Boolean);
-  if (parts.length >= 2) return parts[1];
+  if (parts.length >= 2) {
+    if (YEAR_SEGMENT.test(parts[1])) {
+      return parts[2] || "dashboard";
+    }
+    return parts[1];
+  }
   if (parts.length === 1) {
     return isTenantRootPath(parts[0], currentUser, currentTenantSlug) ? "dashboard" : parts[0];
   }

@@ -123,7 +123,9 @@ const STAFF_SCREEN_MODULES: Record<string, string> = (() => {
 const STAFF_FORBIDDEN_SCREENS = new Set(['roles', 'school-settings']);
 
 export default function TenantScreenDispatcherClient() {
-  const { slug, screen } = useParams();
+  const { slug, screen: rawScreen, detail: rawDetail } = useParams();
+  const isYearSegment = typeof rawScreen === 'string' && /^20\d{2}-\d{2,4}$/.test(rawScreen);
+  const screen = isYearSegment && typeof rawDetail === 'string' ? rawDetail : rawScreen;
   const mounted = useHydrated();
   const { currentUser } = useAppStore();
 
@@ -137,7 +139,7 @@ export default function TenantScreenDispatcherClient() {
     if (currentUser.role !== 'super_admin' && !isTenantMatch) {
       const correctSlug = currentUser.tenantSlug || currentUser.tenantId;
       if (correctSlug) {
-        redirect(`/${correctSlug}/${screen}`);
+        redirect(`/${correctSlug}/${String(screen)}`);
       }
     }
   }

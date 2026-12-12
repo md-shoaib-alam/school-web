@@ -48,6 +48,7 @@ import {
   Smartphone,
   Trash2,
   ListTodo,
+  RotateCcw,
 } from "lucide-react";
 import { type UserRole } from "@/store/use-app-store";
 
@@ -255,8 +256,8 @@ export const navItems: Record<UserRole, NavItem[]> = {
       label: "Class Promotion",
       icon: <GraduationCap className="size-4" />,
       children: [
-        { key: "promotions", label: "Promotions", icon: <ArrowRight className="size-4" /> },
-        { key: "bulk-promote", label: "Bulk Promote", icon: <Zap className="size-4" /> },
+        { key: "promotions", label: "Class Change", icon: <RotateCcw className="size-4" /> },
+        { key: "bulk-promote", label: "Bulk Promote", icon: <TrendingUp className="size-4" /> },
         { key: "graduated", label: "Graduated", icon: <GraduationCap className="size-4" /> },
       ]
     },
@@ -594,8 +595,8 @@ export const navItems: Record<UserRole, NavItem[]> = {
       icon: <GraduationCap className="size-4" />,
       permModule: "promotions",
       children: [
-        { key: "promotions", label: "Promotions", icon: <ArrowRight className="size-4" /> },
-        { key: "bulk-promote", label: "Bulk Promote", icon: <Zap className="size-4" /> },
+        { key: "promotions", label: "Class Change", icon: <RotateCcw className="size-4" /> },
+        { key: "bulk-promote", label: "Bulk Promote", icon: <TrendingUp className="size-4" /> },
         { key: "graduated", label: "Graduated", icon: <GraduationCap className="size-4" /> },
       ]
     },

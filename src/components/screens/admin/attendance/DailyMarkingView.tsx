@@ -1,0 +1,755 @@
+"use client";
+
+import { useState, useMemo, useEffect, useRef } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { format } from "date-fns";
+import {
+  Calendar as CalendarIcon,
+  AlertCircle,
+  CheckCircle2,
+  Clock,
+  ArrowRight,
+  Search,
+  ArrowUpDown,
+  ChevronDown,
+  MoreHorizontal,
+  BookOpen,
+  BarChart2,
+  FileSpreadsheet,
+} from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { HoverList } from "@/components/shared/hover-list";
+import { Calendar } from "@/components/ui/calendar";
+import { useAppStore } from "@/store/use-app-store";
+import { useAcademicYears } from "@/hooks/use-academic-years";
+import { ClassDailyAttendanceView } from "./class-daily-attendance-view";
+import { AcademicSessionBanner } from "./academic-session-banner";
+import { AttendanceRegisterView } from "./AttendanceRegisterView";
+import { AdminStudentAttendanceReports } from "./AttendanceReportsView";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiFetch } from "@/lib/api";
+import { cn } from "@/lib/utils";
+
+function buildClassSlug(name: string, section: string): string {
+  return `${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${section.toLowerCase().trim()}`;
+}
+
+function parseDateParam(raw: string | null | undefined): Date | null {
+  if (!raw) return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+  if (!m) return null;
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return isNaN(d.getTime()) ? null : d;
+}
+
+export type ClassAttendanceStatus = "pending" | "marked" | "partial" | "off-day";
+
+export interface ClassAttendanceRow {
+  id: string;
+  slug?: string;
+  name: string;
+  section: string;
+  totalStudents: number;
+  status: ClassAttendanceStatus;
+  isReal?: boolean;
+  present?: number;
+  absent?: number;
+  unmarked?: number;
+  markedBy?: string;
+  rate?: number;
+}
+
+export function DailyMarkingView() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  const { currentTenantId } = useAppStore();
+  const { academicYears = [] } = useAcademicYears();
+
+  const [selectedDate, setSelectedDate] = useState<Date>(() => {
+    const fromUrl = parseDateParam(searchParams?.get("date"));
+    return fromUrl || new Date();
+  });
+  const dateStr = format(selectedDate, "yyyy-MM-dd");
+  const todayStr = format(new Date(), "yyyy-MM-dd");
+  const isToday = dateStr === todayStr;
+
+  useEffect(() => {
+    const fromUrl = parseDateParam(searchParams?.get("date"));
+    if (fromUrl) setSelectedDate(fromUrl);
+  }, [searchParams]);
+
+  const activeYear = useMemo(
+    () => academicYears.find((a: any) => a.isCurrent || a.isActive) ?? academicYears[0],
+    [academicYears],
+  );
+
+  const session = useMemo(() => {
+    return activeYear?.startDate && activeYear?.endDate
+      ? { start: String(activeYear.startDate), end: String(activeYear.endDate) }
+      : null;
+  }, [activeYear]);
+
+  const sessionRange = useMemo(() => {
+    if (!session) return null;
+    const toLocal = (iso: string) => {
+      const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+      return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+    };
+    const start = toLocal(session.start);
+    const end = toLocal(session.end);
+    return start && end ? { start, end } : null;
+  }, [session]);
+
+  const [datePickerOpen, setDatePickerOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<"all" | "marked" | "partial" | "pending" | "off-days">("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState<"name" | "status" | "total">("name");
+  const [sortDropdownOpen, setSortDropdownOpen] = useState(false);
+
+  // Fetch classes for the school
+  const { data: serverClasses = [] } = useQuery({
+    queryKey: ["classes", "attendance-day", currentTenantId],
+    enabled: Boolean(currentTenantId),
+    queryFn: async () => {
+      const res = await apiFetch("/api/classes?limit=100");
+      if (!res.ok) return [];
+      const data = await res.json();
+      return Array.isArray(data) ? data : (data?.items ?? data?.classes ?? []);
+    },
+  });
+
+  // Fetch school working days
+  const { data: tenantSettings } = useQuery({
+    queryKey: ["tenant-settings", currentTenantId],
+    enabled: Boolean(currentTenantId),
+    queryFn: async () => {
+      const res = await apiFetch("/api/tenant-settings");
+      if (!res.ok) return null;
+      return res.json();
+    },
+  });
+
+  // Fetch school holidays
+  const { data: holidaysRes } = useQuery({
+    queryKey: ["events", "holidays", currentTenantId],
+    enabled: Boolean(currentTenantId),
+    queryFn: async () => {
+      const res = await apiFetch("/api/events?type=holiday");
+      if (!res.ok) return { data: [] };
+      return res.json();
+    },
+  });
+
+  const workingDaysSet = useMemo(() => {
+    const raw = tenantSettings?.workingDays;
+    const list: string[] = Array.isArray(raw) && raw.length > 0
+      ? raw
+      : ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+    return new Set(list.map((d) => String(d).toLowerCase()));
+  }, [tenantSettings]);
+
+  const holidayRanges = useMemo(() => {
+    const list = Array.isArray(holidaysRes?.data) ? holidaysRes.data : [];
+    return list
+      .filter((h: any) => typeof h?.date === "string" && h.date)
+      .map((h: any) => ({
+        title: String(h.title || "Holiday"),
+        start: String(h.date).slice(0, 10),
+        end: String(h.endDate || h.date).slice(0, 10),
+      }));
+  }, [holidaysRes]);
+
+  const isHolidayOrNonWorking = useMemo(() => {
+    const DAY_NAMES = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+    return (d: Date): { off: boolean; reason?: string } => {
+      const dayName = DAY_NAMES[d.getDay()];
+      if (!dayName || !workingDaysSet.has(dayName)) {
+        return { off: true, reason: "Non-working day" };
+      }
+      const ds = format(d, "yyyy-MM-dd");
+      const hol = holidayRanges.find((r: { start: string; end: string; title: string }) => ds >= r.start && ds <= r.end);
+      if (hol) {
+        return { off: true, reason: hol.title };
+      }
+      return { off: false };
+    };
+  }, [workingDaysSet, holidayRanges]);
+
+  const selectedDayStatus = useMemo(() => isHolidayOrNonWorking(selectedDate), [isHolidayOrNonWorking, selectedDate]);
+
+  // Fetch day summary for selectedDate
+  const { data: daySummary } = useQuery({
+    queryKey: ["attendance-day-summary", currentTenantId, dateStr],
+    enabled: Boolean(currentTenantId),
+    queryFn: async () => {
+      const res = await apiFetch(`/api/attendance/day-summary?date=${encodeURIComponent(dateStr)}`);
+      if (!res.ok) return { date: dateStr, classes: [] };
+      return res.json();
+    },
+  });
+
+  const summaryByClassId = useMemo(() => {
+    const map = new Map<string, any>();
+    for (const c of daySummary?.classes ?? []) {
+      if (c.classId) map.set(c.classId, c);
+    }
+    return map;
+  }, [daySummary]);
+
+  // Hotkey Cmd/Ctrl+K to focus search
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  const activeClassSlug = searchParams?.get("classSlug") || searchParams?.get("classId") || null;
+
+  const rows: ClassAttendanceRow[] = useMemo(() => {
+    return (serverClasses as any[]).map((cls: any, idx: number) => {
+      const totalStudents = Number.isFinite(cls.studentCount)
+        ? cls.studentCount
+        : (cls.capacity || 0);
+      const sum = summaryByClassId.get(cls.id);
+
+      let status: ClassAttendanceStatus = "pending";
+      let present: number | undefined;
+      let absent: number | undefined;
+      let unmarked: number | undefined;
+      let rate: number | undefined;
+      let markedBy: string | undefined;
+
+      if (selectedDayStatus.off) {
+        status = "off-day";
+      } else if (sum && sum.studentsMarked > 0) {
+        status = totalStudents > 0 && sum.studentsMarked >= totalStudents ? "marked" : "partial";
+        present = sum.present;
+        absent = sum.absent;
+        unmarked = Math.max(0, totalStudents - sum.studentsMarked);
+        rate = totalStudents > 0 ? Math.round((sum.present / totalStudents) * 100) : 100;
+        markedBy = sum.markedBy || "By School";
+      }
+
+      return {
+        id: cls.id,
+        slug: cls.slug as string | undefined,
+        name: cls.name || `Class ${idx + 1}`,
+        section: cls.section || "A",
+        totalStudents,
+        status,
+        isReal: true,
+        present,
+        absent,
+        unmarked,
+        rate,
+        markedBy,
+      };
+    });
+  }, [serverClasses, summaryByClassId, selectedDayStatus.off]);
+
+  const activeClassRow = useMemo(() => {
+    if (!activeClassSlug) return null;
+    const target = activeClassSlug.toLowerCase().trim();
+    return (
+      rows.find((r) => r.slug?.toLowerCase() === target) ||
+      rows.find((r) => buildClassSlug(r.name, r.section) === target) ||
+      rows.find((r) => r.id === activeClassSlug) ||
+      null
+    );
+  }, [activeClassSlug, rows]);
+
+  const counts = useMemo(() => {
+    let marked = 0;
+    let partial = 0;
+    let pending = 0;
+    let offDays = 0;
+
+    rows.forEach((r) => {
+      if (r.status === "marked") marked++;
+      else if (r.status === "partial") partial++;
+      else if (r.status === "off-day") offDays++;
+      else pending++;
+    });
+
+    return { all: rows.length, marked, partial, pending, offDays };
+  }, [rows]);
+
+  const filteredRows = useMemo(() => {
+    let result = [...rows];
+    if (activeTab === "marked") result = result.filter((r) => r.status === "marked");
+    else if (activeTab === "partial") result = result.filter((r) => r.status === "partial");
+    else if (activeTab === "pending") result = result.filter((r) => r.status === "pending");
+    else if (activeTab === "off-days") result = result.filter((r) => r.status === "off-day");
+
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      result = result.filter(
+        (r) =>
+          r.name.toLowerCase().includes(q) ||
+          r.section.toLowerCase().includes(q) ||
+          `${r.name} - ${r.section}`.toLowerCase().includes(q),
+      );
+    }
+
+    result.sort((a, b) => {
+      if (sortBy === "name") {
+        return `${a.name} ${a.section}`.localeCompare(`${b.name} ${b.section}`, undefined, { numeric: true });
+      }
+      if (sortBy === "status") return a.status.localeCompare(b.status);
+      if (sortBy === "total") return b.totalStudents - a.totalStudents;
+      return 0;
+    });
+
+    return result;
+  }, [rows, activeTab, searchQuery, sortBy]);
+
+  const handleDateChange = (d: Date) => {
+    setSelectedDate(d);
+    setDatePickerOpen(false);
+    const nextStr = format(d, "yyyy-MM-dd");
+    const params = new URLSearchParams(searchParams?.toString() || "");
+    if (nextStr === todayStr) params.delete("date");
+    else params.set("date", nextStr);
+    const q = params.toString();
+    router.replace(q ? `${pathname}?${q}` : pathname, { scroll: false });
+  };
+
+  const attendanceBasePath = useMemo(() => {
+    const clean = (pathname || "").replace(/\/+$/, "");
+    const idx = clean.indexOf("/attendance");
+    return idx >= 0 ? clean.slice(0, idx + "/attendance".length) : clean;
+  }, [pathname]);
+
+  const subSegments = useMemo(() => {
+    const clean = (pathname || "").replace(/\/+$/, "");
+    if (!clean.startsWith(attendanceBasePath)) return [];
+    const rest = clean.slice(attendanceBasePath.length).replace(/^\/+/, "");
+    return rest ? rest.split("/") : [];
+  }, [pathname, attendanceBasePath]);
+
+  const viewParam = searchParams?.get("view");
+  const routeMode =
+    subSegments[0] === "reports" || viewParam === "reports"
+      ? "reports"
+      : subSegments[0] === "summary" || viewParam === "summary"
+      ? "summary"
+      : subSegments[0] === "register" || viewParam === "register"
+      ? "register"
+      : null;
+
+  if (routeMode === "reports") {
+    return (
+      <AdminStudentAttendanceReports
+        onBackToAttendance={() => {
+          router.push(attendanceBasePath, { scroll: false });
+        }}
+      />
+    );
+  }
+  if (routeMode === "register" || routeMode === "summary") {
+    return (
+      <AttendanceRegisterView
+        basePath={attendanceBasePath}
+        initialTab={routeMode}
+        routeClassSlug={subSegments[1] ? decodeURIComponent(subSegments[1]) : undefined}
+        routeMonth={subSegments[2] && /^\d{4}-\d{2}$/.test(subSegments[2]) ? subSegments[2] : undefined}
+        sessionStartDate={session?.start}
+        sessionEndDate={session?.end}
+        onBackToAttendance={() => {
+          router.push(attendanceBasePath, { scroll: false });
+        }}
+      />
+    );
+  }
+
+  if (activeClassRow) {
+    return (
+      <ClassDailyAttendanceView
+        classId={activeClassRow.id}
+        className={activeClassRow.name}
+        section={activeClassRow.section}
+        selectedDate={selectedDate}
+        isRealClass={!!activeClassRow.isReal}
+        sessionStart={session?.start}
+        sessionEnd={session?.end}
+        onSaved={() => {
+          queryClient.invalidateQueries({ queryKey: ["attendance-day-summary", currentTenantId, dateStr] });
+        }}
+        onBack={() => {
+          const params = new URLSearchParams(searchParams?.toString() || "");
+          params.delete("classSlug");
+          params.delete("classId");
+          const q = params.toString();
+          router.push(q ? `${pathname}?${q}` : pathname, { scroll: false });
+        }}
+      />
+    );
+  }
+
+  const formattedSubtitleDate = format(selectedDate, "EEEE, d MMM yyyy");
+  const formattedPickerDate = format(selectedDate, "EEE, MMM d, yyyy");
+
+  return (
+    <div className="space-y-4 px-1 py-1">
+      {/* Top Header with Calendar Date Picker */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-[20px] sm:text-[22px] font-bold tracking-tight text-slate-900 dark:text-zinc-50">
+            {isToday ? "Today" : "Past days"}
+          </h1>
+          <p className="text-[12px] text-slate-500 dark:text-zinc-400 mt-0.5">
+            {formattedSubtitleDate} &nbsp;·&nbsp; {counts.marked} marked of {counts.all} classes
+          </p>
+        </div>
+
+        {/* Calendar Date Picker */}
+        <div className="flex items-center gap-2">
+          <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
+            <PopoverTrigger asChild>
+              <button
+                type="button"
+                className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-[12px] font-medium text-slate-700 dark:text-zinc-200 shadow-sm hover:bg-slate-50 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+              >
+                <CalendarIcon className="size-3.5 text-slate-500 dark:text-zinc-400" />
+                <span>{isToday ? `Today · ${formattedPickerDate}` : formattedPickerDate}</span>
+                <ChevronDown className="size-3 text-slate-400 dark:text-zinc-500 ml-0.5" />
+              </button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="end">
+              <Calendar
+                mode="single"
+                selected={selectedDate}
+                onSelect={(d) => {
+                  if (d) handleDateChange(d);
+                }}
+                disabled={(d) => {
+                  const today = new Date();
+                  today.setHours(23, 59, 59, 999);
+                  if (d > today) return true;
+                  if (sessionRange && (d < sessionRange.start || d > sessionRange.end)) return true;
+                  if (isHolidayOrNonWorking(d).off) return true;
+                  return false;
+                }}
+                defaultMonth={
+                  selectedDate && (!sessionRange || (selectedDate >= sessionRange.start && selectedDate <= sessionRange.end))
+                    ? selectedDate
+                    : sessionRange?.end
+                }
+                initialFocus
+              />
+            </PopoverContent>
+          </Popover>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                aria-label="More attendance options"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 shadow-sm hover:bg-slate-50 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+              >
+                <MoreHorizontal className="size-4" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48 rounded-2xl p-1.5 shadow-lg">
+              <HoverList pillClassName="rounded-xl">
+                <DropdownMenuItem
+                  className="rounded-xl px-2.5 py-2 text-[13px] font-medium"
+                  onClick={() => {
+                    router.push(`${attendanceBasePath}/register`, { scroll: false });
+                  }}
+                >
+                  <BookOpen className="mr-2 size-4 text-emerald-600" />
+                  <span>Class Register</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="rounded-xl px-2.5 py-2 text-[13px] font-medium"
+                  onClick={() => {
+                    router.push(`${attendanceBasePath}/summary`, { scroll: false });
+                  }}
+                >
+                  <BarChart2 className="mr-2 size-4 text-emerald-600" />
+                  <span>Summary</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="rounded-xl px-2.5 py-2 text-[13px] font-medium"
+                  onClick={() => {
+                    router.push(`${attendanceBasePath}/reports`, { scroll: false });
+                  }}
+                >
+                  <FileSpreadsheet className="mr-2 size-4 text-emerald-600" />
+                  <span>Reports</span>
+                </DropdownMenuItem>
+              </HoverList>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
+
+      <AcademicSessionBanner
+        dateStr={dateStr}
+        startDate={session?.start}
+        endDate={session?.end}
+      />
+
+      {selectedDayStatus.off && (
+        <div className="flex items-center gap-2 rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 px-3 py-2 text-xs text-amber-800 dark:text-amber-300 font-medium">
+          <AlertCircle className="size-4 text-amber-600 dark:text-amber-400 shrink-0" />
+          <span>
+            {selectedDayStatus.reason} — attendance marking is disabled for this date.
+          </span>
+        </div>
+      )}
+
+      {/* Status Filter Pills */}
+      <div className="flex flex-wrap items-center gap-2">
+        {(
+          [
+            { key: "all", label: "All", count: counts.all },
+            { key: "marked", label: "Marked", count: counts.marked },
+            { key: "partial", label: "Partial", count: counts.partial },
+            { key: "pending", label: "Pending", count: counts.pending },
+            { key: "off-days", label: "Off-days", count: counts.offDays },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            onClick={() => setActiveTab(tab.key)}
+            className={cn(
+              "rounded-full px-3 py-1 text-[12px] inline-flex items-center gap-1.5 transition-all cursor-pointer border select-none",
+              activeTab === tab.key
+                ? "border-[#0D9488] bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/40 dark:border-teal-500 dark:text-teal-200 font-semibold"
+                : "border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800/60 font-medium",
+            )}
+          >
+            <span>{tab.label}</span>
+            <span
+              className={cn(
+                "rounded-full px-1.5 py-0.2 text-[10px] font-bold tabular-nums",
+                activeTab === tab.key
+                  ? "bg-[#0D9488] text-white"
+                  : "bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400",
+              )}
+            >
+              {tab.count}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      {/* Search & Sort Controls Row */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="relative w-full sm:w-[280px]">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-slate-400 pointer-events-none" />
+          <input
+            ref={searchInputRef}
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search classes..."
+            className="w-full h-8 pl-9 pr-10 rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-[12px] text-slate-800 dark:text-zinc-200 placeholder:text-slate-400 focus:outline-none focus:ring-1.5 focus:ring-teal-500/50 shadow-sm"
+          />
+          <div className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">
+            <kbd className="inline-flex items-center rounded border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-1.5 py-0.5 text-[9.5px] font-medium text-slate-400">
+              ⌘K
+            </kbd>
+          </div>
+        </div>
+
+        <div className="relative">
+          <Select value={sortBy} onValueChange={(v) => setSortBy(v as "name" | "status" | "total")}>
+            <SelectTrigger
+              size="sm"
+              className="h-8.5 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-[12px] font-medium text-slate-700 dark:text-zinc-200 shadow-sm"
+            >
+              <ArrowUpDown className="size-3 text-slate-500 mr-1" />
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="end" className="rounded-2xl p-1">
+              <SelectItem value="name" className="rounded-xl text-[12.5px]">
+                Class name
+              </SelectItem>
+              <SelectItem value="status" className="rounded-xl text-[12.5px]">
+                Status
+              </SelectItem>
+              <SelectItem value="total" className="rounded-xl text-[12.5px]">
+                Total students
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      {/* Main Table */}
+      <div className="rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-[0_1px_3px_rgba(0,0,0,0.03)] overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-slate-100 dark:border-zinc-800/80 bg-slate-50/50 dark:bg-zinc-900/40">
+                <th className="py-2.5 px-4 text-[10.5px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                  Class
+                </th>
+                <th className="py-2.5 px-4 text-[10.5px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                  Status
+                </th>
+                <th className="py-2.5 px-4 text-[10.5px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                  Tally
+                </th>
+                <th className="py-2.5 px-4 text-[10.5px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                  %
+                </th>
+                <th className="py-2.5 px-4 text-[10.5px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                  Marked By
+                </th>
+                <th className="py-2.5 px-4 text-[10.5px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 text-right">
+                  Action
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/60">
+              {filteredRows.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-10 text-center text-slate-500 dark:text-zinc-400 text-[12px]">
+                    No classes match the selected filter.
+                  </td>
+                </tr>
+              ) : (
+                filteredRows.map((row) => {
+                  const classSlug = buildClassSlug(row.name, row.section);
+                  const openClass = () => {
+                    const params = new URLSearchParams(searchParams?.toString() || "");
+                    params.set("classSlug", classSlug);
+                    params.set("date", dateStr);
+                    router.push(`${pathname}?${params.toString()}`, { scroll: false });
+                  };
+
+                  return (
+                    <tr
+                      key={row.id}
+                      onClick={() => {
+                        if (!selectedDayStatus.off) openClass();
+                      }}
+                      className={cn(
+                        "hover:bg-slate-50/50 dark:hover:bg-zinc-900/30 transition-colors group",
+                        selectedDayStatus.off ? "cursor-not-allowed opacity-75" : "cursor-pointer",
+                      )}
+                    >
+                      <td className="py-2.5 px-4 whitespace-nowrap text-[13px] font-medium text-slate-900 dark:text-zinc-100 group-hover:text-[#0D9488] transition-colors">
+                        {row.name} - {row.section}
+                      </td>
+                      <td className="py-2.5 px-4 whitespace-nowrap">
+                        {row.status === "pending" && (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 text-[11px] font-medium text-rose-600 dark:text-rose-400 border border-rose-100 dark:border-rose-900/50">
+                            <AlertCircle className="size-3 text-rose-500" />
+                            Pending
+                          </span>
+                        )}
+                        {row.status === "marked" && (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/50">
+                            <CheckCircle2 className="size-3 text-emerald-600" />
+                            Marked
+                          </span>
+                        )}
+                        {row.status === "partial" && (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-400 border border-amber-100 dark:border-amber-900/50">
+                            <Clock className="size-3 text-amber-600" />
+                            Partial
+                          </span>
+                        )}
+                        {row.status === "off-day" && (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:text-zinc-400 border border-slate-200 dark:border-zinc-700">
+                            Off-day
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-2.5 px-4 whitespace-nowrap text-[12px] text-slate-600 dark:text-zinc-300">
+                        {row.status === "pending" && (
+                          <span className="inline-flex items-center gap-2">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-zinc-800/80 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:text-zinc-300">
+                              <span className="size-1.5 rounded-full bg-slate-400 inline-block" />
+                              Total <span className="font-semibold">{row.totalStudents}</span>
+                            </span>
+                            <span className="text-slate-400 font-light text-[11px]">—</span>
+                          </span>
+                        )}
+                        {row.status === "marked" && (
+                          <span className="inline-flex items-center gap-2">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-zinc-800/80 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:text-zinc-300">
+                              <span className="size-1.5 rounded-full bg-emerald-500 inline-block" />
+                              Total <span className="font-semibold">{row.totalStudents}</span>
+                            </span>
+                            <span className="text-slate-500 text-[11px]">
+                              {row.present ?? row.totalStudents} Present · {row.absent ?? 0} Absent
+                            </span>
+                          </span>
+                        )}
+                        {row.status === "partial" && (
+                          <span className="inline-flex items-center gap-2">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-zinc-800/80 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:text-zinc-300">
+                              <span className="size-1.5 rounded-full bg-amber-500 inline-block" />
+                              Total <span className="font-semibold">{row.totalStudents}</span>
+                            </span>
+                            <span className="text-slate-500 text-[11px]">
+                              {row.present ?? 0} Present · {row.unmarked ?? 0} Left
+                            </span>
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-2.5 px-4 whitespace-nowrap text-[12px] font-semibold text-slate-700 dark:text-zinc-300">
+                        {row.rate !== undefined ? `${row.rate}%` : "—"}
+                      </td>
+                      <td className="py-2.5 px-4 whitespace-nowrap text-[12px] text-slate-500 dark:text-zinc-400">
+                        {row.markedBy || "—"}
+                      </td>
+                      <td className="py-2.5 px-4 whitespace-nowrap text-right">
+                        <button
+                          type="button"
+                          disabled={selectedDayStatus.off}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (!selectedDayStatus.off) openClass();
+                          }}
+                          className={cn(
+                            "inline-flex items-center gap-1 rounded-md px-3 py-1 text-[11.5px] font-semibold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed",
+                            row.status === "marked"
+                              ? "border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800"
+                              : "bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-2xs",
+                          )}
+                        >
+                          <span>{row.status === "off-day" ? "Off-day" : row.status === "marked" ? "Edit" : "Mark"}</span>
+                          <ArrowRight className="size-3" />
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
