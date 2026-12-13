@@ -87,58 +87,144 @@ export function LeaveRequestsTable({
             </Button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader className="border-b border-slate-100 dark:border-zinc-800">
+          <>
+            {/* Mobile Card Grid (1 per row) */}
+            <div className="sm:hidden">
+              <div className="grid grid-cols-1 gap-2.5 p-2.5 bg-slate-50/40 dark:bg-zinc-950/30">
+                {leaves.map(l => {
+                  const duration = getDurationDays(l.startDate, l.endDate);
+                  const initials = l.userName
+                    ?.split(' ')
+                    .map(n => n[0])
+                    .join('')
+                    .slice(0, 2)
+                    .toUpperCase() || 'U';
+
+                  return (
+                    <div
+                      key={l.id}
+                      onClick={() => onViewDetail(l)}
+                      className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5 flex flex-col gap-2.5 shadow-2xs transition-colors cursor-pointer active:scale-[0.99]"
+                    >
+                      <div className="flex items-start gap-3">
+                        <Avatar className="size-9 rounded-full shrink-0 mt-0.5">
+                          <AvatarFallback className="bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 text-xs font-bold">
+                            {initials}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-sm font-bold text-foreground truncate">
+                              {l.userName}
+                            </p>
+                            <Badge
+                              className={cn(
+                                "text-[10.5px] font-semibold rounded-full px-2.5 py-0.5 border shadow-none inline-flex items-center shrink-0",
+                                statusConfig[l.status]?.bg || "bg-muted text-foreground"
+                              )}
+                            >
+                              {statusConfig[l.status]?.icon}
+                              <span>{statusConfig[l.status]?.label || l.status}</span>
+                            </Badge>
+                          </div>
+
+                          <div className="flex items-center gap-1.5 flex-wrap mt-1">
+                            <Badge
+                              variant="outline"
+                              className={cn(
+                                "text-[10px] font-medium rounded-full px-2 py-0 border capitalize shrink-0",
+                                leaveTypeConfig[l.leaveType]?.bg || "bg-muted text-foreground"
+                              )}
+                            >
+                              {leaveTypeConfig[l.leaveType]?.label || l.leaveType}
+                            </Badge>
+                            <span className="text-[11px] text-muted-foreground">
+                              {formatDateString(l.startDate)} – {formatDateString(l.endDate)} · {duration} {duration === 1 ? 'day' : 'days'}
+                            </span>
+                          </div>
+
+                          {l.reason && (
+                            <p className="text-xs text-slate-600 dark:text-zinc-400 line-clamp-1 mt-1.5">
+                              {l.reason}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      {l.status === 'pending' && (
+                        <div
+                          className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-zinc-800/80"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => onReject(l)}
+                            className="h-8 px-3 rounded-full border-rose-200 bg-rose-50/60 text-rose-600 hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/40 text-xs font-semibold gap-1"
+                          >
+                            <X className="size-3.5" strokeWidth={2.5} />
+                            <span>Reject</span>
+                          </Button>
+                          <Button
+                            size="sm"
+                            onClick={() => onApprove(l)}
+                            className="h-8 px-3 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold gap-1"
+                          >
+                            <Check className="size-3.5" strokeWidth={2.5} />
+                            <span>Approve</span>
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden sm:block overflow-x-auto">
+              <Table>
+              <TableHeader className="bg-slate-50/80 dark:bg-zinc-800/40 border-b border-slate-100 dark:border-zinc-800">
                 <TableRow className="hover:bg-transparent">
-                  <TableHead className="w-12 px-4">
-                    <input
-                      type="checkbox"
-                      checked={selectedIds.size === leaves.length && leaves.length > 0}
-                      onChange={onToggleSelectAll}
-                      className="rounded text-[#0D9488] focus:ring-[#0D9488] size-4 cursor-pointer"
-                    />
-                  </TableHead>
-                  <TableHead className="cursor-pointer select-none text-xs font-semibold" onClick={() => onSort('userName')}>
+                  <TableHead className="cursor-pointer select-none text-[11px] uppercase tracking-wider text-slate-500 dark:text-zinc-400 font-semibold px-4 py-3" onClick={() => onSort('userName')}>
                     <div className="flex items-center gap-1.5">
                       <span>Applicant</span>
                       <ArrowUpDown className="size-3 text-muted-foreground" />
                     </div>
                   </TableHead>
-                  <TableHead className="cursor-pointer select-none text-xs font-semibold" onClick={() => onSort('leaveType')}>
+                  <TableHead className="cursor-pointer select-none text-[11px] uppercase tracking-wider text-slate-500 dark:text-zinc-400 font-semibold px-2.5 py-3" onClick={() => onSort('leaveType')}>
                     <div className="flex items-center gap-1.5">
                       <span>Type</span>
                       <ArrowUpDown className="size-3 text-muted-foreground" />
                     </div>
                   </TableHead>
-                  <TableHead className="cursor-pointer select-none text-xs font-semibold" onClick={() => onSort('startDate')}>
+                  <TableHead className="cursor-pointer select-none text-[11px] uppercase tracking-wider text-slate-500 dark:text-zinc-400 font-semibold px-2.5 py-3" onClick={() => onSort('startDate')}>
                     <div className="flex items-center gap-1.5">
                       <span>Dates</span>
                       <ArrowUpDown className="size-3 text-muted-foreground" />
                     </div>
                   </TableHead>
-                  <TableHead className="text-xs font-semibold">
+                  <TableHead className="hidden lg:table-cell text-[11px] uppercase tracking-wider text-slate-500 dark:text-zinc-400 font-semibold px-2.5 py-3">
                     Reason
                   </TableHead>
-                  <TableHead className="cursor-pointer select-none text-xs font-semibold text-center" onClick={() => onSort('status')}>
+                  <TableHead className="cursor-pointer select-none text-[11px] uppercase tracking-wider text-slate-500 dark:text-zinc-400 font-semibold text-center px-2.5 py-3" onClick={() => onSort('status')}>
                     <div className="flex items-center justify-center gap-1.5">
                       <span>Status</span>
                       <ArrowUpDown className="size-3 text-muted-foreground" />
                     </div>
                   </TableHead>
-                  <TableHead className="cursor-pointer select-none text-xs font-semibold" onClick={() => onSort('createdAt')}>
+                  <TableHead className="hidden xl:table-cell cursor-pointer select-none text-[11px] uppercase tracking-wider text-slate-500 dark:text-zinc-400 font-semibold px-2.5 py-3" onClick={() => onSort('createdAt')}>
                     <div className="flex items-center gap-1.5">
                       <span>Applied On</span>
                       <ArrowUpDown className="size-3 text-muted-foreground" />
                     </div>
                   </TableHead>
-                  <TableHead className="text-right text-xs font-semibold pr-4">Actions</TableHead>
+                  <TableHead className="text-right text-[11px] uppercase tracking-wider text-slate-500 dark:text-zinc-400 font-semibold px-4 py-3 w-[1%]">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {leaves.map(l => {
                   const duration = getDurationDays(l.startDate, l.endDate);
-                  const isSelected = selectedIds.has(l.id);
                   const initials = l.userName
                     ?.split(' ')
                     .map(n => n[0])
@@ -149,25 +235,14 @@ export function LeaveRequestsTable({
                   return (
                     <TableRow
                       key={l.id}
-                      className={cn(
-                        "transition-colors hover:bg-muted border-b ",
-                        isSelected && "bg-blue-50/40 dark:bg-blue-950/20"
-                      )}
+                      onClick={() => onViewDetail(l)}
+                      className="transition-colors hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 border-b border-slate-100 dark:border-zinc-800/60 last:border-none cursor-pointer"
                     >
-                      <TableCell className="px-4">
-                        <input
-                          type="checkbox"
-                          checked={isSelected}
-                          onChange={() => onToggleSelectRow(l.id)}
-                          className="rounded  text-blue-600 focus:ring-blue-500 size-4 cursor-pointer"
-                        />
-                      </TableCell>
-
                       {/* Applicant Name & Avatar */}
-                      <TableCell className="py-3">
-                        <div className="flex items-center gap-3">
-                          <Avatar className="size-8.5 rounded-full border ">
-                            <AvatarFallback className="bg-muted text-foreground text-xs font-bold">
+                      <TableCell className="py-3 px-4">
+                        <div className="flex items-center gap-2.5">
+                          <Avatar className="size-8 rounded-full border shrink-0">
+                            <AvatarFallback className="bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 text-xs font-bold">
                               {initials}
                             </AvatarFallback>
                           </Avatar>
@@ -175,7 +250,7 @@ export function LeaveRequestsTable({
                             <p className="text-xs sm:text-sm font-semibold text-foreground truncate">
                               {l.userName}
                             </p>
-                            <p className="text-[11px] text-muted-foreground truncate">
+                            <p className="text-[11px] text-muted-foreground truncate max-w-[160px]">
                               {l.userEmail || `${l.role}`}
                             </p>
                           </div>
@@ -183,11 +258,11 @@ export function LeaveRequestsTable({
                       </TableCell>
 
                       {/* Type Badge */}
-                      <TableCell>
+                      <TableCell className="px-2.5">
                         <Badge
                           variant="outline"
                           className={cn(
-                            "text-xs font-medium rounded-lg px-2.5 py-0.5 border capitalize",
+                            "text-xs font-medium rounded-full px-2.5 py-0.5 border capitalize",
                             leaveTypeConfig[l.leaveType]?.bg || "bg-muted text-foreground"
                           )}
                         >
@@ -196,7 +271,7 @@ export function LeaveRequestsTable({
                       </TableCell>
 
                       {/* Dates with Day Duration */}
-                      <TableCell className="text-xs text-foreground whitespace-nowrap">
+                      <TableCell className="text-xs text-foreground whitespace-nowrap px-2.5">
                         <div className="flex flex-col">
                           <span className="font-medium text-foreground">
                             {formatDateString(l.startDate)} - {formatDateString(l.endDate)}
@@ -208,15 +283,15 @@ export function LeaveRequestsTable({
                       </TableCell>
 
                       {/* Reason */}
-                      <TableCell className="text-xs text-muted-foreground max-w-[200px] truncate" title={l.reason || '–'}>
+                      <TableCell className="hidden lg:table-cell text-xs text-muted-foreground max-w-[160px] truncate px-2.5" title={l.reason || '–'}>
                         {l.reason || '–'}
                       </TableCell>
 
                       {/* Status Badge */}
-                      <TableCell className="text-center">
+                      <TableCell className="text-center px-2.5">
                         <Badge
                           className={cn(
-                            "text-xs font-semibold rounded-lg px-2.5 py-0.5 border shadow-2xs inline-flex items-center",
+                            "text-xs font-semibold rounded-full px-2.5 py-0.5 border shadow-2xs inline-flex items-center",
                             statusConfig[l.status]?.bg || "bg-muted text-foreground"
                           )}
                         >
@@ -226,44 +301,44 @@ export function LeaveRequestsTable({
                       </TableCell>
 
                       {/* Applied On */}
-                      <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
+                      <TableCell className="hidden xl:table-cell text-xs text-muted-foreground whitespace-nowrap px-2.5">
                         {formatDateString(l.createdAt)}
                       </TableCell>
 
                       {/* Actions */}
-                      <TableCell className="text-right pr-4">
+                      <TableCell className="text-right px-4 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-end gap-1.5">
                           {l.status === 'pending' && (
                             <>
                               <Button
                                 size="sm"
-                                variant="ghost"
+                                variant="outline"
                                 onClick={() => onApprove(l)}
-                                className="size-8 p-0 rounded-lg text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
+                                className="size-7.5 p-0 rounded-full border-emerald-200/80 bg-emerald-50/60 text-emerald-600 hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/40"
                                 title="Approve"
                               >
-                                <Check className="size-4" strokeWidth={2.5} />
+                                <Check className="size-3.5" strokeWidth={2.5} />
                               </Button>
                               <Button
                                 size="sm"
-                                variant="ghost"
+                                variant="outline"
                                 onClick={() => onReject(l)}
-                                className="size-8 p-0 rounded-lg text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                                className="size-7.5 p-0 rounded-full border-rose-200/80 bg-rose-50/60 text-rose-600 hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/40"
                                 title="Reject"
                               >
-                                <X className="size-4" strokeWidth={2.5} />
+                                <X className="size-3.5" strokeWidth={2.5} />
                               </Button>
                             </>
                           )}
 
                           <Button
                             size="sm"
-                            variant="ghost"
+                            variant="outline"
                             onClick={() => onViewDetail(l)}
-                            className="size-8 p-0 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent"
+                            className="size-7.5 p-0 rounded-full border-slate-200/90 dark:border-zinc-700 text-muted-foreground hover:text-[#0D9488] hover:border-[#0D9488]/40 hover:bg-[#E6F4F1]/50"
                             title="View Details"
                           >
-                            <Eye className="size-4" />
+                            <Eye className="size-3.5" />
                           </Button>
                         </div>
                       </TableCell>
@@ -272,12 +347,13 @@ export function LeaveRequestsTable({
                 })}
               </TableBody>
             </Table>
-          </div>
+            </div>
+          </>
         )}
 
         {/* ── 5. Pagination Footer ── */}
-        {!loading && leaves.length > 0 && (
-          <div className="border-t  bg-muted px-4">
+        {!loading && leaves.length > 0 && totalPages > 1 && (
+          <div className="border-t bg-muted px-4">
             <Pagination
               currentPage={currentPage}
               totalPages={totalPages}

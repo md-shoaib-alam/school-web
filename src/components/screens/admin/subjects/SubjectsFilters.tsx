@@ -47,12 +47,12 @@ export function SubjectsFilters({
             )}
           </div>
           <div className="flex items-center gap-2 w-full sm:w-auto">
-            <div className="flex-1 sm:w-[200px]">
+            <div className="flex-1 min-w-0 sm:w-[200px]">
               <ClassSelect
                 value={classFilter}
                 onValueChange={onClassFilterChange}
                 placeholder="Select Class"
-                className="w-full"
+                className="w-full h-9 rounded-full"
               />
             </div>
             {/* View Mode Toggle */}

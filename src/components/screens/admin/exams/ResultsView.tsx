@@ -93,7 +93,7 @@ export function ResultsView({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <SelectionControls 
         resultsClassId={resultsClassId}
         onResultsClassChange={onResultsClassChange}
@@ -109,25 +109,31 @@ export function ResultsView({
       />
 
       {!selectedExam ? (
-        <Card className="border-dashed border-2 bg-transparent">
-          <CardContent className="py-20 text-center text-muted-foreground">
+        <Card className="rounded-2xl border border-dashed border-slate-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-950/60 shadow-none">
+          <CardContent className="py-10 sm:py-16 px-4 text-center text-muted-foreground">
             {selectedExamGroup && subjectsInGroup.length === 0 ? (
               <>
-                <CheckCircle2 className="size-12 mx-auto mb-4 text-emerald-500" />
-                <p className="text-lg font-medium text-foreground">All Subjects Completed</p>
-                <p className="text-sm">All marks have been entered for &quot;{selectedExamGroup}&quot;. You can now review and publish the results from the Exams tab.</p>
+                <div className="size-12 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center mx-auto mb-3">
+                  <CheckCircle2 className="size-6" aria-hidden="true" />
+                </div>
+                <p className="text-base sm:text-lg font-semibold text-foreground">All Subjects Completed</p>
+                <p className="text-xs sm:text-sm mt-1">All marks have been entered for &quot;{selectedExamGroup}&quot;. You can now review and publish the results from the Exams tab.</p>
               </>
             ) : resultsClassId ? (
               <>
-                <BookOpen className="size-12 mx-auto mb-4 opacity-20" />
-                <p className="text-lg font-medium">Please select a subject to continue</p>
-                <p className="text-sm">Pick a subject from the dropdown above to start entering results.</p>
+                <div className="size-12 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center mx-auto mb-3">
+                  <BookOpen className="size-6" aria-hidden="true" />
+                </div>
+                <p className="text-base sm:text-lg font-semibold text-foreground">Select a Subject</p>
+                <p className="text-xs sm:text-sm mt-1">Pick a subject above to start entering results.</p>
               </>
             ) : (
               <>
-                <School className="size-12 mx-auto mb-4 opacity-20" />
-                <p className="text-lg font-medium">No Class Selected</p>
-                <p className="text-sm">Choose a class at the top to see available exams.</p>
+                <div className="size-12 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center mx-auto mb-3">
+                  <School className="size-6" aria-hidden="true" />
+                </div>
+                <p className="text-base sm:text-lg font-semibold text-foreground">No Class Selected</p>
+                <p className="text-xs sm:text-sm mt-1">Choose a class above to see available exams.</p>
               </>
             )}
           </CardContent>

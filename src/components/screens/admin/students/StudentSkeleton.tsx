@@ -13,34 +13,57 @@ import {
 
 export function StudentSkeleton() {
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-5">
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-2">
-          <Skeleton className="h-7 w-36" />
-          <Skeleton className="h-4 w-24" />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-9 w-32 rounded-full" />
+          <Skeleton className="h-9 w-28 rounded-full" />
         </div>
         <div className="flex items-center gap-2">
-          <Skeleton className="h-9 w-36 rounded-xl" />
-          <Skeleton className="size-9 rounded-xl" />
+          <Skeleton className="size-9 sm:w-20 sm:h-9 rounded-full" />
+          <Skeleton className="h-9 w-32 rounded-full" />
+          <Skeleton className="size-9 rounded-full" />
         </div>
       </div>
 
       {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-2">
-        <Skeleton className="h-9 w-full sm:w-60 md:w-64 rounded-md" />
-        <Skeleton className="h-9 w-28 rounded-md" />
-        <Skeleton className="h-9 w-24 rounded-md" />
-        <Skeleton className="h-9 w-28 rounded-md" />
-        <Skeleton className="h-9 w-20 rounded-md" />
-        <div className="flex items-center gap-2 sm:ml-auto">
-          <Skeleton className="h-9 w-32 rounded-md" />
-          <Skeleton className="h-9 w-24 rounded-md" />
+        <Skeleton className="h-9 w-full sm:w-60 md:w-64 rounded-full" />
+        <Skeleton className="h-9 w-24 rounded-full" />
+        <Skeleton className="h-9 w-20 rounded-full" />
+        <Skeleton className="h-9 w-28 rounded-full" />
+        <Skeleton className="h-9 w-20 rounded-full" />
+        <div className="hidden sm:flex items-center gap-2 sm:ml-auto">
+          <Skeleton className="h-9 w-28 rounded-full" />
+          <Skeleton className="h-9 w-24 rounded-full" />
         </div>
       </div>
 
-      {/* Table Card */}
-      <Card className="border-none shadow-sm overflow-hidden">
+      {/* Mobile Card List Skeleton */}
+      <div className="md:hidden space-y-2.5">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <div
+            key={i}
+            className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5 shadow-2xs flex items-center justify-between gap-3"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <Skeleton className="size-10 rounded-full shrink-0" />
+              <div className="space-y-2 min-w-0">
+                <Skeleton className="h-4 w-32 rounded-full" />
+                <Skeleton className="h-3 w-24 rounded-full" />
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <Skeleton className="h-6 w-14 rounded-full" />
+              <Skeleton className="size-8 rounded-full" />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Desktop Table Card */}
+      <Card className="hidden md:block rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs overflow-hidden">
         <CardContent className="p-0">
           <div className="overflow-x-auto px-2 sm:px-6">
             <Table>

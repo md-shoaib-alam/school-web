@@ -208,9 +208,9 @@ export function RosterTable({ rows, columns, onView, highlight }: RosterTablePro
             {columns.map((col) => (
               <TableHead
                 key={col.key}
-                className={`h-12 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 ${
-                  col.key === "photo" || col.key === "name" ? "sticky left-0 bg-white dark:bg-zinc-950" : ""
-                } ${col.key === "name" ? "min-w-[160px]" : ""}`}
+                className={`h-12 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 whitespace-nowrap ${
+                  col.key === "name" ? "min-w-[160px]" : ""
+                }`}
               >
                 {col.label}
               </TableHead>

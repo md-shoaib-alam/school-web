@@ -119,7 +119,7 @@ export function Pagination({
   onPageChange,
   onLimitChange,
 }: PaginationProps) {
-  if (totalItems === 0) return null;
+  if (totalItems === 0 || totalPages <= 1) return null;
 
   const handlePageChange = (page: number) => {
     onPageChange(page);

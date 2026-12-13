@@ -13,7 +13,6 @@ import {
   AlertDialogTitle,
   AlertDialogDescription,
   AlertDialogFooter,
-  AlertDialogTrigger,
   AlertDialogAction,
   AlertDialogCancel,
 } from "@/components/ui/alert-dialog";
@@ -63,10 +62,10 @@ export function TeachersTableView({
           <table className="w-full text-left text-sm">
             <thead className="[&_tr]:border-b border-slate-100 dark:border-zinc-800 text-slate-500 dark:text-zinc-400 uppercase text-[11px] font-semibold tracking-wider">
               <tr>
-                <th className="px-6 py-4">Teacher</th>
-                <th className="px-6 py-4 hidden sm:table-cell">Experience</th>
-                <th className="px-6 py-4 hidden lg:table-cell">Qualification</th>
-                <th className="px-6 py-4 text-center">Actions</th>
+                <th className="px-4 py-3.5 sm:px-6 sm:py-4">Teacher</th>
+                <th className="px-4 py-3.5 sm:px-6 sm:py-4 hidden sm:table-cell">Experience</th>
+                <th className="px-4 py-3.5 sm:px-6 sm:py-4 hidden lg:table-cell">Qualification</th>
+                <th className="px-4 py-3.5 sm:px-6 sm:py-4 text-center">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -85,155 +84,134 @@ export function TeachersTableView({
                         className="hover:bg-muted transition-colors cursor-pointer"
                         onClick={() => onView(teacher)}
                       >
-                        <TableCell className="px-6 py-4">
-                          <div className="flex items-center gap-3">
+                        <TableCell className="px-4 py-3.5 sm:px-6 sm:py-4">
+                          <div className="flex items-center gap-3 min-w-0">
                             <Avatar className="size-8 shrink-0">
                               <AvatarFallback className="bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold">
                                 {initials}
                               </AvatarFallback>
                             </Avatar>
-                            <div className="flex flex-col min-w-0">
+                            <div className="flex flex-col min-w-0 max-w-[180px] sm:max-w-none">
                               <span className="font-bold text-foreground truncate">
                                 {teacher.name}
                               </span>
-                              <span className="text-[10px] sm:text-xs text-muted-foreground truncate">{teacher.email}</span>
+                              <span className="text-[11px] sm:text-xs text-muted-foreground truncate">{teacher.email}</span>
                               <div className="sm:hidden flex flex-wrap gap-1 mt-1">
-                                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium bg-emerald-50 dark:bg-emerald-900/20 px-1 rounded">
+                                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium bg-emerald-50 dark:bg-emerald-900/20 px-1.5 py-0.5 rounded">
                                   {teacher.experience || 'New'} Exp
                                 </span>
-                                <span className="text-[10px] text-foreground font-medium bg-muted px-1 rounded">
+                                <span className="text-[10px] text-foreground font-medium bg-muted px-1.5 py-0.5 rounded">
                                   {teacher.qualification || 'N/A'}
                                 </span>
                               </div>
                             </div>
                           </div>
                         </TableCell>
-                        <TableCell className="px-6 py-4 hidden sm:table-cell text-foreground font-medium">
+                        <TableCell className="px-4 py-3.5 sm:px-6 sm:py-4 hidden sm:table-cell text-foreground font-medium">
                           {teacher.experience || 'N/A'}
                         </TableCell>
-                        <TableCell className="px-6 py-4 hidden lg:table-cell">
+                        <TableCell className="px-4 py-3.5 sm:px-6 sm:py-4 hidden lg:table-cell">
                           <Badge variant="outline" className="font-normal text-xs">{teacher.qualification || 'N/A'}</Badge>
                         </TableCell>
-                        <TableCell className="px-6 py-4">
+                        <TableCell className="px-4 py-3.5 sm:px-6 sm:py-4">
                           <div className="flex items-center justify-center gap-2" onClick={(e) => e.stopPropagation()}>
-                            {/* Desktop Actions (xl and above) */}
-                            <div className="hidden xl:flex items-center gap-2">
+                            {/* Desktop/Tablet Actions (md and above) */}
+                            <div className="hidden md:flex items-center gap-1.5">
                               <Button 
                                 variant="ghost" 
                                 size="icon" 
+                                aria-label={`View ${teacher.name}`}
                                 className="size-8 text-muted-foreground hover:text-emerald-600" 
                                 onClick={() => onView(teacher)}
                               >
-                                <Eye className="size-3.5" />
+                                <Eye className="size-3.5" aria-hidden="true" />
                               </Button>
                               {canEdit && (
-                                <Button variant="ghost" size="icon" className="size-8 text-muted-foreground hover:text-emerald-600" onClick={() => onEdit(teacher)}>
-                                  <Pencil className="size-3.5" />
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  aria-label={`Edit ${teacher.name}`}
+                                  className="size-8 text-muted-foreground hover:text-emerald-600"
+                                  onClick={() => onEdit(teacher)}
+                                >
+                                  <Pencil className="size-3.5" aria-hidden="true" />
                                 </Button>
                               )}
                               {canDelete && (
-                                <AlertDialog
-                                  open={deletingId === teacher.id}
-                                  onOpenChange={(open) => {
-                                    if (!open) setDeletingId(null);
-                                  }}
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  aria-label={`Delete ${teacher.name}`}
+                                  className="size-8 text-muted-foreground hover:text-red-600"
+                                  onClick={() => setDeletingId(teacher.id)}
                                 >
-                                  <AlertDialogTrigger asChild>
-                                    <Button variant="ghost" size="icon" className="size-8 text-muted-foreground hover:text-red-600" onClick={() => setDeletingId(teacher.id)}>
-                                      <Trash2 className="size-3.5" />
-                                    </Button>
-                                  </AlertDialogTrigger>
-                                  <AlertDialogContent>
-                                    <AlertDialogHeader>
-                                      <AlertDialogTitle>Delete Teacher</AlertDialogTitle>
-                                      <AlertDialogDescription>
-                                        Are you sure you want to delete <strong>{teacher.name}</strong>? This action
-                                        cannot be undone.
-                                      </AlertDialogDescription>
-                                    </AlertDialogHeader>
-                                    <AlertDialogFooter>
-                                      <AlertDialogCancel onClick={() => setDeletingId(null)}>
-                                        Cancel
-                                      </AlertDialogCancel>
-                                      <AlertDialogAction
-                                        className="bg-red-600 hover:bg-red-700 text-white"
-                                        onClick={() => onDelete(teacher.id)}
-                                      >
-                                        Delete
-                                      </AlertDialogAction>
-                                    </AlertDialogFooter>
-                                  </AlertDialogContent>
-                                </AlertDialog>
+                                  <Trash2 className="size-3.5" aria-hidden="true" />
+                                </Button>
                               )}
                             </div>
 
-                            {/* Mobile/Tablet Actions (below xl) */}
-                            <div className="xl:hidden">
+                            {/* Mobile Actions (below md) */}
+                            <div className="md:hidden">
                               <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                  <Button variant="ghost" size="icon" className="size-8">
-                                    <MoreVertical className="size-4" />
+                                  <Button variant="ghost" size="icon" className="size-9">
+                                    <MoreVertical className="size-4" aria-hidden="true" />
                                     <span className="sr-only">Open menu</span>
                                   </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end" className="w-[160px]">
                                   <DropdownMenuItem onClick={() => onView(teacher)} className="cursor-pointer">
-                                    <Eye className="mr-2 h-4 w-4" />
+                                    <Eye className="mr-2 h-4 w-4" aria-hidden="true" />
                                     <span>View Details</span>
                                   </DropdownMenuItem>
                                   {canEdit && (
                                     <DropdownMenuItem onClick={() => onEdit(teacher)} className="cursor-pointer">
-                                      <Pencil className="mr-2 h-4 w-4" />
+                                      <Pencil className="mr-2 h-4 w-4" aria-hidden="true" />
                                       <span>Edit Teacher</span>
                                     </DropdownMenuItem>
                                   )}
                                   {canDelete && (
-                                    <AlertDialog
-                                      open={deletingId === teacher.id}
-                                      onOpenChange={(open) => {
-                                        if (!open) setDeletingId(null);
-                                      }}
+                                    <DropdownMenuItem
+                                      className="cursor-pointer text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-950/20"
+                                      onSelect={() => setDeletingId(teacher.id)}
                                     >
-                                      <AlertDialogTrigger asChild>
-                                        <div 
-                                          className="relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/20 dark:hover:text-red-400"
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            setDeletingId(teacher.id);
-                                          }}
-                                        >
-                                          <Trash2 className="mr-2 h-4 w-4" />
-                                          <span>Delete Record</span>
-                                        </div>
-                                      </AlertDialogTrigger>
-                                      <AlertDialogContent>
-                                        <AlertDialogHeader>
-                                          <AlertDialogTitle>Delete Teacher</AlertDialogTitle>
-                                          <AlertDialogDescription>
-                                            Are you sure you want to delete <strong>{teacher.name}</strong>? This action
-                                            cannot be undone.
-                                          </AlertDialogDescription>
-                                        </AlertDialogHeader>
-                                        <AlertDialogFooter>
-                                          <AlertDialogCancel onClick={(e) => { e.stopPropagation(); setDeletingId(null); }}>
-                                            Cancel
-                                          </AlertDialogCancel>
-                                          <AlertDialogAction
-                                            className="bg-red-600 hover:bg-red-700 text-white"
-                                            onClick={(e) => {
-                                              e.stopPropagation();
-                                              onDelete(teacher.id);
-                                            }}
-                                          >
-                                            Delete
-                                          </AlertDialogAction>
-                                        </AlertDialogFooter>
-                                      </AlertDialogContent>
-                                    </AlertDialog>
+                                      <Trash2 className="mr-2 h-4 w-4" aria-hidden="true" />
+                                      <span>Delete Record</span>
+                                    </DropdownMenuItem>
                                   )}
                                 </DropdownMenuContent>
                               </DropdownMenu>
                             </div>
+
+                            {canDelete && (
+                              <AlertDialog
+                                open={deletingId === teacher.id}
+                                onOpenChange={(open) => {
+                                  if (!open) setDeletingId(null);
+                                }}
+                              >
+                                <AlertDialogContent>
+                                  <AlertDialogHeader>
+                                    <AlertDialogTitle>Delete Teacher</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                      Are you sure you want to delete <strong>{teacher.name}</strong>? This action
+                                      cannot be undone.
+                                    </AlertDialogDescription>
+                                  </AlertDialogHeader>
+                                  <AlertDialogFooter>
+                                    <AlertDialogCancel onClick={() => setDeletingId(null)}>
+                                      Cancel
+                                    </AlertDialogCancel>
+                                    <AlertDialogAction
+                                      className="bg-red-600 hover:bg-red-700 text-white"
+                                      onClick={() => onDelete(teacher.id)}
+                                    >
+                                      Delete
+                                    </AlertDialogAction>
+                                  </AlertDialogFooter>
+                                </AlertDialogContent>
+                              </AlertDialog>
+                            )}
                           </div>
                         </TableCell>
                       </m.tr>

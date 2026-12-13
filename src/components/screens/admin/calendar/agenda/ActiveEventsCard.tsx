@@ -36,7 +36,7 @@ export function ActiveEventsCard({
 }: ActiveEventsCardProps) {
   return (
     <div className="bg-card border border-border shadow-xs rounded-2xl p-4 sm:p-5 flex flex-col overflow-hidden">
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <h3 className="text-base font-semibold text-foreground tracking-tight">
             {isViewingToday ? "Today's Events" : "Selected Day"}
@@ -58,7 +58,7 @@ export function ActiveEventsCard({
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto no-scrollbar min-h-[120px] max-h-[260px] flex flex-col">
+      <div className="flex-1 overflow-y-auto no-scrollbar max-h-[260px] flex flex-col">
         {loading ? (
           <div className="space-y-3">
             <Skeleton className="h-14 w-full rounded-xl bg-muted border border-border" />
@@ -83,17 +83,17 @@ export function ActiveEventsCard({
                     onDetailClick(ev);
                   }
                 }}
-                className="w-full text-left group relative p-3.5 bg-muted/40 hover:bg-muted border border-border/60 hover:border-border rounded-xl transition-all duration-200 cursor-pointer hover:-translate-y-0.5 active:translate-y-0"
+                className="w-full text-left group relative p-3 bg-muted/40 hover:bg-muted border border-border/60 hover:border-border rounded-2xl transition-all duration-200 cursor-pointer hover:-translate-y-0.5 active:translate-y-0"
               >
                 <div className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full transition-transform duration-300 group-hover:scale-y-125" style={{ backgroundColor: ev.color || EVENT_TYPE_COLORS[ev.type] || "#3b82f6" }} />
                 
-                <div className="flex items-start justify-between pl-3.5">
-                  <div className="space-y-2 min-w-0 flex-1">
+                <div className="flex items-start justify-between pl-3">
+                  <div className="space-y-1.5 min-w-0 flex-1">
                     <h4 className="text-sm font-semibold text-foreground leading-snug tracking-tight group-hover:text-primary transition-colors duration-200 truncate pr-2">
                       {ev.title}
                     </h4>
-                    <div className="flex flex-wrap items-center gap-2.5 text-xs font-medium text-muted-foreground">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium tracking-wider border border-border/50 uppercase shadow-2xs bg-card" style={getTypeBadgeStyle(ev.type, ev.color)}>
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wider border border-border/50 uppercase shadow-2xs bg-card" style={getTypeBadgeStyle(ev.type, ev.color)}>
                         {EVENT_TYPE_LABELS[ev.type] || ev.type}
                       </span>
                       <span className="flex items-center gap-1 text-muted-foreground font-medium">
@@ -103,7 +103,7 @@ export function ActiveEventsCard({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shrink-0 ml-2">
+                  <div className="flex items-center gap-0.5 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-200 shrink-0 ml-2">
                     {canEdit && (
                       <Button variant="ghost" size="icon" className="size-7 rounded-lg hover:bg-accent border border-transparent hover: dark:hover:border-white/[0.08]" onClick={(e) => { e.stopPropagation(); openEditDialog(ev); }}>
                         <Pencil className="size-3 text-muted-foreground hover:text-blue-600 dark:hover:text-rose-400" />

@@ -147,16 +147,26 @@ export function AttendanceRegisterView({
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={onBackToAttendance}
-          className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3.5 py-1.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/80 transition hover:bg-emerald-100 cursor-pointer"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Attendance
-        </button>
+    <div className="space-y-4 sm:space-y-5 animate-in fade-in duration-200">
+      <div className="flex items-center justify-between sm:grid sm:grid-cols-[1fr_auto_1fr] gap-3">
+        <div className="justify-self-start">
+          <button
+            type="button"
+            onClick={onBackToAttendance}
+            className="inline-flex items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs transition-colors hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer"
+          >
+            <ArrowLeft className="size-3.5 text-[#0D9488]" />
+            <span>Back to Attendance</span>
+          </button>
+        </div>
+        <div className="hidden sm:inline-flex items-center gap-2 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs">
+          <span>Class Register</span>
+        </div>
+        <div className="justify-self-end">
+          <span className="inline-flex items-center h-8 px-3 rounded-full text-[11px] font-semibold bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 border border-[#0D9488]/20">
+            {classes.length} classes
+          </span>
+        </div>
       </div>
 
       <ClassRegisterList

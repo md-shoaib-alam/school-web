@@ -35,52 +35,52 @@ export function StaffAttendanceList({
   const isTeacher = activeTab === 'teacher';
 
   return (
-    <div className="mt-4">
-      <Card className="rounded-2xl shadow-2xs border border-slate-200/80 dark:border-zinc-800 overflow-hidden">
-        <CardHeader className="py-3 px-4 sticky top-0 bg-card/95 backdrop-blur-md z-10 border-b border-slate-200/80 dark:border-zinc-800">
+    <div className="mt-3 sm:mt-4">
+      <Card className="py-0 gap-0 rounded-2xl shadow-2xs border border-slate-200/80 dark:border-zinc-800 overflow-hidden">
+        <CardHeader className="p-3 sm:px-4 sm:py-3 sticky top-0 bg-card/95 backdrop-blur-md z-10 border-b border-slate-200/80 dark:border-zinc-800">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-            <div className="flex items-center gap-2.5">
-              <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 flex items-center justify-center text-[#0D9488] dark:text-teal-300">
-                <Users className="size-4" />
+            <div className="flex items-center justify-between sm:justify-start gap-2.5">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 flex items-center justify-center text-[#0D9488] dark:text-teal-300 shrink-0">
+                  <Users className="size-4" aria-hidden="true" />
+                </div>
+                <h3 className="text-[15px] font-bold text-foreground leading-none truncate">
+                  {isTeacher ? 'Teachers List' : 'Staff List'}
+                </h3>
               </div>
-              <h3 className="text-[15px] font-bold text-foreground leading-none">
-                {isTeacher ? 'Teachers List' : 'Staff List'}
-              </h3>
               <Badge
                 variant="secondary"
-                className="text-[11px] h-6 px-2.5 bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 rounded-full font-semibold"
+                className="text-[11px] h-6 px-2.5 bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 rounded-full font-semibold shrink-0"
               >
                 {recordsCount} total
               </Badge>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
               <button
                 type="button"
-                className="h-8.5 px-3.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs font-medium inline-flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer active:scale-95"
+                className="flex-1 sm:flex-none justify-center h-9 sm:h-8.5 px-3 sm:px-3.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs font-medium inline-flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer active:scale-95"
                 onClick={() => onMarkAll('present')}
               >
-                <span className="size-1.5 rounded-full bg-emerald-500 inline-block" />
-                <UserCheck className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+                <UserCheck className="size-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
                 <span>All Present</span>
               </button>
               <button
                 type="button"
-                className="h-8.5 px-3.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs font-medium inline-flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer active:scale-95"
+                className="flex-1 sm:flex-none justify-center h-9 sm:h-8.5 px-3 sm:px-3.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs font-medium inline-flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer active:scale-95"
                 onClick={() => onMarkAll('absent')}
               >
-                <span className="size-1.5 rounded-full bg-rose-500 inline-block" />
-                <UserX className="size-3.5 text-rose-600 dark:text-rose-400" />
+                <UserX className="size-3.5 text-rose-600 dark:text-rose-400 shrink-0" aria-hidden="true" />
                 <span>All Absent</span>
               </button>
 
-              <div className="relative flex-1 sm:w-60 sm:flex-none">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-3.5 text-slate-400 pointer-events-none" />
+              <div className="relative w-full sm:w-60 sm:flex-none">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-3.5 text-slate-400 pointer-events-none" aria-hidden="true" />
                 <Input
                   placeholder={`Search ${isTeacher ? 'teachers' : 'staff'}...`}
                   value={searchQuery}
                   onChange={(e) => onSearchChange(e.target.value)}
-                  className="pl-9 pr-8 h-8.5 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs shadow-2xs focus-visible:ring-[#0d9488]"
+                  className="pl-9 pr-8 h-9 sm:h-8.5 w-full rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs shadow-2xs focus-visible:ring-[#0d9488]"
                 />
                 {searchQuery.length > 0 && (
                   <button
@@ -89,7 +89,7 @@ export function StaffAttendanceList({
                     onClick={() => onSearchChange('')}
                     className="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex size-5 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 transition-colors cursor-pointer"
                   >
-                    <X className="size-3.5" />
+                    <X className="size-3.5" aria-hidden="true" />
                   </button>
                 )}
               </div>
@@ -97,7 +97,7 @@ export function StaffAttendanceList({
           </div>
         </CardHeader>
 
-        <CardContent className="p-4 pt-3">
+        <CardContent className="p-3 sm:p-4">
 
           <div className="space-y-2">
             {queryLoading ? (

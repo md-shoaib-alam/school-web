@@ -94,11 +94,7 @@ export function ClassSelect({
               <button
                 type="button"
                 role="option"
-                onPointerDown={(e) => {
-                  e.preventDefault();
-                  onValueChange("all");
-                  setOpen(false);
-                }}
+                aria-selected={value === "all"}
                 onClick={() => {
                   onValueChange("all");
                   setOpen(false);
@@ -120,11 +116,7 @@ export function ClassSelect({
                     ref={index === classes.length - 1 ? lastElementRef : null}
                     type="button"
                     role="option"
-                    onPointerDown={(e) => {
-                      e.preventDefault();
-                      onValueChange(c.id);
-                      setOpen(false);
-                    }}
+                    aria-selected={value === c.id}
                     onClick={() => {
                       onValueChange(c.id);
                       setOpen(false);

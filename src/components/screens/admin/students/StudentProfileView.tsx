@@ -348,7 +348,7 @@ export function StudentProfileView({
   }
 
   return (
-    <div className="space-y-5 animate-in fade-in duration-200 pb-6">
+    <div className="space-y-3.5 sm:space-y-5 animate-in fade-in duration-200 pb-6">
       {/* Top Breadcrumbs & Action Row */}
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         {/* Back Button & Breadcrumb Pills */}
@@ -423,9 +423,9 @@ export function StudentProfileView({
       </div>
 
       {/* Main Profile Header Box with Teachertop/Table Graphic */}
-      <div className="relative rounded-2xl border  bg-card p-5 sm:p-7 shadow-[0_1px_3px_rgba(0,0,0,0.02)] overflow-hidden">
+      <div className="relative rounded-2xl border bg-card p-4 sm:p-7 shadow-[0_1px_3px_rgba(0,0,0,0.02)] overflow-hidden">
         <div className="flex flex-row items-center justify-between gap-4">
-          <div className="flex flex-row items-center gap-4 sm:gap-5 w-full">
+          <div className="flex flex-row items-center gap-3 sm:gap-5 w-full min-w-0">
             {/* Avatar — the tile itself opens the picker, the way the add-student form does */}
             <input ref={photoRef} type="file" accept="image/png,image/jpeg" onChange={handlePhoto} className="hidden" />
             <button
@@ -434,7 +434,7 @@ export function StudentProfileView({
               disabled={!canEdit || photoSaving}
               aria-label="Change student photo"
               title={canEdit ? "Click to change photo" : undefined}
-              className="group relative size-20 sm:size-24 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 border-2  flex items-center justify-center text-emerald-800 dark:text-emerald-300 text-2xl sm:text-3xl font-bold shadow-xs shrink-0 overflow-hidden transition-colors enabled:cursor-pointer enabled:hover:border-emerald-500/60"
+              className="group relative size-16 sm:size-24 rounded-xl sm:rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 border-2 flex items-center justify-center text-emerald-800 dark:text-emerald-300 text-xl sm:text-3xl font-bold shadow-xs shrink-0 overflow-hidden transition-colors enabled:cursor-pointer enabled:hover:border-emerald-500/60"
             >
               {currentStudent.avatar ? (
                 <img src={currentStudent.avatar} alt={currentStudent.name} className="size-full object-cover" />
@@ -450,28 +450,39 @@ export function StudentProfileView({
 
             {/* Profile Info Details */}
             <div className="space-y-1.5 flex-1 min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight truncate">
+              <div className="flex items-center gap-2 min-w-0">
+                <h1 className="text-lg sm:text-2xl font-bold text-foreground tracking-tight truncate">
                   {currentStudent.name}
                 </h1>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-800/80">
-                  <span className="size-1.5 rounded-full bg-emerald-500" />
-                  {currentStudent.status
-                    ? currentStudent.status.charAt(0).toUpperCase() + currentStudent.status.slice(1)
-                    : "Active"}
-                </span>
+                <span
+                  className={`size-2.5 rounded-full shrink-0 ${
+                    !currentStudent.status || currentStudent.status.toLowerCase() === "active"
+                      ? "bg-emerald-500"
+                      : "bg-slate-400 dark:bg-zinc-500"
+                  }`}
+                  title={
+                    currentStudent.status
+                      ? currentStudent.status.charAt(0).toUpperCase() + currentStudent.status.slice(1)
+                      : "Active"
+                  }
+                  aria-label={
+                    currentStudent.status
+                      ? currentStudent.status.charAt(0).toUpperCase() + currentStudent.status.slice(1)
+                      : "Active"
+                  }
+                />
               </div>
 
               {/* Class & Section Badge */}
-              <div className="flex items-center gap-2 pt-0.5">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60">
-                  <GraduationCap className="size-3.5 text-emerald-600" />
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100/80 text-slate-700 dark:bg-zinc-800/80 dark:text-zinc-200 border border-slate-200/80 dark:border-zinc-700">
+                  <GraduationCap className="size-3.5 text-slate-500 dark:text-zinc-400 shrink-0" />
                   {currentStudent.className || "Unassigned"}
                 </span>
               </div>
 
               {/* ID and Roll No with Copy */}
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-muted-foreground font-medium pt-0.5">
+              <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-0.5 text-xs sm:text-sm text-muted-foreground font-medium pt-0.5">
                 <div className="flex items-center gap-1.5">
                   <span>Student ID:</span>
                   <span className="font-semibold text-foreground font-mono">{displayStudentId}</span>

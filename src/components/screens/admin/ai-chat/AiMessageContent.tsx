@@ -87,12 +87,22 @@ function tryParseStructuredCard(content: string): StructuredCard | null {
   for (const candidate of candidates) {
     try {
       const parsed = JSON.parse(candidate) as Partial<StructuredCard>;
-      if (typeof parsed.summary === "string" && parsed.summary.trim()) {
+      const rawSummary =
+        typeof parsed.summary === "string"
+          ? parsed.summary
+          : typeof (parsed as any).message === "string"
+            ? (parsed as any).message
+            : typeof (parsed as any).reply === "string"
+              ? (parsed as any).reply
+              : typeof (parsed as any).text === "string"
+                ? (parsed as any).text
+                : "";
+      if (rawSummary.trim()) {
         const m = (parsed as any).metric;
         return {
           tool: typeof parsed.tool === "string" ? parsed.tool : undefined,
           access: typeof parsed.access === "string" ? parsed.access : undefined,
-          summary: parsed.summary.trim(),
+          summary: rawSummary.trim(),
           metric:
             m && typeof m.value === "string"
               ? {

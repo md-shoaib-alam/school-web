@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -62,36 +62,35 @@ export function ConfigurationCard({
   setSelectedTemplate,
 }: ConfigurationCardProps) {
   return (
-    <Card className="border-2 border-amber-200 dark:border-amber-800">
-      <CardHeader className="pb-1">
-        <CardTitle className="text-base flex items-center gap-2">
-          <div className="size-7 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 flex items-center justify-center text-sm font-bold">2</div>
+    <Card className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-card shadow-xs">
+      <CardHeader className="p-4 sm:p-5 pb-3">
+        <CardTitle className="text-base font-semibold flex items-center gap-2.5">
+          <div className="size-7 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-400 flex items-center justify-center text-xs font-bold shrink-0">2</div>
           Configure Admit Card
         </CardTitle>
-        <CardDescription>Filter by exam type and select students</CardDescription>
       </CardHeader>
-      <CardContent className="p-4 pt-0 space-y-4">
+      <CardContent className="p-4 sm:p-5 pt-0 space-y-4">
         {/* Template Selector */}
         <div className="space-y-1.5">
-          <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">Print Template</label>
+          <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">Print Template</label>
           <Select value={selectedTemplate} onValueChange={setSelectedTemplate}>
-            <SelectTrigger className="w-full h-9 rounded-lg text-xs font-bold  bg-background focus:ring-amber-500">
+            <SelectTrigger className="w-full h-10 rounded-full px-4 text-xs sm:text-sm font-medium bg-background border-slate-200 dark:border-slate-800">
               <div className="flex items-center gap-2">
-                <Layout className="size-3.5 text-amber-500" />
+                <Layout className="size-3.5 text-[#0D9488]" />
                 <SelectValue placeholder="Select Template" />
               </div>
             </SelectTrigger>
-            <SelectContent className="rounded-xl">
-              <SelectItem value="classic_quad" className="text-xs font-semibold">Classic Quad (4 per A4)</SelectItem>
-              <SelectItem value="premium_modern" className="text-xs font-semibold">Premium Modern (4 per A4)</SelectItem>
-              <SelectItem value="compact_dual" className="text-xs font-semibold">Detailed Dual (2 per A4)</SelectItem>
-              <SelectItem value="minimal_ticket" className="text-xs font-semibold">Minimalist Ticket (4 per A4)</SelectItem>
+            <SelectContent className="rounded-2xl">
+              <SelectItem value="classic_quad" className="text-xs sm:text-sm font-medium rounded-lg">Classic Quad (4 per A4)</SelectItem>
+              <SelectItem value="premium_modern" className="text-xs sm:text-sm font-medium rounded-lg">Premium Modern (4 per A4)</SelectItem>
+              <SelectItem value="compact_dual" className="text-xs sm:text-sm font-medium rounded-lg">Detailed Dual (2 per A4)</SelectItem>
+              <SelectItem value="minimal_ticket" className="text-xs sm:text-sm font-medium rounded-lg">Minimalist Ticket (4 per A4)</SelectItem>
             </SelectContent>
           </Select>
         </div>
         {/* Exam Cycle Filter */}
-        <div className="space-y-1.5">
-          <label className="text-sm font-medium mb-2 block">Exam Cycle</label>
+        <div className="space-y-2">
+          <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">Exam Cycle</label>
           <div className="flex flex-wrap gap-2">
             {availableExamTypes.map((typeKey: string) => {
               const [cycleName, examType] = typeKey.split('::');
@@ -108,19 +107,19 @@ export function ConfigurationCard({
                   variant={selectedExamType === typeKey ? 'default' : 'outline'}
                   size="sm"
                   onClick={() => setSelectedExamType(typeKey)}
-                  className={`gap-1.5 h-8 text-xs font-bold rounded-lg transition-all duration-300 ${
+                  className={`gap-1.5 h-8 text-xs font-semibold rounded-full px-3.5 transition-all duration-200 ${
                     selectedExamType === typeKey 
-                      ? 'bg-amber-600 hover:bg-amber-700 text-white border-none shadow-md' 
-                      : 'border-amber-100 hover:border-amber-200 dark:border-amber-900/50'
+                      ? 'bg-[#0D9488] hover:bg-[#0F766E] text-white border-none shadow-xs' 
+                      : 'border-slate-200 dark:border-slate-800 hover:border-[#0D9488]/40 hover:bg-[#E6F4F1]/50 hover:text-[#0D9488]'
                   }`}
                 >
                   {cycleName}
                   <Badge 
                     variant="secondary" 
-                    className={`ml-1 px-1 py-0 h-4 text-[10px] min-w-[1.2rem] flex items-center justify-center border-none rounded ${
+                    className={`ml-0.5 px-1.5 py-0 h-4 text-[10px] min-w-[1.2rem] flex items-center justify-center border-none rounded-full ${
                       selectedExamType === typeKey 
-                        ? 'bg-amber-500/30 text-white' 
-                        : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400'
+                        ? 'bg-white/20 text-white' 
+                        : 'bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300'
                     }`}
                   >
                     {count}
@@ -132,27 +131,27 @@ export function ConfigurationCard({
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <div className="bg-muted/50 rounded-lg p-3">
-            <p className="text-[10px] uppercase text-muted-foreground tracking-wider">Students</p>
-            <p className="text-xl font-bold">{totalStudents}</p>
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+          <div className="rounded-xl border border-slate-200/70 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 p-2.5 sm:p-3 text-center sm:text-left">
+            <p className="text-[10px] font-semibold uppercase text-muted-foreground tracking-wider">Students</p>
+            <p className="text-lg sm:text-xl font-bold mt-0.5">{totalStudents}</p>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3">
-            <p className="text-[10px] uppercase text-muted-foreground tracking-wider">Exams</p>
-            <p className="text-xl font-bold">{totalExams}</p>
+          <div className="rounded-xl border border-slate-200/70 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 p-2.5 sm:p-3 text-center sm:text-left">
+            <p className="text-[10px] font-semibold uppercase text-muted-foreground tracking-wider">Exams</p>
+            <p className="text-lg sm:text-xl font-bold mt-0.5">{totalExams}</p>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3">
-            <p className="text-[10px] uppercase text-muted-foreground tracking-wider">Selected</p>
-            <p className="text-xl font-bold text-amber-600">{selectedStudentIds.size}</p>
+          <div className="rounded-xl border border-[#0D9488]/20 bg-[#E6F4F1]/50 dark:bg-teal-950/20 p-2.5 sm:p-3 text-center sm:text-left">
+            <p className="text-[10px] font-semibold uppercase text-[#0D9488] tracking-wider">Selected</p>
+            <p className="text-lg sm:text-xl font-bold text-[#0D9488] mt-0.5">{selectedStudentIds.size}</p>
           </div>
         </div>
 
         {totalExams === 0 && (
-          <div className="bg-amber-50 dark:bg-amber-900/10 border border-amber-200/50 rounded-lg p-3 flex items-start gap-2">
+          <div className="bg-amber-50/80 dark:bg-amber-900/10 border border-amber-200/60 dark:border-amber-800/40 rounded-xl p-3 flex items-start gap-2.5">
             <AlertCircle className="size-4 text-amber-600 mt-0.5 shrink-0" />
             <div>
-              <p className="text-sm font-medium text-amber-700 dark:text-amber-500">No exams found</p>
-              <p className="text-xs text-muted-foreground">Create exams for this class first in the Exams section before generating admit cards.</p>
+              <p className="text-sm font-medium text-amber-800 dark:text-amber-400">No exams found</p>
+              <p className="text-xs text-muted-foreground mt-0.5">Create exams for this class first in the Exams section before generating admit cards.</p>
             </div>
           </div>
         )}
@@ -162,34 +161,34 @@ export function ConfigurationCard({
           <div className="space-y-2">
             <div className="flex items-center justify-between px-1">
               <h3 className="text-sm font-semibold text-foreground">Select Students</h3>
-              <Button variant="link" size="sm" onClick={onToggleAll} className="text-xs h-auto p-0 font-semibold text-amber-600 hover:text-amber-700">
+              <Button variant="link" size="sm" onClick={onToggleAll} className="text-xs h-auto p-0 font-semibold text-[#0D9488] hover:text-[#0F766E]">
                 {selectAll ? 'Deselect All' : 'Select All'}
               </Button>
             </div>
-            <div className="max-h-52 overflow-y-auto border rounded-lg">
+            <div className="max-h-56 overflow-y-auto border border-slate-200/80 dark:border-slate-800 rounded-xl">
               <Table>
-                <TableHeader className="bg-muted">
+                <TableHeader className="bg-slate-50/80 dark:bg-slate-900/50">
                   <TableRow>
-                    <TableHead className="w-12 px-4">
+                    <TableHead className="w-10 px-3">
                       <Checkbox checked={selectAll} onCheckedChange={onToggleAll} />
                     </TableHead>
-                    <TableHead className="w-[40%] px-4">Roll No</TableHead>
-                    <TableHead className="w-[40%] px-4">Student Name</TableHead>
-                    <TableHead className="w-[20%] px-4 text-center">Section</TableHead>
+                    <TableHead className="px-3 text-xs">Roll No</TableHead>
+                    <TableHead className="px-3 text-xs">Student Name</TableHead>
+                    <TableHead className="hidden sm:table-cell px-3 text-xs text-center">Section</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {classData.students.map((student: any) => (
-                    <TableRow key={student.id} className="hover:bg-muted/50 ">
-                      <TableCell className="px-4 text-center">
+                    <TableRow key={student.id} className="hover:bg-muted/40">
+                      <TableCell className="px-3 text-center">
                         <Checkbox
                           checked={selectedStudentIds.has(student.id)}
                           onCheckedChange={() => onToggleStudent(student.id)}
                         />
                       </TableCell>
-                      <TableCell className="w-[40%] px-4 font-mono text-xs font-semibold text-foreground">{student.rollNumber}</TableCell>
-                      <TableCell className="w-[40%] px-4 font-bold text-sm text-foreground">{student.name}</TableCell>
-                      <TableCell className="w-[20%] px-4 text-center text-xs font-medium text-muted-foreground">{student.section || 'A'}</TableCell>
+                      <TableCell className="px-3 font-mono text-xs font-semibold text-foreground whitespace-nowrap">{student.rollNumber}</TableCell>
+                      <TableCell className="px-3 font-medium text-sm text-foreground">{student.name}</TableCell>
+                      <TableCell className="hidden sm:table-cell px-3 text-center text-xs font-medium text-muted-foreground">{student.section || 'A'}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -203,7 +202,7 @@ export function ConfigurationCard({
           <Button
             onClick={onGenerate}
             disabled={generating || selectedStudentIds.size === 0 || totalExams === 0}
-            className="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold h-10 rounded-xl shadow-lg shadow-amber-500/20 transition-all duration-300 transform active:scale-[0.98] gap-2"
+            className="w-full bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold h-10 rounded-full shadow-sm transition-all duration-200 active:scale-[0.99] gap-2"
           >
             {generating ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
             {generating ? 'Generating…' : `Generate ${selectedStudentIds.size} Admit Card${selectedStudentIds.size !== 1 ? 's' : ''}`}
@@ -214,7 +213,8 @@ export function ConfigurationCard({
               <Button
                 onClick={onPrintAll}
                 disabled={preparingPrint || downloadingAll}
-                className="hidden lg:inline-flex bg-emerald-600 hover:bg-emerald-700 text-white border-none font-bold h-9 rounded-xl transition-all duration-300 gap-2 shadow-sm justify-center items-center"
+                variant="outline"
+                className="hidden lg:inline-flex border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold h-9 rounded-full transition-all duration-200 gap-2 justify-center items-center"
               >
                 {preparingPrint ? <Loader2 className="size-3.5 animate-spin" /> : <Printer className="size-3.5" />}
                 Print
@@ -222,7 +222,7 @@ export function ConfigurationCard({
               <Button
                 onClick={onDownloadAll}
                 disabled={preparingPrint || downloadingAll}
-                className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white border-none font-bold h-9 rounded-xl transition-all duration-300 gap-2 shadow-sm justify-center items-center"
+                className="flex-1 bg-[#E6F4F1] hover:bg-[#0D9488] text-[#0D9488] hover:text-white border border-[#0D9488]/20 font-semibold h-9 rounded-full transition-all duration-200 gap-2 justify-center items-center"
               >
                 {downloadingAll ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}
                 Download

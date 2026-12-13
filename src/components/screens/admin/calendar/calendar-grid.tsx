@@ -116,7 +116,7 @@ export function CalendarGrid({
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-xs transition-colors select-none h-full flex flex-col justify-between">
+    <div className="rounded-2xl border border-border bg-card p-3 sm:p-5 shadow-xs transition-colors select-none h-full flex flex-col justify-between">
       {/* Header: Month & Year on left, Navigation controls on right */}
       {hasNavigation && (
         <div className="flex items-center justify-between gap-3 pb-3 sm:pb-3.5">
@@ -165,11 +165,11 @@ export function CalendarGrid({
       {/* Main Calendar Body */}
       <div className="flex-1 flex flex-col justify-between">
         {/* Days of Week Row */}
-        <div className="grid grid-cols-7 gap-1.5 pb-2.5 mb-3 border-b border-border">
+        <div className="grid grid-cols-7 gap-1.5 sm:gap-2 pb-2 mb-2.5 sm:pb-2.5 sm:mb-3 border-b border-border">
           {WEEKDAY_LABELS.map((day) => (
             <div
               key={day}
-              className="text-center text-xs sm:text-[13px] font-semibold text-muted-foreground uppercase tracking-wider py-0.5"
+              className="text-center text-[11px] sm:text-[13px] font-semibold text-muted-foreground uppercase tracking-wider py-0.5"
             >
               {day}
             </div>
@@ -177,7 +177,7 @@ export function CalendarGrid({
         </div>
 
         {/* 7-Column Calendar Grid */}
-        <div className="grid grid-cols-7 gap-1.5 flex-1 items-stretch">
+        <div className="grid grid-cols-7 gap-1.5 sm:gap-2 flex-1 items-stretch">
           {calendarCells.map((dateStr, idx) => {
             if (!dateStr) return <div key={`empty-${idx}`} className="aspect-[1/0.95]" />;
             const dayEvents = eventsByDate.get(dateStr) || [];
@@ -201,10 +201,10 @@ export function CalendarGrid({
                 type="button"
                 onClick={() => setSelectedDate(dateStr)}
                 className={cn(
-                  "aspect-[1/0.95] min-h-[44px] sm:min-h-[50px] rounded-xl border flex flex-col items-center justify-center relative overflow-hidden transition-all duration-150 cursor-pointer active:scale-95",
+                  "aspect-square sm:aspect-[1/0.95] min-h-[42px] sm:min-h-[50px] rounded-xl border flex flex-col items-center justify-center relative overflow-hidden transition-all duration-150 cursor-pointer active:scale-95",
                   cellBg,
                   isSelected &&
-                    "border-2 border-foreground ring-2 ring-foreground/15 shadow-sm scale-[1.02] z-10 font-bold bg-muted"
+                    "border-2 border-[#0D9488] ring-2 ring-[#0D9488]/20 shadow-xs z-10 font-bold bg-[#E6F4F1]/60 dark:bg-teal-950/40"
                 )}
               >
                 {/* Weekend diagonal hatch overlay */}
@@ -214,7 +214,11 @@ export function CalendarGrid({
                 <span
                   className={cn(
                     "text-xs sm:text-[13.5px] font-mono tracking-tight font-medium relative z-1",
-                    (isSelected || isDayToday) && "font-bold text-foreground"
+                    isSelected
+                      ? "font-bold text-[#0D9488] dark:text-teal-300"
+                      : isDayToday
+                        ? "font-bold text-foreground"
+                        : ""
                   )}
                 >
                   {String(dayNum).padStart(2, "0")}
@@ -222,7 +226,7 @@ export function CalendarGrid({
 
                 {/* Today indicator dot in top-right */}
                 {isDayToday && (
-                  <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-foreground shadow-xs z-1" />
+                  <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-[#0D9488] shadow-xs z-1" />
                 )}
 
                 {/* Event dots container */}

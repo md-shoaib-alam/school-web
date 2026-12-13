@@ -39,7 +39,7 @@ export function TeachersGridView({
     <LazyMotion features={domMax}>
       <m.div 
         layout
-        className="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-4"
+        className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-4"
       >
         <AnimatePresence mode="popLayout">
           {teachers.map((teacher, index) => (

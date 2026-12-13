@@ -219,6 +219,7 @@ function AdminStudentsContent() {
   const isImportView = actionUrlParam === "import" || pathSub === "import";
   const isSettingsView = actionUrlParam === "settings" || pathSub === "settings";
   const isReportsView = actionUrlParam === "reports" || pathSub === "reports";
+  const hasReportSubView = Boolean(searchParams.get("reportView"));
 
   const [rows, setRows] = useState<RosterRow[]>([]);
   const [totalItems, setTotalItems] = useState(0);
@@ -500,23 +501,23 @@ function AdminStudentsContent() {
   // --- Full-page Settings ---
   if (isSettingsView) {
     return (
-      <div className="space-y-6 pb-10">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={handleCloseCreate}
-            className="inline-flex items-center gap-2 rounded-full border border-emerald-200/70 bg-emerald-50/80 px-4 py-1.5 text-slate-800 shadow-xs transition-all hover:bg-emerald-100/80 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 cursor-pointer"
-          >
-            <ChevronLeft className="size-4 stroke-[2.5] text-slate-700 dark:text-zinc-300" />
-            <span className="text-[13px] font-semibold tracking-tight">Back to Students</span>
-          </button>
-          <div className="flex items-center gap-1.5 text-[13px] text-slate-500 dark:text-zinc-400">
-            <button type="button" onClick={handleCloseCreate} className="hover:text-slate-800 dark:hover:text-zinc-200 cursor-pointer">
-              Students
+      <div className="space-y-5 pb-10 animate-in fade-in duration-200">
+        <div className="flex items-center justify-between sm:grid sm:grid-cols-[1fr_auto_1fr] gap-3">
+          <div className="justify-self-start">
+            <button
+              type="button"
+              onClick={handleCloseCreate}
+              className="inline-flex items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs transition-colors hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer"
+            >
+              <ChevronLeft className="size-3.5 stroke-[2.25] text-slate-500 dark:text-zinc-400" />
+              <span>Back to Students</span>
             </button>
-            <span>›</span>
-            <span className="font-medium text-slate-700 dark:text-zinc-200">Settings</span>
           </div>
+          <div className="hidden sm:inline-flex items-center gap-2 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs">
+            <Settings className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+            <span>Student Settings</span>
+          </div>
+          <div />
         </div>
         <AdminStudentsSettings />
       </div>
@@ -526,24 +527,26 @@ function AdminStudentsContent() {
   // --- Full-page Reports ---
   if (isReportsView) {
     return (
-      <div className="space-y-6 pb-10">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={handleCloseCreate}
-            className="inline-flex items-center gap-2 rounded-full border border-emerald-200/70 bg-emerald-50/80 px-4 py-1.5 text-slate-800 shadow-xs transition-all hover:bg-emerald-100/80 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 cursor-pointer"
-          >
-            <ChevronLeft className="size-4 stroke-[2.5] text-slate-700 dark:text-zinc-300" />
-            <span className="text-[13px] font-semibold tracking-tight">Back to Students</span>
-          </button>
-          <div className="flex items-center gap-1.5 text-[13px] text-slate-500 dark:text-zinc-400">
-            <button type="button" onClick={handleCloseCreate} className="hover:text-slate-800 dark:hover:text-zinc-200 cursor-pointer">
-              Students
-            </button>
-            <span>›</span>
-            <span className="font-medium text-slate-700 dark:text-zinc-200">Reports</span>
+      <div className="space-y-5 pb-10 animate-in fade-in duration-200">
+        {!hasReportSubView && (
+          <div className="flex items-center justify-between sm:grid sm:grid-cols-[1fr_auto_1fr] gap-3">
+            <div className="justify-self-start">
+              <button
+                type="button"
+                onClick={handleCloseCreate}
+                className="inline-flex items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs transition-colors hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer"
+              >
+                <ChevronLeft className="size-3.5 stroke-[2.25] text-slate-500 dark:text-zinc-400" />
+                <span>Back to Students</span>
+              </button>
+            </div>
+            <div className="hidden sm:inline-flex items-center gap-2 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs">
+              <PieChart className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+              <span>Student Reports</span>
+            </div>
+            <div />
           </div>
-        </div>
+        )}
         <AdminStudentReports />
       </div>
     );
@@ -616,7 +619,7 @@ function AdminStudentsContent() {
   if (loading && !hasLoadedOnceRef.current) return <StudentSkeleton />;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3 sm:space-y-5">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
         <div className="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
@@ -735,7 +738,7 @@ function AdminStudentsContent() {
       </div>
 
       {/* Toolbar (sticky on mobile when scrolling) */}
-      <div className="sticky -top-4 z-20 -mx-4 px-4 py-2.5 bg-background/95 backdrop-blur-sm border-b border-border/40 sm:static sm:mx-0 sm:px-0 sm:py-0 sm:bg-transparent sm:backdrop-blur-none sm:border-b-0 flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-2">
+      <div className="sticky -top-4 z-20 -mx-4 px-4 py-1.5 bg-background/95 backdrop-blur-sm border-b border-border/40 sm:static sm:mx-0 sm:px-0 sm:py-0 sm:bg-transparent sm:backdrop-blur-none sm:border-b-0 flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-2">
         <div className="flex items-center gap-2 w-full lg:w-auto shrink-0">
           <SearchInput
             id="search_students"

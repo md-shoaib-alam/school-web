@@ -236,81 +236,163 @@ export function AdminCertificates() {
         }
       `}</style>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
-        <div className="flex-1 min-w-0">
-          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight flex items-center gap-2">
-            <Award className="size-6 sm:h-7 sm:h-7 text-amber-600 shrink-0" /> 
-            <span className="truncate">Certificates</span>
+      <div className="flex items-center justify-between gap-3 no-print">
+        <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs min-w-0">
+          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+            <Award className="size-3.5" />
+          </span>
+          <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap truncate">
+            Certificates
           </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1 line-clamp-1 sm:line-clamp-none">Official student documentation management.</p>
         </div>
-        <Button className="bg-amber-600 hover:bg-amber-700 h-9 sm:h-10 px-3 sm:px-4 shrink-0 gap-2" onClick={() => setGenerateOpen(true)}>
-          <Plus className="size-4" /> 
-          <span className="text-sm font-medium">Generate</span>
+        <Button className="bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold h-9 px-4 rounded-full shrink-0 gap-1.5 shadow-2xs text-xs sm:text-sm" onClick={() => setGenerateOpen(true)}>
+          <Plus className="size-3.5 sm:size-4" /> 
+          <span>Generate</span>
         </Button>
       </div>
 
-      <Card className="no-print">
+      <Card className="no-print rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden py-0 gap-0">
         <CardContent className="p-0">
           {certsLoading ? (
             <div className="p-4 space-y-4">
               <div className="flex justify-between items-center mb-4">
-                <Skeleton className="h-8 w-32" />
-                <Skeleton className="h-8 w-24" />
+                <Skeleton className="h-8 w-32 rounded-full" />
+                <Skeleton className="h-8 w-24 rounded-full" />
               </div>
               {[...Array(5)].map((_, i) => (
                 <div key={i} className="flex items-center gap-4 border-b pb-4">
-                  <Skeleton className="h-10 w-24" />
-                  <Skeleton className="h-10 flex-1" />
-                  <Skeleton className="h-10 w-32" />
-                  <Skeleton className="h-10 w-20" />
-                  <Skeleton className="h-10 w-16 ml-auto" />
+                  <Skeleton className="h-10 w-24 rounded-xl hidden sm:block" />
+                  <Skeleton className="h-10 flex-1 rounded-xl" />
+                  <Skeleton className="h-10 w-28 rounded-xl hidden sm:block" />
+                  <Skeleton className="h-10 w-20 rounded-full" />
+                  <Skeleton className="h-10 w-12 ml-auto rounded-full" />
                 </div>
               ))}
             </div>
           ) : (
-            <div className="overflow-x-auto w-full">
-              <Table className="w-full min-w-[600px]">
-                <TableHeader>
-                  <TableRow className="bg-muted/30">
-                    <TableHead className="hidden sm:table-cell px-2 sm:px-4">No.</TableHead>
-                    <TableHead className="px-2 sm:px-4">Student & Type</TableHead>
-                    <TableHead className="hidden sm:table-cell px-2 sm:px-4">Type</TableHead>
-                    <TableHead className="px-2">Status</TableHead>
-                    <TableHead className="text-right px-2 sm:px-4">Actions</TableHead>
+            <>
+              {/* Mobile Card Grid (1 per row) */}
+              <div className="sm:hidden p-2.5 bg-slate-50/40 dark:bg-zinc-950/30">
+                {certificates.length === 0 ? (
+                  <div className="py-12 px-4 text-center space-y-2">
+                    <div className="size-11 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center mx-auto">
+                      <Award className="size-5" />
+                    </div>
+                    <p className="text-sm font-semibold text-foreground">No certificates issued yet</p>
+                    <p className="text-xs text-muted-foreground">Tap &quot;Generate&quot; above to create one.</p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 gap-2.5">
+                    {certificates.map((c: any) => (
+                      <div
+                        key={c.id}
+                        onClick={() => setViewCert(c)}
+                        className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5 space-y-2.5 shadow-2xs cursor-pointer active:scale-[0.99]"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="font-semibold text-sm text-foreground truncate">
+                              {c.student?.user?.name || c.content?.studentName}
+                            </p>
+                            <p className="text-[11px] font-mono text-muted-foreground mt-0.5 truncate">
+                              {c.certificateNo}
+                            </p>
+                          </div>
+                          <Badge
+                            variant="outline"
+                            className={`rounded-full text-[10.5px] font-semibold capitalize px-2.5 py-0.5 border-none shrink-0 ${
+                              c.status === 'active'
+                                ? 'bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300'
+                                : 'bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-400'
+                            }`}
+                          >
+                            {c.status}
+                          </Badge>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-zinc-800/80" onClick={(e) => e.stopPropagation()}>
+                          <Badge variant="outline" className={`text-[10.5px] px-2.5 py-0.5 rounded-full ${CERT_TYPE_COLORS[c.certificateType]}`}>
+                            {c.certificateType}
+                          </Badge>
+                          <div className="flex items-center gap-1.5">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-7 px-3 rounded-full text-xs text-[#0D9488] border-[#0D9488]/30 hover:bg-[#E6F4F1]/60"
+                              onClick={() => setViewCert(c)}
+                            >
+                              <Eye className="size-3 mr-1" />
+                              View
+                            </Button>
+                            {c.status === 'active' && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-7 px-3 rounded-full text-xs text-red-600 border-red-200 hover:bg-red-50"
+                                onClick={() => setRevokeCert(c)}
+                              >
+                                <ShieldBan className="size-3 mr-1" />
+                                Revoke
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden sm:block overflow-x-auto w-full">
+              <Table className="w-full">
+                <TableHeader className="bg-slate-50/80 dark:bg-zinc-900/50">
+                  <TableRow>
+                    <TableHead className="hidden sm:table-cell px-4">No.</TableHead>
+                    <TableHead className="px-3.5 sm:px-4">Student</TableHead>
+                    <TableHead className="hidden sm:table-cell px-4">Type</TableHead>
+                    <TableHead className="px-2.5 sm:px-4">Status</TableHead>
+                    <TableHead className="text-right px-3.5 sm:px-4">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {certificates.map((c: any) => (
-                    <TableRow key={c.id}>
-                      <TableCell className="hidden sm:table-cell font-mono text-xs px-2 sm:px-4 whitespace-nowrap">{c.certificateNo}</TableCell>
-                      <TableCell className="px-2 sm:px-4">
-                        <div className="flex flex-col gap-0.5">
-                          <span className="font-medium text-sm whitespace-nowrap">{c.student?.user?.name || c.content?.studentName}</span>
-                          <div className="sm:hidden flex items-center gap-2 mt-1">
+                    <TableRow key={c.id} className="hover:bg-muted/40">
+                      <TableCell className="hidden sm:table-cell font-mono text-xs px-4 whitespace-nowrap text-muted-foreground">{c.certificateNo}</TableCell>
+                      <TableCell className="px-3.5 sm:px-4">
+                        <div className="flex flex-col gap-1 min-w-0">
+                          <span className="font-medium text-sm truncate">{c.student?.user?.name || c.content?.studentName}</span>
+                          <div className="sm:hidden flex items-center gap-1.5 flex-wrap">
                             <span className="text-[10px] font-mono text-muted-foreground uppercase">{c.certificateNo.split('/').pop()}</span>
-                            <Badge variant="outline" className={`scale-75 origin-left px-1.5 py-0 ${CERT_TYPE_COLORS[c.certificateType]}`}>{c.certificateType}</Badge>
+                            <Badge variant="outline" className={`text-[10px] px-2 py-0 rounded-full ${CERT_TYPE_COLORS[c.certificateType]}`}>{c.certificateType}</Badge>
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell className="hidden sm:table-cell px-2 sm:px-4 whitespace-nowrap">
-                        <Badge variant="outline" className={CERT_TYPE_COLORS[c.certificateType]}>{c.certificateType}</Badge>
+                      <TableCell className="hidden sm:table-cell px-4 whitespace-nowrap">
+                        <Badge variant="outline" className={`rounded-full ${CERT_TYPE_COLORS[c.certificateType]}`}>{c.certificateType}</Badge>
                       </TableCell>
-                      <TableCell className="px-2 whitespace-nowrap">
-                        <Badge variant={c.status === 'active' ? 'default' : 'destructive'} className={`text-[10px] sm:text-xs h-5 sm:h-6 ${c.status === 'active' ? 'bg-emerald-500' : ''}`}>
+                      <TableCell className="px-2.5 sm:px-4 whitespace-nowrap">
+                        <Badge
+                          variant="outline"
+                          className={`rounded-full text-[10px] sm:text-xs font-semibold capitalize px-2.5 py-0.5 border-none ${
+                            c.status === 'active'
+                              ? 'bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300'
+                              : 'bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-400'
+                          }`}
+                        >
                           {c.status}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-right px-2 sm:px-4 whitespace-nowrap w-[1%]">
+                      <TableCell className="text-right px-3.5 sm:px-4 whitespace-nowrap w-[1%]">
                         <div className="flex items-center justify-end gap-1">
                           {/* Desktop Actions (xl and above) */}
                           <div className="hidden xl:flex items-center gap-1">
-                            <Button variant="ghost" size="sm" className="h-8 px-2 text-xs" onClick={() => setViewCert(c)}>
+                            <Button variant="ghost" size="sm" className="h-8 px-3 rounded-full text-xs text-[#0D9488] hover:text-[#0F766E] hover:bg-[#E6F4F1]/60" onClick={() => setViewCert(c)}>
                               <Eye className="size-3.5 mr-1.5" /> 
                               <span>View</span>
                             </Button>
                             {c.status === 'active' && (
-                              <Button variant="ghost" size="sm" className="h-8 px-2 text-xs text-red-600 hover:text-red-700 hover:bg-red-50" onClick={() => setRevokeCert(c)}>
+                              <Button variant="ghost" size="sm" className="h-8 px-3 rounded-full text-xs text-red-600 hover:text-red-700 hover:bg-red-50" onClick={() => setRevokeCert(c)}>
                                 <ShieldBan className="size-3.5 mr-1.5" /> 
                                 <span>Revoke</span>
                               </Button>
@@ -321,11 +403,11 @@ export function AdminCertificates() {
                           <div className="xl:hidden">
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                                <Button variant="ghost" size="sm" className="h-8 w-8 p-0 rounded-full">
                                   <MoreVertical className="size-4" />
                                 </Button>
                               </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-36">
+                              <DropdownMenuContent align="end" className="w-36 rounded-xl">
                                 <DropdownMenuItem onClick={() => setViewCert(c)}>
                                   <Eye className="size-4 mr-2" />
                                   <span>View</span>
@@ -355,7 +437,8 @@ export function AdminCertificates() {
                   )}
                 </TableBody>
               </Table>
-            </div>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>

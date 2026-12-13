@@ -2,7 +2,7 @@
 
 import { useState, useReducer, useEffect, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { BookOpen, Eye, Search, Plus } from "lucide-react";
+import { BookOpen, Eye, Search, Plus, School, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -244,7 +244,7 @@ export function AdminSubjects() {
   };
 
   return (
-    <div className="space-y-4 sm:space-y-6">
+    <div className="space-y-2.5 sm:space-y-5">
       {/* Read-only banner */}
       {!canCreate && !canEdit && !canDelete && (
         <div className="flex items-center gap-2 rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/30 px-3 py-2">
@@ -255,30 +255,42 @@ export function AdminSubjects() {
         </div>
       )}
 
-      <SubjectsHeader 
-        totalSubjects={subjects.length}
-        canCreate={canCreate}
-        onAddClick={() => dispatch({ type: 'SET_CREATE_OPEN', payload: true })}
-      />
+      <div className="hidden sm:block">
+        <SubjectsHeader 
+          totalSubjects={subjects.length}
+          canCreate={canCreate}
+          onAddClick={() => dispatch({ type: 'SET_CREATE_OPEN', payload: true })}
+        />
+      </div>
 
       {/* Mobile Sticky Search Bar + Add Subject (Sticks to top header on scroll) */}
-      <div className="sticky -top-4 z-20 -mx-4 px-4 py-2.5 bg-background border-b border-border/40 sm:hidden flex items-center gap-2.5">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+      <div className="sticky -top-4 z-20 -mx-4 px-4 py-1.5 bg-background border-b border-border/40 sm:hidden flex items-center gap-2">
+        <div className="relative flex-1 min-w-0">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" aria-hidden="true" />
           <Input
             placeholder="Search subjects…"
-            className="pl-9 w-full bg-background h-9"
+            className="pl-9 pr-8 w-full bg-card h-9 rounded-full border-slate-200/90 dark:border-zinc-800 text-sm shadow-2xs"
             value={search}
             onChange={(e) => dispatch({ type: 'SET_SEARCH', payload: e.target.value })}
           />
+          {search.length > 0 && (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={() => dispatch({ type: 'SET_SEARCH', payload: '' })}
+              className="absolute right-2 top-1/2 -translate-y-1/2 size-5 flex items-center justify-center rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:text-zinc-200 dark:hover:bg-zinc-800"
+            >
+              <X className="size-3.5" strokeWidth={2.5} aria-hidden="true" />
+            </button>
+          )}
         </div>
         {canCreate && (
           <Button
             size="sm"
-            className="bg-emerald-600 hover:bg-emerald-700 text-white shrink-0 h-9 px-3 text-xs shadow-sm"
+            className="rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white shrink-0 h-9 px-3.5 text-xs font-semibold shadow-2xs cursor-pointer"
             onClick={() => dispatch({ type: 'SET_CREATE_OPEN', payload: true })}
           >
-            <Plus className="size-3.5 mr-1" /> Add Subject
+            <Plus className="size-3.5 mr-1" aria-hidden="true" /> Add Subject
           </Button>
         )}
       </div>
@@ -293,7 +305,7 @@ export function AdminSubjects() {
       />
 
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-4">
           {[...Array(6)].map((_, i) => (
             <Card key={i} className="h-40">
               <CardContent className="p-4 space-y-3">
@@ -305,15 +317,12 @@ export function AdminSubjects() {
           ))}
         </div>
       ) : !classFilter ? (
-        <div className="animate-in fade-in-50 duration-300 space-y-5">
-          <div className="flex items-center gap-3">
-            <div className="size-9 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 flex items-center justify-center">
-              <BookOpen className="size-4 text-[#0D9488] dark:text-teal-300" />
+        <div className="animate-in fade-in-50 duration-300 space-y-4">
+          <div className="flex items-center gap-2.5">
+            <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 flex items-center justify-center shrink-0">
+              <School className="size-4 text-[#0D9488] dark:text-teal-300" aria-hidden="true" />
             </div>
-            <div>
-              <p className="text-sm font-semibold text-foreground">Select a Class</p>
-              <p className="text-xs text-muted-foreground">Choose a class below to view its subjects</p>
-            </div>
+            <p className="text-sm font-semibold text-foreground">Select a Class</p>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
             {(classes || []).map((c: any) => (
@@ -321,10 +330,10 @@ export function AdminSubjects() {
                 key={c.id}
                 type="button"
                 onClick={() => dispatch({ type: 'SET_CLASS_FILTER', payload: c.id })}
-                className="group relative flex flex-col items-center justify-center gap-2 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-5 text-center shadow-2xs hover:border-[#0D9488]/60 hover:shadow-sm transition-all duration-200 active:scale-[0.98] cursor-pointer overflow-hidden"
+                className="group relative flex flex-col items-center justify-center gap-2 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-4 sm:py-5 text-center shadow-2xs hover:border-[#0D9488]/60 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] transition-all duration-200 active:scale-[0.98] cursor-pointer overflow-hidden"
               >
                 <span className="size-10 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 group-hover:bg-[#d5ece7] dark:group-hover:bg-teal-900/60 flex items-center justify-center transition-colors duration-200">
-                  <BookOpen className="size-4 text-[#0D9488] dark:text-teal-300" />
+                  <School className="size-4 text-[#0D9488] dark:text-teal-300" aria-hidden="true" />
                 </span>
                 <span className="text-xs font-semibold text-foreground leading-tight">{c.name}</span>
                 <span className="text-[10px] font-semibold text-[#0D9488] dark:text-teal-300 bg-[#E6F4F1] dark:bg-teal-950/50 border border-[#0D9488]/20 px-2.5 py-0.5 rounded-full">{c.section}</span>

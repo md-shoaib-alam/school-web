@@ -48,12 +48,12 @@ export function TimetableHeader({
             <Calendar className="size-4" />
           </div>
           <div className="min-w-0">
-            <h2 className="text-base sm:text-lg font-semibold whitespace-nowrap leading-tight">Weekly Timetable</h2>
-            <p className="text-xs sm:text-sm text-muted-foreground truncate">
-              {currentClass
-                ? `${currentClass.name}-${currentClass.section}`
-                : "Select a class"}
-            </p>
+            <h2 className="text-base sm:text-lg font-semibold leading-tight truncate">Weekly Timetable</h2>
+            {currentClass && (
+              <p className="text-xs sm:text-sm text-muted-foreground truncate">
+                {`${currentClass.name}-${currentClass.section}`}
+              </p>
+            )}
           </div>
         </div>
 
@@ -74,18 +74,19 @@ export function TimetableHeader({
           value={selectedClass}
           onValueChange={onClassChange}
           placeholder="Select Class"
-          className="flex-1 lg:w-56"
+          className="flex-1 min-w-0 h-9 rounded-full lg:w-56"
         />
 
         {canEdit && (
           <Button
             variant="outline"
             size="sm"
-            className="h-9 rounded-full px-3.5 text-xs font-semibold border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 shadow-2xs shrink-0 cursor-pointer"
+            aria-label="Timetable Settings"
+            className="size-9 p-0 sm:w-auto sm:px-3.5 sm:h-9 rounded-full text-xs font-semibold border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 shadow-2xs shrink-0 cursor-pointer"
             onClick={onSettingsClick}
             title="Timetable Settings"
           >
-            <Settings className="size-3.5 sm:mr-1.5" />
+            <Settings className="size-3.5 sm:mr-1.5" aria-hidden="true" />
             <span className="hidden sm:inline">Settings</span>
           </Button>
         )}
@@ -94,9 +95,9 @@ export function TimetableHeader({
           <Button
             size="sm"
             onClick={onManageClick}
-            className="h-9 rounded-full px-4 text-xs font-semibold bg-[#0D9488] text-white hover:bg-[#0F766E] shadow-2xs transition-colors shrink-0 cursor-pointer"
+            className="h-9 rounded-full px-3.5 sm:px-4 text-xs font-semibold bg-[#0D9488] text-white hover:bg-[#0F766E] shadow-2xs transition-colors shrink-0 cursor-pointer"
           >
-            <Plus className="size-3.5 mr-1.5" />
+            <Plus className="size-3.5 mr-1.5" aria-hidden="true" />
             <span>Manage</span>
           </Button>
         )}

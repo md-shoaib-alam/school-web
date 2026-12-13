@@ -10,7 +10,7 @@ import { useTenantMetadata } from "@/lib/graphql/hooks/platform.hooks";
 import { ScreenSkeleton } from "@/components/ui/full-page-skeleton";
 import { AdmitCardUpgradeCard } from './subscription/AdmitCardUpgradeCard';
 import {
-  FileText, Printer, Loader2, School, Download, Crown, Award, Sparkles,
+  FileText, Printer, Loader2, School, Download, Crown, IdCard,
 } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from "sonner";
@@ -470,27 +470,28 @@ export function AdminAdmitCards() {
   }
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-2xl font-semibold tracking-tight">
+    <div className="space-y-4 sm:space-y-6 animate-in fade-in duration-300">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="flex items-center gap-2 flex-wrap min-w-0">
+          <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
+            <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
+              <IdCard className="size-3.5" />
+            </span>
+            <h2 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
               Admit Cards
             </h2>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-              <Crown className="size-3 fill-amber-500/20" /> Premium
-            </span>
           </div>
-          <p className="text-muted-foreground text-sm mt-1">
-            Generate exam admit cards (hall tickets) for students
-          </p>
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+            <Crown className="size-3 fill-amber-500/20" /> Premium
+          </span>
         </div>
         {admitCards.length > 0 && (
           <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
             <Button 
               onClick={handlePrintAll} 
               disabled={preparingPrint || downloadingAll}
-              className="hidden lg:inline-flex gap-2 bg-zinc-800 hover:bg-zinc-900 text-white w-full sm:w-auto justify-center items-center"
+              variant="outline"
+              className="hidden lg:inline-flex gap-2 rounded-full h-9 px-4 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 justify-center items-center"
             >
               {preparingPrint ? <Loader2 className="size-4 animate-spin" /> : <Printer className="size-4" />}
               {preparingPrint ? 'Preparing...' : `Print All (${admitCards.length})`}
@@ -499,27 +500,13 @@ export function AdminAdmitCards() {
             <Button 
               onClick={handleDownloadAll} 
               disabled={preparingPrint || downloadingAll}
-              className="gap-2 bg-amber-600 hover:bg-amber-700 text-white w-full sm:w-auto shadow-md shadow-amber-900/10 justify-center items-center"
+              className="gap-2 rounded-full h-9 px-5 bg-[#0D9488] hover:bg-[#0F766E] text-white w-full sm:w-auto shadow-sm justify-center items-center"
             >
               {downloadingAll ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
               {downloadingAll ? 'Downloading...' : `Download PDF (${admitCards.length})`}
             </Button>
           </div>
         )}
-      </div>
-
-      <div className="bg-emerald-50 dark:bg-emerald-900/10 border border-emerald-200 dark:border-emerald-800/50 p-4 rounded-xl flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <Award className="size-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <div>
-            <p className="text-sm font-semibold text-emerald-900 dark:text-emerald-100">Official Examination Hall Tickets</p>
-            <p className="text-xs text-emerald-700 dark:text-emerald-400">Generate and batch print standardized student examination admit cards.</p>
-          </div>
-        </div>
-        <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-800/40 text-emerald-800 dark:text-emerald-200 text-xs font-semibold">
-          <Sparkles className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-          <span>Premium Feature</span>
-        </div>
       </div>
 
       <BatchPrintContainers 

@@ -34,16 +34,16 @@ import {
 const CARD =
   "rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden";
 const CARD_HEAD =
-  "flex items-center gap-3 px-5 py-3.5 bg-slate-50/80 dark:bg-zinc-900/60 border-b border-slate-200/70 dark:border-zinc-800";
+  "flex items-center gap-3 px-4 sm:px-5 py-3 sm:py-3.5 bg-slate-50/80 dark:bg-zinc-900/60 border-b border-slate-200/70 dark:border-zinc-800";
 const LABEL =
   "block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400";
-const HELPER = "mt-1.5 text-[12px] text-slate-500 dark:text-zinc-400";
+const HELPER = "mt-1.5 text-[11px] sm:text-[12px] text-slate-500 dark:text-zinc-400";
 const FIELD =
-  "h-10 rounded-xl border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm placeholder:text-slate-400";
+  "h-9 sm:h-10 rounded-full px-3.5 border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs sm:text-sm placeholder:text-slate-400";
 
 function TintedIcon({ icon: Icon, tint }: { icon: typeof Hash; tint: string }) {
   return (
-    <div className={`size-9 rounded-lg flex items-center justify-center shrink-0 ${tint}`}>
+    <div className={`size-8 sm:size-9 rounded-full flex items-center justify-center shrink-0 ${tint}`}>
       <Icon className="size-4" />
     </div>
   );
@@ -427,12 +427,12 @@ function AdminStudentsSettingsContent() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div>
-        <h1 className="text-[22px] sm:text-[26px] font-semibold tracking-tight font-[family-name:var(--font-lexend)] text-[#0F172A] dark:text-zinc-50">
+        <h1 className="text-lg sm:text-[26px] font-semibold tracking-tight font-[family-name:var(--font-lexend)] text-[#0F172A] dark:text-zinc-50">
           Settings
         </h1>
-        <p className="mt-1 text-[12px] sm:text-[13px] text-slate-500 dark:text-zinc-400">
+        <p className="hidden sm:block mt-1 text-[13px] text-slate-500 dark:text-zinc-400">
           Configure how admissions, student IDs, and defaults work in this school.
         </p>
       </div>
@@ -448,7 +448,7 @@ function AdminStudentsSettingsContent() {
         <div className={CARD_HEAD}>
           <TintedIcon
             icon={Sparkles}
-            tint="bg-emerald-50 text-emerald-600 dark:bg-emerald-900/25 dark:text-emerald-400"
+            tint="bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
           />
           <div className="flex-1 min-w-0">
             <div className="text-[14px] sm:text-[15px] font-semibold text-slate-800 dark:text-zinc-100">
@@ -485,7 +485,7 @@ function AdminStudentsSettingsContent() {
         <div className={CARD_HEAD}>
           <TintedIcon
             icon={Building2}
-            tint="bg-emerald-50 text-emerald-600 dark:bg-emerald-900/25 dark:text-emerald-400"
+            tint="bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
           />
           <div className="flex-1 min-w-0">
             <div className="text-[14px] sm:text-[15px] font-semibold text-slate-800 dark:text-zinc-100">
@@ -580,7 +580,7 @@ function AdminStudentsSettingsContent() {
         <Button
           onClick={handleSave}
           disabled={saving || isLoading}
-          className="min-w-[150px] bg-slate-900 hover:bg-slate-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white text-white rounded-xl h-10"
+          className="w-full sm:w-auto min-w-[150px] bg-[#0D9488] hover:bg-[#0F766E] text-white rounded-full h-10 text-xs font-semibold shadow-2xs cursor-pointer"
         >
           {saving ? (
             <>

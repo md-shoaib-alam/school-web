@@ -1,7 +1,9 @@
 'use client';
 
+import { format, parseISO } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DatePicker } from '@/components/ui/date-picker';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
@@ -64,39 +66,45 @@ export function NewLeaveRequestDialog({
 }: NewLeaveRequestDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md rounded-2xl">
-        <DialogHeader>
-          <DialogTitle className="text-lg font-bold flex items-center gap-2">
-            <CalendarDays className="size-5 text-blue-600" />
-            New Leave Request
-          </DialogTitle>
-          <DialogDescription className="text-xs text-muted-foreground">
-            Submit a leave application on behalf of a {activeTab}.
-          </DialogDescription>
+      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto rounded-3xl p-5 sm:p-6">
+        <DialogHeader className="text-left">
+          <div className="flex items-center gap-3">
+            <span className="grid size-9 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+              <CalendarDays className="size-4" />
+            </span>
+            <div className="min-w-0">
+              <DialogTitle className="text-base font-bold tracking-tight">
+                New Leave Request
+              </DialogTitle>
+              <DialogDescription className="text-xs text-muted-foreground mt-0.5">
+                Submit a leave application on behalf of a {activeTab}.
+              </DialogDescription>
+            </div>
+          </div>
         </DialogHeader>
 
-        <div className="space-y-4 py-2">
+        <div className="space-y-3.5 py-1">
           {/* Applicant Selector */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground capitalize">
+          <div className="space-y-2">
+            <label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground capitalize block">
               Select {activeTab}
             </label>
             <Input
               value={candidateSearch}
               onChange={e => onCandidateSearchChange(e.target.value)}
               placeholder={`Search ${roleLabel} by name...`}
-              className="h-10 rounded-xl text-sm"
+              className="h-10 rounded-full px-4 text-sm"
             />
             {candidatesLoading ? (
-              <Skeleton className="h-10 w-full rounded-xl" />
+              <Skeleton className="h-10 w-full rounded-full" />
             ) : (
               <Select value={applicantId} onValueChange={onApplicantChange}>
-                <SelectTrigger className="h-10 rounded-xl text-sm">
+                <SelectTrigger className="w-full h-10 rounded-full px-4 text-sm">
                   <SelectValue placeholder={`Choose ${activeTab}...`} />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl max-h-56">
+                <SelectContent className="rounded-2xl max-h-56">
                   {availableCandidates.map(c => (
-                    <SelectItem key={c.id} value={c.id}>
+                    <SelectItem key={c.id} value={c.id} className="rounded-xl">
                       {c.name} {c.email ? `(${c.email})` : ''}
                     </SelectItem>
                   ))}
@@ -117,14 +125,14 @@ export function NewLeaveRequestDialog({
 
           {/* Leave Type */}
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">Leave Type</label>
+            <label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground block">Leave Type</label>
             <Select value={leaveType} onValueChange={onLeaveTypeChange}>
-              <SelectTrigger className="h-10 rounded-xl text-sm capitalize">
+              <SelectTrigger className="w-full h-10 rounded-full px-4 text-sm capitalize">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="rounded-xl">
+              <SelectContent className="rounded-2xl">
                 {Object.keys(leaveTypeConfig).map(k => (
-                  <SelectItem key={k} value={k} className="capitalize">
+                  <SelectItem key={k} value={k} className="capitalize rounded-xl">
                     {leaveTypeConfig[k]?.label || k}
                   </SelectItem>
                 ))}
@@ -135,50 +143,50 @@ export function NewLeaveRequestDialog({
           {/* Start and End Date */}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">Start Date</label>
-              <Input
-                type="date"
-                value={startDate}
-                onChange={e => onStartDateChange(e.target.value)}
-                className="h-10 rounded-xl text-xs"
+              <label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground block">Start Date</label>
+              <DatePicker
+                date={startDate ? parseISO(startDate) : undefined}
+                onChange={d => onStartDateChange(d ? format(d, 'yyyy-MM-dd') : '')}
+                placeholder="Start date"
+                className="w-full h-10 rounded-full px-3.5"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">End Date</label>
-              <Input
-                type="date"
-                value={endDate}
-                onChange={e => onEndDateChange(e.target.value)}
-                min={startDate}
-                className="h-10 rounded-xl text-xs"
+              <label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground block">End Date</label>
+              <DatePicker
+                date={endDate ? parseISO(endDate) : undefined}
+                onChange={d => onEndDateChange(d ? format(d, 'yyyy-MM-dd') : '')}
+                disabled={startDate ? d => d < parseISO(startDate) : undefined}
+                placeholder="End date"
+                className="w-full h-10 rounded-full px-3.5"
               />
             </div>
           </div>
 
           {/* Reason */}
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-foreground">Reason</label>
+            <label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground block">Reason</label>
             <Textarea
               placeholder="Provide details or reason for leave..."
               value={reason}
               onChange={e => onReasonChange(e.target.value)}
-              className="rounded-xl min-h-[80px] text-sm"
+              className="rounded-2xl px-4 py-2.5 min-h-[80px] text-sm resize-none"
             />
           </div>
         </div>
 
-        <DialogFooter className="gap-2 sm:gap-0">
+        <DialogFooter className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 pt-1">
           <Button
             variant="outline"
             onClick={onCancel}
-            className="rounded-xl text-xs"
+            className="h-10 sm:h-9 rounded-full px-4 text-xs font-semibold"
           >
             Cancel
           </Button>
           <Button
             onClick={onSubmit}
             disabled={isSubmitting}
-            className="bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs gap-1.5"
+            className="h-10 sm:h-9 rounded-full px-5 bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold gap-1.5 shadow-2xs"
           >
             {isSubmitting ? (
               <>
