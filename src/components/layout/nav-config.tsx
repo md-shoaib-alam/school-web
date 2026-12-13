@@ -305,7 +305,16 @@ export const navItems: Record<UserRole, NavItem[]> = {
     // System
     { key: "roles", label: "Roles & Permissions", icon: <Shield className="size-4" /> },
     { key: "reports", label: "Reports", icon: <BarChart3 className="size-4" /> },
-    { key: "ai-connect", label: "AI", icon: <Sparkles className="size-4" /> },
+    {
+      key: "ai-group",
+      label: "AI",
+      icon: <Sparkles className="size-4" />,
+      children: [
+        { key: "ai", label: "Ask AI", icon: <Sparkles className="size-4" /> },
+        { key: "ai-connect", label: "AI Connect", icon: <Plug className="size-4" /> },
+        { key: "ai-permissions", label: "Permissions", icon: <Shield className="size-4" /> },
+      ],
+    },
   ],
   teacher: [
     {

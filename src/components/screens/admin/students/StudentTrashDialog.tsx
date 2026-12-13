@@ -13,36 +13,48 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 
-interface TrashStudentItem {
+export type TrashResource = "student" | "teacher" | "staff" | "parent";
+
+interface TrashItem {
   logId: string;
-  studentId: string;
   name: string;
-  rollNumber: string;
-  admissionNo: string;
-  className: string;
+  subtitle?: string;
+  rollNumber?: string;
+  admissionNo?: string;
+  className?: string;
   deletedAt: string;
   status: string;
 }
 
-interface StudentTrashDialogProps {
+const RESOURCE_META: Record<TrashResource, { title: string; singular: string; plural: string }> = {
+  student: { title: "Student Trash", singular: "student", plural: "students" },
+  teacher: { title: "Teacher Trash", singular: "teacher", plural: "teachers" },
+  staff: { title: "Staff Trash", singular: "staff member", plural: "staff" },
+  parent: { title: "Parent Trash", singular: "parent", plural: "parents" },
+};
+
+interface EntityTrashDialogProps {
+  resource?: TrashResource;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onRestored?: () => void;
 }
 
-export function StudentTrashDialog({
+export function EntityTrashDialog({
+  resource = "student",
   open,
   onOpenChange,
   onRestored,
-}: StudentTrashDialogProps) {
-  const [items, setItems] = useState<TrashStudentItem[]>([]);
+}: EntityTrashDialogProps) {
+  const [items, setItems] = useState<TrashItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [restoringId, setRestoringId] = useState<string | null>(null);
+  const meta = RESOURCE_META[resource];
 
   const loadTrash = async () => {
     setLoading(true);
     try {
-      const res = await apiFetch("/api/ai-chat/trash?resource=student");
+      const res = await apiFetch(`/api/ai-chat/trash?resource=${encodeURIComponent(resource)}`);
       if (!res.ok) {
         setItems([]);
         return;
@@ -50,7 +62,7 @@ export function StudentTrashDialog({
       const data = await res.json();
       setItems(Array.isArray(data?.items) ? data.items : []);
     } catch {
-      toast.error("Failed to load trash students");
+      toast.error(`Failed to load trash ${meta.plural}`);
     } finally {
       setLoading(false);
     }
@@ -60,9 +72,9 @@ export function StudentTrashDialog({
     if (open) {
       void loadTrash();
     }
-  }, [open]);
+  }, [open, resource]);
 
-  const handleRestore = async (item: TrashStudentItem) => {
+  const handleRestore = async (item: TrashItem) => {
     setRestoringId(item.logId);
     try {
       const res = await apiFetch(`/api/ai-chat/trash/${encodeURIComponent(item.logId)}/restore`, {
@@ -70,13 +82,15 @@ export function StudentTrashDialog({
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err?.error || "Failed to restore student");
+        throw new Error(err?.error || `Failed to restore ${meta.singular}`);
       }
-      toast.success("Student restored", { description: `${item.name} is active again.` });
+      toast.success(`${meta.singular.charAt(0).toUpperCase()}${meta.singular.slice(1)} restored`, {
+        description: `${item.name} is active again.`,
+      });
       setItems((prev) => prev.filter((x) => x.logId !== item.logId));
       onRestored?.();
     } catch (err: any) {
-      toast.error(err?.message || "Failed to restore student");
+      toast.error(err?.message || `Failed to restore ${meta.singular}`);
     } finally {
       setRestoringId(null);
     }
@@ -88,16 +102,16 @@ export function StudentTrashDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Trash2 className="size-5 text-rose-500" />
-            Student Trash (Protected Backup)
+            {meta.title} (Protected Backup)
           </DialogTitle>
           <DialogDescription className="text-xs">
-            Deleted students are safely kept here and cannot be permanently deleted. Click Restore to bring a student back to Active.
+            Deleted {meta.plural} are safely kept here and cannot be permanently deleted. Click Restore to bring them back to Active.
           </DialogDescription>
         </DialogHeader>
 
         <div className="flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-3 py-2 text-[11px] text-emerald-700 dark:text-emerald-400">
           <ShieldCheck className="size-4 shrink-0" />
-          <span>Protected temp backup — permanent delete is disabled so no student is ever lost by mistake.</span>
+          <span>Protected temp backup — permanent delete is disabled so no record is ever lost by mistake.</span>
         </div>
 
         <div className="flex-1 min-h-[160px] overflow-y-auto rounded-xl border border-border/70 divide-y divide-border/60">
@@ -111,7 +125,7 @@ export function StudentTrashDialog({
               <Trash2 className="size-7 text-muted-foreground/40 mb-2" />
               <p className="text-sm font-medium text-foreground">Trash is empty</p>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Any student removed via AI chat will appear here safely for recovery.
+                Any {meta.singular} removed via AI chat will appear here safely for recovery.
               </p>
             </div>
           ) : (
@@ -123,7 +137,8 @@ export function StudentTrashDialog({
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-foreground truncate">{item.name}</p>
                   <p className="text-[11px] text-muted-foreground tabular-nums truncate">
-                    Roll {item.rollNumber} · {item.className} · Adm {item.admissionNo}
+                    {item.subtitle ||
+                      `Roll ${item.rollNumber || "N/A"} · ${item.className || "N/A"} · Adm ${item.admissionNo || "N/A"}`}
                   </p>
                 </div>
                 <Button
@@ -148,4 +163,8 @@ export function StudentTrashDialog({
       </DialogContent>
     </Dialog>
   );
+}
+
+export function StudentTrashDialog(props: Omit<EntityTrashDialogProps, "resource">) {
+  return <EntityTrashDialog resource="student" {...props} />;
 }

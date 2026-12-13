@@ -15,6 +15,7 @@ import { queryKeys } from "@/lib/graphql/keys";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { Pagination } from "@/components/shared/pagination";
 import { SearchInput } from "@/components/ui/search-input";
+import { EntityTrashDialog } from "./students/StudentTrashDialog";
 import { Unlink, UserPlus } from "lucide-react";
 import {
   AlertDialog,
@@ -206,6 +207,7 @@ export function AdminParents() {
   const [createdSuccessOpen, setCreatedSuccessOpen] = useState(false);
 
   const searchParams = useSearchParams();
+  const [trashOpen, setTrashOpen] = useState(() => searchParams.get("trash") === "1");
   const router = useRouter();
   const pathname = usePathname();
   const pageParam = searchParams.get("page");
@@ -690,6 +692,7 @@ export function AdminParents() {
               viewMode={viewMode}
               setViewMode={setViewMode}
               onAddClick={() => dispatch({ type: 'SET_CREATE_OPEN', payload: true })}
+              onTrashClick={() => setTrashOpen(true)}
             />
           </div>
 
@@ -809,6 +812,14 @@ export function AdminParents() {
           Add Parent
         </button>
       )}
+      <EntityTrashDialog
+        resource="parent"
+        open={trashOpen}
+        onOpenChange={setTrashOpen}
+        onRestored={() => {
+          void queryClient.invalidateQueries({ queryKey: queryKeys.parents, refetchType: 'all' });
+        }}
+      />
     </>
   );
 }

@@ -21,7 +21,8 @@ import {
 import {
   Plus,
   LayoutGrid,
-  List
+  List,
+  Trash2
 } from "lucide-react";
 import { SearchInput } from "@/components/ui/search-input";
 import { cn } from "@/lib/utils";
@@ -41,6 +42,7 @@ import { StaffDialog } from "./staff/StaffDialog";
 import { StaffSkeleton } from "./staff/StaffSkeleton";
 import { StaffDetailDialog } from "./staff/StaffDetailDialog";
 import { StaffProfileView } from "./staff/StaffProfileView";
+import { EntityTrashDialog } from "./students/StudentTrashDialog";
 
 // Types
 import { StaffMember, StaffFormData, emptyFormData } from "./staff/types";
@@ -353,6 +355,7 @@ export function AdminStaff() {
   }, [loadingStaff, staff]);
 
   const searchParams = useSearchParams();
+  const [trashOpen, setTrashOpen] = useState(() => searchParams.get("trash") === "1");
   const router = useRouter();
   const pathname = usePathname();
   const staffUrlParam = searchParams.get("staff") || searchParams.get("staffId");
@@ -504,6 +507,15 @@ export function AdminStaff() {
                 </Button>
               </div>
 
+              <Button
+                type="button"
+                variant="outline"
+                className="h-9 rounded-full px-3 text-xs font-medium text-rose-600 border-rose-200 hover:bg-rose-50 dark:border-rose-900/50 dark:hover:bg-rose-950/40 shrink-0 cursor-pointer"
+                onClick={() => setTrashOpen(true)}
+              >
+                <Trash2 className="size-3.5 mr-1.5" />
+                Trash
+              </Button>
               {canCreate && (
                 <Button className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-4 text-xs font-semibold shrink-0 shadow-2xs cursor-pointer" onClick={handleOpenCreate}>
                   <Plus className="size-3.5 mr-1.5" /> Add Staff
@@ -600,6 +612,14 @@ export function AdminStaff() {
           Add Staff
         </button>
       )}
+      <EntityTrashDialog
+        resource="staff"
+        open={trashOpen}
+        onOpenChange={setTrashOpen}
+        onRestored={() => {
+          void refetchStaff();
+        }}
+      />
     </>
   );
 }

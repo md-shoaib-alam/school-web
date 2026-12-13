@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -13,12 +13,14 @@ import {
   KeyRound,
   RotateCcw,
   Sparkles,
+  ChevronLeft,
   ChevronRight,
   Copy,
   Check,
   Plus,
   Loader2,
   ShieldAlert,
+  Save,
 } from "lucide-react";
 import { toast } from "sonner";
 import AIChatShowcase, { ClaudeMark, GrokMark, ChatGPTMark } from "./AIChatShowcase";
@@ -26,6 +28,7 @@ import { apiFetch } from "@/lib/api";
 import { env } from "@/lib/env";
 import { useAppStore } from "@/store/use-app-store";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import {
   Dialog,
   DialogContent,
@@ -33,8 +36,24 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 type TimeRange = "7" | "30" | "90";
+
+interface McpPermissionModuleMeta {
+  module: string;
+  label: string;
+  description: string;
+}
 
 interface AiConnectKeyItem {
   id: string;
@@ -44,6 +63,7 @@ interface AiConnectKeyItem {
   userName: string;
   keyPrefix: string;
   status: "active" | "revoked" | string;
+  permissions?: Record<string, string[]> | null;
   callCount: number;
   lastUsedAt: string | null;
   revokedAt: string | null;
@@ -93,6 +113,7 @@ interface AiConnectOverviewResponse {
     percentage: number;
   }>;
   connectedKeys: AiConnectKeyItem[];
+  permissionModules?: McpPermissionModuleMeta[];
   guardrails: {
     blockedCount: number;
     recentBlocked: Array<{
@@ -122,7 +143,24 @@ const SUGGESTED_PROMPTS = [
   "List students with birthdays this week.",
 ];
 
-function ProviderBadge({ provider, size = 18 }: { provider: string; size?: number }) {
+function ProviderBadge({
+  provider,
+  size = 18,
+  inline = false,
+}: {
+  provider: string;
+  size?: number;
+  inline?: boolean;
+}) {
+  if (inline) {
+    if (provider === "claude") return <ClaudeMark size={size} />;
+    if (provider === "chatgpt") return <ChatGPTMark size={size} fill="currentColor" />;
+    if (provider === "grok") return <GrokMark size={size} color="currentColor" />;
+    if (provider === "gemini") {
+      return <img src="/icons/gemini-sparkle.svg" alt="Gemini" className="size-3.5 object-contain shrink-0" />;
+    }
+    return <KeyRound className="size-3.5 shrink-0" />;
+  }
   if (provider === "claude") {
     return (
       <div className="size-9 rounded-lg bg-orange-50 dark:bg-orange-950/40 border border-orange-200/70 dark:border-orange-800 flex items-center justify-center shrink-0">
@@ -146,13 +184,8 @@ function ProviderBadge({ provider, size = 18 }: { provider: string; size?: numbe
   }
   if (provider === "gemini") {
     return (
-      <div className="size-9 rounded-lg bg-blue-50 dark:bg-blue-950/40 border border-blue-200/70 dark:border-blue-800 flex items-center justify-center shrink-0">
-        <svg className="size-4.5" viewBox="0 0 24 24">
-          <path
-            d="M12 2a10 10 0 0 0 2.5 7.5A10 10 0 0 0 22 12a10 10 0 0 0-7.5 2.5A10 10 0 0 0 12 22a10 10 0 0 0-2.5-7.5A10 10 0 0 0 2 12a10 10 0 0 0 7.5-2.5A10 10 0 0 0 12 2z"
-            fill="#4285F4"
-          />
-        </svg>
+      <div className="size-9 rounded-lg bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200/70 dark:border-blue-800 flex items-center justify-center shrink-0">
+        <img src="/icons/gemini-sparkle.svg" alt="Gemini" className="size-4.5 object-contain" />
       </div>
     );
   }
@@ -193,9 +226,35 @@ function formatLastActivity(iso: string | null): string {
   })}`;
 }
 
-export function AdminAiConnect() {
+const DEFAULT_MCP_MODULES: McpPermissionModuleMeta[] = [
+  { module: "students", label: "Students", description: "Student counts, search, roll numbers, and birthdays" },
+  { module: "parents", label: "Parents", description: "Parent & guardian directory and contact details" },
+  { module: "staff", label: "Teachers & Staff", description: "Teaching and non-teaching staff directory" },
+  { module: "academics", label: "Classes, Subjects & Timetable", description: "Classes, subjects, and weekly timetables" },
+  { module: "attendance", label: "Attendance", description: "Daily student attendance summaries" },
+  { module: "fees", label: "Fees", description: "Pending fees and collection summaries" },
+  { module: "exams", label: "Exams", description: "Scheduled exams by class and date" },
+  { module: "leaves", label: "Leaves", description: "Student and staff leave requests" },
+  { module: "finance", label: "Expenses", description: "School expense totals and recent entries" },
+  { module: "notices", label: "Notices", description: "Recent school announcements and notices" },
+  { module: "events", label: "Calendar & Events", description: "Upcoming school calendar events" },
+  { module: "transport", label: "Transport", description: "Transport routes, fees, and stops" },
+  { module: "tickets", label: "Support Tickets", description: "Open and resolved support tickets" },
+  { module: "system", label: "School Overview", description: "High-level school profile and counts" },
+];
+
+export function AdminAiConnect({
+  initialView = "overview",
+}: {
+  initialView?: "overview" | "keys" | "permissions";
+} = {}) {
   const [timeRange, setTimeRange] = useState<TimeRange>("30");
-  const [keysModalOpen, setKeysModalOpen] = useState(false);
+  const [keysModalOpen, setKeysModalOpen] = useState(initialView === "keys");
+  const [permissionsPageOpen, setPermissionsPageOpen] = useState(initialView === "permissions");
+  const [permReturnToKeys, setPermReturnToKeys] = useState(false);
+  const [permKeyId, setPermKeyId] = useState<string>("");
+  const [permDraft, setPermDraft] = useState<Record<string, boolean>>({});
+  const [savingPermissions, setSavingPermissions] = useState(false);
   const [logsModalOpen, setLogsModalOpen] = useState(false);
   const [logStatusFilter, setLogStatusFilter] = useState<"all" | "success" | "blocked">("all");
 
@@ -204,6 +263,7 @@ export function AdminAiConnect() {
   const [newLabel, setNewLabel] = useState<string>("");
   const [creatingKey, setCreatingKey] = useState(false);
   const [revokingId, setRevokingId] = useState<string | null>(null);
+  const [revokeTarget, setRevokeTarget] = useState<AiConnectKeyItem | null>(null);
   const [createdToken, setCreatedToken] = useState<string | null>(null);
   const [copiedToken, setCopiedToken] = useState(false);
   const [testingKey, setTestingKey] = useState(false);
@@ -214,7 +274,7 @@ export function AdminAiConnect() {
   const queryClient = useQueryClient();
   const currentTenantId = useAppStore((s) => s.currentTenantId);
 
-  const { data: overview, isLoading } = useQuery<AiConnectOverviewResponse>({
+  const { data: overview, isLoading, isError: isOverviewError } = useQuery<AiConnectOverviewResponse>({
     queryKey: ["ai-connect-overview", currentTenantId, timeRange],
     enabled: Boolean(currentTenantId),
     refetchInterval: 15_000,
@@ -223,6 +283,19 @@ export function AdminAiConnect() {
       if (!res.ok) {
         throw new Error("Failed to load AI Connect overview");
       }
+      return res.json();
+    },
+  });
+
+  const { data: keysData } = useQuery<{
+    keys: Omit<AiConnectKeyItem, "callCount">[];
+    permissionModules?: McpPermissionModuleMeta[];
+  }>({
+    queryKey: ["ai-connect-keys", currentTenantId],
+    enabled: Boolean(currentTenantId),
+    queryFn: async () => {
+      const res = await apiFetch("/api/ai-connect/keys");
+      if (!res.ok) return { keys: [] };
       return res.json();
     },
   });
@@ -242,10 +315,20 @@ export function AdminAiConnect() {
     },
   });
 
+  const activitySeries = overview?.activitySeries ?? [];
+  const topicMix = overview?.topicMix ?? [];
+  const connectedKeys: AiConnectKeyItem[] =
+    overview?.connectedKeys && overview.connectedKeys.length > 0
+      ? overview.connectedKeys
+      : (keysData?.keys ?? []).map((k) => ({ ...k, callCount: 0 }));
+  const guardrails = overview?.guardrails ?? { blockedCount: 0, recentBlocked: [] };
+  const recentCalls = overview?.recentCalls ?? [];
+
+  const activeFallbackKeys = connectedKeys.filter((k) => k.status === "active");
   const kpis = overview?.kpis ?? {
-    connectedAis: 0,
-    totalKeys: 0,
-    providerNames: [],
+    connectedAis: activeFallbackKeys.length,
+    totalKeys: connectedKeys.length,
+    providerNames: Array.from(new Set(activeFallbackKeys.map((k) => k.providerLabel || k.provider))),
     questionsCount: 0,
     prevQuestionsCount: 0,
     answeredCount: 0,
@@ -254,12 +337,6 @@ export function AdminAiConnect() {
     avgResponseMs: 0,
     mutationsCount: 0,
   };
-
-  const activitySeries = overview?.activitySeries ?? [];
-  const topicMix = overview?.topicMix ?? [];
-  const connectedKeys = overview?.connectedKeys ?? [];
-  const guardrails = overview?.guardrails ?? { blockedCount: 0, recentBlocked: [] };
-  const recentCalls = overview?.recentCalls ?? [];
 
   const maxDayTotal = useMemo(() => {
     let maxVal = 1;
@@ -318,7 +395,18 @@ export function AdminAiConnect() {
       setTestKeyResult(null);
       setNewLabel("");
       toast.success("AI Connect key created");
-      await queryClient.invalidateQueries({ queryKey: ["ai-connect-overview"] });
+      if (json.key) {
+        queryClient.setQueryData<{ keys: Omit<AiConnectKeyItem, "callCount">[] }>(
+          ["ai-connect-keys", currentTenantId],
+          (prev) => ({
+            keys: [json.key, ...(prev?.keys ?? []).filter((k) => k.id !== json.key.id)],
+          }),
+        );
+      }
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["ai-connect-overview"] }),
+        queryClient.invalidateQueries({ queryKey: ["ai-connect-keys"] }),
+      ]);
     } catch {
       toast.error("Failed to create API key");
     } finally {
@@ -338,7 +426,10 @@ export function AdminAiConnect() {
         return;
       }
       toast.success("Key revoked");
-      await queryClient.invalidateQueries({ queryKey: ["ai-connect-overview"] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["ai-connect-overview"] }),
+        queryClient.invalidateQueries({ queryKey: ["ai-connect-keys"] }),
+      ]);
     } catch {
       toast.error("Failed to revoke key");
     } finally {
@@ -393,6 +484,563 @@ export function AdminAiConnect() {
 
   const normalizedApiUrl = env.NEXT_PUBLIC_API_URL.replace(/\/$/, "");
   const mcpEndpointUrl = env.NEXT_PUBLIC_MCP_URL || `${normalizedApiUrl}/ai-connect/mcp`;
+  const permissionModules =
+    overview?.permissionModules ?? keysData?.permissionModules ?? DEFAULT_MCP_MODULES;
+
+  function buildDraftForKey(keyItem?: AiConnectKeyItem | null): Record<string, boolean> {
+    const perms = keyItem?.permissions;
+    const draft: Record<string, boolean> = {};
+    for (const mod of permissionModules) {
+      if (!perms || typeof perms !== "object") {
+        draft[mod.module] = true;
+      } else {
+        const arr = perms[mod.module];
+        draft[mod.module] = Array.isArray(arr) && arr.length > 0;
+      }
+    }
+    return draft;
+  }
+
+  function openPermissionsPage(targetKeyId?: string, returnToKeys = false) {
+    const chosen =
+      (targetKeyId ? connectedKeys.find((k) => k.id === targetKeyId) : undefined) ||
+      activeFallbackKeys[0] ||
+      connectedKeys[0] ||
+      null;
+    setPermKeyId(chosen?.id ?? "");
+    setPermDraft(buildDraftForKey(chosen));
+    setPermReturnToKeys(returnToKeys);
+    setKeysModalOpen(false);
+    setPermissionsPageOpen(true);
+  }
+
+  useEffect(() => {
+    if (!permissionsPageOpen || permKeyId || connectedKeys.length === 0) return;
+    const chosen = activeFallbackKeys[0] || connectedKeys[0] || null;
+    if (chosen) {
+      setPermKeyId(chosen.id);
+      setPermDraft(buildDraftForKey(chosen));
+    }
+  }, [permissionsPageOpen, permKeyId, connectedKeys, activeFallbackKeys]);
+
+  async function handleSavePermissions() {
+    if (!permKeyId) return;
+    setSavingPermissions(true);
+    try {
+      const payloadPermissions: Record<string, string[]> = {};
+      for (const mod of permissionModules) {
+        payloadPermissions[mod.module] = permDraft[mod.module] ? ["read"] : [];
+      }
+      const res = await apiFetch(`/api/ai-connect/keys/${permKeyId}/permissions`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ permissions: payloadPermissions }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(json?.error || "Failed to update MCP permissions");
+        return;
+      }
+      toast.success("MCP permissions saved");
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["ai-connect-overview"] }),
+        queryClient.invalidateQueries({ queryKey: ["ai-connect-keys"] }),
+      ]);
+    } catch {
+      toast.error("Failed to update MCP permissions");
+    } finally {
+      setSavingPermissions(false);
+    }
+  }
+
+  if (permissionsPageOpen) {
+    const activeKeysList = connectedKeys.filter((k) => k.status === "active");
+    const selectedPermKey =
+      connectedKeys.find((k) => k.id === permKeyId) || activeKeysList[0] || connectedKeys[0] || null;
+    const enabledCount = permissionModules.filter((m) => permDraft[m.module]).length;
+
+    return (
+      <div className="space-y-5 max-w-4xl mx-auto pb-12 animate-in fade-in duration-200">
+        {/* Top 3-column Capsule Header */}
+        <div className="flex items-center justify-between sm:grid sm:grid-cols-[1fr_auto_1fr] gap-3">
+          <div className="justify-self-start">
+            <button
+              type="button"
+              onClick={() => {
+                setPermissionsPageOpen(false);
+                if (permReturnToKeys) setKeysModalOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs transition-colors hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer"
+            >
+              <ChevronLeft className="size-3.5 stroke-[2.25] text-slate-500 dark:text-zinc-400" />
+              <span>{permReturnToKeys ? "Back to Keys" : "Back to AI Connect"}</span>
+            </button>
+          </div>
+
+          <div className="hidden sm:inline-flex items-center gap-2 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs">
+            <ShieldCheck className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+            <span>MCP Permissions</span>
+          </div>
+
+          <div className="justify-self-end">
+            <span className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[11px] font-semibold bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 border border-[#0D9488]/20">
+              {enabledCount} / {permissionModules.length} enabled
+            </span>
+          </div>
+        </div>
+
+        {/* Key Selector & Quick Actions */}
+        <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-5 shadow-2xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
+                <ShieldCheck className="size-4" />
+              </span>
+              <div>
+                <h2 className="text-base font-bold tracking-tight text-foreground font-[family-name:var(--font-lexend)]">
+                  Control MCP Access
+                </h2>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Choose which school modules this MCP key is allowed to read. Disabled modules are blocked immediately.
+                </p>
+              </div>
+            </div>
+
+            {selectedPermKey && (
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next: Record<string, boolean> = {};
+                    permissionModules.forEach((m) => (next[m.module] = true));
+                    setPermDraft(next);
+                  }}
+                  className="h-8 px-3 rounded-full border border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-[11px] font-semibold text-foreground cursor-pointer"
+                >
+                  Allow all
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next: Record<string, boolean> = {};
+                    permissionModules.forEach((m) => (next[m.module] = false));
+                    setPermDraft(next);
+                  }}
+                  className="h-8 px-3 rounded-full border border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-[11px] font-semibold text-muted-foreground hover:text-foreground cursor-pointer"
+                >
+                  Disable all
+                </button>
+              </div>
+            )}
+          </div>
+
+          {activeKeysList.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100 dark:border-zinc-800">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mr-1">
+                Key:
+              </span>
+              {activeKeysList.map((k) => {
+                const active = k.id === selectedPermKey?.id;
+                return (
+                  <button
+                    key={k.id}
+                    type="button"
+                    onClick={() => {
+                      setPermKeyId(k.id);
+                      setPermDraft(buildDraftForKey(k));
+                    }}
+                    className={`inline-flex items-center gap-2 h-8 px-3 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                      active
+                        ? "border-[#0D9488]/60 bg-[#E6F4F1] text-[#0D9488] dark:border-teal-700 dark:bg-teal-950/60 dark:text-teal-300"
+                        : "border-slate-200/80 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    <ProviderBadge provider={k.provider} size={14} inline />
+                    <span>{k.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Modules Grid or Empty State */}
+        {!selectedPermKey ? (
+          <div className="rounded-2xl border border-dashed border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 py-12 px-4 text-center space-y-3">
+            <div className="mx-auto size-10 rounded-full bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-400">
+              <KeyRound className="size-4" />
+            </div>
+            <p className="text-sm font-semibold text-foreground">No active MCP keys</p>
+            <p className="text-xs text-muted-foreground">
+              Create an MCP key first, then configure which modules it can access.
+            </p>
+            <Button
+              type="button"
+              onClick={() => {
+                setPermissionsPageOpen(false);
+                setKeysModalOpen(true);
+              }}
+              className="h-9 rounded-full px-4 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white cursor-pointer"
+            >
+              <Plus className="size-3.5 mr-1" />
+              Create MCP key
+            </Button>
+          </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {permissionModules.map((mod) => {
+                const enabled = Boolean(permDraft[mod.module]);
+                return (
+                  <div
+                    key={mod.module}
+                    className={`flex items-center justify-between gap-3 rounded-2xl border p-4 transition-colors ${
+                      enabled
+                        ? "border-[#0D9488]/30 bg-white dark:bg-zinc-900"
+                        : "border-slate-200/80 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-900/50 opacity-80"
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-foreground">{mod.label}</p>
+                      <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
+                        {mod.description}
+                      </p>
+                    </div>
+                    <Switch
+                      checked={enabled}
+                      onCheckedChange={(checked) =>
+                        setPermDraft((prev) => ({ ...prev, [mod.module]: checked }))
+                      }
+                      className="data-[state=checked]:bg-[#0D9488] shrink-0"
+                    />
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setPermissionsPageOpen(false);
+                  if (permReturnToKeys) setKeysModalOpen(true);
+                }}
+                className="h-10 rounded-full px-5 text-xs font-semibold cursor-pointer"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                disabled={savingPermissions}
+                onClick={handleSavePermissions}
+                className="h-10 rounded-full px-6 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white gap-1.5 shadow-2xs cursor-pointer"
+              >
+                {savingPermissions ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <Save className="size-3.5" />
+                )}
+                {savingPermissions ? "Saving..." : "Save Permissions"}
+              </Button>
+            </div>
+          </>
+        )}
+      </div>
+    );
+  }
+
+  if (keysModalOpen) {
+    return (
+      <div className="space-y-5 max-w-4xl mx-auto pb-12 animate-in fade-in duration-200">
+        {/* Top 3-column Capsule Header */}
+        <div className="flex items-center justify-between sm:grid sm:grid-cols-[1fr_auto_1fr] gap-3">
+          <div className="justify-self-start">
+            <button
+              type="button"
+              onClick={() => setKeysModalOpen(false)}
+              className="inline-flex items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs transition-colors hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer"
+            >
+              <ChevronLeft className="size-3.5 stroke-[2.25] text-slate-500 dark:text-zinc-400" />
+              <span>Back to AI Connect</span>
+            </button>
+          </div>
+
+          <div className="hidden sm:inline-flex items-center gap-2 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs">
+            <KeyRound className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+            <span>Manage AI Connect Keys</span>
+          </div>
+
+          <div className="justify-self-end">
+            <span className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[11px] font-semibold bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 border border-[#0D9488]/20">
+              {activeFallbackKeys.length} active
+            </span>
+          </div>
+        </div>
+
+        {/* Endpoint & Description Card */}
+        <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-5 shadow-2xs space-y-3.5">
+          <div className="flex items-start gap-3">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
+              <KeyRound className="size-4" />
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-base font-bold tracking-tight text-foreground font-[family-name:var(--font-lexend)]">
+                Manage AI Connect Keys
+              </h2>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Create read-only MCP keys for your team&apos;s AI assistants. Every request is scoped and logged.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-2 rounded-full border border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-950/60 pl-4 pr-1.5 py-1.5 min-w-0">
+            <div className="min-w-0 flex-1 flex items-center gap-2">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500 shrink-0">
+                MCP URL
+              </span>
+              <code className="text-xs font-mono text-slate-700 dark:text-zinc-300 truncate min-w-0">
+                {mcpEndpointUrl}
+              </code>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleCopyToken(mcpEndpointUrl)}
+              className="inline-flex items-center gap-1.5 h-7 rounded-full px-3 text-[11px] font-semibold text-[#0D9488] dark:text-teal-300 bg-[#E6F4F1] dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/50 transition-colors shrink-0 cursor-pointer"
+            >
+              <Copy className="size-3" />
+              Copy
+            </button>
+          </div>
+        </div>
+
+        {/* Create New Key Card */}
+        <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-5 shadow-2xs space-y-4">
+          <form onSubmit={handleCreateKey} className="space-y-4 min-w-0">
+            <div className="space-y-2">
+              <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Assistant
+              </label>
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                {PROVIDER_OPTIONS.map((opt) => {
+                  const active = newProvider === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setNewProvider(opt.id)}
+                      className={`flex flex-col items-center justify-center gap-1.5 rounded-2xl border py-3 px-2 text-xs font-semibold transition-all cursor-pointer ${
+                        active
+                          ? "border-[#0D9488] bg-[#E6F4F1]/70 text-[#0D9488] dark:bg-teal-950/50 dark:text-teal-200 shadow-2xs ring-1 ring-[#0D9488]/30"
+                          : "border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:border-slate-300 dark:hover:border-zinc-700"
+                      }`}
+                    >
+                      <ProviderBadge provider={opt.id} size={18} />
+                      <span className="truncate max-w-full">
+                        {opt.id === "custom" ? "Custom" : opt.short}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2.5 min-w-0">
+              <input
+                type="text"
+                value={newLabel}
+                onChange={(e) => setNewLabel(e.target.value)}
+                placeholder="Key label (e.g. Office Mac, Principal Claude)"
+                className="flex-1 min-w-0 h-10 rounded-full border border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 text-xs text-foreground placeholder:text-slate-400 focus:outline-none focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/15 transition-all"
+              />
+              <button
+                type="submit"
+                disabled={creatingKey}
+                className="h-10 px-5 rounded-full inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-white bg-[#0D9488] hover:bg-[#0F766E] disabled:opacity-60 shadow-2xs transition-colors shrink-0 cursor-pointer"
+                style={{ background: "var(--action-primary, #0D9488)", color: "var(--action-on-primary, #FFFFFF)" }}
+              >
+                {creatingKey ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <Plus className="size-3.5" />
+                )}
+                Create key
+              </button>
+            </div>
+          </form>
+
+          {/* One-time Token Reveal */}
+          {createdToken && (
+            <div className="rounded-2xl border border-teal-200 bg-teal-50/70 dark:border-teal-800 dark:bg-teal-950/40 p-4 space-y-2.5 min-w-0">
+              <div className="flex items-center justify-between gap-2 min-w-0">
+                <p className="text-xs font-semibold text-teal-800 dark:text-teal-200 min-w-0">
+                  Copy this key now — it won&apos;t be shown again
+                </p>
+                <span className="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-700 dark:bg-teal-900 dark:text-teal-300 shrink-0">
+                  Read-only
+                </span>
+              </div>
+              <div className="flex items-center gap-2 min-w-0">
+                <code className="flex-1 min-w-0 text-xs font-mono bg-white dark:bg-zinc-950 px-3.5 py-2 rounded-full border border-teal-200/80 dark:border-teal-800 truncate text-slate-800 dark:text-zinc-200">
+                  {createdToken}
+                </code>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => handleCopyToken(createdToken)}
+                  className="h-8 rounded-full border-teal-200 dark:border-teal-800 shrink-0 cursor-pointer"
+                >
+                  {copiedToken ? (
+                    <Check className="size-3.5 text-teal-600" />
+                  ) : (
+                    <Copy className="size-3.5" />
+                  )}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={testingKey}
+                  onClick={() => handleTestKey(createdToken)}
+                  className="h-8 rounded-full border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-300 text-[11px] font-semibold shrink-0 cursor-pointer"
+                >
+                  {testingKey ? <Loader2 className="size-3.5 animate-spin" /> : "Test key"}
+                </Button>
+              </div>
+              {testKeyResult && (
+                <p
+                  className={`text-[11px] font-medium ${
+                    testKeyResult.startsWith("Error:")
+                      ? "text-rose-600 dark:text-rose-400"
+                      : "text-teal-700 dark:text-teal-300"
+                  }`}
+                >
+                  {testKeyResult}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Issued Keys Card */}
+        <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-5 shadow-2xs space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Issued keys ({connectedKeys.length})
+            </span>
+          </div>
+
+          {connectedKeys.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-slate-200 dark:border-zinc-800 py-10 px-4 text-center space-y-2 bg-slate-50/40 dark:bg-zinc-900/40">
+              <div className="mx-auto size-10 rounded-full bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-400">
+                <KeyRound className="size-4" />
+              </div>
+              <p className="text-xs font-semibold text-foreground">
+                No keys created yet
+              </p>
+              <p className="text-[11px] text-muted-foreground">
+                Choose an assistant above and give your key a label to get started.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {connectedKeys.map((k) => (
+                <div
+                  key={k.id}
+                  className="flex items-center justify-between gap-3 p-3 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-800/40 text-xs"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <ProviderBadge provider={k.provider} size={18} />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-foreground truncate">
+                          {k.label}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                            k.status === "active"
+                              ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
+                              : "bg-slate-100 text-slate-500 dark:bg-zinc-800 dark:text-zinc-400"
+                          }`}
+                        >
+                          {k.status === "active" ? "Active" : "Revoked"}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-muted-foreground font-mono mt-0.5">
+                        {k.keyPrefix}•••• · {k.callCount} call{k.callCount === 1 ? "" : "s"}
+                      </div>
+                    </div>
+                  </div>
+                  {k.status === "active" && (
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => openPermissionsPage(k.id, true)}
+                        className="h-8 px-3 rounded-full text-[11px] font-semibold border-slate-200/90 dark:border-zinc-700 text-foreground hover:border-[#0D9488]/40 cursor-pointer"
+                      >
+                        <ShieldCheck className="size-3.5 mr-1 text-[#0D9488] dark:text-teal-400" />
+                        Permissions
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={revokingId === k.id}
+                        onClick={() => setRevokeTarget(k)}
+                        className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 border-rose-200/70 dark:border-rose-900/60 h-8 px-3 rounded-full text-[11px] font-semibold shrink-0 cursor-pointer"
+                      >
+                        {revokingId === k.id ? "Revoking..." : "Revoke"}
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Revoke Key Confirmation */}
+        <AlertDialog open={Boolean(revokeTarget)} onOpenChange={(open) => !open && setRevokeTarget(null)}>
+          <AlertDialogContent className="rounded-3xl p-6 max-w-sm">
+            <AlertDialogHeader>
+              <AlertDialogTitle className="text-base font-bold">
+                Revoke MCP key?
+              </AlertDialogTitle>
+              <AlertDialogDescription className="text-xs leading-relaxed">
+                This will immediately revoke{" "}
+                <span className="font-semibold text-foreground">{revokeTarget?.label}</span>{" "}
+                (<span className="font-mono">{revokeTarget?.keyPrefix}••••</span>). Any AI assistant using this key will lose access. This cannot be undone.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter className="gap-2">
+              <AlertDialogCancel
+                className="h-9 rounded-full px-4 text-xs font-semibold cursor-pointer"
+                disabled={Boolean(revokingId)}
+              >
+                Cancel
+              </AlertDialogCancel>
+              <AlertDialogAction
+                onClick={async (e) => {
+                  e.preventDefault();
+                  if (!revokeTarget) return;
+                  const targetId = revokeTarget.id;
+                  await handleRevokeKey(targetId);
+                  setRevokeTarget(null);
+                }}
+                disabled={Boolean(revokingId)}
+                className="h-9 rounded-full px-4 text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer"
+              >
+                {revokingId ? "Revoking..." : "Revoke key"}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4 max-w-[1400px] mx-auto pb-12 animate-in fade-in duration-200">
@@ -407,12 +1055,22 @@ export function AdminAiConnect() {
           </span>
         </div>
 
-        {/* Time filter pill selector */}
-        <div
-          role="group"
-          aria-label="Time range"
-          className="inline-flex gap-[3px] rounded-[11px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-[4px] shadow-xs self-start sm:self-auto"
-        >
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={() => openPermissionsPage(undefined, false)}
+            className="inline-flex items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-xs hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          >
+            <ShieldCheck className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+            <span>Permissions</span>
+          </button>
+
+          {/* Time filter pill selector */}
+          <div
+            role="group"
+            aria-label="Time range"
+            className="inline-flex gap-[3px] rounded-[11px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-[4px] shadow-xs"
+          >
           {(["7", "30", "90"] as const).map((range) => (
             <button
               key={range}
@@ -431,6 +1089,7 @@ export function AdminAiConnect() {
               {range} days
             </button>
           ))}
+          </div>
         </div>
       </div>
 
@@ -492,20 +1151,7 @@ export function AdminAiConnect() {
                 <ClaudeMark size={20} />
               </div>
               <div className="size-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 shadow-xs flex items-center justify-center">
-                <svg className="size-5" viewBox="0 0 24 24">
-                  <defs>
-                    <linearGradient id="gemini-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#4285F4" />
-                      <stop offset="35%" stopColor="#9B72CB" />
-                      <stop offset="70%" stopColor="#D96570" />
-                      <stop offset="100%" stopColor="#F4B400" />
-                    </linearGradient>
-                  </defs>
-                  <path
-                    d="M12 2a10 10 0 0 0 2.5 7.5A10 10 0 0 0 22 12a10 10 0 0 0-7.5 2.5A10 10 0 0 0 12 22a10 10 0 0 0-2.5-7.5A10 10 0 0 0 2 12a10 10 0 0 0 7.5-2.5A10 10 0 0 0 12 2z"
-                    fill="url(#gemini-grad)"
-                  />
-                </svg>
+                <img src="/icons/gemini-sparkle.svg" alt="Gemini" className="size-5 object-contain" />
               </div>
               <div className="size-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 shadow-xs flex items-center justify-center text-slate-900 dark:text-white">
                 <GrokMark size={18} color="currentColor" />
@@ -645,7 +1291,11 @@ export function AdminAiConnect() {
               <div className="h-44 w-full flex items-end justify-between gap-1.5 sm:gap-2 px-1 sm:px-4 border-b border-slate-200/80 dark:border-slate-800">
                 {activitySeries.length === 0 ? (
                   <div className="w-full h-full flex items-center justify-center text-xs text-slate-400">
-                    {isLoading ? "Loading activity..." : "No activity in this window"}
+                    {isLoading
+                      ? "Loading activity..."
+                      : isOverviewError
+                        ? "Unable to load activity — please refresh"
+                        : "No activity in this window"}
                   </div>
                 ) : (
                   activitySeries.map((pt) => {
@@ -995,226 +1645,6 @@ export function AdminAiConnect() {
       <p className="text-[11px] text-slate-400 dark:text-slate-500 pt-2">
         {formatLastActivity(overview?.lastActivityAt ?? null)} · Every call is read-only and permanently logged in Call History.
       </p>
-
-      {/* Manage Keys Dialog */}
-      <Dialog open={keysModalOpen} onOpenChange={setKeysModalOpen}>
-        <DialogContent className="sm:max-w-[540px] p-0 overflow-hidden rounded-[20px] border-slate-200/90 dark:border-slate-800 gap-0">
-          {/* Header */}
-          <div className="px-6 pt-6 pb-4 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/60">
-            <DialogHeader className="space-y-1.5 text-left">
-              <div className="flex items-center gap-2.5">
-                <span className="flex size-8 items-center justify-center rounded-xl bg-teal-50 text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-400 border border-teal-200/70 dark:border-teal-800/70">
-                  <KeyRound className="size-4" />
-                </span>
-                <DialogTitle className="text-lg font-bold tracking-tight text-slate-900 dark:text-white font-[family-name:var(--font-lexend)]">
-                  Manage AI Connect Keys
-                </DialogTitle>
-              </div>
-              <DialogDescription className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                Create read-only MCP keys for your team&apos;s AI assistants. Every request is scoped and logged.
-              </DialogDescription>
-            </DialogHeader>
-
-            {/* Copyable MCP Endpoint Bar */}
-            <div className="mt-3.5 flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-950/60 px-3 py-2">
-              <div className="min-w-0 flex items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 shrink-0">
-                  MCP URL
-                </span>
-                <code className="text-[11px] font-mono text-slate-700 dark:text-slate-300 truncate">
-                  {mcpEndpointUrl}
-                </code>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleCopyToken(mcpEndpointUrl)}
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-teal-700 dark:text-teal-300 bg-teal-50/80 dark:bg-teal-950/50 hover:bg-teal-100 dark:hover:bg-teal-900/50 transition-colors shrink-0"
-              >
-                <Copy className="size-3" />
-                Copy
-              </button>
-            </div>
-          </div>
-
-          <div className="p-6 space-y-5">
-            {/* Create Key Form */}
-            <form onSubmit={handleCreateKey} className="space-y-4">
-              {/* Provider Selector Pills */}
-              <div className="space-y-1.5">
-                <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Assistant
-                </label>
-                <div className="grid grid-cols-5 gap-2">
-                  {PROVIDER_OPTIONS.map((opt) => {
-                    const active = newProvider === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => setNewProvider(opt.id)}
-                        className={`flex flex-col items-center justify-center gap-1.5 rounded-xl border py-2.5 px-1.5 text-[11px] font-semibold transition-all ${
-                          active
-                            ? "border-[#0D9488] bg-teal-50/70 text-teal-800 dark:bg-teal-950/50 dark:text-teal-200 shadow-xs ring-1 ring-[#0D9488]/30"
-                            : "border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700"
-                        }`}
-                      >
-                        <ProviderBadge provider={opt.id} size={16} />
-                        <span className="truncate max-w-full">
-                          {opt.id === "custom" ? "Custom" : opt.short}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Label + Submit */}
-              <div className="flex flex-col sm:flex-row gap-2.5">
-                <input
-                  type="text"
-                  value={newLabel}
-                  onChange={(e) => setNewLabel(e.target.value)}
-                  placeholder="Key label (e.g. Office Mac, Principal Claude)"
-                  className="flex-1 h-10 rounded-xl border border-slate-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/15 transition-all"
-                />
-                <button
-                  type="submit"
-                  disabled={creatingKey}
-                  className="h-10 px-4 rounded-xl inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-white bg-[#0D9488] hover:bg-[#0f766e] disabled:opacity-60 shadow-xs transition-colors shrink-0 cursor-pointer"
-                  style={{ background: "var(--action-primary, #0D9488)", color: "var(--action-on-primary, #FFFFFF)" }}
-                >
-                  {creatingKey ? (
-                    <Loader2 className="size-3.5 animate-spin" />
-                  ) : (
-                    <Plus className="size-3.5" />
-                  )}
-                  Create key
-                </button>
-              </div>
-            </form>
-
-            {/* One-time Token Reveal */}
-            {createdToken && (
-              <div className="rounded-xl border border-teal-200 bg-teal-50/70 dark:border-teal-800 dark:bg-teal-950/40 p-3.5 space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-teal-800 dark:text-teal-200">
-                    Copy this key now — it won&apos;t be shown again
-                  </p>
-                  <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-teal-100 text-teal-700 dark:bg-teal-900 dark:text-teal-300 shrink-0">
-                    Read-only
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <code className="flex-1 text-[11px] font-mono bg-white dark:bg-slate-950 px-3 py-2 rounded-lg border border-teal-200/80 dark:border-teal-800 truncate text-slate-800 dark:text-slate-200">
-                    {createdToken}
-                  </code>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => handleCopyToken(createdToken)}
-                    className="h-8 rounded-lg border-teal-200 dark:border-teal-800 shrink-0"
-                  >
-                    {copiedToken ? (
-                      <Check className="size-3.5 text-teal-600" />
-                    ) : (
-                      <Copy className="size-3.5" />
-                    )}
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    disabled={testingKey}
-                    onClick={() => handleTestKey(createdToken)}
-                    className="h-8 rounded-lg border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-300 text-[11px] font-semibold shrink-0"
-                  >
-                    {testingKey ? <Loader2 className="size-3.5 animate-spin" /> : "Test key"}
-                  </Button>
-                </div>
-                {testKeyResult && (
-                  <p
-                    className={`text-[11px] font-medium ${
-                      testKeyResult.startsWith("Error:")
-                        ? "text-rose-600 dark:text-rose-400"
-                        : "text-teal-700 dark:text-teal-300"
-                    }`}
-                  >
-                    {testKeyResult}
-                  </p>
-                )}
-              </div>
-            )}
-
-            {/* Existing Keys List */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Issued keys ({connectedKeys.length})
-                </span>
-              </div>
-
-              <div className="max-h-60 overflow-y-auto space-y-2 pr-0.5">
-                {connectedKeys.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 py-7 px-4 text-center space-y-1.5 bg-slate-50/40 dark:bg-slate-900/40">
-                    <div className="mx-auto size-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
-                      <KeyRound className="size-4" />
-                    </div>
-                    <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
-                      No keys created yet
-                    </p>
-                    <p className="text-[11px] text-slate-400 dark:text-slate-500">
-                      Choose an assistant above and give your key a label to get started.
-                    </p>
-                  </div>
-                ) : (
-                  connectedKeys.map((k) => (
-                    <div
-                      key={k.id}
-                      className="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 text-xs"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <ProviderBadge provider={k.provider} size={16} />
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="font-semibold text-slate-900 dark:text-white truncate">
-                              {k.label}
-                            </span>
-                            <span
-                              className={`px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${
-                                k.status === "active"
-                                  ? "bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300"
-                                  : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
-                              }`}
-                            >
-                              {k.status === "active" ? "Active" : "Revoked"}
-                            </span>
-                          </div>
-                          <div className="text-[11px] text-slate-400 font-mono mt-0.5">
-                            {k.keyPrefix}•••• · {k.callCount} call{k.callCount === 1 ? "" : "s"}
-                          </div>
-                        </div>
-                      </div>
-                      {k.status === "active" && (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          disabled={revokingId === k.id}
-                          onClick={() => handleRevokeKey(k.id)}
-                          className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 border-rose-200/70 dark:border-rose-900/60 h-7 px-2.5 rounded-lg text-[11px] font-semibold shrink-0"
-                        >
-                          {revokingId === k.id ? "Revoking..." : "Revoke"}
-                        </Button>
-                      )}
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
 
       {/* Call History Dialog */}
       <Dialog open={logsModalOpen} onOpenChange={setLogsModalOpen}>

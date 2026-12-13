@@ -266,7 +266,7 @@ export function SuperAdminTenants() {
 
           {canCreate && (
             <Button
-              className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold h-8 sm:h-9 px-3 sm:px-4 rounded-xl gap-1.5 shadow-xs transition-all shrink-0"
+              className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold h-8 sm:h-9 px-3 sm:px-4 rounded-full gap-1.5 shadow-xs transition-all shrink-0 cursor-pointer"
               onClick={handleOpenAddDialog}
             >
               <Plus className="size-3.5 stroke-[2.5]" />

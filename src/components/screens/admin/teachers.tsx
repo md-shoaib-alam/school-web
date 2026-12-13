@@ -23,6 +23,7 @@ import { TeachersTableView } from "./teachers/TeachersTableView";
 import { TeachersGridView } from "./teachers/TeachersGridView";
 import { LayoutGroup } from "framer-motion";
 import { TeachersEmptyState } from "./teachers/TeachersEmptyState";
+import { EntityTrashDialog } from "./students/StudentTrashDialog";
 import { Eye, Plus } from "lucide-react";
 import { SearchInput } from "@/components/ui/search-input";
 import type { TeacherInfo } from "./teachers/types";
@@ -180,6 +181,7 @@ export function AdminTeachers() {
    const queryClient = useQueryClient();
  
    const searchParams = useSearchParams();
+  const [trashOpen, setTrashOpen] = useState(() => searchParams.get("trash") === "1");
   const router = useRouter();
   const pathname = usePathname();
   const pageParam = searchParams.get("page");
@@ -509,6 +511,7 @@ export function AdminTeachers() {
           setViewMode={setViewMode}
           canCreate={canCreate}
           onAddClick={handleOpenAdd}
+          onTrashClick={() => setTrashOpen(true)}
         />
       </div>
 
@@ -591,6 +594,14 @@ export function AdminTeachers() {
           Add Teacher
         </button>
       )}
+      <EntityTrashDialog
+        resource="teacher"
+        open={trashOpen}
+        onOpenChange={setTrashOpen}
+        onRestored={() => {
+          void queryClient.invalidateQueries({ queryKey: queryKeys.teachers });
+        }}
+      />
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/search-input";
-import { Plus, List, LayoutGrid } from "lucide-react";
+import { Plus, List, LayoutGrid, Trash2 } from "lucide-react";
 
 interface TeachersHeaderProps {
   search: string;
@@ -11,6 +11,7 @@ interface TeachersHeaderProps {
   setViewMode: (mode: "table" | "grid") => void;
   canCreate: boolean;
   onAddClick: () => void;
+  onTrashClick?: () => void;
 }
 
 export function TeachersHeader({
@@ -20,6 +21,7 @@ export function TeachersHeader({
   setViewMode,
   canCreate,
   onAddClick,
+  onTrashClick,
 }: TeachersHeaderProps) {
   return (
     <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
@@ -58,6 +60,17 @@ export function TeachersHeader({
             <LayoutGrid className="size-3.5" />
           </Button>
         </div>
+        {onTrashClick && (
+          <Button
+            type="button"
+            variant="outline"
+            className="h-9 rounded-full px-3 text-xs font-medium text-rose-600 border-rose-200 hover:bg-rose-50 dark:border-rose-900/50 dark:hover:bg-rose-950/40 shrink-0 cursor-pointer"
+            onClick={onTrashClick}
+          >
+            <Trash2 className="size-3.5 mr-1.5" />
+            Trash
+          </Button>
+        )}
         {canCreate && (
           <Button
             className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-4 text-xs font-semibold shrink-0 shadow-2xs cursor-pointer"

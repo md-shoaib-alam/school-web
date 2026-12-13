@@ -225,7 +225,8 @@ export default function TenantScreenDispatcherClient() {
       case 'print-marksheet': return <AdminPrintMarksheet />;
       case 'admit-cards': return <AdminAdmitCards />;
       case 'ai': return <AdminAiChat />;
-      case 'ai-connect': return <AdminAiConnect />;
+      case 'ai-connect': return <AdminAiConnect key="ai-connect" initialView="overview" />;
+      case 'ai-permissions': return <AdminAiConnect key="ai-permissions" initialView="permissions" />;
       default: {
         const tid = currentUser.tenantSlug || currentUser.tenantId || slug;
         if (screen !== 'dashboard') {
@@ -256,7 +257,8 @@ export default function TenantScreenDispatcherClient() {
       case 'leaves': return <TeacherLeaves />;
       case 'tickets': return <TeacherTickets />;
       case 'ai': return <AdminAiChat />;
-      case 'ai-connect': return <AdminAiConnect />;
+      case 'ai-connect': return <AdminAiConnect key="ai-connect" initialView="overview" />;
+      case 'ai-permissions': return <AdminAiConnect key="ai-permissions" initialView="permissions" />;
       default: {
         const tid = currentUser.tenantSlug || currentUser.tenantId || slug;
         if (screen !== 'dashboard') {
