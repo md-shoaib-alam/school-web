@@ -23,6 +23,7 @@ import {
 import { toast } from "sonner";
 import AIChatShowcase, { ClaudeMark, GrokMark, ChatGPTMark } from "./AIChatShowcase";
 import { apiFetch } from "@/lib/api";
+import { env } from "@/lib/env";
 import { useAppStore } from "@/store/use-app-store";
 import { Button } from "@/components/ui/button";
 import {
@@ -205,6 +206,8 @@ export function AdminAiConnect() {
   const [revokingId, setRevokingId] = useState<string | null>(null);
   const [createdToken, setCreatedToken] = useState<string | null>(null);
   const [copiedToken, setCopiedToken] = useState(false);
+  const [testingKey, setTestingKey] = useState(false);
+  const [testKeyResult, setTestKeyResult] = useState<string | null>(null);
 
   const router = useRouter();
   const params = useParams<{ slug?: string }>();
@@ -312,6 +315,7 @@ export function AdminAiConnect() {
         return;
       }
       setCreatedToken(json.rawToken ?? null);
+      setTestKeyResult(null);
       setNewLabel("");
       toast.success("AI Connect key created");
       await queryClient.invalidateQueries({ queryKey: ["ai-connect-overview"] });
@@ -356,10 +360,39 @@ export function AdminAiConnect() {
     router.push(`/${slug}/ai`);
   }
 
-  const mcpEndpointUrl =
-    typeof window !== "undefined"
-      ? `${window.location.origin}/api/ai-connect/mcp`
-      : "/api/ai-connect/mcp";
+  async function handleTestKey(token: string) {
+    setTestingKey(true);
+    setTestKeyResult(null);
+    try {
+      const res = await fetch("/api/proxy/ai-connect/mcp", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+      });
+      const json = await res.json();
+      if (!res.ok || json.error) {
+        const msg = json?.error?.message || json?.error || "Connection test failed";
+        setTestKeyResult(`Error: ${msg}`);
+        toast.error(msg);
+        return;
+      }
+      const toolCount = Array.isArray(json?.result?.tools) ? json.result.tools.length : 0;
+      setTestKeyResult(`Connected · ${toolCount} read-only tools ready`);
+      toast.success(`MCP key verified (${toolCount} tools)`);
+      await queryClient.invalidateQueries({ queryKey: ["ai-connect-overview"] });
+    } catch {
+      setTestKeyResult("Error: Could not reach MCP server");
+      toast.error("Could not reach MCP server");
+    } finally {
+      setTestingKey(false);
+    }
+  }
+
+  const normalizedApiUrl = env.NEXT_PUBLIC_API_URL.replace(/\/$/, "");
+  const mcpEndpointUrl = env.NEXT_PUBLIC_MCP_URL || `${normalizedApiUrl}/ai-connect/mcp`;
 
   return (
     <div className="space-y-4 max-w-[1400px] mx-auto pb-12 animate-in fade-in duration-200">
@@ -743,6 +776,7 @@ export function AdminAiConnect() {
               <button
                 onClick={() => {
                   setCreatedToken(null);
+                  setTestKeyResult(null);
                   setKeysModalOpen(true);
                 }}
                 className="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:text-teal-700 hover:underline"
@@ -761,6 +795,7 @@ export function AdminAiConnect() {
                   <button
                     onClick={() => {
                       setCreatedToken(null);
+                      setTestKeyResult(null);
                       setKeysModalOpen(true);
                     }}
                     className="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:underline"
@@ -1060,12 +1095,12 @@ export function AdminAiConnect() {
 
             {/* One-time Token Reveal */}
             {createdToken && (
-              <div className="rounded-xl border border-teal-200 bg-teal-50/70 dark:border-teal-800 dark:bg-teal-950/40 p-3.5 space-y-2">
-                <div className="flex items-center justify-between">
+              <div className="rounded-xl border border-teal-200 bg-teal-50/70 dark:border-teal-800 dark:bg-teal-950/40 p-3.5 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
                   <p className="text-xs font-semibold text-teal-800 dark:text-teal-200">
                     Copy this key now — it won&apos;t be shown again
                   </p>
-                  <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-teal-100 text-teal-700 dark:bg-teal-900 dark:text-teal-300">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-teal-100 text-teal-700 dark:bg-teal-900 dark:text-teal-300 shrink-0">
                     Read-only
                   </span>
                 </div>
@@ -1078,7 +1113,7 @@ export function AdminAiConnect() {
                     size="sm"
                     variant="outline"
                     onClick={() => handleCopyToken(createdToken)}
-                    className="h-8 rounded-lg border-teal-200 dark:border-teal-800"
+                    className="h-8 rounded-lg border-teal-200 dark:border-teal-800 shrink-0"
                   >
                     {copiedToken ? (
                       <Check className="size-3.5 text-teal-600" />
@@ -1086,7 +1121,28 @@ export function AdminAiConnect() {
                       <Copy className="size-3.5" />
                     )}
                   </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={testingKey}
+                    onClick={() => handleTestKey(createdToken)}
+                    className="h-8 rounded-lg border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-300 text-[11px] font-semibold shrink-0"
+                  >
+                    {testingKey ? <Loader2 className="size-3.5 animate-spin" /> : "Test key"}
+                  </Button>
                 </div>
+                {testKeyResult && (
+                  <p
+                    className={`text-[11px] font-medium ${
+                      testKeyResult.startsWith("Error:")
+                        ? "text-rose-600 dark:text-rose-400"
+                        : "text-teal-700 dark:text-teal-300"
+                    }`}
+                  >
+                    {testKeyResult}
+                  </p>
+                )}
               </div>
             )}
 
