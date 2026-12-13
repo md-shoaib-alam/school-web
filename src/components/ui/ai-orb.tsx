@@ -56,7 +56,7 @@ const VISUALS: Record<AiOrbState, OrbVisual> = {
   done: {
     orb: "breathing",
     paused: false,
-    settles: true,
+    settles: false,
     speed: CALM,
     tone: "primary",
   },
@@ -70,7 +70,7 @@ const VISUALS: Record<AiOrbState, OrbVisual> = {
   idle: {
     orb: "breathing",
     paused: false,
-    settles: true,
+    settles: false,
     speed: CALM,
     tone: "muted",
   },

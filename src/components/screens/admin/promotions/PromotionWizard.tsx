@@ -138,19 +138,19 @@ function ScopeStep({
           <FieldLabel>From session</FieldLabel>
           <div className="relative">
             <Select value={body.fromSession} onValueChange={(v) => setBody({ fromSession: v })} disabled>
-              <SelectTrigger className="w-full bg-muted/50">
-                <SelectValue />
+              <SelectTrigger className="w-full h-10 rounded-full border-slate-200/90 dark:border-zinc-700 bg-slate-50/70 dark:bg-zinc-900/50 px-4 text-xs font-medium">
+                <SelectValue placeholder="Current session" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="rounded-2xl p-1">
                 {academicYears.map((y: any) => (
-                  <SelectItem key={y.name} value={y.name}>
+                  <SelectItem key={y.name} value={y.name} className="rounded-xl text-xs">
                     {y.name}
                     {y.isCurrent ? " (current)" : ""}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            <Lock className="absolute right-9 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
+            <Lock className="absolute right-9 top-1/2 -translate-y-1/2 size-3.5 text-slate-400 pointer-events-none" />
           </div>
         </div>
         <div className="space-y-2">
@@ -159,57 +159,69 @@ function ScopeStep({
             value={body.toSession || "none"}
             onValueChange={(v) => setBody({ toSession: v === "none" ? "" : v })}
           >
-            <SelectTrigger className="w-full">
+            <SelectTrigger className="w-full h-10 rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 text-xs font-medium shadow-2xs">
               <SelectValue placeholder="Select a session..." />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="rounded-2xl p-1">
               {academicYears
                 .filter((y: any) => y.name !== body.fromSession)
                 .map((y: any) => (
-                  <SelectItem key={y.name} value={y.name}>{y.name}</SelectItem>
+                  <SelectItem key={y.name} value={y.name} className="rounded-xl text-xs">{y.name}</SelectItem>
                 ))}
             </SelectContent>
           </Select>
         </div>
       </div>
 
-      <div className="space-y-2 max-w-xs">
+      <div className="flex flex-col gap-2 max-w-xs">
         <FieldLabel>Effective date</FieldLabel>
-        <DatePicker
-          date={effective}
-          onChange={(d) => {
-            setEffective(d);
-            setBody({ effectiveDate: d ? d.toISOString().slice(0, 10) : "" });
-          }}
-          placeholder="Select a date..."
-        />
-        <p className="text-xs text-muted-foreground">
+        <div className="w-full">
+          <DatePicker
+            date={effective}
+            onChange={(d) => {
+              setEffective(d);
+              setBody({ effectiveDate: d ? d.toISOString().slice(0, 10) : "" });
+            }}
+            placeholder="Select a date..."
+            className="w-full h-10 rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 text-xs font-medium justify-start shadow-2xs"
+          />
+        </div>
+        <p className="text-xs text-muted-foreground leading-relaxed">
           Old academic ends one day before this. New academic starts on this date.
         </p>
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         <FieldLabel>Scope</FieldLabel>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {SCOPE_CARDS.map((c) => (
-            <button
-              key={c.key}
-              type="button"
-              onClick={() => setBody({ scope: c.key })}
-              className={`text-left rounded-xl border p-4 transition-colors hover:bg-muted/40 ${
-                body.scope === c.key ? "border-emerald-500 ring-1 ring-emerald-500/50 bg-emerald-50/50 dark:bg-emerald-900/20" : ""
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="text-muted-foreground">{c.icon}</span>
-                  <span className="text-sm font-medium">{c.title}</span>
+          {SCOPE_CARDS.map((c) => {
+            const active = body.scope === c.key;
+            return (
+              <button
+                key={c.key}
+                type="button"
+                onClick={() => setBody({ scope: c.key })}
+                className={`text-left rounded-2xl border p-4 transition-all cursor-pointer ${
+                  active
+                    ? "border-[#0D9488] ring-1 ring-[#0D9488]/30 bg-[#E6F4F1]/60 dark:bg-teal-950/30 shadow-2xs"
+                    : "border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-slate-300 dark:hover:border-zinc-700 shadow-2xs"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className={active ? "text-[#0D9488] dark:text-teal-300" : "text-slate-400"}>{c.icon}</span>
+                    <span className="text-sm font-semibold text-foreground">{c.title}</span>
+                  </div>
+                  {active && (
+                    <span className="grid size-5 place-items-center rounded-full bg-[#0D9488] text-white shrink-0">
+                      <Check className="size-3 stroke-[2.75]" />
+                    </span>
+                  )}
                 </div>
-                {body.scope === c.key && <Check className="size-4 text-emerald-600" />}
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">{c.sub}</p>
-            </button>
-          ))}
+                <p className="text-xs text-muted-foreground mt-1.5">{c.sub}</p>
+              </button>
+            );
+          })}
         </div>
         {currentYearName && body.fromSession !== currentYearName && (
           <p className="text-xs text-muted-foreground">
@@ -964,24 +976,32 @@ export function PromotionWizard({ run, onExit }: PromotionWizardProps) {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1">
-        <button
-          type="button"
-          onClick={onExit}
-          className="-ml-1 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ChevronLeft className="size-4" />
-          Back to promotion hub
-        </button>
-        <h1 className="text-xl font-semibold tracking-tight">New promotion</h1>
-        <p className="text-sm text-muted-foreground">
-          Pick scope, select students, review eligibility, place them in target classes, and execute.
-        </p>
+      {/* Top Navigation & Title Row */}
+      <div className="flex items-center justify-between sm:grid sm:grid-cols-[1fr_auto_1fr] gap-3">
+        <div className="justify-self-start">
+          <button
+            type="button"
+            onClick={onExit}
+            className="inline-flex items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs transition-colors hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer whitespace-nowrap"
+          >
+            <ChevronLeft className="size-3.5 stroke-[2.25] text-slate-500 dark:text-zinc-400" />
+            <span>Back<span className="hidden sm:inline"> to promotion hub</span></span>
+          </button>
+        </div>
+
+        <div className="hidden sm:inline-flex items-center gap-2 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs">
+          <span>New Promotion</span>
+          <span className="rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 px-2 py-0.5 text-[11px] font-semibold">
+            Step {step}/7
+          </span>
+        </div>
+
+        <div />
       </div>
 
       <div className="grid lg:grid-cols-[240px_1fr] gap-6">
         {/* Step rail */}
-        <aside className="space-y-1 lg:border-r lg:pr-4">
+        <aside className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3 shadow-2xs h-fit">
           <ol className="space-y-1">
             {WIZARD_STEPS.map((s) => {
               const done = s.n < step;
@@ -992,39 +1012,37 @@ export function PromotionWizard({ run, onExit }: PromotionWizardProps) {
                     type="button"
                     disabled={!live}
                     onClick={() => live && setStep(s.n)}
-                    className={`w-full text-left rounded-lg px-3 py-2 flex items-start gap-3 transition-colors ${
+                    className={`w-full text-left rounded-xl px-3 py-2 flex items-start gap-3 transition-colors ${
                       s.n === step
-                        ? "bg-emerald-50 dark:bg-emerald-900/25"
-                        : "hover:bg-muted/50"
-                    } ${!live ? "opacity-60" : ""} ${s.n === step ? "" : ""}`}
+                        ? "bg-[#E6F4F1]/80 dark:bg-teal-950/40"
+                        : "hover:bg-slate-50 dark:hover:bg-zinc-800/60"
+                    } ${!live ? "opacity-55" : "cursor-pointer"}`}
                   >
                     <span
-                      className={`size-6 rounded-full text-xs flex items-center justify-center shrink-0 mt-0.5 ${
-                        done
-                          ? "bg-emerald-600 text-white"
-                          : s.n === step
-                            ? "bg-emerald-600 text-white"
-                            : "bg-muted text-muted-foreground"
+                      className={`size-6 rounded-full text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5 ${
+                        done || s.n === step
+                          ? "bg-[#0D9488] text-white"
+                          : "bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400"
                       }`}
                     >
                       {done ? <Check className="size-3.5" /> : s.n}
                     </span>
                     <span className="min-w-0">
-                      <span className={`block text-sm font-medium ${s.n === step ? "text-emerald-700 dark:text-emerald-300" : ""}`}>
+                      <span className={`block text-xs font-semibold ${s.n === step ? "text-[#0D9488] dark:text-teal-300" : "text-foreground"}`}>
                         {s.title}
                       </span>
-                      <span className="block text-xs text-muted-foreground truncate">{s.sub}</span>
+                      <span className="block text-[11px] text-muted-foreground truncate">{s.sub}</span>
                     </span>
                   </button>
                 </li>
               );
             })}
           </ol>
-          {savedAt && <p className="pt-2 pl-3 text-xs text-muted-foreground">Saved at {savedAt}</p>}
+          {savedAt && <p className="pt-2.5 pl-3 text-[11px] text-muted-foreground">Saved at {savedAt}</p>}
         </aside>
 
       {/* Step body */}
-      <div className="space-y-6 min-w-0">
+      <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 sm:p-6 shadow-2xs space-y-6 min-w-0">
         {step === 1 && <ScopeStep body={form} setBody={setBody} currentYearName={currentYearName} />}
         {step === 2 && <SelectionStep body={form} selected={selected} setSelected={setSelected} />}
         {step === 3 && (
@@ -1057,28 +1075,33 @@ export function PromotionWizard({ run, onExit }: PromotionWizardProps) {
           </Card>
         )}
 
-        <div className="flex items-center justify-between border-t pt-4">
+        <div className="flex items-center justify-between border-t border-slate-100 dark:border-zinc-800 pt-5">
           <Button
             variant="outline"
             onClick={saveDraft}
             disabled={saving}
+            className="h-9 rounded-full px-4 text-xs font-semibold border-slate-200/90 dark:border-zinc-700 shadow-2xs cursor-pointer"
           >
             {saving ? "Saving..." : "Save as draft"}
           </Button>
           <div className="flex gap-2">
             {step > 1 && (
-              <Button variant="ghost" onClick={() => setStep(step - 1)}>
+              <Button
+                variant="outline"
+                onClick={() => setStep(step - 1)}
+                className="h-9 rounded-full px-4 text-xs font-semibold border-slate-200/90 dark:border-zinc-700 cursor-pointer"
+              >
                 Back
               </Button>
             )}
             {step < 7 && (
               <Button
-                className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2"
+                className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-5 text-xs font-semibold gap-1.5 shadow-2xs cursor-pointer disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:opacity-100"
                 disabled={!canAdvance}
                 onClick={() => setStep(step + 1)}
               >
                 Next
-                <ArrowRight className="size-4" />
+                <ArrowRight className="size-3.5" />
               </Button>
             )}
           </div>

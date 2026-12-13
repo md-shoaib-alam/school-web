@@ -70,7 +70,7 @@ export interface AdminDashboardData {
   monthlyAttendance: { month: string; rate: number }[]
   classDistribution: { name: string; students: number }[]
   gradeDistribution: { grade: string; count: number }[]
-  recentNotices: { id: string; title: string; content: string; authorName: string; priority: string; createdAt: string; targetRole: string }[]
+  recentNotices?: { id: string; title: string; content: string; authorName: string; priority: string; createdAt: string; targetRole: string }[]
   feeByType: { type: string; collected: number; pending: number }[]
 }
 

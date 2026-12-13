@@ -19,45 +19,47 @@ export function ClassesHeader({
   onAddClick,
 }: ClassesHeaderProps) {
   return (
-    <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4">
-      {/* Title (Centered on Mobile; Subtitle hidden on mobile) */}
-      <div className="text-center sm:text-left">
-        <h2 className="text-xl font-semibold text-foreground sm:text-2xl">
-          Classes
-        </h2>
-        <p className="text-sm text-muted-foreground hidden sm:block">
-          {totalClasses} classes configured
-        </p>
+    <div className="hidden sm:flex justify-between items-center gap-4">
+      <div className="inline-flex items-center h-9 px-3.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-slate-600 dark:text-zinc-300 shadow-2xs">
+        {totalClasses} classes configured
       </div>
 
       {/* Desktop Controls (View switcher & Add Class button) */}
-      <div className="hidden sm:flex items-center gap-3">
-        <div className="flex items-center gap-1 bg-muted p-1 rounded-lg">
+      <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-1 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-1 shadow-2xs">
           <Button
-            variant={viewMode === "table" ? "secondary" : "ghost"}
+            variant="ghost"
             size="sm"
             onClick={() => setViewMode("table")}
-            className={`size-8 p-0 ${viewMode === "table" ? "bg-card shadow-sm" : ""}`}
+            className={`size-7 rounded-full p-0 ${
+              viewMode === "table"
+                ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
+                : "text-slate-500 hover:text-slate-800 dark:text-zinc-400"
+            }`}
             aria-label="Table view"
           >
-            <List className="size-4" />
+            <List className="size-3.5" />
           </Button>
           <Button
-            variant={viewMode === "grid" ? "secondary" : "ghost"}
+            variant="ghost"
             size="sm"
             onClick={() => setViewMode("grid")}
-            className={`size-8 p-0 ${viewMode === "grid" ? "bg-card shadow-sm" : ""}`}
+            className={`size-7 rounded-full p-0 ${
+              viewMode === "grid"
+                ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
+                : "text-slate-500 hover:text-slate-800 dark:text-zinc-400"
+            }`}
             aria-label="Grid view"
           >
-            <LayoutGrid className="size-4" />
+            <LayoutGrid className="size-3.5" />
           </Button>
         </div>
         {canCreate && (
           <Button
-            className="bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm"
+            className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-4 text-xs font-semibold shrink-0 shadow-2xs cursor-pointer"
             onClick={onAddClick}
           >
-            <Plus className="size-4 mr-2" />
+            <Plus className="size-3.5 mr-1.5" />
             Add Class
           </Button>
         )}

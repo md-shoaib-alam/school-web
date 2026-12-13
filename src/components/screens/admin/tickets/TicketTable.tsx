@@ -56,7 +56,7 @@ export function TicketTable({ tickets, loading, onOpenDetail }: TicketTableProps
       <div className="hidden md:block overflow-x-auto">
         <Table>
           <TableHeader>
-            <TableRow className="bg-muted">
+            <TableRow className="hover:bg-transparent border-slate-100 dark:border-zinc-800">
               <TableHead className="w-20">ID</TableHead>
               <TableHead>Title</TableHead>
               <TableHead className="w-28">Priority</TableHead>

@@ -273,29 +273,30 @@ function AdminClassChangeContent() {
         {isLoading ? (
           <StudentSkeleton />
         ) : (
-          <>
-            <ClassChangeTable
-              students={students}
-              isSelected={(id) => selected.has(id)}
-              onToggle={toggleStudent}
-              onToggleAll={toggleAllOnPage}
-              onChange={openForOne}
-              canChange={canEdit}
-            />
-            <Pagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              totalItems={totalItems}
-              itemsPerPage={itemsPerPage}
-              onPageChange={setCurrentPage}
-              onLimitChange={(limit) => {
-                setItemsPerPage(limit);
-                resetPage();
-              }}
-            />
-          </>
+          <ClassChangeTable
+            students={students}
+            isSelected={(id) => selected.has(id)}
+            onToggle={toggleStudent}
+            onToggleAll={toggleAllOnPage}
+            onChange={openForOne}
+            canChange={canEdit}
+          />
         )}
       </div>
+
+      {!isLoading && (
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={totalItems}
+          itemsPerPage={itemsPerPage}
+          onPageChange={setCurrentPage}
+          onLimitChange={(limit) => {
+            setItemsPerPage(limit);
+            resetPage();
+          }}
+        />
+      )}
 
       <ChangeClassDialog
         open={dialogOpen}

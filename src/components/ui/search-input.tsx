@@ -66,7 +66,7 @@ export function SearchInput({
   return (
     <div className={cn("relative", className)}>
       <Search
-        className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none"
+        className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none"
         aria-hidden
       />
       <Input
@@ -83,8 +83,11 @@ export function SearchInput({
         value={local}
         onChange={(e) => setLocal(e.target.value)}
         className={cn(
-          "pl-9",
-          hasValue ? "pr-8" : "pr-3",
+          "h-9 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs",
+          "pl-9.5 text-sm placeholder:text-slate-400",
+          "focus-visible:ring-[#0d9488] focus-visible:border-[#0d9488]",
+          "[&::-webkit-search-cancel-button]:hidden",
+          hasValue ? "pr-9" : "pr-4",
           inputClassName,
         )}
       />
@@ -94,12 +97,12 @@ export function SearchInput({
           aria-label="Clear search"
           onClick={handleClear}
           className={cn(
-            "absolute right-2 top-1/2 -translate-y-1/2",
+            "absolute right-2.5 top-1/2 -translate-y-1/2",
             "size-5 flex items-center justify-center rounded-full",
-            "text-muted-foreground hover:text-emerald-600 dark:hover:text-emerald-400",
-            "hover:bg-emerald-50 dark:hover:bg-emerald-900/30",
+            "text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200",
+            "hover:bg-slate-100 dark:hover:bg-zinc-800",
             "transition-colors duration-150",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0d9488]",
           )}
         >
           <X className="size-3.5" strokeWidth={2.5} />

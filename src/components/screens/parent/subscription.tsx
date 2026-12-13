@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { usePillSlider } from "@/lib/pill-slider";
-import { Shield, Clock, TrendingUp, Users, TriangleAlert } from "lucide-react";
+import { Shield, Clock, TrendingUp, Users, TriangleAlert, Check } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,13 +24,14 @@ import { toast } from "sonner";
 import { useAppStore } from "@/store/use-app-store";
 
 // Sub-components
+import { CurrentPlanBanner } from "./subscription/CurrentPlanBanner";
 import { PlanCard } from "./subscription/PlanCard";
 import { HistoryTable } from "./subscription/HistoryTable";
 import { PurchaseDialog } from "./subscription/PurchaseDialog";
 
 // Types & Constants
 import { Plan, SubscriptionRecord } from "./subscription/types";
-import { PLANS } from "./subscription/constants";
+import { PLANS, COMPARE_ROWS } from "./subscription/constants";
 
 const formatSubscriptionDate = (dateStr?: string | null) => {
   if (!dateStr) return "";
@@ -292,6 +293,14 @@ export function ParentSubscription() {
         </div>
       </div>
 
+      {/* Active Subscription Banner */}
+      {activeSubscription && currentPlanId !== "basic" && (
+        <CurrentPlanBanner
+          subscription={activeSubscription}
+          onCancel={handleCancelSubscription}
+        />
+      )}
+
       {/* Billing Cycle Switcher with Sidebar Pill Slider Animation */}
       <div className="flex justify-center">
         <div
@@ -348,7 +357,7 @@ export function ParentSubscription() {
           >
             <span>Quarterly</span>
             <span className="text-[10px] bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold px-2 py-0.5 rounded-full border border-emerald-500/20">
-              Save 23%
+              Save 14%
             </span>
           </button>
 
@@ -366,7 +375,7 @@ export function ParentSubscription() {
           >
             <span>Yearly</span>
             <span className="text-[10px] bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold px-2 py-0.5 rounded-full border border-emerald-500/20">
-              Save 50%
+              Save 35%
             </span>
           </button>
         </div>
@@ -405,6 +414,47 @@ export function ParentSubscription() {
           <span>5000+ Parents Trust Us</span>
         </div>
       </div>
+
+      {/* Compare Plans Table */}
+      <section className="border border-border rounded-2xl p-6 bg-card">
+        <h2 className="text-base font-semibold mb-4">Compare plans</h2>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left text-muted-foreground">
+                <th className="py-2 pr-4 font-medium">Feature</th>
+                {PLANS.map((p) => (
+                  <th key={p.id} className="py-2 px-3 font-semibold text-foreground text-center">
+                    {p.name}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {COMPARE_ROWS.map(([label, ...vals]) => (
+                <tr key={label} className="border-t border-border">
+                  <td className="py-3 pr-4 text-foreground font-medium">{label}</td>
+                  {vals.map((val, idx) => (
+                    <td key={idx} className="py-3 px-3 text-center">
+                      {typeof val === "boolean" ? (
+                        val ? (
+                          <span className="inline-flex size-5 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                            <Check className="size-3 stroke-[3]" aria-hidden />
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground/40">–</span>
+                        )
+                      ) : (
+                        <span className="text-xs font-medium text-muted-foreground">{val}</span>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       {/* Invoices Section (Exact match with school admin manage-plan.tsx) */}
       <section className="border border-border rounded-2xl p-6 bg-card">

@@ -15,6 +15,7 @@ import { queryKeys } from "@/lib/graphql/keys";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { Pagination } from "@/components/shared/pagination";
 import { SearchInput } from "@/components/ui/search-input";
+import { Unlink, UserPlus } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -179,6 +180,19 @@ export function AdminParents() {
   const [viewMode, setViewMode] = useViewMode("parents", "grid");
 
   const [state, dispatch] = useReducer(reducer, initialState);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const [showFab, setShowFab] = useState(false);
+
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowFab(!entry.isIntersecting),
+      { threshold: 0 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   const {
     search, currentPage, itemsPerPage, linkOpen, selectedParent: stateSelectedParent, selectedClass,
     linking, createOpen, createForm, creating, editOpen,
@@ -601,8 +615,44 @@ export function AdminParents() {
 
   return (
     <>
-      {/* Full-page profile view OR list view */}
-      {viewingParent ? (
+      {/* Full-page add parent view, link child view, profile view, OR list view */}
+      {createOpen ? (
+        <CreateParentDialog
+          open={createOpen}
+          onOpenChange={(v) => dispatch({ type: 'SET_CREATE_OPEN', payload: v })}
+          createForm={createForm}
+          setCreateForm={(v) => dispatch({ type: 'SET_CREATE_FORM', payload: v })}
+          onCreate={handleCreate}
+          creating={creating}
+        />
+      ) : linkOpen && selectedParent ? (
+        <LinkChildDialog
+          open={linkOpen}
+          onOpenChange={(v) => {
+            dispatch({ type: 'SET_LINK_OPEN', payload: v });
+            if (!v) {
+              setStudentSearch("");
+              setUnlinkedOnly(true);
+            }
+          }}
+          selectedParent={selectedParent}
+          selectedClass={selectedClass}
+          setSelectedClass={(v) => dispatch({ type: 'SET_SELECTED_CLASS', payload: v })}
+          classes={classes}
+          filteredStudents={filteredStudents}
+          linking={linking}
+          loading={loadingStudents}
+          onLinkChild={handleLinkChild}
+          onUnlinkChild={handleUnlinkChild}
+          searchQuery={studentSearch}
+          onSearchQueryChange={setStudentSearch}
+          hasNextPage={hasNextPage}
+          fetchNextPage={fetchNextPage}
+          isFetchingNextPage={fetchingNextPage}
+          unlinkedOnly={unlinkedOnly}
+          onUnlinkedOnlyChange={setUnlinkedOnly}
+        />
+      ) : viewingParent ? (
         <ParentProfileView
           parent={viewingParent}
           onBack={handleCloseParentProfile}
@@ -631,15 +681,17 @@ export function AdminParents() {
             />
           </div>
 
-          <ParentsHeader
-            search={search}
-            onSearchChange={(v) => dispatch({ type: 'SET_SEARCH', payload: v })}
-            totalParents={parents.length}
-            totalChildren={parents.reduce((s, p) => s + (p.children?.length || 0), 0)}
-            viewMode={viewMode}
-            setViewMode={setViewMode}
-            onAddClick={() => dispatch({ type: 'SET_CREATE_OPEN', payload: true })}
-          />
+          <div ref={headerRef}>
+            <ParentsHeader
+              search={search}
+              onSearchChange={(v) => dispatch({ type: 'SET_SEARCH', payload: v })}
+              totalParents={parents.length}
+              totalChildren={parents.reduce((s, p) => s + (p.children?.length || 0), 0)}
+              viewMode={viewMode}
+              setViewMode={setViewMode}
+              onAddClick={() => dispatch({ type: 'SET_CREATE_OPEN', payload: true })}
+            />
+          </div>
 
           {parents.length === 0 ? (
             <ParentsEmptyState />
@@ -687,15 +739,6 @@ export function AdminParents() {
       )}
 
       {/* ── Dialogs — always rendered so they work from both views ── */}
-      <CreateParentDialog
-        open={createOpen}
-        onOpenChange={(v) => dispatch({ type: 'SET_CREATE_OPEN', payload: v })}
-        createForm={createForm}
-        setCreateForm={(v) => dispatch({ type: 'SET_CREATE_FORM', payload: v })}
-        onCreate={handleCreate}
-        creating={creating}
-      />
-
       <EditParentDialog
         open={editOpen}
         onOpenChange={(v) => dispatch({ type: 'SET_EDIT_OPEN', payload: v })}
@@ -704,33 +747,6 @@ export function AdminParents() {
         setEditForm={(v) => dispatch({ type: 'SET_EDIT_FORM', payload: v })}
         onSave={handleEditSave}
         editing={editing}
-      />
-
-      <LinkChildDialog
-        open={linkOpen}
-        onOpenChange={(v) => {
-          dispatch({ type: 'SET_LINK_OPEN', payload: v });
-          if (!v) {
-            setStudentSearch("");
-            setUnlinkedOnly(true);
-          }
-        }}
-        selectedParent={selectedParent}
-        selectedClass={selectedClass}
-        setSelectedClass={(v) => dispatch({ type: 'SET_SELECTED_CLASS', payload: v })}
-        classes={classes}
-        filteredStudents={filteredStudents}
-        linking={linking}
-        loading={loadingStudents}
-        onLinkChild={handleLinkChild}
-        onUnlinkChild={handleUnlinkChild}
-        searchQuery={studentSearch}
-        onSearchQueryChange={setStudentSearch}
-        hasNextPage={hasNextPage}
-        fetchNextPage={fetchNextPage}
-        isFetchingNextPage={fetchingNextPage}
-        unlinkedOnly={unlinkedOnly}
-        onUnlinkedOnlyChange={setUnlinkedOnly}
       />
 
       <ParentCreatedSuccessDialog
@@ -749,21 +765,50 @@ export function AdminParents() {
       />
 
       <AlertDialog open={unlinkConfirmOpen} onOpenChange={setUnlinkConfirmOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Unlink Student</AlertDialogTitle>
-            <AlertDialogDescription>
+        <AlertDialogContent className="rounded-3xl border border-slate-200/90 dark:border-zinc-800 p-6 gap-0 sm:max-w-[340px] shadow-xl">
+          <AlertDialogHeader className="items-center text-center sm:text-center p-0 gap-1.5">
+            <div className="mx-auto mb-1.5 grid size-11 place-items-center rounded-full bg-red-50 text-red-600 dark:bg-red-950/50 dark:text-red-400">
+              <Unlink className="size-5" />
+            </div>
+            <AlertDialogTitle className="text-base font-bold tracking-tight">
+              Unlink Student
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-xs text-muted-foreground leading-relaxed">
               Are you sure you want to unlink this student from their parent?
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => { setUnlinkConfirmOpen(false); setUnlinkData(null); }}>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={executeUnlinkChild} className="bg-red-600 hover:bg-red-700 text-white">
+          <AlertDialogFooter className="bg-transparent p-0 pt-5 gap-2.5">
+            <AlertDialogCancel
+              onClick={() => { setUnlinkConfirmOpen(false); setUnlinkData(null); }}
+              className="h-9 rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-zinc-800 mt-0 shadow-none"
+            >
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={executeUnlinkChild}
+              className="h-9 rounded-full bg-red-600 hover:bg-red-700 text-white px-4 text-xs font-semibold shadow-none"
+            >
               Unlink
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {!createOpen && !linkOpen && !viewingParent && (
+        <button
+          type="button"
+          onClick={() => dispatch({ type: 'SET_CREATE_OPEN', payload: true })}
+          aria-label="Add Parent"
+          className={`fixed bottom-6 right-5 z-40 sm:hidden inline-flex items-center gap-1.5 h-11 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-5 text-xs font-semibold shadow-lg transition-all duration-200 cursor-pointer ${
+            showFab
+              ? "translate-y-0 opacity-100 pointer-events-auto"
+              : "translate-y-4 opacity-0 pointer-events-none"
+          }`}
+        >
+          <UserPlus className="size-4" />
+          Add Parent
+        </button>
+      )}
     </>
   );
 }

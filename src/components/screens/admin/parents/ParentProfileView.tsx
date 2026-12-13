@@ -195,30 +195,44 @@ export function ParentProfileView({
   return (
     <div className="space-y-5 animate-in fade-in duration-200 pb-6">
 
-      {/* Breadcrumb */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <button onClick={onBack} className="inline-flex items-center gap-2 px-3.5 py-2 sm:py-1.5 rounded-full bg-emerald-50/70 hover:bg-emerald-100/70 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/40 text-foreground border border-emerald-200/70 dark:border-emerald-800/60 transition-all shadow-xs">
-            <ChevronLeft className="size-4 text-foreground stroke-[2.5]" />
-            <span className="text-xs sm:text-sm font-semibold tracking-tight">Back to Parents</span>
+      {/* Top Navigation & Action Row */}
+      <div className="flex items-center justify-between sm:grid sm:grid-cols-[1fr_auto_1fr] gap-3">
+        <div className="justify-self-start">
+          <button
+            onClick={onBack}
+            className="inline-flex items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs transition-colors hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer"
+          >
+            <ChevronLeft className="size-3.5 stroke-[2.25] text-slate-500 dark:text-zinc-400" />
+            <span>Back to Parents</span>
           </button>
-          <span className="hidden sm:inline-block text-xs text-muted-foreground font-medium">
-            Parents <span className="mx-1.5 text-muted-foreground">›</span> Parent Profile
-          </span>
         </div>
-        <div className="flex items-center gap-2">
+
+        <div className="hidden sm:inline-flex items-center gap-2 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs">
+          <Users className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+          <span>Parent Profile</span>
+        </div>
+
+        <div className="justify-self-end flex items-center gap-2">
           {canEdit && (
             <Button
               onClick={() => startEdit("personal")}
-              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-xs"
+              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white rounded-full shadow-2xs cursor-pointer"
             >
               <Pencil className="size-3.5" /> Edit Profile
             </Button>
           )}
-          <Button variant="outline" size="sm" onClick={() => window.print()} className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 text-xs font-medium text-foreground  rounded-xl hover:bg-accent">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => window.print()}
+            className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 rounded-full hover:bg-slate-50 dark:hover:bg-zinc-800 shadow-2xs cursor-pointer"
+          >
             <Printer className="size-3.5" /> Print
           </Button>
-          <button className="p-2.5 sm:p-2 rounded-xl border  text-muted-foreground hover:bg-accent transition-colors shadow-xs" aria-label="More options">
+          <button
+            className="inline-flex size-9 items-center justify-center rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-500 hover:text-slate-800 hover:bg-slate-50 dark:text-zinc-400 dark:hover:text-zinc-200 dark:hover:bg-zinc-800 transition-colors shadow-2xs cursor-pointer"
+            aria-label="More options"
+          >
             <MoreVertical className="size-4" />
           </button>
         </div>
@@ -638,61 +652,81 @@ export function ParentProfileView({
 
       {/* Children Tab */}
       {activeTab === "children" && (
-        <div className="bg-card rounded-2xl border  p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
-          <div className="flex items-center justify-between mb-5">
-            <div className="flex items-center gap-2.5">
-              <Users className="size-4 text-emerald-600 dark:text-emerald-400" />
-              <h2 className="text-sm font-bold text-foreground">All Linked Children ({currentChildren.length})</h2>
+        <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 sm:p-6 shadow-2xs">
+          <div className="flex items-center justify-between gap-3 mb-5">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
+                <Users className="size-4" />
+              </span>
+              <h2 className="text-sm font-bold text-foreground truncate">All Linked Children</h2>
+              <span className="inline-flex items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 px-2 py-0.5 text-[11px] font-semibold">
+                {currentChildren.length}
+              </span>
             </div>
             {onLinkChild && (
-              <button onClick={() => onLinkChild(currentParent)} className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 px-3 py-1.5 rounded-lg border border-emerald-200/70 dark:border-emerald-800/60 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition-colors">
+              <button
+                onClick={() => onLinkChild(currentParent)}
+                className="inline-flex items-center gap-1.5 h-8 text-xs font-semibold text-[#0D9488] dark:text-teal-300 bg-[#E6F4F1]/70 hover:bg-[#E6F4F1] dark:bg-teal-950/40 dark:hover:bg-teal-950/70 px-3.5 rounded-full border border-[#0D9488]/25 transition-colors shrink-0 cursor-pointer"
+              >
                 <LinkIcon className="size-3.5" /> Link Child
               </button>
             )}
           </div>
           {currentChildren.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 border border-dashed  rounded-xl">
-              <GraduationCap className="size-10 text-muted-foreground mb-3" />
+            <div className="flex flex-col items-center justify-center py-14 border border-dashed border-slate-200 dark:border-zinc-700 rounded-2xl bg-slate-50/60 dark:bg-zinc-800/30">
+              <GraduationCap className="size-9 text-slate-300 dark:text-zinc-600 mb-2.5" />
               <p className="text-sm font-medium text-muted-foreground">No children linked</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {currentChildren.map((child) => (
-                <div key={child.id} className="flex flex-col gap-3 p-4 rounded-xl bg-muted border  hover:border-emerald-200 dark:hover:border-emerald-800/60 transition-colors">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <div className="size-11 rounded-full bg-emerald-100 dark:bg-emerald-950/60 flex items-center justify-center text-lg shrink-0">{child.gender === "male" ? "👦" : "👧"}</div>
-                      <div className="min-w-0">
-                        <p className="text-sm font-bold text-foreground truncate">{child.name}</p>
-                        <p className="text-[11px] text-muted-foreground font-medium mt-0.5">{child.className || "Unassigned"}</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              {currentChildren.map((child) => {
+                const childAvatar = (child as any).avatar as string | undefined;
+                return (
+                  <div
+                    key={child.id}
+                    className="flex flex-col gap-3 p-4 rounded-2xl bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-200/80 dark:border-zinc-800 hover:border-[#0D9488]/40 transition-colors"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <div className="size-11 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 border border-[#0D9488]/20 flex items-center justify-center text-xs font-bold shrink-0 overflow-hidden">
+                          {childAvatar ? (
+                            <img src={childAvatar} alt={child.name} className="size-full object-cover" />
+                          ) : (
+                            getInitials(child.name)
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-foreground truncate">{child.name}</p>
+                          <p className="text-[11px] text-muted-foreground font-medium mt-0.5">{child.className || "Unassigned"}</p>
+                        </div>
+                      </div>
+                      {onUnlinkChild && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onUnlinkChild(currentParent.id, child.id);
+                          }}
+                          title="Unlink student"
+                          className="size-8 rounded-full inline-flex items-center justify-center border border-slate-200/80 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-400 hover:text-red-600 hover:border-red-200 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors shrink-0 cursor-pointer"
+                        >
+                          <Unlink2 className="size-3.5" />
+                        </button>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-slate-200/70 dark:border-zinc-700/70">
+                      <div>
+                        <p className="text-[10px] text-slate-400 dark:text-zinc-500 uppercase tracking-wider font-semibold">Roll No</p>
+                        <p className="text-xs font-semibold text-foreground mt-0.5 font-mono">{child.rollNumber || "—"}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] text-slate-400 dark:text-zinc-500 uppercase tracking-wider font-semibold">Gender</p>
+                        <p className="text-xs font-semibold text-foreground mt-0.5 capitalize">{child.gender || "—"}</p>
                       </div>
                     </div>
-                    {onUnlinkChild && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onUnlinkChild(currentParent.id, child.id);
-                        }}
-                        title="Unlink student"
-                        className="p-1.5 rounded-lg text-muted-foreground hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors shrink-0"
-                      >
-                        <Unlink2 className="size-4" />
-                      </button>
-                    )}
                   </div>
-                  <div className="grid grid-cols-2 gap-2 pt-2 border-t ">
-                    <div>
-                      <p className="text-[10px] text-muted-foreground uppercase tracking-wide font-medium">Roll No</p>
-                      <p className="text-xs font-semibold text-foreground mt-0.5 font-mono">{child.rollNumber}</p>
-                    </div>
-                    <div>
-                      <p className="text-[10px] text-muted-foreground uppercase tracking-wide font-medium">Gender</p>
-                      <p className="text-xs font-semibold text-foreground mt-0.5 capitalize">{child.gender}</p>
-                    </div>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

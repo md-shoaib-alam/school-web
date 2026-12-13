@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { MONTH_NAMES, ALL_EVENT_TYPES, EVENT_TYPE_COLORS, EVENT_TYPE_LABELS } from "./types";
 
 interface CalendarHeaderProps {
@@ -35,30 +35,33 @@ export function CalendarHeader({
   showNavigation = false,
 }: CalendarHeaderProps) {
   return (
-    <div className="bg-card rounded-2xl border border-border shadow-xs overflow-hidden">
+    <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
       {/* Title & Actions Top Row */}
-      <div className="p-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row gap-3 sm:gap-4 justify-between items-start sm:items-center">
-        <div className="flex items-center justify-between w-full sm:w-auto">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-semibold text-foreground tracking-tight">
+      <div className="p-4 sm:px-5 sm:py-4 flex flex-col sm:flex-row gap-3 sm:gap-4 justify-between items-start sm:items-center">
+        <div className="flex items-center gap-3 w-full sm:w-auto">
+          <div className="size-9 shrink-0 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center">
+            <CalendarDays className="size-4" />
+          </div>
+          <div className="min-w-0">
+            <h1 className="text-lg sm:text-xl font-bold text-foreground tracking-tight leading-tight">
               {title}
             </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+            <p className="text-xs text-muted-foreground mt-0.5 truncate">
               {description}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center w-full sm:w-auto mt-1 sm:mt-0">
+        <div className="flex items-center w-full sm:w-auto">
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <Select value={typeFilter} onValueChange={setTypeFilter}>
-              <SelectTrigger className="w-full sm:w-[150px] h-9 text-xs font-medium rounded-xl border-border bg-card">
+              <SelectTrigger className="flex-1 sm:w-[155px] h-9 text-xs font-medium rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
                 <SelectValue placeholder="All Categories" />
               </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all" className="text-xs">All Categories</SelectItem>
+              <SelectContent className="rounded-2xl p-1">
+                <SelectItem value="all" className="rounded-xl text-xs">All Categories</SelectItem>
                 {ALL_EVENT_TYPES.map((t) => (
-                  <SelectItem key={t} value={t} className="text-xs">
+                  <SelectItem key={t} value={t} className="rounded-xl text-xs">
                     <div className="flex items-center gap-2">
                       <span className="size-2 rounded-full" style={{ backgroundColor: EVENT_TYPE_COLORS[t] }} />
                       <span>{EVENT_TYPE_LABELS[t]}</span>
@@ -70,7 +73,7 @@ export function CalendarHeader({
 
             {canCreate && (
               <Button 
-                className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs rounded-xl h-9 px-4 text-xs font-semibold flex items-center transition-all duration-150 active:scale-95 ml-auto sm:ml-0 cursor-pointer" 
+                className="bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-2xs rounded-full h-9 px-4 text-xs font-semibold flex items-center shrink-0 cursor-pointer whitespace-nowrap" 
                 onClick={openCreateDialog}
               >
                 <Plus className="size-3.5 mr-1.5 stroke-[2.5]" />

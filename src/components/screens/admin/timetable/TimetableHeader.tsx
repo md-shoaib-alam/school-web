@@ -44,8 +44,8 @@ export function TimetableHeader({
       {/* Top row on mobile: Title on left, View Switcher on right */}
       <div className="flex items-center justify-between gap-3 w-full lg:w-auto">
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-          <div className="size-9 sm:size-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
-            <Calendar className="size-4.5 sm:size-5" />
+          <div className="size-9 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center shrink-0">
+            <Calendar className="size-4" />
           </div>
           <div className="min-w-0">
             <h2 className="text-base sm:text-lg font-semibold whitespace-nowrap leading-tight">Weekly Timetable</h2>
@@ -81,11 +81,11 @@ export function TimetableHeader({
           <Button
             variant="outline"
             size="sm"
-            className="h-9 px-2.5 sm:px-3 bg-card hover:bg-accent  shadow-xs shrink-0"
+            className="h-9 rounded-full px-3.5 text-xs font-semibold border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 shadow-2xs shrink-0 cursor-pointer"
             onClick={onSettingsClick}
             title="Timetable Settings"
           >
-            <Settings className="size-4 sm:mr-1.5" />
+            <Settings className="size-3.5 sm:mr-1.5" />
             <span className="hidden sm:inline">Settings</span>
           </Button>
         )}
@@ -94,9 +94,9 @@ export function TimetableHeader({
           <Button
             size="sm"
             onClick={onManageClick}
-            className="h-9 px-3 bg-blue-600 text-white hover:bg-blue-700 shadow-xs transition-all duration-200 shrink-0"
+            className="h-9 rounded-full px-4 text-xs font-semibold bg-[#0D9488] text-white hover:bg-[#0F766E] shadow-2xs transition-colors shrink-0 cursor-pointer"
           >
-            <Plus className="size-4 mr-1.5" />
+            <Plus className="size-3.5 mr-1.5" />
             <span>Manage</span>
           </Button>
         )}

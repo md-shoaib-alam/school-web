@@ -17,59 +17,54 @@ interface ParentsHeaderProps {
 export function ParentsHeader({
   search,
   onSearchChange,
-  totalParents,
-  totalChildren,
   viewMode,
   setViewMode,
   onAddClick,
 }: ParentsHeaderProps) {
   return (
-    <div className="space-y-4 sm:space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div className="hidden sm:block">
-          <h2 className="text-2xl font-semibold text-foreground">
-            Parents
-          </h2>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            {totalParents} parents registered • {totalChildren} children linked
-          </p>
-        </div>
-        <div className="flex items-center justify-between sm:justify-start gap-3 w-full sm:w-auto">
-          <div className="flex items-center gap-1 bg-muted p-1 rounded-lg">
-            <Button
-              variant={viewMode === "table" ? "secondary" : "ghost"}
-              size="sm"
-              onClick={() => setViewMode("table")}
-              className={`size-8 p-0 ${viewMode === "table" ? "bg-white dark:bg-zinc-700 shadow-sm" : ""}`}
-            >
-              <List className="size-4" />
-            </Button>
-            <Button
-              variant={viewMode === "grid" ? "secondary" : "ghost"}
-              size="sm"
-              onClick={() => setViewMode("grid")}
-              className={`size-8 p-0 ${viewMode === "grid" ? "bg-white dark:bg-zinc-700 shadow-sm" : ""}`}
-            >
-              <LayoutGrid className="size-4" />
-            </Button>
-          </div>
-          <Button
-            className="bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shrink-0"
-            onClick={onAddClick}
-          >
-            <UserPlus className="size-4 mr-2" /> Add Parent
-          </Button>
-        </div>
-      </div>
-
+    <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
       <SearchInput
         id="search_parents"
         value={search}
         onChange={onSearchChange}
         placeholder="Search parents or children..."
         delay={400}
-        className="hidden sm:block w-full sm:max-w-md"
+        className="hidden sm:block w-full sm:max-w-sm flex-1 order-2 sm:order-1"
       />
+      <div className="flex items-center justify-between sm:justify-start gap-2.5 w-full sm:w-auto order-1 sm:order-2">
+        <div className="flex items-center gap-1 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-1 shadow-2xs">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setViewMode("table")}
+            className={`size-7 rounded-full p-0 ${
+              viewMode === "table"
+                ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
+                : "text-slate-500 hover:text-slate-800 dark:text-zinc-400"
+            }`}
+          >
+            <List className="size-3.5" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setViewMode("grid")}
+            className={`size-7 rounded-full p-0 ${
+              viewMode === "grid"
+                ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
+                : "text-slate-500 hover:text-slate-800 dark:text-zinc-400"
+            }`}
+          >
+            <LayoutGrid className="size-3.5" />
+          </Button>
+        </div>
+        <Button
+          className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-4 text-xs font-semibold shrink-0 shadow-2xs cursor-pointer"
+          onClick={onAddClick}
+        >
+          <UserPlus className="size-3.5 mr-1.5" /> Add Parent
+        </Button>
+      </div>
     </div>
   );
 }

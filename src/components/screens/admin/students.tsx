@@ -1,6 +1,6 @@
 "use client";
 
-import { useReducer, useEffect, useCallback, useMemo, useState, Suspense } from "react";
+import { useReducer, useEffect, useCallback, useMemo, useRef, useState, Suspense } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,6 +30,8 @@ import {
   Settings,
   PieChart,
   ChevronLeft,
+  Users,
+  Trash2,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -57,6 +59,7 @@ import {
 } from "./students/student-ref";
 
 // Sub-components
+import { StudentTrashDialog } from "./students/StudentTrashDialog";
 import { RosterTable } from "./students/RosterTable";
 import { ColumnsPopover } from "./students/ColumnsPopover";
 import { NewAdmissionView } from "./students/NewAdmissionView";
@@ -220,6 +223,8 @@ function AdminStudentsContent() {
   const [rows, setRows] = useState<RosterRow[]>([]);
   const [totalItems, setTotalItems] = useState(0);
   const [loading, setLoading] = useState(true);
+  const hasLoadedOnceRef = useRef(false);
+  const [trashOpen, setTrashOpen] = useState(() => searchParams.get("trash") === "1");
   const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
@@ -234,7 +239,8 @@ function AdminStudentsContent() {
       sort,
       dir: sortDir,
     });
-    if (search) params.set("search", search);
+    const cleanSearch = search.trim();
+    if (cleanSearch) params.set("search", cleanSearch);
     if (classFilter !== "all") params.set("classId", classFilter);
     if (genderFilter !== "all") params.set("gender", genderFilter);
     if (statusFilter !== "all") params.set("status", statusFilter);
@@ -604,31 +610,42 @@ function AdminStudentsContent() {
     );
   }
 
-  if (loading) return <StudentSkeleton />;
+  if (!loading) {
+    hasLoadedOnceRef.current = true;
+  }
+  if (loading && !hasLoadedOnceRef.current) return <StudentSkeleton />;
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-[22px] font-bold tracking-tight font-[family-name:var(--font-lexend)] text-[#0F172A] dark:text-zinc-50">
-            All students
-          </h1>
-          <p className="mt-1 text-[13px] text-[#64748B] dark:text-zinc-400">
-            {totalItems} enrolled
-          </p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div className="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
+          <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
+            <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
+              <Users className="size-3.5" />
+            </span>
+            <h1 className="text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50">
+              All students
+            </h1>
+          </div>
+
+          <span className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 text-xs font-medium text-slate-600 dark:text-zinc-300 shadow-2xs">
+            <span className="size-1.5 rounded-full bg-[#0D9488] inline-block" />
+            <span className="font-semibold text-slate-800 dark:text-zinc-100 tabular-nums">{totalItems}</span>
+            <span className="text-slate-400 dark:text-zinc-500">enrolled</span>
+          </span>
         </div>
 
         {(canCreate || canEdit || canDelete) && (
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 w-full sm:w-auto shrink-0 sm:ml-auto">
             {canCreate && (
-              <div className="inline-flex rounded-xl shadow-2xs overflow-hidden">
+              <div className="inline-flex flex-1 sm:flex-none rounded-full shadow-2xs overflow-hidden">
                 <button
                   type="button"
                   onClick={handleOpenCreate}
-                  className="inline-flex items-center gap-1.5 bg-brand hover:bg-brand/90 text-brand-foreground px-3.5 h-9 text-[13px] font-medium transition-colors border-r border-white/20 cursor-pointer"
+                  className="inline-flex flex-1 sm:flex-none items-center justify-center gap-1.5 bg-brand hover:bg-brand/90 text-brand-foreground pl-3.5 pr-3 h-9 text-xs font-semibold transition-colors border-r border-white/20 cursor-pointer"
                 >
-                  <Plus className="size-4" strokeWidth={2.5} />
+                  <Plus className="size-3.5" strokeWidth={2.5} />
                   Add Student
                 </button>
                 <DropdownMenu>
@@ -660,7 +677,7 @@ function AdminStudentsContent() {
                 <Button
                   variant="outline"
                   size="icon"
-                  className="h-9 w-9 rounded-xl border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-2xs cursor-pointer"
+                  className="h-9 w-9 rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-2xs cursor-pointer"
                   aria-label="More student actions"
                 >
                   <MoreHorizontal className="size-4 text-slate-600 dark:text-zinc-300" />
@@ -696,6 +713,13 @@ function AdminStudentsContent() {
                   <Settings className="size-4 mr-2" />
                   Settings
                 </DropdownMenuItem>
+                <DropdownMenuItem
+                  onSelect={() => setTrashOpen(true)}
+                  className="cursor-pointer text-rose-600 focus:text-rose-600"
+                >
+                  <Trash2 className="size-4 mr-2" />
+                  Trash
+                </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onSelect={() => setReloadTick((t) => t + 1)}
@@ -710,21 +734,29 @@ function AdminStudentsContent() {
         )}
       </div>
 
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-2">
-        <SearchInput
-          id="search_students"
-          value={search}
-          onChange={(val) => {
-            dispatch({ type: "SET_SEARCH", payload: val });
-            syncUrl({ search: val });
-          }}
-          placeholder="Search students..."
-          delay={400}
-          className="w-full sm:w-60 md:w-64"
-          inputClassName="h-9 rounded-md border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[12.5px] placeholder:text-slate-400 dark:placeholder:text-zinc-500 shadow-2xs"
-        />
+      {/* Toolbar (sticky on mobile when scrolling) */}
+      <div className="sticky -top-4 z-20 -mx-4 px-4 py-2.5 bg-background/95 backdrop-blur-sm border-b border-border/40 sm:static sm:mx-0 sm:px-0 sm:py-0 sm:bg-transparent sm:backdrop-blur-none sm:border-b-0 flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-2">
+        <div className="flex items-center gap-2 w-full lg:w-auto shrink-0">
+          <SearchInput
+            id="search_students"
+            value={search}
+            onChange={(val) => {
+              dispatch({ type: "SET_SEARCH", payload: val });
+              syncUrl({ search: val });
+            }}
+            placeholder="Search name, parent, mobile, ID…"
+            delay={500}
+            className="flex-1 lg:w-64 xl:w-72 shrink-0"
+            inputClassName="h-9 text-[12.5px]"
+          />
+          {search.trim().length > 0 && !loading && (
+            <span className="inline-flex h-9 shrink-0 items-center rounded-full bg-blue-50 border border-blue-500/30 px-3 text-xs font-semibold text-blue-600 dark:bg-blue-950/60 dark:border-blue-700 dark:text-blue-300 tabular-nums whitespace-nowrap">
+              {totalItems} found
+            </span>
+          )}
+        </div>
 
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 lg:pb-0 lg:overflow-visible lg:flex-wrap lg:flex-1 min-w-0">
         <Select
           value={genderFilter}
           onValueChange={(v) => {
@@ -732,13 +764,19 @@ function AdminStudentsContent() {
             syncUrl({ genderFilter: v });
           }}
         >
-          <SelectTrigger className="w-auto h-9 px-3 rounded-md border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 text-[12.5px] font-normal shadow-2xs gap-1.5 hover:bg-slate-50 dark:hover:bg-zinc-800">
+          <SelectTrigger
+            className={`w-auto shrink-0 h-9 px-3.5 rounded-full border text-xs font-medium shadow-2xs gap-1.5 transition-colors ${
+              genderFilter !== "all"
+                ? "border-blue-500/40 bg-blue-50 text-blue-600 hover:bg-blue-100/80 dark:border-blue-700 dark:bg-blue-950/60 dark:text-blue-300"
+                : "border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800"
+            }`}
+          >
             <SelectValue placeholder="All genders" />
           </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All genders</SelectItem>
-            <SelectItem value="male">Male</SelectItem>
-            <SelectItem value="female">Female</SelectItem>
+          <SelectContent className="rounded-2xl p-1">
+            <SelectItem value="all" className="rounded-xl text-xs">All genders</SelectItem>
+            <SelectItem value="male" className="rounded-xl text-xs">Male</SelectItem>
+            <SelectItem value="female" className="rounded-xl text-xs">Female</SelectItem>
           </SelectContent>
         </Select>
 
@@ -749,13 +787,19 @@ function AdminStudentsContent() {
             syncUrl({ statusFilter: v });
           }}
         >
-          <SelectTrigger className="w-auto h-9 px-3 rounded-md border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 text-[12.5px] font-normal shadow-2xs gap-1.5 hover:bg-slate-50 dark:hover:bg-zinc-800">
+          <SelectTrigger
+            className={`w-auto shrink-0 h-9 px-3.5 rounded-full border text-xs font-medium shadow-2xs gap-1.5 transition-colors ${
+              statusFilter !== "active"
+                ? "border-blue-500/40 bg-blue-50 text-blue-600 hover:bg-blue-100/80 dark:border-blue-700 dark:bg-blue-950/60 dark:text-blue-300"
+                : "border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800"
+            }`}
+          >
             <SelectValue placeholder="All status" />
           </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All status</SelectItem>
-            <SelectItem value="active">Active</SelectItem>
-            <SelectItem value="inactive">Inactive</SelectItem>
+          <SelectContent className="rounded-2xl p-1">
+            <SelectItem value="all" className="rounded-xl text-xs">All status</SelectItem>
+            <SelectItem value="active" className="rounded-xl text-xs">Active</SelectItem>
+            <SelectItem value="inactive" className="rounded-xl text-xs">Inactive</SelectItem>
           </SelectContent>
         </Select>
 
@@ -766,7 +810,11 @@ function AdminStudentsContent() {
             syncUrl({ classFilter: v });
           }}
           showAllOption
-          className="w-auto h-9 px-3 rounded-md border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 text-[12.5px] font-normal shadow-2xs gap-1.5 hover:bg-slate-50 dark:hover:bg-zinc-800"
+          className={`w-auto shrink-0 h-9 px-3.5 rounded-full border text-xs font-medium shadow-2xs gap-1.5 transition-colors ${
+            classFilter && classFilter !== "all"
+              ? "border-blue-500/40 bg-blue-50 text-blue-600 hover:bg-blue-100/80 dark:border-blue-700 dark:bg-blue-950/60 dark:text-blue-300"
+              : "border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800"
+          }`}
           placeholder="All classes"
         />
 
@@ -775,10 +823,31 @@ function AdminStudentsContent() {
             <Button
               type="button"
               variant="outline"
-              className="h-9 px-3 rounded-md border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 text-[12.5px] font-normal shadow-2xs hover:bg-slate-50 dark:hover:bg-zinc-800 inline-flex items-center gap-1.5 cursor-pointer"
+              className={`h-9 shrink-0 px-3.5 rounded-full border text-xs font-medium shadow-2xs inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                categoryFilter !== "all" || bloodGroupFilter !== "all" || rteFilter !== "all"
+                  ? "border-blue-500/40 bg-blue-50 text-blue-600 hover:bg-blue-100/80 hover:text-blue-700 dark:border-blue-700 dark:bg-blue-950/60 dark:text-blue-300"
+                  : "border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800"
+              }`}
             >
-              <SlidersHorizontal className="size-3.5 text-slate-500 dark:text-zinc-400" />
+              <SlidersHorizontal
+                className={`size-3.5 ${
+                  categoryFilter !== "all" || bloodGroupFilter !== "all" || rteFilter !== "all"
+                    ? "text-blue-600 dark:text-blue-300"
+                    : "text-slate-500 dark:text-zinc-400"
+                }`}
+              />
               <span>More</span>
+              {(() => {
+                const count =
+                  (categoryFilter !== "all" ? 1 : 0) +
+                  (bloodGroupFilter !== "all" ? 1 : 0) +
+                  (rteFilter !== "all" ? 1 : 0);
+                return count > 0 ? (
+                  <span className="inline-flex size-4.5 items-center justify-center rounded-full bg-blue-600 text-[10px] font-bold text-white leading-none">
+                    {count}
+                  </span>
+                ) : null;
+              })()}
             </Button>
           </PopoverTrigger>
           <PopoverContent align="start" className="w-[280px] rounded-lg p-3 space-y-3">
@@ -844,9 +913,39 @@ function AdminStudentsContent() {
           </PopoverContent>
         </Popover>
 
+        {(genderFilter !== "all" ||
+          statusFilter !== "active" ||
+          (classFilter && classFilter !== "all") ||
+          categoryFilter !== "all" ||
+          bloodGroupFilter !== "all" ||
+          rteFilter !== "all") && (
+          <button
+            type="button"
+            onClick={() => {
+              dispatch({ type: "SET_GENDER_FILTER", payload: "all" });
+              dispatch({ type: "SET_STATUS_FILTER", payload: "active" });
+              dispatch({ type: "SET_CLASS_FILTER", payload: "all" });
+              dispatch({ type: "SET_CATEGORY_FILTER", payload: "all" });
+              dispatch({ type: "SET_BLOOD_GROUP_FILTER", payload: "all" });
+              dispatch({ type: "SET_RTE_FILTER", payload: "all" });
+              syncUrl({
+                genderFilter: "all",
+                statusFilter: "active",
+                classFilter: "all",
+                categoryFilter: "all",
+                bloodGroupFilter: "all",
+                rteFilter: "all",
+              });
+            }}
+            className="h-9 shrink-0 px-3 rounded-full text-xs font-semibold text-slate-500 hover:text-red-600 hover:bg-red-50 dark:text-zinc-400 dark:hover:text-red-400 dark:hover:bg-red-950/40 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            Clear filters
+          </button>
+        )}
+
         {/* Unified Sort & Columns on the right */}
-        <div className="flex items-center gap-2 sm:ml-auto">
-          <div className="inline-flex items-center rounded-md border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-2xs divide-x divide-slate-200 dark:divide-zinc-700 h-9">
+        <div className="flex items-center gap-2 shrink-0 sm:ml-auto">
+          <div className="inline-flex items-center rounded-full border border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-2xs divide-x divide-slate-200 dark:divide-zinc-700 h-9 overflow-hidden">
             <Select
               value={sort}
               onValueChange={(v) => {
@@ -854,18 +953,18 @@ function AdminStudentsContent() {
                 syncUrl({ sort: v });
               }}
             >
-              <SelectTrigger className="h-9 border-0 rounded-none rounded-l-md px-3 text-slate-700 dark:text-zinc-200 text-[12.5px] font-normal shadow-none bg-transparent hover:bg-slate-50 dark:hover:bg-zinc-800 gap-1.5">
+              <SelectTrigger className="h-9 border-0 rounded-none rounded-l-full px-3.5 text-slate-700 dark:text-zinc-200 text-xs font-medium shadow-none bg-transparent hover:bg-slate-50 dark:hover:bg-zinc-800 gap-1.5">
                 <SelectValue placeholder="Sort by" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="rounded-2xl p-1">
                 {SORT_OPTIONS.map((o) => (
-                  <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                  <SelectItem key={o.value} value={o.value} className="rounded-xl text-xs">{o.label}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
             <button
               type="button"
-              className="h-9 px-2.5 inline-flex items-center justify-center text-slate-500 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors rounded-r-md cursor-pointer"
+              className="h-9 px-2.5 inline-flex items-center justify-center text-slate-500 hover:text-slate-700 dark:text-zinc-400 dark:hover:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors rounded-r-full cursor-pointer"
               onClick={() => {
                 const dir = sortDir === "asc" ? "desc" : "asc";
                 dispatch({ type: "SET_SORT_DIR", payload: dir });
@@ -882,6 +981,7 @@ function AdminStudentsContent() {
           </div>
           <ColumnsPopover visible={visibleCols} onChange={setVisibleCols} />
         </div>
+        </div>
       </div>
 
       {/* Read-only banner */}
@@ -895,9 +995,13 @@ function AdminStudentsContent() {
       )}
 
       {/* Table Content */}
-      <Card className="border-none shadow-sm overflow-hidden">
+      <Card
+        className={`rounded-2xl py-0 border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden transition-opacity ${
+          loading ? "opacity-60 pointer-events-none" : "opacity-100"
+        }`}
+      >
         <CardContent className="p-0">
-          <RosterTable rows={rows} columns={activeColumns} onView={handleOpenView} />
+          <RosterTable rows={rows} columns={activeColumns} onView={handleOpenView} highlight={search} />
         </CardContent>
       </Card>
 
@@ -917,6 +1021,11 @@ function AdminStudentsContent() {
           }}
         />
       )}
+      <StudentTrashDialog
+        open={trashOpen}
+        onOpenChange={setTrashOpen}
+        onRestored={() => setReloadTick((t) => t + 1)}
+      />
     </div>
   );
 }

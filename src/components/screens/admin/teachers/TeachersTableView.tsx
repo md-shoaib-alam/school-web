@@ -57,11 +57,11 @@ export function TeachersTableView({
   onView,
 }: TeachersTableViewProps) {
   return (
-    <Card className="shadow-sm border-0 overflow-hidden mb-4">
+    <Card className="rounded-2xl py-0 border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden mb-4">
       <CardContent className="p-0">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="[&_tr]:border-b text-muted-foreground uppercase text-[10px] font-bold tracking-wider">
+            <thead className="[&_tr]:border-b border-slate-100 dark:border-zinc-800 text-slate-500 dark:text-zinc-400 uppercase text-[11px] font-semibold tracking-wider">
               <tr>
                 <th className="px-6 py-4">Teacher</th>
                 <th className="px-6 py-4 hidden sm:table-cell">Experience</th>

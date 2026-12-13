@@ -16,6 +16,37 @@ interface RosterTableProps {
   rows: RosterRow[];
   columns: RosterColumn[];
   onView: (student: StudentInfo) => void;
+  highlight?: string;
+}
+
+function HighlightText({ text, query }: { text: string; query?: string }) {
+  const q = query?.trim();
+  if (!q || !text) return <>{text}</>;
+  const tokens = Array.from(
+    new Set(q.split(/\s+/).filter((t) => t.length > 0)),
+  ).sort((a, b) => b.length - a.length);
+  if (tokens.length === 0) return <>{text}</>;
+  const escaped = tokens.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const regex = new RegExp(`(${escaped.join("|")})`, "gi");
+  const tokenSet = new Set(tokens.map((t) => t.toLowerCase()));
+  const parts = text.split(regex);
+  if (parts.length <= 1) return <>{text}</>;
+  return (
+    <>
+      {parts.map((part, i) =>
+        tokenSet.has(part.toLowerCase()) ? (
+          <mark
+            key={i}
+            className="bg-blue-100 text-blue-700 underline decoration-blue-500/70 decoration-2 underline-offset-2 dark:bg-blue-950/70 dark:text-blue-300 rounded-[3px] px-0.5 font-semibold"
+          >
+            {part}
+          </mark>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
 }
 
 // "2020-12-28" -> "28 Dec 2020"; anything unparseable shows as-is.
@@ -34,23 +65,33 @@ const cap = (v: string | null) => (v ? v.charAt(0).toUpperCase() + v.slice(1) : 
 function ProfileRing({ pct }: { pct: number }) {
   const r = 13;
   const c = 2 * Math.PI * r;
+  const strokeColor =
+    pct >= 80 ? "#10b981" : pct >= 50 ? "#f59e0b" : "#ef4444";
   return (
     <div className="relative size-8 shrink-0" title={`${pct}% profile complete`}>
       <svg viewBox="0 0 32 32" className="size-8 -rotate-90">
-        <circle cx="16" cy="16" r={r} fill="none" stroke="#e2e8f0" strokeWidth="3" />
         <circle
           cx="16"
           cy="16"
           r={r}
           fill="none"
-          stroke="#f59e0b"
+          stroke="currentColor"
+          className="text-slate-200 dark:text-zinc-800"
+          strokeWidth="3"
+        />
+        <circle
+          cx="16"
+          cy="16"
+          r={r}
+          fill="none"
+          stroke={strokeColor}
           strokeWidth="3"
           strokeLinecap="round"
           strokeDasharray={`${(pct / 100) * c} ${c}`}
         />
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-[9px] font-semibold text-slate-600 dark:text-zinc-300">
-        {pct}
+      <span className="absolute inset-0 flex items-center justify-center text-[9px] font-semibold tabular-nums text-slate-700 dark:text-zinc-200">
+        {pct}%
       </span>
     </div>
   );
@@ -66,7 +107,7 @@ function initials(name: string): string {
     .toUpperCase();
 }
 
-function Cell({ col, row }: { col: RosterColumn; row: RosterRow }) {
+function Cell({ col, row, highlight }: { col: RosterColumn; row: RosterRow; highlight?: string }) {
   const dash = <span className="text-slate-300 dark:text-zinc-600">—</span>;
   switch (col.key) {
     case "photo":
@@ -78,19 +119,27 @@ function Cell({ col, row }: { col: RosterColumn; row: RosterRow }) {
         </div>
       );
     case "name":
-      return <span className="font-medium text-[13px] text-slate-800 dark:text-zinc-100 whitespace-nowrap">{row.name}</span>;
+      return (
+        <span className="font-medium text-[13px] text-slate-800 dark:text-zinc-100 whitespace-nowrap">
+          <HighlightText text={row.name} query={highlight} />
+        </span>
+      );
     case "profile":
       return <ProfileRing pct={row.profileScore} />;
     case "studentId":
       return (
         <span className="text-[12.5px] font-[family-name:var(--font-mono,monospace)] text-[#64748B] dark:text-zinc-400 whitespace-nowrap">
-          {row.username || "—"}
+          {row.username ? <HighlightText text={row.username} query={highlight} /> : "—"}
         </span>
       );
     case "class":
       return <span className="text-[13px] text-slate-600 dark:text-zinc-300 whitespace-nowrap">{row.className || dash}</span>;
     case "rollNumber":
-      return <span className="text-[13px] text-slate-600 dark:text-zinc-300">{row.rollNumber || "—"}</span>;
+      return (
+        <span className="text-[13px] text-slate-600 dark:text-zinc-300">
+          {row.rollNumber ? <HighlightText text={row.rollNumber} query={highlight} /> : "—"}
+        </span>
+      );
     case "dob":
       return <span className="text-[13px] text-slate-600 dark:text-zinc-300 whitespace-nowrap">{fmtDate(row.dateOfBirth) ?? dash}</span>;
     case "admissionDate":
@@ -131,12 +180,26 @@ function Cell({ col, row }: { col: RosterColumn; row: RosterRow }) {
       );
     default: {
       const v = (row as unknown as Record<string, unknown>)[col.key];
-      return <span className="text-[13px] text-slate-600 dark:text-zinc-300 whitespace-nowrap">{typeof v === "string" && v ? v : dash}</span>;
+      const highlightable =
+        col.key === "fatherName" ||
+        col.key === "motherName" ||
+        col.key === "phone" ||
+        col.key === "mobile" ||
+        col.key === "admissionNo";
+      return (
+        <span className="text-[13px] text-slate-600 dark:text-zinc-300 whitespace-nowrap">
+          {typeof v === "string" && v ? (
+            highlightable ? <HighlightText text={v} query={highlight} /> : v
+          ) : (
+            dash
+          )}
+        </span>
+      );
     }
   }
 }
 
-export function RosterTable({ rows, columns, onView }: RosterTableProps) {
+export function RosterTable({ rows, columns, onView, highlight }: RosterTableProps) {
   return (
     <div className="overflow-x-auto px-2 sm:px-6">
       <Table>
@@ -171,7 +234,7 @@ export function RosterTable({ rows, columns, onView }: RosterTableProps) {
               >
                 {columns.map((col) => (
                   <TableCell key={col.key} className="py-3.5">
-                    <Cell col={col} row={row} />
+                    <Cell col={col} row={row} highlight={highlight} />
                   </TableCell>
                 ))}
               </TableRow>

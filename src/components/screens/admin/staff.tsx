@@ -1,6 +1,6 @@
 "use client";
 
-import { useReducer, useCallback, useMemo, useEffect, useRef } from "react";
+import { useReducer, useCallback, useMemo, useEffect, useRef, useState } from "react";
 import {
   useGraphQLMutation,
   useAssignRoleToUser,
@@ -184,6 +184,19 @@ function reducer(state: State, action: Action): State {
 export function AdminStaff() {
   const { currentTenantId } = useAppStore();
   const { canCreate, canEdit, canDelete } = useModulePermissions("staff");
+  const headerRef = useRef<HTMLDivElement>(null);
+  const [showFab, setShowFab] = useState(false);
+
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowFab(!entry.isIntersecting),
+      { threshold: 0 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   const queryClient = useQueryClient();
   const [state, dispatch] = useReducer(reducer, initialState);
   const {
@@ -410,7 +423,18 @@ export function AdminStaff() {
 
   return (
     <>
-      {viewingMember ? (
+      {dialogOpen ? (
+        <StaffDialog
+          open={dialogOpen}
+          onOpenChange={(open) => dispatch({ type: open ? 'OPEN_CREATE' : 'CLOSE_DIALOG' })}
+          member={editingMember}
+          formData={formData}
+          setFormData={(fd) => dispatch({ type: 'SET_FORM_DATA', payload: fd })}
+          roles={roles}
+          submitting={submitting}
+          onSubmit={handleSubmit}
+        />
+      ) : viewingMember ? (
         <StaffProfileView
           member={viewingMember}
           roles={roles}
@@ -438,7 +462,7 @@ export function AdminStaff() {
           </div>
 
           {/* Header */}
-          <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
+          <div ref={headerRef} className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
             <SearchInput
               id="search_staff"
               value={search}
@@ -448,37 +472,41 @@ export function AdminStaff() {
               className="hidden sm:block w-full sm:max-w-sm flex-1 order-2 sm:order-1"
             />
 
-            <div className="flex items-center justify-between sm:justify-start gap-3 w-full sm:w-auto order-1 sm:order-2">
-              <div className="flex items-center bg-muted p-1 rounded-lg border ">
+            <div className="flex items-center justify-between sm:justify-start gap-2.5 w-full sm:w-auto order-1 sm:order-2">
+              <div className="flex items-center gap-1 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-1 shadow-2xs">
                 <Button
                   variant="ghost"
                   size="sm"
                   className={cn(
-                    "h-8 px-3 gap-2",
-                    viewMode === 'table' && "bg-white dark:bg-zinc-700 shadow-sm text-emerald-600"
+                    "h-7 rounded-full px-3 gap-1.5 text-xs font-medium",
+                    viewMode === 'table'
+                      ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
+                      : "text-slate-500 hover:text-slate-800 dark:text-zinc-400"
                   )}
                   onClick={() => toggleView('table')}
                 >
-                  <List className="size-4" />
+                  <List className="size-3.5" />
                   <span className="hidden sm:inline">List</span>
                 </Button>
                 <Button
                   variant="ghost"
                   size="sm"
                   className={cn(
-                    "h-8 px-3 gap-2",
-                    viewMode === 'grid' && "bg-white dark:bg-zinc-700 shadow-sm text-emerald-600"
+                    "h-7 rounded-full px-3 gap-1.5 text-xs font-medium",
+                    viewMode === 'grid'
+                      ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
+                      : "text-slate-500 hover:text-slate-800 dark:text-zinc-400"
                   )}
                   onClick={() => toggleView('grid')}
                 >
-                  <LayoutGrid className="size-4" />
+                  <LayoutGrid className="size-3.5" />
                   <span className="hidden sm:inline">Grid</span>
                 </Button>
               </div>
 
               {canCreate && (
-                <Button className="bg-emerald-600 hover:bg-emerald-700 text-white shadow-none shrink-0" onClick={handleOpenCreate}>
-                  <Plus className="size-4 mr-2" /> Add Staff
+                <Button className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-4 text-xs font-semibold shrink-0 shadow-2xs cursor-pointer" onClick={handleOpenCreate}>
+                  <Plus className="size-3.5 mr-1.5" /> Add Staff
                 </Button>
               )}
             </div>
@@ -540,17 +568,6 @@ export function AdminStaff() {
       )}
 
       {/* Dialogs */}
-      <StaffDialog
-        open={dialogOpen}
-        onOpenChange={(open) => dispatch({ type: open ? 'OPEN_CREATE' : 'CLOSE_DIALOG' })}
-        member={editingMember}
-        formData={formData}
-        setFormData={(fd) => dispatch({ type: 'SET_FORM_DATA', payload: fd })}
-        roles={roles}
-        submitting={submitting}
-        onSubmit={handleSubmit}
-      />
-
       <AlertDialog open={deleteAlertOpen} onOpenChange={(open) => dispatch({ type: open ? 'CLOSE_DELETE' : 'CLOSE_DELETE' })}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -567,6 +584,22 @@ export function AdminStaff() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {canCreate && !viewingMember && !dialogOpen && (
+        <button
+          type="button"
+          onClick={handleOpenCreate}
+          aria-label="Add Staff"
+          className={`fixed bottom-6 right-5 z-40 sm:hidden inline-flex items-center gap-1.5 h-11 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-5 text-xs font-semibold shadow-lg transition-all duration-200 cursor-pointer ${
+            showFab
+              ? "translate-y-0 opacity-100 pointer-events-auto"
+              : "translate-y-4 opacity-0 pointer-events-none"
+          }`}
+        >
+          <Plus className="size-4" strokeWidth={2.5} />
+          Add Staff
+        </button>
+      )}
     </>
   );
 }

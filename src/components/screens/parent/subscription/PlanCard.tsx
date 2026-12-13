@@ -24,6 +24,9 @@ export function PlanCard({ plan, isActive, cycle, onPurchase, processing }: Plan
     yearly: "year",
   };
 
+  const monthsCount = cycle === "yearly" ? 12 : cycle === "quarterly" ? 3 : 1;
+  const perMonth = price > 0 && monthsCount > 1 ? Math.round(price / monthsCount) : null;
+
   return (
     <div
       className={cn(
@@ -83,6 +86,11 @@ export function PlanCard({ plan, isActive, cycle, onPurchase, processing }: Plan
               <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
                 Save {Math.round(((originalPrice - price) / originalPrice) * 100)}%
               </span>
+              {perMonth !== null && (
+                <span className="text-[11px] text-muted-foreground font-medium tabular-nums">
+                  · ₹{perMonth}/mo
+                </span>
+              )}
             </div>
           )}
         </div>
@@ -90,7 +98,7 @@ export function PlanCard({ plan, isActive, cycle, onPurchase, processing }: Plan
         {/* Features Checklist */}
         <div className="border-t border-border/70 pt-6 space-y-3.5">
           <p className="text-[11px] font-semibold text-foreground/80 uppercase tracking-wider">
-            What&apos;s included
+            {plan.intro || "What's included"}
           </p>
           <ul className="space-y-3 text-sm text-muted-foreground">
             {plan.features.map((feature) => {

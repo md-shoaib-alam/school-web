@@ -16,6 +16,7 @@ import {
   BookOpen,
   BarChart2,
   FileSpreadsheet,
+  X,
 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
@@ -304,13 +305,18 @@ export function DailyMarkingView() {
     else if (activeTab === "off-days") result = result.filter((r) => r.status === "off-day");
 
     if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim();
-      result = result.filter(
-        (r) =>
-          r.name.toLowerCase().includes(q) ||
-          r.section.toLowerCase().includes(q) ||
-          `${r.name} - ${r.section}`.toLowerCase().includes(q),
-      );
+      const raw = searchQuery.toLowerCase().trim();
+      const compactQuery = raw.replace(/[\s-]+/g, "");
+      const tokens = raw.split(/[\s-]+/).filter(Boolean);
+      result = result.filter((r) => {
+        const hay = `${r.name} ${r.section}`.toLowerCase();
+        const compactHay = hay.replace(/[\s-]+/g, "");
+        if (compactHay.includes(compactQuery)) return true;
+        const hayParts = hay.split(/[\s-]+/).filter(Boolean);
+        return tokens.every((t) =>
+          hayParts.some((p) => (/^\d+$/.test(t) ? p === t : p.startsWith(t))),
+        );
+      });
     }
 
     result.sort((a, b) => {
@@ -408,24 +414,36 @@ export function DailyMarkingView() {
     );
   }
 
-  const formattedSubtitleDate = format(selectedDate, "EEEE, d MMM yyyy");
   const formattedPickerDate = format(selectedDate, "EEE, MMM d, yyyy");
 
   return (
     <div className="space-y-4 px-1 py-1">
       {/* Top Header with Calendar Date Picker */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-[20px] sm:text-[22px] font-bold tracking-tight text-slate-900 dark:text-zinc-50">
-            {isToday ? "Today" : "Past days"}
-          </h1>
-          <p className="text-[12px] text-slate-500 dark:text-zinc-400 mt-0.5">
-            {formattedSubtitleDate} &nbsp;·&nbsp; {counts.marked} marked of {counts.all} classes
-          </p>
+      <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-2.5">
+        <div className="flex items-center justify-start">
+          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-1.5 shadow-2xs">
+            <span
+              className={cn(
+                "size-2 rounded-full",
+                isToday ? "bg-[#0D9488]" : "bg-slate-400 dark:bg-zinc-500",
+              )}
+            />
+            <h1 className="text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50">
+              {isToday ? "Today" : format(selectedDate, "EEEE")}
+            </h1>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-start sm:justify-center">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-1.5 text-[12px] font-medium leading-none text-slate-600 dark:text-zinc-300 shadow-2xs">
+            <span className={cn("size-1.5 rounded-full", counts.marked > 0 ? "bg-emerald-500" : "bg-slate-400")} />
+            <span className="font-semibold text-slate-800 dark:text-zinc-100">{counts.marked}</span>
+            <span className="text-slate-400 dark:text-zinc-500">of {counts.all} marked</span>
+          </span>
         </div>
 
         {/* Calendar Date Picker */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-start sm:justify-end gap-2">
           <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
             <PopoverTrigger asChild>
               <button
@@ -433,7 +451,7 @@ export function DailyMarkingView() {
                 className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-[12px] font-medium text-slate-700 dark:text-zinc-200 shadow-sm hover:bg-slate-50 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
               >
                 <CalendarIcon className="size-3.5 text-slate-500 dark:text-zinc-400" />
-                <span>{isToday ? `Today · ${formattedPickerDate}` : formattedPickerDate}</span>
+                <span>{formattedPickerDate}</span>
                 <ChevronDown className="size-3 text-slate-400 dark:text-zinc-500 ml-0.5" />
               </button>
             </PopoverTrigger>
@@ -522,67 +540,76 @@ export function DailyMarkingView() {
         </div>
       )}
 
-      {/* Status Filter Pills */}
-      <div className="flex flex-wrap items-center gap-2">
-        {(
-          [
-            { key: "all", label: "All", count: counts.all },
-            { key: "marked", label: "Marked", count: counts.marked },
-            { key: "partial", label: "Partial", count: counts.partial },
-            { key: "pending", label: "Pending", count: counts.pending },
-            { key: "off-days", label: "Off-days", count: counts.offDays },
-          ] as const
-        ).map((tab) => (
-          <button
-            key={tab.key}
-            type="button"
-            onClick={() => setActiveTab(tab.key)}
-            className={cn(
-              "rounded-full px-3 py-1 text-[12px] inline-flex items-center gap-1.5 transition-all cursor-pointer border select-none",
-              activeTab === tab.key
-                ? "border-[#0D9488] bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/40 dark:border-teal-500 dark:text-teal-200 font-semibold"
-                : "border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800/60 font-medium",
-            )}
-          >
-            <span>{tab.label}</span>
-            <span
+      {/* Filter Pills + Search & Sort Unified Toolbar */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+        {/* Status Filter Pills */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {(
+            [
+              { key: "all", label: "All", count: counts.all },
+              { key: "marked", label: "Marked", count: counts.marked },
+              { key: "partial", label: "Partial", count: counts.partial },
+              { key: "pending", label: "Pending", count: counts.pending },
+              { key: "off-days", label: "Off-days", count: counts.offDays },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setActiveTab(tab.key)}
               className={cn(
-                "rounded-full px-1.5 py-0.2 text-[10px] font-bold tabular-nums",
+                "rounded-full px-3 py-1 text-[12px] inline-flex items-center gap-1.5 transition-all cursor-pointer border select-none",
                 activeTab === tab.key
-                  ? "bg-[#0D9488] text-white"
-                  : "bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400",
+                  ? "border-[#0D9488] bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/40 dark:border-teal-500 dark:text-teal-200 font-semibold"
+                  : "border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800/60 font-medium",
               )}
             >
-              {tab.count}
-            </span>
-          </button>
-        ))}
-      </div>
-
-      {/* Search & Sort Controls Row */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className="relative w-full sm:w-[280px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-slate-400 pointer-events-none" />
-          <input
-            ref={searchInputRef}
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search classes..."
-            className="w-full h-8 pl-9 pr-10 rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-[12px] text-slate-800 dark:text-zinc-200 placeholder:text-slate-400 focus:outline-none focus:ring-1.5 focus:ring-teal-500/50 shadow-sm"
-          />
-          <div className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">
-            <kbd className="inline-flex items-center rounded border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-1.5 py-0.5 text-[9.5px] font-medium text-slate-400">
-              ⌘K
-            </kbd>
-          </div>
+              <span>{tab.label}</span>
+              <span
+                className={cn(
+                  "rounded-full px-1.5 py-0.2 text-[10px] font-bold tabular-nums",
+                  activeTab === tab.key
+                    ? "bg-[#0D9488] text-white"
+                    : "bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400",
+                )}
+              >
+                {tab.count}
+              </span>
+            </button>
+          ))}
         </div>
 
-        <div className="relative">
+        {/* Search & Sort */}
+        <div className="flex items-center gap-2 w-full lg:w-auto">
+          <div className="relative flex-1 lg:w-[290px]">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-3.5 text-slate-400 pointer-events-none" />
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search classes..."
+              className="w-full h-8.5 pl-9 pr-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-[12px] text-slate-800 dark:text-zinc-200 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/40 shadow-2xs"
+            />
+            {searchQuery.length > 0 && (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => {
+                  setSearchQuery("");
+                  searchInputRef.current?.focus();
+                }}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex size-5 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 transition-colors cursor-pointer"
+              >
+                <X className="size-3.5" />
+              </button>
+            )}
+          </div>
+
           <Select value={sortBy} onValueChange={(v) => setSortBy(v as "name" | "status" | "total")}>
             <SelectTrigger
               size="sm"
-              className="h-8.5 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-[12px] font-medium text-slate-700 dark:text-zinc-200 shadow-sm"
+              className="h-8.5 shrink-0 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-[12px] font-medium text-slate-700 dark:text-zinc-200 shadow-2xs"
             >
               <ArrowUpDown className="size-3 text-slate-500 mr-1" />
               <SelectValue />
@@ -602,8 +629,109 @@ export function DailyMarkingView() {
         </div>
       </div>
 
-      {/* Main Table */}
-      <div className="rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-[0_1px_3px_rgba(0,0,0,0.03)] overflow-hidden">
+      {/* Mobile Card List (< md) */}
+      <div className="md:hidden space-y-2.5">
+        {filteredRows.length === 0 ? (
+          <div className="rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 py-10 text-center text-slate-500 dark:text-zinc-400 text-[12px]">
+            No classes match the selected filter.
+          </div>
+        ) : (
+          filteredRows.map((row) => {
+            const classSlug = buildClassSlug(row.name, row.section);
+            const openClass = () => {
+              const params = new URLSearchParams(searchParams?.toString() || "");
+              params.set("classSlug", classSlug);
+              params.set("date", dateStr);
+              router.push(`${pathname}?${params.toString()}`, { scroll: false });
+            };
+
+            return (
+              <div
+                key={row.id}
+                onClick={() => {
+                  if (!selectedDayStatus.off) openClass();
+                }}
+                className={cn(
+                  "rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3.5 space-y-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-colors",
+                  selectedDayStatus.off ? "cursor-not-allowed opacity-75" : "cursor-pointer active:bg-slate-50 dark:active:bg-zinc-900/50",
+                )}
+              >
+                {/* Top Row: Class + Tally | % | Status */}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[14px] font-semibold text-slate-900 dark:text-zinc-100 truncate">
+                      {row.name} - {row.section}
+                    </div>
+                    <div className="text-[11px] text-slate-500 dark:text-zinc-400 truncate mt-0.5">
+                      {row.status === "marked"
+                        ? `Total ${row.totalStudents} · ${row.present ?? row.totalStudents} Present · ${row.absent ?? 0} Absent`
+                        : row.status === "partial"
+                          ? `Total ${row.totalStudents} · ${row.present ?? 0} Present · ${row.unmarked ?? 0} Left`
+                          : `Total ${row.totalStudents}`}
+                    </div>
+                  </div>
+
+                  <span className="rounded-full bg-slate-100 dark:bg-zinc-800 px-2.5 py-0.5 text-[11px] font-bold text-slate-700 dark:text-zinc-200 shrink-0">
+                    {row.rate !== undefined ? `${row.rate}%` : "—"}
+                  </span>
+
+                  {row.status === "pending" && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 text-[11px] font-medium text-rose-600 dark:text-rose-400 border border-rose-100 dark:border-rose-900/50 shrink-0">
+                      <AlertCircle className="size-3 text-rose-500" />
+                      Pending
+                    </span>
+                  )}
+                  {row.status === "marked" && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/50 shrink-0">
+                      <CheckCircle2 className="size-3 text-emerald-600" />
+                      Marked
+                    </span>
+                  )}
+                  {row.status === "partial" && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-400 border border-amber-100 dark:border-amber-900/50 shrink-0">
+                      <Clock className="size-3 text-amber-600" />
+                      Partial
+                    </span>
+                  )}
+                  {row.status === "off-day" && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:text-zinc-400 border border-slate-200 dark:border-zinc-700 shrink-0">
+                      Off-day
+                    </span>
+                  )}
+                </div>
+
+                {/* Bottom Row: Marked By | Action Button */}
+                <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-zinc-800/70">
+                  <span className="text-[11.5px] text-slate-500 dark:text-zinc-400">
+                    {row.markedBy || (row.status === "off-day" ? "Non-working day" : "Not marked yet")}
+                  </span>
+
+                  <button
+                    type="button"
+                    disabled={selectedDayStatus.off}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (!selectedDayStatus.off) openClass();
+                    }}
+                    className={cn(
+                      "inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11.5px] font-semibold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed",
+                      row.status === "marked"
+                        ? "border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200"
+                        : "bg-[#0D9488] text-white shadow-2xs",
+                    )}
+                  >
+                    <span>{row.status === "off-day" ? "Off-day" : row.status === "marked" ? "Edit" : "Mark"}</span>
+                    <ArrowRight className="size-3" />
+                  </button>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Main Table (>= md) */}
+      <div className="hidden md:block rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-[0_1px_3px_rgba(0,0,0,0.03)] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>

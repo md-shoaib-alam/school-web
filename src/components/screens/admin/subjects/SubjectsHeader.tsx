@@ -11,18 +11,16 @@ interface SubjectsHeaderProps {
 
 export function SubjectsHeader({ totalSubjects, canCreate, onAddClick }: SubjectsHeaderProps) {
   return (
-    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4">
-      <div className="w-full text-center sm:text-left sm:w-auto">
-        <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-          Subjects
-        </h2>
-        <p className="hidden sm:block text-xs sm:text-sm text-muted-foreground mt-0.5">
-          {totalSubjects} subjects across all classes
-        </p>
+    <div className="hidden sm:flex justify-between items-center gap-4">
+      <div className="inline-flex items-center h-9 px-3.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-slate-600 dark:text-zinc-300 shadow-2xs">
+        {totalSubjects} subjects across all classes
       </div>
       {canCreate && (
-        <Button className="hidden sm:inline-flex bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm" onClick={onAddClick}>
-          <Plus className="size-4 mr-2" /> Add Subject
+        <Button
+          className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-4 text-xs font-semibold shadow-2xs cursor-pointer"
+          onClick={onAddClick}
+        >
+          <Plus className="size-3.5 mr-1.5" /> Add Subject
         </Button>
       )}
     </div>

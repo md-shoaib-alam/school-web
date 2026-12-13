@@ -78,7 +78,6 @@ export const ADMIN_DASHBOARD = `
       monthlyAttendance { month rate }
       classDistribution { name students }
       gradeDistribution { grade count }
-      recentNotices { id title content authorName priority createdAt targetRole }
       feeByType { type collected pending }
     }
   }

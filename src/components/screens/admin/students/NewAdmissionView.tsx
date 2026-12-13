@@ -235,50 +235,41 @@ export function NewAdmissionView({
 
   return (
     <div className="space-y-6 pb-10">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between sm:grid sm:grid-cols-[1fr_auto_1fr] gap-3">
+        <div className="justify-self-start">
           <button
             type="button"
             onClick={onCancel}
-            className="inline-flex items-center gap-2 rounded-full border border-emerald-200/70 bg-emerald-50/80 px-4 py-1.5 text-slate-800 shadow-xs transition-all hover:bg-emerald-100/80 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 cursor-pointer"
+            className="inline-flex items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs transition-colors hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer whitespace-nowrap"
           >
-            <ChevronLeft className="size-4 stroke-[2.5] text-slate-700 dark:text-zinc-300" />
-            <span className="text-[13px] font-semibold tracking-tight">Back to Students</span>
+            <ChevronLeft className="size-3.5 stroke-[2.25] text-slate-500 dark:text-zinc-400 shrink-0" />
+            <span>Back<span className="hidden sm:inline"> to Students</span></span>
           </button>
-          <div className="flex items-center gap-1.5 text-[13px] text-slate-500 dark:text-zinc-400">
-            <button type="button" onClick={onCancel} className="hover:text-slate-800 dark:hover:text-zinc-200 cursor-pointer">
-              Students
-            </button>
-            <span>›</span>
-            <span className="font-medium text-slate-700 dark:text-zinc-200">New Admission</span>
-          </div>
         </div>
-      </div>
 
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-[22px] sm:text-[26px] font-semibold tracking-tight font-[family-name:var(--font-lexend)] text-[#0F172A] dark:text-zinc-50">
-            New admission
-          </h1>
-          <p className="mt-1 text-[12px] sm:text-[13px] text-slate-500 dark:text-zinc-400">
-            Admit a new student to {sessionName}
-          </p>
+        <div className="hidden sm:inline-flex items-center gap-2 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs">
+          <GraduationCap className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+          <span>New Admission</span>
+          <span className="rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 px-2 py-0.5 text-[11px] font-semibold">
+            {sessionName}
+          </span>
         </div>
-        <div className="flex items-center gap-2.5">
+
+        <div className="justify-self-end flex items-center gap-2">
           <Button
             type="button"
             variant="outline"
             onClick={() => toast.info("AI auto-fill is coming soon")}
-            className="h-9 rounded-xl gap-1.5 text-[12px] font-semibold border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 shadow-2xs hover:bg-slate-50"
+            className="h-9 rounded-full gap-1.5 px-3.5 text-xs font-semibold border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 shadow-2xs hover:bg-slate-50 dark:hover:bg-zinc-800"
           >
-            <Sparkles className="size-3.5 text-teal-600 dark:text-teal-400" />
+            <Sparkles className="size-3.5 text-[#0D9488] dark:text-teal-400" />
             AI auto-fill
           </Button>
           <Button
             type="button"
             disabled={!canCreate || submitting || !canSubmit}
             onClick={handleSubmit}
-            className="h-9 rounded-xl gap-1.5 bg-[#0F172A] hover:bg-slate-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white text-white text-[12px] font-semibold shadow-2xs px-4"
+            className="hidden sm:inline-flex h-9 rounded-full gap-1.5 bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold shadow-2xs px-4 whitespace-nowrap cursor-pointer disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:opacity-100"
           >
             {submitting ? (
               <Loader2 className="size-3.5 animate-spin" />
@@ -612,6 +603,33 @@ export function NewAdmissionView({
               />
             </Field>
           </div>
+        </div>
+      </div>
+
+      {/* Mobile Sticky Bottom Capsule Action Bar */}
+      <div className="sticky bottom-3 z-20 flex justify-center pt-1 sm:hidden">
+        <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-700 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md p-1.5 shadow-lg">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            className="h-9 rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-semibold px-5 cursor-pointer"
+          >
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            disabled={!canCreate || submitting || !canSubmit}
+            onClick={handleSubmit}
+            className="h-9 rounded-full gap-1.5 bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold px-5 shadow-2xs cursor-pointer disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:opacity-100"
+          >
+            {submitting ? (
+              <Loader2 className="size-3.5 animate-spin" />
+            ) : (
+              <CheckCircle2 className="size-3.5" />
+            )}
+            {submitting ? "Admitting..." : "Admit student"}
+          </Button>
         </div>
       </div>
     </div>

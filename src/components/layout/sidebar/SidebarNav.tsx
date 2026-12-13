@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -74,6 +74,16 @@ export function SidebarNav({
   const expanded = useRef(expandedKeys);
   const place = usePillSlider(nav);
   const role = useAppStore((state) => state.currentUser?.role);
+  const [canHover, setCanHover] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 1024px)");
+    const update = () => setCanHover(mq.matches);
+    update();
+    mq.addEventListener?.("change", update);
+    return () => mq.removeEventListener?.("change", update);
+  }, []);
   const q = (query ?? "").trim().toLowerCase();
   const groups = useMemo(
     () => filterNavGroups(groupNavItems(role, items), q),
@@ -151,7 +161,7 @@ export function SidebarNav({
   return (
     // One provider for the whole rail: the first label takes 150ms, and skipDelayDuration makes the
     // rest of the column instant as the pointer moves down.
-    <TooltipProvider delayDuration={150} skipDelayDuration={300}>
+    <TooltipProvider delayDuration={200} skipDelayDuration={0} disableHoverableContent>
     <nav
       ref={nav}
       data-lenis-scroll-container
@@ -281,10 +291,12 @@ export function SidebarNav({
               {/* The rail shows icons only, so the name rides in a tooltip. Open, the bubble is not
                   rendered at all: Radix ignores delayDuration once another tooltip has opened, so a
                   delay cannot switch it off, and unwrapping the Tooltip remounted all 21 rows. */}
-              <Tooltip>
+              <Tooltip open={sidebarOpen || !canHover ? false : undefined}>
                 <TooltipTrigger asChild>{row}</TooltipTrigger>
-                {!sidebarOpen && (
-                  <TooltipContent side="right">{item.label}</TooltipContent>
+                {!sidebarOpen && canHover && (
+                  <TooltipContent side="right" className="hidden lg:block pointer-events-none">
+                    {item.label}
+                  </TooltipContent>
                 )}
               </Tooltip>
 

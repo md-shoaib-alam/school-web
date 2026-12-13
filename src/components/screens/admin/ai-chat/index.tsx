@@ -1,10 +1,12 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowUp,
+  Check,
+  ChevronDown,
   Link2,
   MessageSquare,
   PanelLeft,
@@ -13,7 +15,11 @@ import {
   PinOff,
   Plug,
   Plus,
+  ShieldCheck,
   Sparkles,
+  Settings,
+  Copy,
+  RotateCcw,
   Trash2,
   Loader2,
 } from "lucide-react";
@@ -40,9 +46,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { apiFetch } from "@/lib/api";
+import { usePillSlider } from "@/lib/pill-slider";
 import { useAppStore } from "@/store/use-app-store";
 import { toast } from "sonner";
 import AiConnectModal from "./AiConnectModal";
+import { AiPermissionsDialog } from "./AiPermissionsDialog";
+import { AiSettingsDialog } from "./AiSettingsDialog";
+import { AiMessageContent } from "./AiMessageContent";
+import { ExportStatusDock, type ExportCapsuleStatus } from "../attendance/ExportStatusDock";
 
 interface AiConversationItem {
   id: string;
@@ -96,6 +107,77 @@ export function AdminAiChat() {
 
   const [open, setOpen] = useState(true);
   const [connectOpen, setConnectOpen] = useState(false);
+  const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
+  const [permissionsOpen, setPermissionsOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [exportStatus, setExportStatus] = useState<ExportCapsuleStatus | null>(null);
+  const exportTimerRef = useRef<number>(0);
+  const showExportCapsule = (next: ExportCapsuleStatus, autoClearMs = 0) => {
+    window.clearTimeout(exportTimerRef.current);
+    setExportStatus(next);
+    if (autoClearMs > 0) {
+      exportTimerRef.current = window.setTimeout(() => setExportStatus(null), autoClearMs);
+    }
+  };
+  useEffect(() => () => window.clearTimeout(exportTimerRef.current), []);
+  const [showActionButtons, setShowActionButtons] = useState<boolean>(true);
+  const buttonsPrefKey = `ai_chat_show_buttons:${currentTenantId || "default"}`;
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(buttonsPrefKey);
+      if (saved === "false") setShowActionButtons(false);
+      else if (saved === "true") setShowActionButtons(true);
+    } catch {
+      // ignore storage errors
+    }
+  }, [buttonsPrefKey]);
+
+  const handleCopyMessage = async (id: string, content: string) => {
+    let textToCopy = content;
+    const trimmed = content.trim();
+    if (trimmed.startsWith("{")) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (parsed && typeof parsed.summary === "string") {
+          const lines: string[] = [parsed.summary];
+          if (parsed.metric?.value) {
+            lines.push(`${parsed.metric.label ? `${parsed.metric.label}: ` : ""}${parsed.metric.value}`);
+          }
+          if (Array.isArray(parsed.rows)) {
+            for (const r of parsed.rows) {
+              if (r?.label) lines.push(`${r.label}: ${r.value ?? ""}`);
+            }
+          }
+          if (parsed.table && Array.isArray(parsed.table.columns) && Array.isArray(parsed.table.rows)) {
+            lines.push(parsed.table.columns.join("\t"));
+            for (const row of parsed.table.rows) {
+              if (Array.isArray(row)) lines.push(row.join("\t"));
+            }
+          }
+          textToCopy = lines.join("\n");
+        }
+      } catch {
+        // fallback to raw content
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(textToCopy);
+      setCopiedMsgId(id);
+      window.setTimeout(() => setCopiedMsgId((cur) => (cur === id ? null : cur)), 1800);
+    } catch {
+      toast.error("Failed to copy message");
+    }
+  };
+
+  const handleToggleActionButtons = (enabled: boolean) => {
+    setShowActionButtons(enabled);
+    try {
+      localStorage.setItem(buttonsPrefKey, String(enabled));
+    } catch {
+      // ignore storage errors
+    }
+  };
   const [activeConversationId, setActiveConversationId] = useState<string | null>(
     routeConversationId
   );
@@ -108,8 +190,43 @@ export function AdminAiChat() {
   const [deleteTarget, setDeleteTarget] = useState<AiConversationItem | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [selectedProvider, setSelectedProvider] = useState<string>("auto");
+  const [providerMenuOpen, setProviderMenuOpen] = useState(false);
+  const providerWrapperRef = useRef<HTMLDivElement>(null);
+  const providerMenuRef = useRef<HTMLDivElement>(null);
+  const providerActivePill = useRef<HTMLDivElement>(null);
+  const providerHoverPill = useRef<HTMLDivElement>(null);
+  const placeProviderPill = usePillSlider(providerMenuRef);
   const threadEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useLayoutEffect(() => {
+    if (!providerMenuOpen || !providerMenuRef.current) return;
+    const target = providerMenuRef.current.querySelector<HTMLElement>(
+      `[data-provider="${selectedProvider}"]`
+    );
+    placeProviderPill(providerActivePill.current, target, true);
+  }, [providerMenuOpen, selectedProvider, placeProviderPill]);
+
+  useEffect(() => {
+    if (!providerMenuOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (
+        providerWrapperRef.current &&
+        !providerWrapperRef.current.contains(e.target as Node)
+      ) {
+        setProviderMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setProviderMenuOpen(false);
+    };
+    window.addEventListener("mousedown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("mousedown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [providerMenuOpen]);
 
   // Sync state when URL changes (e.g. clicking a conversation or browser back/forward)
   useEffect(() => {
@@ -138,6 +255,7 @@ export function AdminAiChat() {
     monthlyTokenLimit: number;
     tokensUsed: number;
     aiEnabled: boolean;
+    useOwnKey?: boolean;
     providers: Array<{ provider: string; label: string; model: string }>;
   }>({
     queryKey: ["ai-chat-status", currentTenantId],
@@ -145,7 +263,7 @@ export function AdminAiChat() {
     queryFn: async () => {
       const res = await apiFetch("/api/ai-chat/status");
       if (!res.ok) {
-        return { month: "", monthlyTokenLimit: 0, tokensUsed: 0, aiEnabled: true, providers: [] };
+        return { month: "", monthlyTokenLimit: 0, tokensUsed: 0, aiEnabled: true, useOwnKey: false, providers: [] };
       }
       return res.json();
     },
@@ -177,7 +295,7 @@ export function AdminAiChat() {
     },
   });
 
-  const messages = threadData?.messages?.length ? threadData.messages : optimisticMessages;
+  const messages = optimisticMessages.length > 0 ? optimisticMessages : (threadData?.messages ?? []);
 
   // Keep browser tab title showing only "<School Name> | SchoolSaaS"
   useEffect(() => {
@@ -199,10 +317,17 @@ export function AdminAiChat() {
     hasAnswered: messages.length > 0,
   });
 
-  const handleSend = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const text = promptInput.trim();
-    if (!text || isSending) return;
+  const isQuotaBlocked = Boolean(
+    aiStatus &&
+      (!aiStatus.aiEnabled ||
+        (!aiStatus.useOwnKey &&
+          aiStatus.monthlyTokenLimit > 0 &&
+          aiStatus.tokensUsed >= aiStatus.monthlyTokenLimit))
+  );
+
+  const sendMessageText = async (rawText: string) => {
+    const text = rawText.trim();
+    if (!text || isSending || isQuotaBlocked) return;
 
     setIsSending(true);
     setAgentActivity(undefined);
@@ -506,48 +631,84 @@ export function AdminAiChat() {
             )}
           </div>
 
-          <div className="border-t border-sidebar-border px-4 py-3 text-xs text-muted-foreground space-y-2">
-            {aiStatus && aiStatus.providers.length > 0 ? (
-              <>
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-medium text-foreground">
-                    {aiStatus.tokensUsed.toLocaleString()} /{" "}
-                    {aiStatus.monthlyTokenLimit > 0
-                      ? aiStatus.monthlyTokenLimit.toLocaleString()
-                      : "∞"}{" "}
-                    tokens
-                  </span>
-                  <span>{aiStatus.month}</span>
-                </div>
-                {aiStatus.monthlyTokenLimit > 0 && (
-                  <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
-                    <div
-                      className={`h-full rounded-full transition-all ${
-                        aiStatus.tokensUsed >= aiStatus.monthlyTokenLimit
-                          ? "bg-rose-500"
-                          : "bg-brand"
-                      }`}
-                      style={{
-                        width: `${Math.min(
-                          100,
-                          Math.round((aiStatus.tokensUsed / aiStatus.monthlyTokenLimit) * 100)
-                        )}%`,
-                      }}
-                    />
+          <div className="border-t border-sidebar-border p-3 space-y-2">
+            <div className="rounded-xl border border-sidebar-border/80 bg-background/60 px-3 py-2.5 text-xs text-muted-foreground space-y-2">
+              {aiStatus && aiStatus.providers.length > 0 ? (
+                aiStatus.useOwnKey ? (
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-medium text-foreground">
+                      Own API key · Unlimited
+                    </span>
+                    <span>{aiStatus.month}</span>
                   </div>
-                )}
-              </>
-            ) : (
-              <div className="flex items-center gap-2">
-                <Link2 className="size-4 shrink-0" />
-                <span>No API key configured</span>
+                ) : (
+                  <>
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="font-medium text-foreground">
+                        {aiStatus.tokensUsed.toLocaleString()} /{" "}
+                        {aiStatus.monthlyTokenLimit > 0
+                          ? aiStatus.monthlyTokenLimit.toLocaleString()
+                          : "∞"}{" "}
+                        tokens
+                      </span>
+                      <span>{aiStatus.month}</span>
+                    </div>
+                    {aiStatus.monthlyTokenLimit > 0 && (
+                      <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all ${
+                            aiStatus.tokensUsed >= aiStatus.monthlyTokenLimit
+                              ? "bg-rose-500"
+                              : "bg-brand"
+                          }`}
+                          style={{
+                            width: `${Math.min(
+                              100,
+                              Math.round((aiStatus.tokensUsed / aiStatus.monthlyTokenLimit) * 100)
+                            )}%`,
+                          }}
+                        />
+                      </div>
+                    )}
+                  </>
+                )
+              ) : (
+                <div className="flex items-center gap-2">
+                  <Link2 className="size-4 shrink-0" />
+                  <span>No API key configured</span>
+                </div>
+              )}
+            </div>
+
+            {(currentUser?.role === "admin" || currentUser?.role === "super_admin") && (
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSettingsOpen(true)}
+                  className="flex items-center justify-center gap-1.5 rounded-full border border-sidebar-border/80 bg-background/60 px-2.5 py-2 text-xs font-medium text-foreground hover:bg-muted/70 transition-colors cursor-pointer whitespace-nowrap"
+                  title="AI Settings"
+                  aria-label="AI Settings"
+                >
+                  <Settings className="size-3.5 text-muted-foreground shrink-0" />
+                  <span>AI Settings</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPermissionsOpen(true)}
+                  className="flex items-center justify-center gap-1.5 rounded-full border border-sidebar-border/80 bg-background/60 px-2.5 py-2 text-xs font-medium text-foreground hover:bg-muted/70 transition-colors cursor-pointer whitespace-nowrap"
+                  title="Permissions"
+                  aria-label="Permissions"
+                >
+                  <ShieldCheck className="size-3.5 text-muted-foreground shrink-0" />
+                  <span>Permissions</span>
+                </button>
               </div>
             )}
           </div>
         </div>
       </aside>
 
-      <div className="relative min-w-0 flex-1 flex flex-col bg-background dark:bg-card">
+      <div className="relative min-w-0 flex-1 flex flex-col bg-card">
         {!open && (
           <button
             type="button"
@@ -574,23 +735,88 @@ export function AdminAiChat() {
             </div>
           </div>
 
-          {aiStatus && aiStatus.providers.length > 0 && (
-            <Select value={selectedProvider} onValueChange={setSelectedProvider}>
-              <SelectTrigger size="sm" className="h-8 rounded-full px-3 text-xs">
-                <SelectValue placeholder="Model" />
-              </SelectTrigger>
-              <SelectContent align="end" className="rounded-2xl p-1">
-                <SelectItem value="auto" className="rounded-xl text-xs">
-                  Auto ({aiStatus.providers[0]?.label})
-                </SelectItem>
-                {aiStatus.providers.map((p) => (
-                  <SelectItem key={p.provider} value={p.provider} className="rounded-xl text-xs">
-                    {p.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
+          <div className="flex items-center gap-2 shrink-0">
+            {aiStatus && aiStatus.providers.length > 0 && (
+              <div ref={providerWrapperRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setProviderMenuOpen((v) => !v)}
+                  className="inline-flex items-center gap-1.5 h-8 rounded-full border border-border bg-card hover:bg-accent/60 px-3 text-xs font-medium text-foreground shadow-2xs transition-colors cursor-pointer"
+                >
+                  <span className="truncate max-w-[160px]">
+                    {selectedProvider === "auto"
+                      ? `Auto (${aiStatus.providers[0]?.label})`
+                      : aiStatus.providers.find((p) => p.provider === selectedProvider)?.label ||
+                        "Model"}
+                  </span>
+                  <ChevronDown
+                    className={`size-3.5 text-muted-foreground transition-transform duration-200 ${
+                      providerMenuOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {providerMenuOpen && (
+                  <div
+                    ref={providerMenuRef}
+                    onPointerOver={(event) => {
+                      const target = (event.target as HTMLElement).closest<HTMLElement>(
+                        "[data-provider]"
+                      );
+                      placeProviderPill(
+                        providerHoverPill.current,
+                        target && target.dataset.provider !== selectedProvider ? target : null
+                      );
+                    }}
+                    onPointerLeave={() => placeProviderPill(providerHoverPill.current, null)}
+                    className="absolute right-0 mt-2 w-56 rounded-2xl border border-border bg-popover p-1.5 shadow-lg z-50"
+                  >
+                    <div
+                      ref={providerHoverPill}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-0 top-0 z-0 rounded-xl bg-accent/60 opacity-0 will-change-transform"
+                    />
+                    <div
+                      ref={providerActivePill}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-0 top-0 z-0 rounded-xl bg-accent border border-border/60 shadow-2xs opacity-0 will-change-transform"
+                    />
+                    {[
+                      {
+                        value: "auto",
+                        label: `Auto (${aiStatus.providers[0]?.label})`,
+                      },
+                      ...aiStatus.providers.map((p) => ({
+                        value: p.provider,
+                        label: p.label,
+                      })),
+                    ].map((opt) => {
+                      const isSelected = selectedProvider === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          data-provider={opt.value}
+                          onClick={() => {
+                            setSelectedProvider(opt.value);
+                            setProviderMenuOpen(false);
+                          }}
+                          className={`relative z-10 flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs transition-colors cursor-pointer ${
+                            isSelected
+                              ? "font-semibold text-foreground"
+                              : "font-medium text-muted-foreground hover:text-foreground"
+                          }`}
+                        >
+                          <span className="truncate">{opt.label}</span>
+                          {isSelected && <Check className="size-3.5 text-brand shrink-0" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-8">
@@ -607,34 +833,80 @@ export function AdminAiChat() {
               </p>
             </div>
           ) : (
-            <div className="mx-auto max-w-2xl space-y-5">
+            <div className="mx-auto max-w-3xl space-y-5">
               {loadingThread && messages.length === 0 ? (
                 <div className="flex items-center justify-center py-12 text-xs text-muted-foreground gap-2">
                   <AiOrb size="sm" state="thinking" colorToken="--brand" decorative />
                   <span>Loading conversation...</span>
                 </div>
               ) : (
-                messages.map((msg) => (
+                messages.map((msg, msgIdx) => (
                   <div
                     key={msg.id}
-                    className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
+                    className={`group flex flex-col gap-1 ${msg.role === "user" ? "items-end" : "items-start"}`}
                   >
                     <div
-                      className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                      className={`rounded-2xl px-4 py-3 text-sm leading-relaxed break-words ${
                         msg.role === "user"
-                          ? "bg-brand text-brand-foreground"
-                          : "bg-card dark:bg-muted text-foreground border border-border/60 shadow-2xs"
+                          ? "max-w-[85%] bg-brand text-brand-foreground whitespace-pre-wrap"
+                          : "max-w-[90%] bg-muted/40 dark:bg-muted text-foreground border border-border/60 shadow-2xs overflow-hidden"
                       }`}
                     >
-                      {msg.content}
+                      {msg.role === "user" ? (
+                        msg.content
+                      ) : (
+                        <AiMessageContent
+                          content={msg.content}
+                          showActions={showActionButtons}
+                          onExportStatus={showExportCapsule}
+                          onQuickSend={(text) => void sendMessageText(text)}
+                          onNavigate={(route) => {
+                            const slug = currentUser?.tenantSlug || pathname?.split("/")[1] || "demo-academy";
+                            router.push(`/${slug}${route}`);
+                          }}
+                        />
+                      )}
                     </div>
+                    {msg.role === "assistant" &&
+                      /^AI provider \(.+\) error:/i.test(msg.content.trim()) &&
+                      msgIdx > 0 &&
+                      messages[msgIdx - 1]?.role === "user" && (
+                        <button
+                          type="button"
+                          disabled={isSending}
+                          onClick={() => void sendMessageText(messages[msgIdx - 1]!.content)}
+                          className="inline-flex items-center gap-1.5 h-7 rounded-xl border border-brand/30 bg-brand/10 hover:bg-brand/15 px-3 text-xs font-semibold text-brand transition-colors cursor-pointer disabled:opacity-50"
+                        >
+                          <RotateCcw className="size-3" />
+                          <span>Retry</span>
+                        </button>
+                      )}
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyMessage(msg.id, msg.content)}
+                      className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity cursor-pointer"
+                      title="Copy message"
+                      aria-label="Copy message"
+                    >
+                      {copiedMsgId === msg.id ? (
+                        <>
+                          <Check className="size-3 text-emerald-600 dark:text-emerald-400" />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="size-3" />
+                          <span>Copy</span>
+                        </>
+                      )}
+                    </button>
                   </div>
                 ))
               )}
 
               {isSending && (
                 <div className="flex justify-start">
-                  <div className="inline-flex items-center gap-3 rounded-2xl border border-border/60 bg-card dark:bg-muted px-4 py-2.5 text-xs text-muted-foreground shadow-2xs">
+                  <div className="inline-flex items-center gap-3 rounded-2xl border border-border/60 bg-muted/40 dark:bg-muted px-4 py-2.5 text-xs text-muted-foreground shadow-2xs">
                     <AiOrb size="md" state="thinking" colorToken="--brand" decorative />
                     <span className="font-medium text-foreground/80">
                       {AI_ORB_LABELS["thinking"]}...
@@ -648,20 +920,38 @@ export function AdminAiChat() {
         </div>
 
         {/* Always-present bottom pill composer */}
-        <form onSubmit={handleSend} className="px-4 pb-6 pt-2 sm:px-8">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void sendMessageText(promptInput);
+          }}
+          className="px-4 pb-6 pt-2 sm:px-8 space-y-2"
+        >
+          {isQuotaBlocked && (
+            <div className="mx-auto max-w-[560px] rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-center text-xs font-medium text-rose-600 dark:text-rose-400">
+              {!aiStatus?.aiEnabled
+                ? "AI Assistant is currently disabled for your school. Please contact your provider or support team."
+                : `Monthly AI usage limit reached (${aiStatus?.tokensUsed.toLocaleString()} / ${aiStatus?.monthlyTokenLimit.toLocaleString()} tokens). Please contact your provider or support team to increase your limit.`}
+            </div>
+          )}
           <div className="mx-auto flex h-[56px] max-w-[560px] items-center gap-3 rounded-full border border-border bg-card dark:bg-muted/80 pl-5 pr-2.5 shadow-sm">
             <Sparkles className="size-4 text-brand shrink-0" />
             <input
               ref={inputRef}
               type="text"
               value={promptInput}
+              disabled={isQuotaBlocked}
               onChange={(e) => setPromptInput(e.target.value)}
-              placeholder="Ask anything, or ask me to do something…"
-              className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+              placeholder={
+                isQuotaBlocked
+                  ? "Monthly token limit reached..."
+                  : "Ask anything, or ask me to do something…"
+              }
+              className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none disabled:opacity-50"
             />
             <button
               type="submit"
-              disabled={!promptInput.trim() || isSending}
+              disabled={!promptInput.trim() || isSending || isQuotaBlocked}
               aria-label="Send"
               className="inline-flex size-9 items-center justify-center rounded-full bg-brand/15 text-brand transition-colors enabled:hover:bg-brand enabled:hover:text-white disabled:opacity-50 cursor-pointer"
             >
@@ -715,6 +1005,22 @@ export function AdminAiChat() {
           router.push(connectHref);
         }}
       />
+
+      <AiSettingsDialog
+        open={settingsOpen}
+        onOpenChange={setSettingsOpen}
+        tenantId={currentTenantId}
+        showActionButtons={showActionButtons}
+        onToggleActionButtons={handleToggleActionButtons}
+      />
+
+      <AiPermissionsDialog
+        open={permissionsOpen}
+        onOpenChange={setPermissionsOpen}
+        tenantId={currentTenantId}
+      />
+
+      <ExportStatusDock status={exportStatus} />
     </div>
   );
 }

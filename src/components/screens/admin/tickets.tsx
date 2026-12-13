@@ -197,16 +197,15 @@ export function AdminTickets() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-        <div>
-          <h2 className="text-xl font-semibold">Support Tickets</h2>
-          <p className="text-sm text-muted-foreground">{tickets.length} total tickets</p>
+      <div className="flex items-center justify-between gap-3">
+        <div className="inline-flex items-center h-9 px-3.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-slate-600 dark:text-zinc-300 shadow-2xs">
+          {tickets.length} total tickets
         </div>
         <Button 
-          className="bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 text-white rounded-xl shadow-xs shadow-blue-500/20 hover:shadow-sm transition-all duration-200 cursor-pointer px-4 h-9.5 font-medium" 
+          className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-4 text-xs font-semibold shadow-2xs cursor-pointer whitespace-nowrap" 
           onClick={() => dispatch({ type: "SET_CREATE_OPEN", open: true })}
         >
-          <Plus className="size-4 mr-2" />New Ticket
+          <Plus className="size-3.5 mr-1.5" />New Ticket
         </Button>
       </div>
 
@@ -223,7 +222,7 @@ export function AdminTickets() {
         setCategoryFilter={(v) => dispatch({ type: "SET_CATEGORY_FILTER", category: v })}
       />
 
-      <Card className="rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
+      <Card className="rounded-2xl py-0 border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
         <CardContent className="p-0">
           <TicketTable
             tickets={filteredTickets}

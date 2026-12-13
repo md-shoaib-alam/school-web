@@ -1,69 +1,102 @@
 'use client';
 
 import React from 'react';
-import { Card, CardContent } from '@/components/ui/card';
-import { Users, UserCheck, UserX } from 'lucide-react';
+import { cn } from '@/lib/utils';
+
+export type StaffStatusFilter = 'all' | 'present' | 'absent';
 
 interface AttendanceStatsProps {
   total: number;
   present: number;
   absent: number;
+  activeFilter?: StaffStatusFilter;
+  onFilterChange?: (filter: StaffStatusFilter) => void;
 }
 
 export function AttendanceStats({
   total,
   present,
   absent,
+  activeFilter = 'all',
+  onFilterChange,
 }: AttendanceStatsProps) {
+  const interactive = Boolean(onFilterChange);
+
   return (
-    <div className="grid grid-cols-3 gap-2 sm:gap-3 mt-4 sm:mt-6">
-      <Card className="rounded-xl shadow-xs border bg-card py-0 gap-0">
-        <CardContent className="p-2 sm:p-4 flex items-center gap-2 sm:gap-3">
-          <div className="size-8 sm:size-10 rounded-lg sm:rounded-xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center shrink-0">
-            <Users className="size-4 sm:size-5 text-blue-500 dark:text-blue-400" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-[10px] sm:text-xs text-muted-foreground font-medium truncate">
-              Total
-            </p>
-            <p className="text-base sm:text-xl font-bold text-foreground leading-tight">
-              {total}
-            </p>
-          </div>
-        </CardContent>
-      </Card>
+    <div className="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        onClick={() => onFilterChange?.('all')}
+        className={cn(
+          'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] transition-all select-none',
+          interactive && 'cursor-pointer',
+          activeFilter === 'all'
+            ? 'border-[#0D9488] bg-[#E6F4F1] dark:bg-teal-950/40 dark:border-teal-500 font-semibold text-[#0D9488] dark:text-teal-200'
+            : 'border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 font-medium text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800/60',
+        )}
+      >
+        <span>Total</span>
+        <span
+          className={cn(
+            'rounded-full px-1.5 py-0.2 text-[10px] font-bold tabular-nums',
+            activeFilter === 'all'
+              ? 'bg-[#0D9488] text-white'
+              : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400',
+          )}
+        >
+          {total}
+        </span>
+      </button>
 
-      <Card className="rounded-xl shadow-xs border bg-card py-0 gap-0">
-        <CardContent className="p-2 sm:p-4 flex items-center gap-2 sm:gap-3">
-          <div className="size-8 sm:size-10 rounded-lg sm:rounded-xl bg-emerald-50 dark:bg-emerald-900/30 flex items-center justify-center shrink-0">
-            <UserCheck className="size-4 sm:size-5 text-emerald-500 dark:text-emerald-400" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-[10px] sm:text-xs text-muted-foreground font-medium truncate">
-              Present
-            </p>
-            <p className="text-base sm:text-xl font-bold text-emerald-600 dark:text-emerald-400 leading-tight">
-              {present}
-            </p>
-          </div>
-        </CardContent>
-      </Card>
+      <button
+        type="button"
+        onClick={() => onFilterChange?.(activeFilter === 'present' ? 'all' : 'present')}
+        className={cn(
+          'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] transition-all select-none',
+          interactive && 'cursor-pointer',
+          activeFilter === 'present'
+            ? 'border-[#0D9488] bg-[#E6F4F1] dark:bg-teal-950/40 dark:border-teal-500 font-semibold text-[#0D9488] dark:text-teal-200'
+            : 'border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 font-medium text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800/60',
+        )}
+      >
+        <span className="size-1.5 rounded-full bg-emerald-500 inline-block" />
+        <span>Present</span>
+        <span
+          className={cn(
+            'rounded-full px-1.5 py-0.2 text-[10px] font-bold tabular-nums',
+            activeFilter === 'present'
+              ? 'bg-[#0D9488] text-white'
+              : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300',
+          )}
+        >
+          {present}
+        </span>
+      </button>
 
-      <Card className="rounded-xl shadow-xs border bg-card py-0 gap-0">
-        <CardContent className="p-2 sm:p-4 flex items-center gap-2 sm:gap-3">
-          <div className="size-8 sm:size-10 rounded-lg sm:rounded-xl bg-red-50 dark:bg-red-900/30 flex items-center justify-center shrink-0">
-            <UserX className="size-4 sm:size-5 text-red-500 dark:text-red-400" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-[10px] sm:text-xs text-muted-foreground font-medium truncate">
-              Absent
-            </p>
-            <p className="text-base sm:text-xl font-bold text-red-600 dark:text-red-400 leading-tight">
-              {absent}
-            </p>
-          </div>
-        </CardContent>
-      </Card>
+      <button
+        type="button"
+        onClick={() => onFilterChange?.(activeFilter === 'absent' ? 'all' : 'absent')}
+        className={cn(
+          'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] transition-all select-none',
+          interactive && 'cursor-pointer',
+          activeFilter === 'absent'
+            ? 'border-[#0D9488] bg-[#E6F4F1] dark:bg-teal-950/40 dark:border-teal-500 font-semibold text-[#0D9488] dark:text-teal-200'
+            : 'border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 font-medium text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800/60',
+        )}
+      >
+        <span className="size-1.5 rounded-full bg-rose-500 inline-block" />
+        <span>Absent</span>
+        <span
+          className={cn(
+            'rounded-full px-1.5 py-0.2 text-[10px] font-bold tabular-nums',
+            activeFilter === 'absent'
+              ? 'bg-[#0D9488] text-white'
+              : 'bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300',
+          )}
+        >
+          {absent}
+        </span>
+      </button>
     </div>
   );
 }

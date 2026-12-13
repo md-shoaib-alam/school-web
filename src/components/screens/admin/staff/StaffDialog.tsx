@@ -1,13 +1,6 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import Image from "next/image";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,7 +14,6 @@ import {
 import { DatePicker } from "@/components/ui/date-picker";
 import {
   Loader2,
-  X,
   User,
   Mail,
   Phone,
@@ -38,6 +30,7 @@ import {
   Briefcase,
   ShieldCheck,
   Info,
+  ChevronLeft,
 } from "lucide-react";
 import { toast } from "sonner";
 import { toSquareDataUrl } from "@/lib/image-utils";
@@ -106,63 +99,52 @@ export function StaffDialog({
     (member ? true : formData.password?.trim())
   );
 
+  if (!open) return null;
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className="w-full sm:w-[95vw] sm:max-w-2xl md:max-w-3xl lg:max-w-4xl p-0 overflow-hidden border  bg-card shadow-2xl rounded-2xl max-h-[92vh] flex flex-col focus:outline-none"
-        data-lenis-prevent
-        showCloseButton={false}
-      >
-        {/* Top Header Section with mint gradient aura and stafftop.avif illustration */}
-        <div className="relative px-6 sm:px-8 pt-6 pb-5 border-b  bg-gradient-to-r from-emerald-50/50 via-white to-emerald-50/20 dark:from-emerald-950/20 dark:via-zinc-900 dark:to-zinc-900 shrink-0 overflow-hidden">
-          {/* Close button at top right */}
+    <div className="space-y-5 pb-10 animate-in fade-in duration-200">
+      {/* Top 3-column Capsule Header */}
+      <div className="flex items-center justify-between sm:grid sm:grid-cols-[1fr_auto_1fr] gap-3">
+        <div className="justify-self-start">
           <button
+            type="button"
             onClick={() => onOpenChange(false)}
-            className="absolute top-5 right-5 p-1.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-accent dark:hover:text-muted-foreground transition-colors z-20"
-            aria-label="Close"
+            className="inline-flex items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs transition-colors hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer"
           >
-            <X className="size-5" />
+            <ChevronLeft className="size-3.5 stroke-[2.25] text-slate-500 dark:text-zinc-400" />
+            <span>Back to Staff</span>
           </button>
-
-          <div className="flex items-center justify-between gap-6 pr-8">
-            <div className="space-y-1 z-10 max-w-lg">
-              <p className="text-[11px] font-bold tracking-wider text-emerald-600 dark:text-emerald-400 uppercase">
-                {isCreate ? "ADD NEW STAFF MEMBER" : "EDIT STAFF MEMBER"}
-              </p>
-              <DialogTitle className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">
-                {isCreate ? "Add New Staff Member" : "Edit Staff Profile"}
-              </DialogTitle>
-              <DialogDescription className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                {isCreate
-                  ? "Enter the staff details, assign an administrative role, and configure account access."
-                  : "Update the staff member's profile, contact details, role permissions, and active status."}
-              </DialogDescription>
-            </div>
-
-            {/* Top Right Decorative Illustration Image */}
-            <div className="hidden sm:block relative w-36 h-24 shrink-0 -mr-2 select-none pointer-events-none">
-              <Image
-                src="/assets/admin/stafftop.avif"
-                alt="Staff card graphic"
-                fill
-                className="object-contain drop-shadow-sm opacity-95"
-                priority
-              />
-            </div>
-          </div>
         </div>
 
-        {/* Form Boundary: Isolates browser autofill strictly within this dialog */}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            onSubmit();
-          }}
-          className="flex-1 flex flex-col min-h-0 overflow-hidden"
-          autoComplete="on"
-        >
-          {/* Scrollable Form Body with Premium Section Cards */}
-          <div
+        <div className="hidden sm:inline-flex items-center gap-2 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs">
+          <Briefcase className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+          <span>{isCreate ? "Add New Staff" : "Edit Staff Profile"}</span>
+        </div>
+
+        <div className="justify-self-end flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleReset}
+            disabled={submitting}
+            className="h-9 rounded-full gap-1.5 px-3.5 text-xs font-semibold border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 shadow-2xs hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer"
+          >
+            <RotateCcw className="size-3.5 text-slate-400" />
+            Reset
+          </Button>
+        </div>
+      </div>
+
+      {/* Form Boundary */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          onSubmit();
+        }}
+        className="space-y-5"
+        autoComplete="on"
+      >
+        <div
             className="flex-1 overflow-y-auto px-5 sm:px-8 py-5 space-y-5 overscroll-contain touch-pan-y"
             data-lenis-prevent
           >
@@ -580,36 +562,22 @@ export function StaffDialog({
           </div>
         </div>
 
-        {/* Modal Footer with Reset on left, Cancel & Action button on right */}
-        <div className="px-6 sm:px-8 py-4 border-t  bg-muted flex items-center justify-between gap-3 shrink-0">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handleReset}
-            disabled={submitting}
-            className="h-9 px-3 text-xs rounded-xl font-medium text-muted-foreground  hover:bg-muted gap-1.5"
-          >
-            <RotateCcw className="size-3.5" />
-            Reset
-          </Button>
-
-          <div className="flex items-center gap-2">
+        {/* Sticky Bottom Capsule Action Bar */}
+        <div className="sticky bottom-3 z-20 flex justify-center pt-1">
+          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-700 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md p-1.5 shadow-lg">
             <Button
               type="button"
               variant="outline"
-              size="sm"
               onClick={() => onOpenChange(false)}
               disabled={submitting}
-              className="h-9 px-4 text-xs rounded-xl font-medium text-foreground  hover:bg-accent"
+              className="h-9 px-5 text-xs rounded-full font-semibold text-foreground border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer"
             >
               Cancel
             </Button>
             <Button
               type="submit"
-              size="sm"
               disabled={submitting || !isFormValid}
-              className="h-9 px-5 text-xs rounded-xl font-semibold bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 shadow-sm shadow-emerald-600/20"
+              className="h-9 px-5 text-xs rounded-full font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white gap-1.5 shadow-2xs cursor-pointer disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:opacity-100"
             >
               {submitting ? (
                 <>
@@ -618,15 +586,14 @@ export function StaffDialog({
                 </>
               ) : (
                 <>
-                  <Plus className="size-4 stroke-[2.5]" />
+                  <Plus className="size-3.5 stroke-[2.5]" />
                   {member ? "Update Member" : "Add Staff Member"}
                 </>
               )}
             </Button>
           </div>
         </div>
-        </form>
-      </DialogContent>
-    </Dialog>
+      </form>
+    </div>
   );
 }

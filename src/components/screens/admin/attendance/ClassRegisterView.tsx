@@ -18,6 +18,7 @@ import {
   AlertTriangle,
   Percent,
   Trash2,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { HoverList } from "@/components/shared/hover-list";
@@ -350,28 +351,12 @@ export function ClassRegisterView({
   );
   const workingDays = useMemo(() => countWorkingDays(days), [days]);
 
-  // Merge server records with committed edits, reference seeds, and active staged unsaved edits
+  // Merge server records with committed edits and active staged unsaved edits
   const attendanceMap = useMemo(() => {
     const map = new Map<string, string>();
     if (attendanceRecords && attendanceRecords.length > 0) {
       for (const r of attendanceRecords) {
         map.set(`${r.studentId}_${r.date}`, r.status);
-      }
-    } else {
-      // Default demo session attendance matching Image 2
-      for (const s of students) {
-        const studentSeeds = SEED_MONTH_ATTENDANCE[s.name];
-        if (studentSeeds) {
-          for (const [dayNum, st] of Object.entries(studentSeeds)) {
-            const dateStr = `${currentYearMonth}-${String(dayNum).padStart(2, "0")}`;
-            map.set(`${s.id}_${dateStr}`, st);
-          }
-        } else {
-          for (let d = 15; d <= 19; d++) {
-            const dateStr = `${currentYearMonth}-${String(d).padStart(2, "0")}`;
-            map.set(`${s.id}_${dateStr}`, "present");
-          }
-        }
       }
     }
     // overlay committed local edits
@@ -575,26 +560,19 @@ export function ClassRegisterView({
 
     return students.map((s, idx) => {
       const dbCounts = studentRecordMap.get(s.id);
-      const seed = SEED_SUMMARY_MAP[s.name] || {
-        present: 5 + (idx % 2),
-        absent: 0,
-        late: idx === 2 ? 1 : 0,
-        halfDay: idx === 4 ? 1 : 0,
-        leave: idx === 0 || idx === 4 ? 1 : 0,
-      };
-
-      const present = dbCounts ? dbCounts.present : seed.present;
-      const absent = dbCounts ? dbCounts.absent : seed.absent;
-      const late = dbCounts ? dbCounts.late : seed.late;
-      const halfDay = dbCounts ? dbCounts.halfDay : seed.halfDay;
-      const leave = dbCounts ? dbCounts.leave : seed.leave;
+      const present = dbCounts ? dbCounts.present : 0;
+      const absent = dbCounts ? dbCounts.absent : 0;
+      const late = dbCounts ? dbCounts.late : 0;
+      const halfDay = dbCounts ? dbCounts.halfDay : 0;
+      const leave = dbCounts ? dbCounts.leave : 0;
 
       const total = sessionTotalWorkingDays;
       const marked = present + absent + late + halfDay + leave;
       const unmarked = Math.max(0, total - marked);
-      // Rate = (present + late + 0.5 * halfDay) / total * 100 (matching Image 1)
+      const denom = marked > 0 ? marked : total;
+      // Rate = (present + late + 0.5 * halfDay) / marked * 100 (falling back to total if none marked)
       const rate =
-        total > 0 ? Math.round(((present + late + halfDay * 0.5) / total) * 1000) / 10 : 0;
+        denom > 0 ? Math.round(((present + late + halfDay * 0.5) / denom) * 1000) / 10 : 0;
       const avatarTint = AVATAR_COLORS[idx % AVATAR_COLORS.length];
       const initials = getInitials(s.name);
 
@@ -867,45 +845,40 @@ export function ClassRegisterView({
 
   return (
     <div className="space-y-5 print:p-0">
-      {/* Top Breadcrumb Bar matching school-web */}
-      <div className="flex items-center gap-3 print:hidden">
-        <button
-          type="button"
-          onClick={onBack}
-          className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3.5 py-1.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/80 transition hover:bg-emerald-100 cursor-pointer"
-        >
-          <ChevronLeft className="size-3.5" />
-          Back to Classes
-        </button>
-        <div className="flex items-center gap-1.5 text-xs text-slate-400">
-          <span>Attendance</span>
-          <span>›</span>
-          <span className="font-medium text-slate-600 dark:text-zinc-300">
-            {activeTab === "summary" ? "Summary" : "Register"}
-          </span>
-        </div>
-      </div>
+      {/* Unified Header: Back + Breadcrumb (left), Class pill (center), Actions (right) */}
+      <div className="space-y-2.5">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] items-center gap-2.5 print:hidden">
+          <div className="flex flex-wrap items-center justify-start gap-2">
+            <button
+              type="button"
+              onClick={onBack}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs hover:bg-slate-50 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer group"
+            >
+              <ArrowLeft className="size-3.5 text-[#0d9488] transition-transform group-hover:-translate-x-0.5" />
+              <span>Back</span>
+            </button>
+            <div className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 px-3 text-xs text-slate-400">
+              <span>Attendance</span>
+              <span>›</span>
+              <span className="font-semibold text-slate-700 dark:text-zinc-200">
+                {activeTab === "summary" ? "Summary" : "Register"}
+              </span>
+            </div>
+          </div>
 
-      {/* Header matching Image 1 & 2 */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-100">
-            {classTitle}
-          </h1>
-          {activeTab === "summary" ? (
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
-              Per-student attendance totals for the full session
-            </p>
-          ) : (
-            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
-              {monthLabel} · {students.length} students · {workingDays} working days ·{" "}
-              {overallStats.avg}% avg
-            </p>
-          )}
-        </div>
+          <div className="flex items-center justify-start lg:justify-center">
+            <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
+              <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
+                <Users className="size-3.5" />
+              </span>
+              <h1 className="text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-100">
+                {classTitle}
+              </h1>
+            </div>
+          </div>
 
-        {/* Right Toolbar: Class Switcher + Excel & PDF */}
-        <div className="flex flex-wrap items-center gap-2 print:hidden">
+          {/* Right Toolbar: Class Switcher + Excel & PDF */}
+          <div className="flex flex-wrap items-center justify-start lg:justify-end gap-2">
           {classes && classes.length > 0 && onSelectClass && (
             <Select
               value={classSlug}
@@ -959,36 +932,52 @@ export function ClassRegisterView({
             </>
           )}
         </div>
-      </div>
+        </div>
 
-      {/* View Switcher Tabs matching Image 1 & 2 */}
-      <div className="flex items-center gap-2 print:hidden">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => onTabChange("register")}
-          className={`h-8 px-4 rounded-full text-xs font-medium gap-1.5 transition-all ${
-            activeTab === "register"
-              ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-700/80 shadow-2xs"
-              : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
-          }`}
-        >
-          <BookOpen className="size-3.5" />
-          Register
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => onTabChange("summary")}
-          className={`h-8 px-4 rounded-full text-xs font-medium gap-1.5 transition-all ${
-            activeTab === "summary"
-              ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-700/80 shadow-2xs"
-              : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
-          }`}
-        >
-          <BarChart2 className="size-3.5" />
-          Summary
-        </Button>
+        {/* Row 2: Register / Summary tabs (left) + Metadata pill (right) */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 print:hidden">
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onTabChange("register")}
+              className={`h-8.5 px-4 rounded-full text-xs font-medium gap-1.5 transition-all ${
+                activeTab === "register"
+                  ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-700/80 shadow-2xs"
+                  : "border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
+              }`}
+            >
+              <BookOpen className="size-3.5" />
+              Register
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onTabChange("summary")}
+              className={`h-8.5 px-4 rounded-full text-xs font-medium gap-1.5 transition-all ${
+                activeTab === "summary"
+                  ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-700/80 shadow-2xs"
+                  : "border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
+              }`}
+            >
+              <BarChart2 className="size-3.5" />
+              Summary
+            </Button>
+          </div>
+
+          <span className="inline-flex h-8.5 items-center gap-1.5 rounded-full border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs text-slate-500 dark:text-zinc-400 shadow-2xs">
+            {activeTab === "summary" ? (
+              <span>Per-student attendance totals for the full session</span>
+            ) : (
+              <span>
+                {students.length} students · {workingDays} working days ·{" "}
+                <strong className="font-semibold text-[#0D9488] dark:text-teal-400">
+                  {overallStats.avg}% avg
+                </strong>
+              </span>
+            )}
+          </span>
+        </div>
       </div>
 
       {/* Month Navigation & Slide Controls (ONLY in Register View) */}
@@ -1051,14 +1040,24 @@ export function ClassRegisterView({
 
           {/* Search students input */}
           <div className="relative w-full sm:w-64 md:w-72">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-slate-400 dark:text-zinc-500 pointer-events-none" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-3.5 text-slate-400 dark:text-zinc-500 pointer-events-none" />
             <Input
               type="text"
               placeholder="Search students..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-9 h-8 rounded-xl bg-white dark:bg-zinc-950 border-slate-200 dark:border-zinc-800 text-xs focus-visible:ring-emerald-500"
+              className="pl-9 pr-8 h-8.5 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs shadow-2xs focus-visible:ring-[#0d9488]"
             />
+            {search.length > 0 && (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => setSearch("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex size-5 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 transition-colors cursor-pointer"
+              >
+                <X className="size-3.5" />
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -1110,7 +1109,7 @@ export function ClassRegisterView({
                   <th
                     className="sticky top-0 left-[48px] z-40 bg-[#e6f4f1] dark:bg-zinc-900 text-emerald-800 dark:text-emerald-400 font-bold px-3.5 py-3 w-[220px] min-w-[220px] max-w-[220px] border-r-2 border-slate-200/90 dark:border-zinc-700 border-b border-slate-200/80 dark:border-zinc-800 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.06)] dark:shadow-[4px_0_10px_-2px_rgba(0,0,0,0.3)] text-xs uppercase tracking-wider"
                   >
-                    STUDENTS ({students.length})
+                    STUDENTS
                   </th>
 
                   {/* Day columns */}
@@ -1767,69 +1766,75 @@ export function ClassRegisterView({
           </div>
         </div>
       ) : (
-        /* SUMMARY TAB VIEW MATCHING IMAGE 1 */
-        <div className="space-y-6">
+        /* SUMMARY TAB VIEW */
+        <div className="space-y-4">
           {/* 4 KPI Stat Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {/* Card 1: Total students */}
-            <div className="bg-white dark:bg-zinc-950 p-5 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs flex flex-col justify-between">
+            <div className="bg-white dark:bg-zinc-950 p-4 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs flex flex-col justify-between">
               <div className="flex items-center gap-2 text-slate-600 dark:text-zinc-400 text-xs font-medium">
                 <Users className="size-4 text-slate-400" />
                 <span>Total students</span>
               </div>
-              <div className="mt-3">
-                <div className="text-3xl font-bold tracking-tight text-slate-900 dark:text-zinc-100">
+              <div className="mt-2.5">
+                <div className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-100">
                   {students.length}
                 </div>
-                <div className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+                <div className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
                   Enrolled this session
                 </div>
               </div>
             </div>
 
             {/* Card 2: Class average */}
-            <div className="bg-white dark:bg-zinc-950 p-5 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs flex flex-col justify-between">
+            <div className="bg-white dark:bg-zinc-950 p-4 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs flex flex-col justify-between">
               <div className="flex items-center gap-2 text-slate-600 dark:text-zinc-400 text-xs font-medium">
                 <Percent className="size-4 text-slate-400" />
                 <span>Class average</span>
               </div>
-              <div className="mt-3">
-                <div className="text-3xl font-bold tracking-tight text-[#8B1A1A] dark:text-rose-400">
+              <div className="mt-2.5">
+                <div
+                  className={`text-2xl font-bold tracking-tight ${
+                    sessionKpis.classAvg >= 75
+                      ? "text-[#0D9488] dark:text-teal-400"
+                      : "text-[#8B1A1A] dark:text-rose-400"
+                  }`}
+                >
                   {sessionKpis.classAvg.toFixed(1)}%
                 </div>
-                <div className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+                <div className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
                   {sessionKpis.classAvg < 75 ? "Below benchmark" : "On track"}
                 </div>
               </div>
             </div>
 
             {/* Card 3: Above 90% */}
-            <div className="bg-white dark:bg-zinc-950 p-5 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs flex flex-col justify-between">
+            <div className="bg-white dark:bg-zinc-950 p-4 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs flex flex-col justify-between">
               <div className="flex items-center gap-2 text-slate-600 dark:text-zinc-400 text-xs font-medium">
                 <TrendingUp className="size-4 text-slate-400" />
                 <span>Above 90%</span>
               </div>
-              <div className="mt-3">
-                <div className="text-3xl font-bold tracking-tight text-slate-900 dark:text-zinc-100">
+              <div className="mt-2.5">
+                <div className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-100">
                   {sessionKpis.above90Count}
                 </div>
-                <div className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+                <div className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
                   {sessionKpis.above90Pct.toFixed(1)}% of class
                 </div>
               </div>
             </div>
 
             {/* Card 4: Below 75% */}
-            <div className="bg-white dark:bg-zinc-950 p-5 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs flex flex-col justify-between">
+            <div className="bg-white dark:bg-zinc-950 p-4 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs flex flex-col justify-between">
               <div className="flex items-center gap-2 text-slate-600 dark:text-zinc-400 text-xs font-medium">
                 <AlertTriangle className="size-4 text-slate-400" />
                 <span>Below 75%</span>
               </div>
-              <div className="mt-3">
-                <div className="text-3xl font-bold tracking-tight text-[#8B1A1A] dark:text-rose-400">
+              <div className="mt-2.5">
+                <div className="text-2xl font-bold tracking-tight text-[#8B1A1A] dark:text-rose-400">
                   {sessionKpis.below75Count}
                 </div>
-                <div className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+                <div className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
                   {sessionKpis.below75Pct.toFixed(1)}% of class
                 </div>
               </div>
@@ -1846,8 +1851,18 @@ export function ClassRegisterView({
                 placeholder="Search by name or roll number..."
                 value={summarySearch}
                 onChange={(e) => setSummarySearch(e.target.value)}
-                className="pl-10 h-10 rounded-xl bg-white dark:bg-zinc-950 border-slate-200 dark:border-zinc-800 text-xs text-slate-800 dark:text-zinc-200 placeholder:text-slate-400 shadow-2xs focus-visible:ring-emerald-500"
+                className="pl-10 pr-9 h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs text-slate-800 dark:text-zinc-200 placeholder:text-slate-400 shadow-2xs focus-visible:ring-[#0d9488]"
               />
+              {summarySearch.length > 0 && (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => setSummarySearch("")}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex size-5 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 transition-colors cursor-pointer"
+                >
+                  <X className="size-3.5" />
+                </button>
+              )}
             </div>
 
             {/* Sort Select: ↕ Roll number ˅ */}

@@ -38,7 +38,7 @@ export function ClassDistribution({ isLoading, data, recharts, maleStudents = 0,
   const [activeIndex, setActiveIndex] = useState(-1);
 
   return (
-    <Card className="hidden lg:flex flex-col h-full">
+    <Card className="hidden lg:flex flex-col h-full rounded-2xl border-slate-200/90 dark:border-zinc-800 shadow-2xs">
       <CardHeader>
         <CardTitle className="text-base flex items-center gap-2">
           <GraduationCap className="size-4 text-cyan-600" />

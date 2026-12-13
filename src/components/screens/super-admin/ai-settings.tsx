@@ -1,16 +1,33 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Sparkles, KeyRound, Building2, Save, Loader2, CheckCircle2 } from "lucide-react";
+import { Sparkles, KeyRound, Building2, Save, Loader2, CheckCircle2, RefreshCw, AlertCircle, Trash2, TriangleAlert } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
 
 interface ProviderRow {
-  provider: "google" | "openai" | "anthropic" | "xai";
+  provider: "google" | "openai" | "anthropic" | "xai" | "groq";
   label: string;
   placeholder: string;
   model: string;
@@ -36,6 +53,17 @@ export function SuperAdminAiSettings() {
     Record<string, { apiKey: string; model: string; isEnabled: boolean }>
   >({});
   const [savingProvider, setSavingProvider] = useState<string | null>(null);
+  const [deletingProvider, setDeletingProvider] = useState<string | null>(null);
+  const [confirmDeleteProvider, setConfirmDeleteProvider] = useState<ProviderRow | null>(null);
+  const [providerModels, setProviderModels] = useState<
+    Record<string, { id: string; label: string }[]>
+  >({});
+  const [loadingModels, setLoadingModels] = useState<Record<string, boolean>>({});
+  const [modelStatus, setModelStatus] = useState<
+    Record<string, { type: "loading" | "success" | "error"; message: string }>
+  >({});
+  const autoFetchedRef = useRef<Record<string, boolean>>({});
+  const apiKeyDebounceRef = useRef<Record<string, number>>({});
 
   const [quotaDrafts, setQuotaDrafts] = useState<
     Record<string, { monthlyTokenLimit: string; isEnabled: boolean }>
@@ -68,6 +96,81 @@ export function SuperAdminAiSettings() {
   const providers = providersData?.providers ?? [];
   const schools = quotasData?.schools ?? [];
 
+  const fetchModelsForProvider = useCallback(
+    async (provider: string, apiKey?: string, opts?: { silent?: boolean }) => {
+      setLoadingModels((prev) => ({ ...prev, [provider]: true }));
+      setModelStatus((prev) => ({
+        ...prev,
+        [provider]: { type: "loading", message: "Fetching available models..." },
+      }));
+      try {
+        const res = await apiFetch(`/api/ai-chat/admin/providers/${provider}/models`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ apiKey: apiKey || "" }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || `Failed to fetch models (${res.status})`);
+        }
+        const list = Array.isArray(data.models) ? data.models : [];
+        setProviderModels((prev) => ({ ...prev, [provider]: list }));
+        setModelStatus((prev) => ({
+          ...prev,
+          [provider]: {
+            type: "success",
+            message: `${list.length} model${list.length === 1 ? "" : "s"} loaded`,
+          },
+        }));
+        if (!opts?.silent) {
+          toast.success(`Loaded ${list.length} model${list.length === 1 ? "" : "s"}`);
+        }
+      } catch (err: any) {
+        const msg = err?.message || "Failed to fetch models";
+        setModelStatus((prev) => ({
+          ...prev,
+          [provider]: { type: "error", message: msg },
+        }));
+        if (!opts?.silent) {
+          toast.error(msg);
+        }
+      } finally {
+        setLoadingModels((prev) => ({ ...prev, [provider]: false }));
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    for (const p of providers) {
+      if (p.hasKey && !autoFetchedRef.current[p.provider]) {
+        autoFetchedRef.current[p.provider] = true;
+        fetchModelsForProvider(p.provider, "", { silent: true });
+      }
+    }
+  }, [providers, fetchModelsForProvider]);
+
+  useEffect(() => {
+    const timers = apiKeyDebounceRef.current;
+    return () => {
+      Object.values(timers).forEach((t) => window.clearTimeout(t));
+    };
+  }, []);
+
+  const scheduleAutoFetchModels = useCallback(
+    (provider: string, nextApiKey: string) => {
+      if (apiKeyDebounceRef.current[provider]) {
+        window.clearTimeout(apiKeyDebounceRef.current[provider]);
+      }
+      const trimmed = nextApiKey.trim();
+      if (trimmed.length < 20 || trimmed.includes("•")) return;
+      apiKeyDebounceRef.current[provider] = window.setTimeout(() => {
+        fetchModelsForProvider(provider, trimmed, { silent: true });
+      }, 700);
+    },
+    [fetchModelsForProvider]
+  );
+
   const handleSaveProvider = async (row: ProviderRow) => {
     const draft = providerDrafts[row.provider];
     const apiKey = draft?.apiKey ?? "";
@@ -85,6 +188,10 @@ export function SuperAdminAiSettings() {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.error || "Failed to save provider");
       }
+      const data = await res.json().catch(() => ({}));
+      if (Array.isArray(data.models) && data.models.length > 0) {
+        setProviderModels((prev) => ({ ...prev, [row.provider]: data.models }));
+      }
       toast.success(`${row.label} settings saved`);
       setProviderDrafts((prev) => {
         const next = { ...prev };
@@ -92,10 +199,49 @@ export function SuperAdminAiSettings() {
         return next;
       });
       queryClient.invalidateQueries({ queryKey: ["super-admin-ai-providers"] });
+      if (apiKey.trim() || row.hasKey) {
+        fetchModelsForProvider(row.provider, apiKey.trim() || undefined, { silent: true });
+      }
     } catch (err: any) {
       toast.error(err.message || "Failed to save provider");
     } finally {
       setSavingProvider(null);
+    }
+  };
+
+  const handleDeleteProviderKey = async (row: ProviderRow) => {
+    setDeletingProvider(row.provider);
+    try {
+      const res = await apiFetch(`/api/ai-chat/admin/providers/${row.provider}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || "Failed to remove API key");
+      }
+      toast.success(`${row.label} API key removed`);
+      setProviderDrafts((prev) => {
+        const next = { ...prev };
+        delete next[row.provider];
+        return next;
+      });
+      setProviderModels((prev) => {
+        const next = { ...prev };
+        delete next[row.provider];
+        return next;
+      });
+      setModelStatus((prev) => {
+        const next = { ...prev };
+        delete next[row.provider];
+        return next;
+      });
+      delete autoFetchedRef.current[row.provider];
+      queryClient.invalidateQueries({ queryKey: ["super-admin-ai-providers"] });
+    } catch (err: any) {
+      toast.error(err.message || "Failed to remove API key");
+    } finally {
+      setDeletingProvider(null);
+      setConfirmDeleteProvider(null);
     }
   };
 
@@ -216,16 +362,18 @@ export function SuperAdminAiSettings() {
                       <Input
                         type="password"
                         value={apiKey}
-                        onChange={(e) =>
+                        onChange={(e) => {
+                          const nextKey = e.target.value;
                           setProviderDrafts((prev) => ({
                             ...prev,
                             [p.provider]: {
-                              apiKey: e.target.value,
+                              apiKey: nextKey,
                               model,
                               isEnabled,
                             },
-                          }))
-                        }
+                          }));
+                          scheduleAutoFetchModels(p.provider, nextKey);
+                        }}
                         placeholder={
                           p.hasKey
                             ? `Saved (${p.maskedKey}) — enter new key to replace`
@@ -235,35 +383,105 @@ export function SuperAdminAiSettings() {
                       />
                     </div>
 
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-medium text-muted-foreground">
-                        Model
-                      </label>
-                      <Input
-                        type="text"
-                        value={model}
-                        onChange={(e) =>
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <label className="text-[11px] font-medium text-muted-foreground">
+                          Default Model
+                        </label>
+                        {(apiKey.trim().length > 0 || p.hasKey) && (
+                          <button
+                            type="button"
+                            disabled={Boolean(loadingModels[p.provider])}
+                            onClick={() => fetchModelsForProvider(p.provider, apiKey)}
+                            aria-label={`Refresh ${p.label} models`}
+                            className="inline-flex items-center gap-1 text-[11px] font-medium text-brand hover:text-brand/80 disabled:opacity-50 cursor-pointer"
+                          >
+                            <RefreshCw
+                              className={`size-3 ${loadingModels[p.provider] ? "animate-spin" : ""}`}
+                            />
+                            {loadingModels[p.provider] ? "Fetching..." : "Refresh"}
+                          </button>
+                        )}
+                      </div>
+                      <Select
+                        value={model || p.defaultModel}
+                        onValueChange={(val) =>
                           setProviderDrafts((prev) => ({
                             ...prev,
                             [p.provider]: {
                               apiKey,
-                              model: e.target.value,
+                              model: val,
                               isEnabled,
                             },
                           }))
                         }
-                        placeholder={p.defaultModel}
-                        className="h-9 rounded-xl text-xs"
-                      />
+                      >
+                        <SelectTrigger className="w-full h-9 rounded-xl text-xs">
+                          <SelectValue placeholder={p.defaultModel} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {!(providerModels[p.provider] ?? []).some(
+                            (m) => m.id === (model || p.defaultModel)
+                          ) && (
+                            <SelectItem value={model || p.defaultModel}>
+                              {model || p.defaultModel}
+                            </SelectItem>
+                          )}
+                          {(providerModels[p.provider] ?? []).map((m) => (
+                            <SelectItem key={m.id} value={m.id}>
+                              {m.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {modelStatus[p.provider] && (
+                        <p
+                          className={`flex items-center gap-1.5 text-[11px] ${
+                            modelStatus[p.provider].type === "error"
+                              ? "text-destructive"
+                              : modelStatus[p.provider].type === "success"
+                              ? "text-emerald-600 dark:text-emerald-400"
+                              : "text-muted-foreground"
+                          }`}
+                        >
+                          {modelStatus[p.provider].type === "loading" && (
+                            <Loader2 className="size-3 animate-spin shrink-0" />
+                          )}
+                          {modelStatus[p.provider].type === "success" && (
+                            <CheckCircle2 className="size-3 shrink-0" />
+                          )}
+                          {modelStatus[p.provider].type === "error" && (
+                            <AlertCircle className="size-3 shrink-0" />
+                          )}
+                          <span>{modelStatus[p.provider].message}</span>
+                        </p>
+                      )}
                     </div>
 
-                    <div className="flex justify-end pt-1">
+                    <div className="flex items-center justify-end gap-2 pt-1">
+                      {p.hasKey && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={deletingProvider === p.provider || savingProvider === p.provider}
+                          onClick={() => setConfirmDeleteProvider(p)}
+                          className="rounded-xl border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive gap-1.5 cursor-pointer"
+                        >
+                          {deletingProvider === p.provider ? (
+                            <Loader2 className="size-3.5 animate-spin" />
+                          ) : (
+                            <Trash2 className="size-3.5" />
+                          )}
+                          Remove key
+                        </Button>
+                      )}
                       <Button
                         type="button"
                         size="sm"
-                        disabled={savingProvider === p.provider}
+                        disabled={savingProvider === p.provider || deletingProvider === p.provider}
                         onClick={() => handleSaveProvider(p)}
-                        className="rounded-xl bg-brand hover:bg-brand/90 text-brand-foreground gap-1.5"
+                        className="rounded-xl bg-brand hover:bg-brand/90 text-brand-foreground gap-1.5 cursor-pointer"
                       >
                         {savingProvider === p.provider ? (
                           <Loader2 className="size-3.5 animate-spin" />
@@ -408,6 +626,55 @@ export function SuperAdminAiSettings() {
           )}
         </div>
       </div>
+
+      <AlertDialog
+        open={Boolean(confirmDeleteProvider)}
+        onOpenChange={(open) => {
+          if (!open && !deletingProvider) setConfirmDeleteProvider(null);
+        }}
+      >
+        <AlertDialogContent className="rounded-2xl">
+          <AlertDialogHeader>
+            <div className="flex size-11 items-center justify-center rounded-full bg-destructive/10 text-destructive dark:bg-destructive/20 mb-1">
+              <TriangleAlert className="size-5" />
+            </div>
+            <AlertDialogTitle>
+              Remove {confirmDeleteProvider?.label} API key?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete the saved API key and disable{" "}
+              <span className="font-medium text-foreground">
+                {confirmDeleteProvider?.label}
+              </span>{" "}
+              for all schools until a new key is added.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={Boolean(deletingProvider)}>
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={Boolean(deletingProvider)}
+              onClick={(e) => {
+                e.preventDefault();
+                if (confirmDeleteProvider) {
+                  handleDeleteProviderKey(confirmDeleteProvider);
+                }
+              }}
+              className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+            >
+              {deletingProvider ? (
+                <>
+                  <Loader2 className="size-3.5 animate-spin mr-1.5" />
+                  Removing...
+                </>
+              ) : (
+                "Remove key"
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

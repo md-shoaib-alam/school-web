@@ -58,7 +58,7 @@ export function LeaveRequestsTable({
   onItemsPerPageChange,
 }: LeaveRequestsTableProps) {
   return (
-    <Card className="rounded-2xl border  bg-card overflow-hidden shadow-2xs">
+    <Card className="rounded-2xl py-0 border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden shadow-2xs">
       <CardContent className="p-0">
         {loading ? (
           <div className="p-6 space-y-4">
@@ -67,37 +67,36 @@ export function LeaveRequestsTable({
             ))}
           </div>
         ) : leaves.length === 0 ? (
-          /* Empty State Matching Screenshot */
           <div className="py-16 sm:py-20 px-4 text-center flex flex-col items-center justify-center animate-in fade-in-50 duration-300">
-            <div className="size-20 rounded-3xl bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/50 flex items-center justify-center text-blue-600 dark:text-blue-400 mb-4 shadow-xs">
-              <FileText className="size-10 stroke-[1.5]" />
+            <div className="size-16 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 flex items-center justify-center text-[#0D9488] dark:text-teal-300 mb-4">
+              <FileText className="size-7 stroke-[1.75]" />
             </div>
-            <h3 className="text-lg sm:text-xl font-bold text-foreground tracking-tight">
+            <h3 className="text-base sm:text-lg font-bold text-foreground tracking-tight">
               No leave requests found
             </h3>
-            <p className="text-xs sm:text-sm text-muted-foreground max-w-sm mx-auto mt-1.5 leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground max-w-sm mx-auto mt-1 leading-relaxed">
               There are no leave requests matching your filters.
             </p>
             <Button
               variant="outline"
               onClick={onNewLeaveRequest}
-              className="mt-5 rounded-xl h-10 px-4 text-xs font-semibold border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/30 gap-2 shadow-2xs"
+              className="mt-5 rounded-full h-9 px-4 text-xs font-semibold border-[#0D9488]/30 bg-[#E6F4F1]/60 text-[#0D9488] hover:bg-[#E6F4F1] dark:border-teal-800 dark:bg-teal-950/40 dark:text-teal-300 gap-1.5 shadow-2xs cursor-pointer"
             >
-              <Plus className="size-4" />
+              <Plus className="size-3.5" />
               <span>New Leave Request</span>
             </Button>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <Table>
-              <TableHeader className="bg-muted border-b ">
+              <TableHeader className="border-b border-slate-100 dark:border-zinc-800">
                 <TableRow className="hover:bg-transparent">
                   <TableHead className="w-12 px-4">
                     <input
                       type="checkbox"
                       checked={selectedIds.size === leaves.length && leaves.length > 0}
                       onChange={onToggleSelectAll}
-                      className="rounded  text-blue-600 focus:ring-blue-500 size-4 cursor-pointer"
+                      className="rounded text-[#0D9488] focus:ring-[#0D9488] size-4 cursor-pointer"
                     />
                   </TableHead>
                   <TableHead className="cursor-pointer select-none text-xs font-semibold" onClick={() => onSort('userName')}>

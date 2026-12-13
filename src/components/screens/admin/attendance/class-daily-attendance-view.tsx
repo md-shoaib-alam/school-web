@@ -5,7 +5,9 @@ import { format } from "date-fns";
 import {
   ArrowLeft,
   ArrowUpRight,
+  CalendarDays,
   CalendarX,
+  Users,
   Search,
   UserCheck,
   UserX,
@@ -14,6 +16,7 @@ import {
   Check,
   CheckCircle2,
   AlertCircle,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -103,7 +106,6 @@ export function ClassDailyAttendanceView({
 }: ClassDailyAttendanceViewProps) {
   const queryClient = useQueryClient();
   const dateStr = format(selectedDate, "yyyy-MM-dd");
-  const formattedSubtitleDate = format(selectedDate, "EEEE, MMMM d, yyyy");
   const todayStr = format(new Date(), "yyyy-MM-dd");
   const isToday = dateStr === todayStr;
   const dayLabel = isToday ? "Today" : format(selectedDate, "EEEE");
@@ -274,7 +276,9 @@ export function ClassDailyAttendanceView({
       edits[s.id] = "present";
     }
     setUnsavedEdits(edits);
-    toast.info("Marked all students as Present");
+    toast.info("Marked all students as Present", {
+      icon: <UserCheck className="size-4 text-emerald-600" />,
+    });
   };
 
   // Quick Action: Mark all absent
@@ -284,13 +288,17 @@ export function ClassDailyAttendanceView({
       edits[s.id] = "absent";
     }
     setUnsavedEdits(edits);
-    toast.info("Marked all students as Absent");
+    toast.info("Marked all students as Absent", {
+      icon: <UserX className="size-4 text-rose-600" />,
+    });
   };
 
   // Quick Action: Reset
   const handleReset = () => {
     setUnsavedEdits({});
-    toast.info("Reset attendance changes");
+    toast.info("Reset attendance changes", {
+      icon: <RotateCcw className="size-4 text-slate-500" />,
+    });
   };
 
   // Save all changes with transition lock (matching Image 3)
@@ -400,33 +408,51 @@ export function ClassDailyAttendanceView({
     <div className="flex flex-col min-h-[calc(100vh-56px-32px)] lg:min-h-[calc(100vh-56px-48px)] space-y-4">
       {/* Upper content */}
       <div className="space-y-4 flex-1">
-        {/* 1. Header with Back button matching Image 2 & 3 */}
-        <div className="space-y-1">
-        <button
-          type="button"
-          onClick={onBack}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0d9488] hover:text-[#0f766e] transition-colors cursor-pointer group"
-        >
-          <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" />
-          <span>Back</span>
-        </button>
-
-        <div className="flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-3 pt-1">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-100">
-            {classTitle}
-          </h1>
-          <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-zinc-400">
-            <span>
-              {formattedSubtitleDate} · {dayLabel} · {tallies.marked} of {tallies.total} marked
-            </span>
+        {/* 1. Header: Back + unsaved (left), Class badge (center), Date & Marked pill (right) */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] items-center gap-2.5 pt-1">
+          <div className="flex flex-wrap items-center justify-start gap-2">
+            <button
+              type="button"
+              onClick={onBack}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs hover:bg-slate-50 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer group"
+            >
+              <ArrowLeft className="size-3.5 text-[#0d9488] transition-transform group-hover:-translate-x-0.5" />
+              <span>Back</span>
+            </button>
             {unsavedCount > 0 && (
-              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+              <span className="inline-flex h-9 items-center px-3 rounded-full text-[11.5px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/50">
                 {unsavedCount} unsaved
               </span>
             )}
           </div>
+
+          <div className="flex items-center justify-start lg:justify-center">
+            <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
+              <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
+                <Users className="size-3.5" />
+              </span>
+              <h1 className="text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-100">
+                {classTitle}
+              </h1>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-start lg:justify-end gap-2">
+            <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
+              <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 whitespace-nowrap">
+                {tallies.marked} of {tallies.total} marked
+              </span>
+              <span className="text-slate-300 dark:text-zinc-700">·</span>
+              <CalendarDays className="size-3.5 text-[#0D9488] shrink-0" />
+              <span className="text-xs font-semibold text-slate-700 dark:text-zinc-200 whitespace-nowrap">
+                {format(selectedDate, "MMM d, yyyy")}
+              </span>
+              <span className="rounded-full bg-[#E6F4F1] dark:bg-teal-950/50 px-2 py-0.5 text-[11px] font-semibold text-[#0D9488] dark:text-teal-300 whitespace-nowrap">
+                {dayLabel}
+              </span>
+            </div>
+          </div>
         </div>
-      </div>
 
       {/* 2. Controls Row: Mark all present, Mark all absent, Reset & Search matching Image 2 */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1">
@@ -438,7 +464,7 @@ export function ClassDailyAttendanceView({
             variant="outline"
             size="sm"
             onClick={handleMarkAllPresent}
-            className="h-8.5 px-3 rounded-lg border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-900 text-xs font-medium gap-1.5 shadow-2xs cursor-pointer"
+            className="h-8.5 px-3.5 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs font-medium gap-1.5 shadow-2xs cursor-pointer"
           >
             <span className="size-1.5 rounded-full bg-emerald-500 inline-block" />
             <UserCheck className="size-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -451,7 +477,7 @@ export function ClassDailyAttendanceView({
             variant="outline"
             size="sm"
             onClick={handleMarkAllAbsent}
-            className="h-8.5 px-3 rounded-lg border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-900 text-xs font-medium gap-1.5 shadow-2xs cursor-pointer"
+            className="h-8.5 px-3.5 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs font-medium gap-1.5 shadow-2xs cursor-pointer"
           >
             <span className="size-1.5 rounded-full bg-rose-500 inline-block" />
             <UserX className="size-3.5 text-rose-600 dark:text-rose-400" />
@@ -464,7 +490,7 @@ export function ClassDailyAttendanceView({
             variant="outline"
             size="sm"
             onClick={handleReset}
-            className="h-8.5 px-3 rounded-lg border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-900 text-xs font-medium gap-1.5 shadow-2xs cursor-pointer"
+            className="h-8.5 px-3.5 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs font-medium gap-1.5 shadow-2xs cursor-pointer"
           >
             <span className="size-1.5 rounded-full bg-slate-400 inline-block" />
             <RotateCcw className="size-3 text-slate-500 dark:text-zinc-400" />
@@ -480,8 +506,18 @@ export function ClassDailyAttendanceView({
             placeholder="Search by name, roll, or admission no."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-10 h-8.5 rounded-lg bg-white dark:bg-zinc-950 border-slate-200 dark:border-zinc-800 text-xs focus-visible:ring-[#0d9488]"
+            className="pl-10 pr-9 h-8.5 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs shadow-2xs focus-visible:ring-[#0d9488]"
           />
+          {search.length > 0 && (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={() => setSearch("")}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex size-5 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 transition-colors cursor-pointer"
+            >
+              <X className="size-3.5" />
+            </button>
+          )}
         </div>
       </div>
 
@@ -680,7 +716,7 @@ export function ClassDailyAttendanceView({
       </div>
 
       {/* 4. Floating bottom capsule */}
-      <div className="sticky bottom-4 z-30 mx-auto w-fit max-w-full flex flex-wrap items-center justify-center gap-3 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md px-3 py-2 shadow-lg">
+      <div className="sticky bottom-1 z-30 mx-auto w-fit max-w-full flex flex-wrap items-center justify-center gap-3 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md px-3 py-2 shadow-lg">
         {/* Left Status counts */}
         <div className="flex items-center gap-2 sm:gap-2.5">
           {/* If all unmarked */}

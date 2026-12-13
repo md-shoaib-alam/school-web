@@ -157,9 +157,9 @@ export function ImportView({
 
   const handleDownloadTemplate = async (type: ImportTab) => {
     if (type === "quick-import") {
+      const toastId = toast.loading("Generating Excel sheet with dropdowns...");
       try {
         const clsLabel = selectedClassLabel || "Class";
-        toast.info("Generating Excel sheet with dropdowns...");
 
         const ExcelJS = (await import("exceljs")).default;
         const workbook = new ExcelJS.Workbook();
@@ -309,11 +309,11 @@ export function ImportView({
         link.click();
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
-        toast.success(`Downloaded Excel sheet: ${filename}`);
+        toast.success(`Downloaded Excel sheet: ${filename}`, { id: toastId });
         return;
       } catch (err) {
         console.error("Failed to generate Excel template:", err);
-        toast.error("Failed to generate Excel sheet");
+        toast.error("Failed to generate Excel sheet", { id: toastId });
         return;
       }
     }
@@ -530,39 +530,32 @@ export function ImportView({
   };
 
   return (
-    <div className="space-y-4 pb-10">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
+    <div className="space-y-5 pb-10">
+      <div className="flex items-center justify-between sm:grid sm:grid-cols-[1fr_auto_1fr] gap-3">
+        <div className="justify-self-start">
           <button
             type="button"
             onClick={onCancel}
-            className="inline-flex items-center gap-2 rounded-full border border-emerald-200/70 bg-emerald-50/80 px-4 py-1.5 text-slate-800 shadow-xs transition-all hover:bg-emerald-100/80 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 cursor-pointer"
+            className="inline-flex items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs transition-colors hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer"
           >
-            <ChevronLeft className="size-4 stroke-[2.5] text-slate-700 dark:text-zinc-300" />
-            <span className="text-[13px] font-semibold tracking-tight">Back to Students</span>
+            <ChevronLeft className="size-3.5 stroke-[2.25] text-slate-500 dark:text-zinc-400" />
+            <span>Back to Students</span>
           </button>
-          <div className="flex items-center gap-1.5 text-[13px] text-slate-500 dark:text-zinc-400">
-            <button type="button" onClick={onCancel} className="hover:text-slate-800 dark:hover:text-zinc-200 cursor-pointer">
-              Students
-            </button>
-            <span>›</span>
-            <span className="font-medium text-slate-700 dark:text-zinc-200">Import</span>
-          </div>
         </div>
-      </div>
 
-      {/* Header */}
-      <div>
-        <h1 className="text-[22px] font-medium tracking-tight font-[family-name:var(--font-lexend)] text-[#0F172A] dark:text-zinc-50">
-          Import
-        </h1>
-        <p className="mt-1 text-[13px] text-[#64748B] dark:text-zinc-400">
-          Bulk upload student profile, academic, parent, and address data via CSV or Excel.
-        </p>
+        <div className="hidden sm:inline-flex items-center gap-2 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs">
+          <Zap className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+          <span>Bulk Import</span>
+          <span className="rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 px-2 py-0.5 text-[11px] font-semibold">
+            CSV / Excel
+          </span>
+        </div>
+
+        <div />
       </div>
 
       {/* Tabs bar */}
-      <div className="flex items-center gap-1 overflow-x-auto border-b border-slate-200 dark:border-zinc-800 mb-5 no-scrollbar">
+      <div className="inline-flex items-center gap-1 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-1 shadow-2xs overflow-x-auto max-w-full no-scrollbar">
         {[
           { id: "quick-import" as const, label: "Quick Import", icon: Zap },
           { id: "student-profiles" as const, label: "Student Profiles", icon: User },
@@ -578,13 +571,13 @@ export function ImportView({
               setFile(null);
             }}
             className={cn(
-              "relative inline-flex items-center gap-1.5 px-3 py-2.5 -mb-px text-[13px] transition-colors cursor-pointer whitespace-nowrap",
+              "inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-xs transition-colors cursor-pointer whitespace-nowrap",
               activeTab === id
-                ? "border-b-2 border-teal-600 text-[#0F172A] dark:border-teal-400 dark:text-zinc-50 font-semibold"
-                : "border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-200 font-medium",
+                ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300 font-semibold"
+                : "text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-200 font-medium",
             )}
           >
-            <Icon className="size-4 text-slate-500 dark:text-zinc-400" />
+            <Icon className="size-3.5" />
             {label}
           </button>
         ))}
@@ -593,9 +586,9 @@ export function ImportView({
       {/* Tab Panels */}
       <div>
         {activeTab === "quick-import" ? (
-          <div className="rounded-xl border border-slate-200 bg-white overflow-hidden dark:border-zinc-800 dark:bg-zinc-950">
-            <div className="flex items-center gap-3 px-5 py-3.5 border-b border-slate-200 bg-[#F1F5F9] dark:border-zinc-800 dark:bg-zinc-900">
-              <div className="grid size-7 shrink-0 place-items-center rounded-md bg-[#c8f2e6] text-[#0d9488] dark:bg-teal-900/60 dark:text-teal-300">
+          <div className="rounded-2xl border border-slate-200/90 bg-white shadow-2xs overflow-hidden dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-100 bg-slate-50/70 dark:border-zinc-800 dark:bg-zinc-900/60">
+              <div className="grid size-8 shrink-0 place-items-center rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
                 <Zap className="size-4" />
               </div>
               <div>
@@ -608,35 +601,35 @@ export function ImportView({
               </div>
             </div>
 
-            <div className="px-5 py-5">
-              <div className="rounded-xl border border-sky-100 bg-[#f0f9ff]/70 p-3.5 dark:border-sky-900/30 dark:bg-sky-950/20 space-y-2 mb-5">
+            <div className="p-5 space-y-4">
+              <div className="rounded-2xl border border-sky-100/90 bg-sky-50/50 p-4 dark:border-sky-900/30 dark:bg-sky-950/20 space-y-2.5">
                 <div className="flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-zinc-200">
                   <Info className="size-4 text-sky-600 shrink-0" />
                   One row creates the whole student record
                 </div>
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-600 dark:text-zinc-400 pl-6">
-                  <span className="inline-flex items-center gap-1.5">
-                    <User className="size-3.5 text-slate-400" /> Student profile
+                <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium text-slate-600 dark:text-zinc-300 pl-6">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-100 bg-white/90 px-2.5 py-1 dark:border-sky-900/40 dark:bg-zinc-900/70">
+                    <User className="size-3 text-slate-400" /> Student profile
                   </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <GraduationCap className="size-3.5 text-slate-400" /> Class enrolment
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-100 bg-white/90 px-2.5 py-1 dark:border-sky-900/40 dark:bg-zinc-900/70">
+                    <GraduationCap className="size-3 text-slate-400" /> Class enrolment
                   </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="size-3.5 text-slate-400" /> Permanent address
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-100 bg-white/90 px-2.5 py-1 dark:border-sky-900/40 dark:bg-zinc-900/70">
+                    <MapPin className="size-3 text-slate-400" /> Permanent address
                   </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Users className="size-3.5 text-slate-400" /> Father & mother
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-100 bg-white/90 px-2.5 py-1 dark:border-sky-900/40 dark:bg-zinc-900/70">
+                    <Users className="size-3 text-slate-400" /> Father & mother
                   </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Landmark className="size-3.5 text-slate-400" /> Bank account
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-100 bg-white/90 px-2.5 py-1 dark:border-sky-900/40 dark:bg-zinc-900/70">
+                    <Landmark className="size-3 text-slate-400" /> Bank account
                   </span>
                 </div>
               </div>
 
               {/* Step 1 */}
-              <section className="rounded-lg border border-slate-200 dark:border-zinc-800 p-4 transition-opacity duration-150 mb-5 bg-white dark:bg-zinc-900 space-y-3">
-                <div className="flex items-center gap-2">
-                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#dff8f1] text-[11px] font-bold text-[#0d9488] dark:bg-teal-950 dark:text-teal-400">
+              <section className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-4 sm:p-5 transition-opacity duration-150 bg-white dark:bg-zinc-900/60 space-y-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#E6F4F1] text-[11px] font-bold text-[#0D9488] dark:bg-teal-950 dark:text-teal-400">
                     1
                   </span>
                   <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100 font-[family-name:var(--font-lexend)]">
@@ -644,19 +637,19 @@ export function ImportView({
                   </h3>
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1.5">
                       <label className="text-xs font-medium text-slate-600 dark:text-zinc-400">
                         Academic session
                       </label>
                       <Select value={selectedSessionId} onValueChange={setSelectedSessionId}>
-                        <SelectTrigger className="h-9.5 rounded-lg border-slate-200 bg-white text-xs font-medium text-slate-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                        <SelectTrigger className="h-9 rounded-full border-slate-200/90 bg-white px-3.5 text-xs font-medium text-slate-800 shadow-2xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
                           <SelectValue placeholder="Choose a session" />
                         </SelectTrigger>
-                        <SelectContent className="rounded-lg border-slate-200 dark:border-zinc-800">
+                        <SelectContent className="rounded-2xl border-slate-200 p-1 dark:border-zinc-800">
                           {DEFAULT_SESSIONS.map((s) => (
-                            <SelectItem key={s.id} value={s.id} className="text-xs">
+                            <SelectItem key={s.id} value={s.id} className="rounded-xl text-xs">
                               {s.name} {s.isCurrent ? "· current" : ""}
                             </SelectItem>
                           ))}
@@ -669,12 +662,12 @@ export function ImportView({
                         Class
                       </label>
                       <Select value={selectedClassId} onValueChange={setSelectedClassId}>
-                        <SelectTrigger className="h-9.5 rounded-lg border-slate-200 bg-white text-xs font-medium text-slate-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                        <SelectTrigger className="h-9 rounded-full border-slate-200/90 bg-white px-3.5 text-xs font-medium text-slate-800 shadow-2xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
                           <SelectValue placeholder="Choose a class" />
                         </SelectTrigger>
-                        <SelectContent className="rounded-lg border-slate-200 dark:border-zinc-800">
+                        <SelectContent className="rounded-2xl border-slate-200 p-1 dark:border-zinc-800">
                           {classes.map((c) => (
-                            <SelectItem key={c.id} value={c.id} className="text-xs">
+                            <SelectItem key={c.id} value={c.id} className="rounded-xl text-xs">
                               {c.name} {c.section ? `- ${c.section}` : ""}
                             </SelectItem>
                           ))}
@@ -692,12 +685,12 @@ export function ImportView({
               {/* Step 2 */}
               <section
                 className={cn(
-                  "rounded-lg border border-slate-200 dark:border-zinc-800 p-4 transition-opacity duration-150 mb-5 bg-white dark:bg-zinc-900 space-y-3",
+                  "rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-4 sm:p-5 transition-opacity duration-150 bg-white dark:bg-zinc-900/60 space-y-3",
                   !selectedClassId && "opacity-50",
                 )}
               >
-                <div className="flex items-center gap-2">
-                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#dff8f1] text-[11px] font-bold text-[#0d9488] dark:bg-teal-950 dark:text-teal-400">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#E6F4F1] text-[11px] font-bold text-[#0D9488] dark:bg-teal-950 dark:text-teal-400">
                     2
                   </span>
                   <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100 font-[family-name:var(--font-lexend)]">
@@ -711,9 +704,9 @@ export function ImportView({
                     variant="outline"
                     disabled={!selectedClassId}
                     onClick={() => handleDownloadTemplate("quick-import")}
-                    className="h-9 gap-2 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 shadow-2xs hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="h-9 gap-2 rounded-full border border-slate-200/90 bg-white px-4 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    <Download className="size-4" />
+                    <Download className="size-3.5" />
                     {selectedClass ? `Download sheet for ${selectedClassLabel}` : "Download the sheet"}
                   </Button>
                   <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed max-w-3xl">
@@ -725,12 +718,12 @@ export function ImportView({
               {/* Step 3 */}
               <section
                 className={cn(
-                  "rounded-lg border border-slate-200 dark:border-zinc-800 p-4 transition-opacity duration-150 mb-5 bg-white dark:bg-zinc-900 space-y-4",
+                  "rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-4 sm:p-5 transition-opacity duration-150 bg-white dark:bg-zinc-900/60 space-y-4",
                   !selectedClassId && "opacity-50",
                 )}
               >
-                <div className="flex items-center gap-2">
-                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#dff8f1] text-[11px] font-bold text-[#0d9488] dark:bg-teal-950 dark:text-teal-400">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#E6F4F1] text-[11px] font-bold text-[#0D9488] dark:bg-teal-950 dark:text-teal-400">
                     3
                   </span>
                   <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100 font-[family-name:var(--font-lexend)]">
@@ -747,10 +740,10 @@ export function ImportView({
                       if (selectedClassId) fileInputRef.current?.click();
                     }}
                     className={cn(
-                      "relative flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-10 text-center transition-all",
+                      "relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-10 text-center transition-all",
                       selectedClassId ? "cursor-pointer" : "cursor-not-allowed",
                       isDragging
-                        ? "border-teal-500 bg-teal-50/40 dark:border-teal-400 dark:bg-teal-950/20"
+                        ? "border-[#0D9488] bg-[#E6F4F1]/40 dark:border-teal-400 dark:bg-teal-950/20"
                         : "border-slate-200/90 bg-slate-50/40 hover:bg-slate-50/80 dark:border-zinc-800 dark:bg-zinc-900/40",
                     )}
                   >
@@ -762,8 +755,8 @@ export function ImportView({
                       disabled={!selectedClassId}
                       onChange={handleFileChange}
                     />
-                    <div className="grid size-12 place-items-center rounded-xl bg-white shadow-xs border border-slate-100 dark:bg-zinc-800 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 mb-3">
-                      <Upload className="size-5.5 text-slate-500 dark:text-zinc-400" />
+                    <div className="grid size-12 place-items-center rounded-full bg-white shadow-2xs border border-slate-200/80 dark:bg-zinc-800 dark:border-zinc-700 text-slate-600 dark:text-zinc-300 mb-3">
+                      <Upload className="size-5 text-[#0D9488] dark:text-teal-400" />
                     </div>
                     <p className="text-sm font-semibold text-[#0d9488] dark:text-teal-400">
                       Click to upload <span className="text-slate-500 font-normal">or drag and drop</span>

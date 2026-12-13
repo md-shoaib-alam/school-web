@@ -84,33 +84,42 @@ export function ChangeClassDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[540px] max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-[540px] max-h-[90vh] overflow-y-auto rounded-2xl p-5 sm:p-6">
         <DialogHeader>
-          <DialogTitle className="text-lg">Change student class</DialogTitle>
-          <DialogDescription className="text-[13px]">
-            {isBulk
-              ? `Move ${targets.length} selected students to another class.`
-              : "Move a student to another class in this school."}
-          </DialogDescription>
+          <div className="flex items-center gap-2.5">
+            <span className="grid size-8 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+              <Users className="size-4" />
+            </span>
+            <div>
+              <DialogTitle className="text-base font-bold tracking-tight">Change student class</DialogTitle>
+              <DialogDescription className="text-xs mt-0.5">
+                {isBulk
+                  ? `Move ${targets.length} selected students to another class.`
+                  : "Move a student to another class in this school."}
+              </DialogDescription>
+            </div>
+          </div>
         </DialogHeader>
 
-        <div className="rounded-lg border bg-muted/40 px-3 py-2.5">
+        <div className="rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 px-3.5 py-2.5">
           {single ? (
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-sm font-medium truncate">{single.name}</p>
-                <p className="text-[11px] text-muted-foreground">
-                  Roll {single.rollNumber} · currently {single.className}
+                <p className="text-sm font-semibold text-slate-900 dark:text-zinc-100 truncate">{single.name}</p>
+                <p className="text-[11.5px] text-slate-500 dark:text-zinc-400">
+                  Roll {single.rollNumber}
                 </p>
               </div>
-              <Users className="size-4 text-muted-foreground shrink-0" />
+              <span className="rounded-full bg-white dark:bg-zinc-800 border border-slate-200/80 dark:border-zinc-700 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 dark:text-zinc-200 shrink-0">
+                {single.className}
+              </span>
             </div>
           ) : (
             <div className="space-y-1.5">
-              <p className="text-sm font-medium">{targets.length} students selected</p>
-              <div data-lenis-prevent className="max-h-28 overflow-y-auto overscroll-contain">
+              <p className="text-sm font-semibold">{targets.length} students selected</p>
+              <div data-lenis-prevent className="max-h-24 overflow-y-auto overscroll-contain">
                 {targets.map((target) => (
-                  <p key={target.id} className="text-[11px] text-muted-foreground truncate">
+                  <p key={target.id} className="text-[11.5px] text-muted-foreground truncate">
                     {target.name} · Roll {target.rollNumber}
                   </p>
                 ))}
@@ -119,94 +128,101 @@ export function ChangeClassDialog({
           )}
         </div>
 
-        <div className="space-y-4 pt-1">
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Target class <span className="text-red-500">*</span>
-            </Label>
-            <ClassSelect
-              value={form.targetClassId}
-              onValueChange={(v) => patch({ targetClassId: v === "all" ? "" : v })}
-              className="w-full h-10"
-              placeholder="Select the class to move to"
-            />
-          </div>
-
-          {!isBulk && (
+        <div className="space-y-3.5 pt-0.5">
+          <div className={isBulk ? "space-y-1.5" : "grid grid-cols-1 sm:grid-cols-2 gap-3"}>
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                New roll number <span className="normal-case font-normal">(optional)</span>
+              <Label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                Target class <span className="text-red-500">*</span>
               </Label>
-              <Input
-                value={form.newRollNumber}
-                onChange={(e) => patch({ newRollNumber: e.target.value })}
-                placeholder={single?.rollNumber}
-                className="h-10"
+              <ClassSelect
+                value={form.targetClassId}
+                onValueChange={(v) => patch({ targetClassId: v === "all" ? "" : v })}
+                className="w-full h-9.5 rounded-xl"
+                placeholder="Select class"
               />
             </div>
-          )}
 
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Effective date <span className="text-red-500">*</span>
-            </Label>
-            <DatePicker
-              date={effectiveDateValue}
-              onChange={(d) => {
-                setEffectiveDateValue(d);
-                patch({ effectiveDate: d ? format(d, "yyyy-MM-dd") : "" });
-              }}
-              placeholder="Pick the date"
-              className="w-full h-10"
-            />
-            <p className="text-[11px] text-muted-foreground">
-              The move is applied as soon as you confirm; this date is what gets recorded with it.
-            </p>
+            {!isBulk && (
+              <div className="space-y-1.5">
+                <Label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  New roll no <span className="normal-case font-normal">(optional)</span>
+                </Label>
+                <Input
+                  value={form.newRollNumber}
+                  onChange={(e) => patch({ newRollNumber: e.target.value })}
+                  placeholder={single?.rollNumber}
+                  className="h-9.5 rounded-xl"
+                />
+              </div>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                Effective date <span className="text-red-500">*</span>
+              </Label>
+              <DatePicker
+                date={effectiveDateValue}
+                onChange={(d) => {
+                  setEffectiveDateValue(d);
+                  patch({ effectiveDate: d ? format(d, "yyyy-MM-dd") : "" });
+                }}
+                placeholder="Pick the date"
+                className="w-full h-9.5 rounded-xl"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                Reason <span className="text-red-500">*</span>
+              </Label>
+              <Select value={form.reason} onValueChange={(v) => patch({ reason: v })}>
+                <SelectTrigger className="w-full h-9.5 rounded-xl">
+                  <SelectValue placeholder="Select a reason" />
+                </SelectTrigger>
+                <SelectContent>
+                  {CLASS_CHANGE_REASONS.map((reason) => (
+                    <SelectItem key={reason} value={reason} className="cursor-pointer">
+                      {reason}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Reason <span className="text-red-500">*</span>
-            </Label>
-            <Select value={form.reason} onValueChange={(v) => patch({ reason: v })}>
-              <SelectTrigger className="w-full h-10">
-                <SelectValue placeholder="Select a reason" />
-              </SelectTrigger>
-              <SelectContent>
-                {CLASS_CHANGE_REASONS.map((reason) => (
-                  <SelectItem key={reason} value={reason} className="cursor-pointer">
-                    {reason}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <Label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
               Remarks <span className="normal-case font-normal">(optional)</span>
             </Label>
             <Textarea
               value={form.remarks}
               onChange={(e) => patch({ remarks: e.target.value })}
               placeholder="Anything the office should know"
-              rows={3}
+              rows={2}
+              className="rounded-xl resize-none"
             />
           </div>
 
-          {error && <p className="text-[13px] font-medium text-red-600 dark:text-red-400">{error}</p>}
+          {error && <p className="text-xs font-medium text-red-600 dark:text-red-400">{error}</p>}
         </div>
 
         <div className="flex items-center justify-end gap-2 pt-2">
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>
+          <Button
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            disabled={submitting}
+            className="h-9 rounded-full px-4 text-xs font-semibold"
+          >
             Cancel
           </Button>
           <Button
-            className="bg-emerald-600 hover:bg-emerald-700 text-white"
+            className="h-9 rounded-full px-5 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-2xs"
             onClick={handleSubmit}
             disabled={submitting}
           >
-            {submitting && <Loader2 className="size-4 mr-2 animate-spin" />}
+            {submitting && <Loader2 className="size-3.5 mr-1.5 animate-spin" />}
             {isBulk ? `Change ${targets.length} classes` : "Change class"}
           </Button>
         </div>
