@@ -22,6 +22,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const displayDetail = decodeURIComponent(detail);
 
+  if (screen === 'ai' || screen === 'ai-connect') {
+    return {
+      title: `${displaySlug} | SchoolSaaS`,
+      description: `AI Assistant for ${displaySlug}.`,
+    };
+  }
+
   return {
     title: `${displayDetail} - ${displayScreen} | ${displaySlug} | SchoolSaaS`,
     description: `Manage details of ${displayDetail} on ${displayScreen} for ${displaySlug}.`,

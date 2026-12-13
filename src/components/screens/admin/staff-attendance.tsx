@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { GraduationCap, Briefcase } from 'lucide-react';
+import type { StaffStatusFilter } from './staff-attendance/AttendanceStats';
 import {
   StaffAttendanceProps,
   useStaffAttendance,
@@ -34,9 +35,15 @@ export function StaffAttendance({ initialTab }: StaffAttendanceProps) {
   } = useStaffAttendance(initialTab);
 
   const [qrModalOpen, setQrModalOpen] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<StaffStatusFilter>('all');
+
+  const displayedRecords = useMemo(() => {
+    if (statusFilter === 'all') return filtered;
+    return filtered.filter((r) => (pendingChanges[r.id] ?? r.status) === statusFilter);
+  }, [filtered, statusFilter, pendingChanges]);
 
   return (
-    <div className="space-y-6 pb-24">
+    <div className="space-y-4 pb-12">
       <AttendanceHeader
         activeTab={activeTab}
         selectedDate={selectedDate}
@@ -81,12 +88,14 @@ export function StaffAttendance({ initialTab }: StaffAttendanceProps) {
         total={stats.total}
         present={stats.present}
         absent={stats.absent}
+        activeFilter={statusFilter}
+        onFilterChange={setStatusFilter}
       />
 
       <StaffAttendanceList
         activeTab={activeTab}
         recordsCount={records.length}
-        filtered={filtered}
+        filtered={displayedRecords}
         pendingChanges={pendingChanges}
         queryLoading={queryLoading}
         searchQuery={searchQuery}
@@ -99,6 +108,9 @@ export function StaffAttendance({ initialTab }: StaffAttendanceProps) {
         <AttendanceFooter
           hasChanges={hasChanges}
           pendingCount={Object.keys(pendingChanges).length}
+          present={stats.present}
+          absent={stats.absent}
+          unmarked={Math.max(0, stats.total - stats.present - stats.absent)}
           activeTab={activeTab}
           isSaving={isSaving}
           onSave={handleSave}

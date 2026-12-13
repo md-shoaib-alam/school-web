@@ -6,7 +6,6 @@ import { MetricStats } from "../dashboard_components/MetricStats";
 import { AttendanceTrend } from "../dashboard_components/AttendanceTrend";
 import { ClassDistribution } from "../dashboard_components/ClassDistribution";
 import { FeeCollection } from "../dashboard_components/FeeCollection";
-import { RecentNotices } from "../dashboard_components/RecentNotices";
 import { FeePieDistribution } from "../dashboard_components/FeePieDistribution";
 
 interface ComprehensiveDashboardProps {
@@ -95,13 +94,6 @@ export function ComprehensiveDashboard({
           isLoading={isLoading}
           data={dashboardData?.monthlyRevenue ?? []}
           recharts={recharts}
-        />
-      </div>
-
-      <div className="grid grid-cols-1 gap-6">
-        <RecentNotices 
-          isLoading={isLoading}
-          data={dashboardData?.recentNotices ?? []}
         />
       </div>
     </div>

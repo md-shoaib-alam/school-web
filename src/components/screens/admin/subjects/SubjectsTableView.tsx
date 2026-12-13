@@ -33,22 +33,27 @@ export function SubjectsTableView({
   onDelete,
 }: SubjectsTableViewProps) {
   return (
-    <Card className="shadow-sm border-0 overflow-hidden">
-      <CardHeader className="pb-2">
-        <CardTitle className="text-base">Subject List</CardTitle>
-        <CardDescription>{filtered.length} subjects found</CardDescription>
+    <Card className="rounded-2xl py-0 border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 px-5 py-3.5 border-b border-slate-100 dark:border-zinc-800">
+        <div>
+          <CardTitle className="text-sm font-semibold">Subject List</CardTitle>
+          <CardDescription className="text-xs">{filtered.length} subjects found</CardDescription>
+        </div>
+        <span className="inline-flex items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 px-2.5 py-0.5 text-[11px] font-semibold">
+          {filtered.length}
+        </span>
       </CardHeader>
       <CardContent className="p-0">
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
-              <TableRow>
-                <TableHead>Subject Name</TableHead>
-                <TableHead>Code</TableHead>
-                <TableHead className="hidden sm:table-cell">Class</TableHead>
-                <TableHead className="hidden md:table-cell">Teacher</TableHead>
-                <TableHead className="w-20 text-center">Status</TableHead>
-                <TableHead className="w-20 text-center">
+              <TableRow className="border-slate-100 dark:border-zinc-800">
+                <TableHead className="px-5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Subject Name</TableHead>
+                <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Code</TableHead>
+                <TableHead className="hidden sm:table-cell text-[11px] font-semibold uppercase tracking-wider text-slate-500">Class</TableHead>
+                <TableHead className="hidden md:table-cell text-[11px] font-semibold uppercase tracking-wider text-slate-500">Teacher</TableHead>
+                <TableHead className="w-24 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-500">Status</TableHead>
+                <TableHead className="w-24 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                   {(canEdit || canDelete) && "Actions"}
                 </TableHead>
               </TableRow>
@@ -64,23 +69,23 @@ export function SubjectsTableView({
                       initial={enter ? { y: 6 } : undefined}
                       animate={{ y: 0 }}
                       transition={enter ? { ...premiumLayoutTransition, delay: Math.min(index, 10) * 0.03 } : premiumLayoutTransition}
-                      className="hover:bg-emerald-50/50 dark:hover:bg-emerald-900/20 transition-colors border-b last:border-none"
+                      className="hover:bg-slate-50/80 dark:hover:bg-zinc-800/40 transition-colors border-b border-slate-100 dark:border-zinc-800 last:border-none"
                     >
-                      <TableCell>
+                      <TableCell className="px-5 py-3.5">
                         <div className="flex items-center gap-3">
-                          <div className="size-8 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                          <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center shrink-0">
                             <BookOpen className="size-4" />
                           </div>
-                          <span className="font-medium text-sm">{subject.name}</span>
+                          <span className="font-semibold text-sm text-foreground">{subject.name}</span>
                         </div>
                       </TableCell>
                       <TableCell>
-                        <code className="px-2 py-0.5 rounded bg-muted text-foreground text-xs font-mono">
+                        <code className="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-[11px] font-mono font-medium">
                           {subject.code}
                         </code>
                       </TableCell>
                       <TableCell className="hidden sm:table-cell">
-                        <Badge variant="outline" className="font-normal">
+                        <Badge variant="outline" className="rounded-full border-slate-200/90 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800/80 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:text-zinc-300">
                           {subject.className}
                         </Badge>
                       </TableCell>
@@ -90,7 +95,7 @@ export function SubjectsTableView({
                             <div className="size-6 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 flex items-center justify-center text-[10px] font-bold">
                               {subject.teacherName.split(" ").map((n: string) => n[0]).join("").slice(0, 2)}
                             </div>
-                            {subject.teacherName}
+                            <span>{subject.teacherName}</span>
                           </div>
                         ) : (
                           <span className="text-muted-foreground italic text-xs">Not Assigned</span>
@@ -98,11 +103,11 @@ export function SubjectsTableView({
                       </TableCell>
                       <TableCell className="text-center">
                         {subject.teacherName && subject.teacherName !== "Not Assigned" ? (
-                          <Badge className="bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800 text-[10px]">
+                          <Badge className="rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 border border-[#0D9488]/20 text-[11px] font-semibold px-2.5 py-0.5 shadow-none">
                             Active
                           </Badge>
                         ) : (
-                          <Badge className="bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800 text-[10px]">
+                          <Badge className="rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60 text-[11px] font-semibold px-2.5 py-0.5 shadow-none">
                             Unassigned
                           </Badge>
                         )}
@@ -114,20 +119,20 @@ export function SubjectsTableView({
                               <Button
                                 variant="ghost"
                                 size="icon"
-                                className="size-8 text-muted-foreground hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30"
+                                className="size-8 rounded-full text-slate-400 hover:text-[#0D9488] hover:bg-[#E6F4F1]/70 dark:hover:bg-teal-950/50"
                                 onClick={() => onEdit(subject)}
                               >
-                                <Pencil className="size-4" />
+                                <Pencil className="size-3.5" />
                               </Button>
                             )}
                             {canDelete && (
                               <Button
                                 variant="ghost"
                                 size="icon"
-                                className="size-8 text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30"
+                                className="size-8 rounded-full text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40"
                                 onClick={() => onDelete(subject)}
                               >
-                                <Trash2 className="size-4" />
+                                <Trash2 className="size-3.5" />
                               </Button>
                             )}
                           </div>

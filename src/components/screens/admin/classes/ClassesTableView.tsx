@@ -38,20 +38,20 @@ export function ClassesTableView({
   getProgressColor,
 }: ClassesTableViewProps) {
   return (
-    <Card className="shadow-sm border-0 overflow-hidden">
+    <Card className="rounded-2xl py-0 border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
       <CardContent className="p-0">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="[&_tr]:border-b text-muted-foreground uppercase text-[10px] font-bold tracking-wider">
+            <thead className="[&_tr]:border-b border-slate-100 dark:border-zinc-800 text-slate-500 dark:text-zinc-400 uppercase text-[11px] font-semibold tracking-wider">
               <tr>
-                <th className="px-6 py-4">Class Details</th>
-                <th className="px-6 py-4">Section</th>
-                <th className="px-6 py-4">Teacher</th>
-                <th className="px-6 py-4">Occupancy</th>
-                <th className="px-6 py-4 text-center">Actions</th>
+                <th className="px-6 py-3.5">Class Details</th>
+                <th className="px-6 py-3.5">Section</th>
+                <th className="px-6 py-3.5">Teacher</th>
+                <th className="px-6 py-3.5">Occupancy</th>
+                <th className="px-6 py-3.5 text-center">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
               <LazyMotion features={domMax}>
                 {classes.map((cls, index) => {
                   const percentage = cls.capacity > 0 ? Math.round((cls.studentCount / cls.capacity) * 100) : 0;
@@ -63,27 +63,29 @@ export function ClassesTableView({
                     initial={enter ? { y: 6 } : undefined}
                     animate={{ y: 0 }}
                     transition={enter ? { ...premiumLayoutTransition, delay: Math.min(index, 10) * 0.03 } : premiumLayoutTransition}
-                    className="hover:bg-muted transition-colors"
+                    className="hover:bg-slate-50/80 dark:hover:bg-zinc-800/40 transition-colors"
                   >
                     <td className="px-6 py-4">
-                      <span className="font-bold text-foreground">{cls.name}</span>
+                      <span className="font-semibold text-foreground">{cls.name}</span>
                     </td>
                     <td className="px-6 py-4">
-                      <Badge variant="outline" className="font-medium">Section {cls.section}</Badge>
+                      <Badge variant="outline" className="rounded-full border-slate-200/90 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800/80 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:text-zinc-300">
+                        Section {cls.section}
+                      </Badge>
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
-                        <UserCheck className="size-3.5 text-blue-500" />
+                        <UserCheck className="size-3.5 text-[#0D9488] dark:text-teal-400" />
                         <span className="text-foreground">{cls.classTeacher || 'Unassigned'}</span>
                       </div>
                     </td>
-                    <td className="px-6 py-4 min-w-[150px]">
+                    <td className="px-6 py-4 min-w-[160px]">
                       <div className="flex flex-col gap-1.5">
-                        <div className="flex justify-between text-[10px] font-medium">
+                        <div className="flex justify-between text-[11px] font-medium">
                           <span className="text-muted-foreground">{cls.studentCount}/{cls.capacity} Students</span>
-                          <span className={percentage >= 90 ? "text-red-500" : "text-emerald-500"}>{percentage}%</span>
+                          <span className={percentage >= 90 ? "text-red-500 font-semibold" : "text-[#0D9488] dark:text-teal-400 font-semibold"}>{percentage}%</span>
                         </div>
-                        <Progress value={percentage} className={`h-1 ${getProgressColor(percentage)}`} />
+                        <Progress value={percentage} className={`h-1.5 rounded-full ${getProgressColor(percentage)}`} />
                       </div>
                     </td>
                     <td className="px-6 py-4">
@@ -91,19 +93,19 @@ export function ClassesTableView({
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-8 gap-2 text-xs border-emerald-200 dark:border-emerald-800 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50"
+                          className="h-8 rounded-full gap-1.5 px-3.5 text-xs font-semibold border-[#0D9488]/30 bg-[#E6F4F1]/70 text-[#0D9488] hover:bg-[#E6F4F1] hover:text-[#0F766E] dark:border-teal-800 dark:bg-teal-950/40 dark:text-teal-300 dark:hover:bg-teal-950/70 shadow-2xs"
                           onClick={() => onViewStudents(cls)}
                         >
                           <Users className="size-3.5" />
                           View Students
                         </Button>
                         {canEdit && (
-                          <Button variant="ghost" size="icon" className="size-8 text-muted-foreground hover:text-emerald-600" onClick={() => onEdit(cls)}>
+                          <Button variant="ghost" size="icon" className="size-8 rounded-full text-slate-400 hover:text-[#0D9488] hover:bg-[#E6F4F1]/70 dark:hover:bg-teal-950/50" onClick={() => onEdit(cls)}>
                             <Pencil className="size-3.5" />
                           </Button>
                         )}
                         {canDelete && (
-                          <Button variant="ghost" size="icon" className="size-8 text-muted-foreground hover:text-red-600" onClick={() => onDelete(cls)}>
+                          <Button variant="ghost" size="icon" className="size-8 rounded-full text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40" onClick={() => onDelete(cls)}>
                             <Trash2 className="size-3.5" />
                           </Button>
                         )}

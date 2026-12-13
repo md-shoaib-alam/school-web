@@ -1,4 +1,5 @@
 import {
+  Sparkles,
   School,
   LayoutDashboard,
   Users,
@@ -48,6 +49,7 @@ import {
   Smartphone,
   Trash2,
   ListTodo,
+  RotateCcw,
 } from "lucide-react";
 import { type UserRole } from "@/store/use-app-store";
 
@@ -202,6 +204,12 @@ export const navItems: Record<UserRole, NavItem[]> = {
 
     // System
     {
+      key: "ai-settings",
+      label: "AI & Token Quotas",
+      icon: <Sparkles className="size-4" />,
+      rootOnly: true,
+    },
+    {
       key: "settings",
       label: "Platform Settings",
       icon: <Settings className="size-4" />,
@@ -255,8 +263,8 @@ export const navItems: Record<UserRole, NavItem[]> = {
       label: "Class Promotion",
       icon: <GraduationCap className="size-4" />,
       children: [
-        { key: "promotions", label: "Promotions", icon: <ArrowRight className="size-4" /> },
-        { key: "bulk-promote", label: "Bulk Promote", icon: <Zap className="size-4" /> },
+        { key: "promotions", label: "Class Change", icon: <RotateCcw className="size-4" /> },
+        { key: "bulk-promote", label: "Bulk Promote", icon: <TrendingUp className="size-4" /> },
         { key: "graduated", label: "Graduated", icon: <GraduationCap className="size-4" /> },
       ]
     },
@@ -297,6 +305,7 @@ export const navItems: Record<UserRole, NavItem[]> = {
     // System
     { key: "roles", label: "Roles & Permissions", icon: <Shield className="size-4" /> },
     { key: "reports", label: "Reports", icon: <BarChart3 className="size-4" /> },
+    { key: "ai-connect", label: "AI", icon: <Sparkles className="size-4" /> },
   ],
   teacher: [
     {
@@ -594,8 +603,8 @@ export const navItems: Record<UserRole, NavItem[]> = {
       icon: <GraduationCap className="size-4" />,
       permModule: "promotions",
       children: [
-        { key: "promotions", label: "Promotions", icon: <ArrowRight className="size-4" /> },
-        { key: "bulk-promote", label: "Bulk Promote", icon: <Zap className="size-4" /> },
+        { key: "promotions", label: "Class Change", icon: <RotateCcw className="size-4" /> },
+        { key: "bulk-promote", label: "Bulk Promote", icon: <TrendingUp className="size-4" /> },
         { key: "graduated", label: "Graduated", icon: <GraduationCap className="size-4" /> },
       ]
     },

@@ -1,16 +1,9 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
 import {
   Select,
   SelectContent,
@@ -21,8 +14,8 @@ import {
 import { DatePicker } from "@/components/ui/date-picker";
 import {
   Loader2,
-  X,
   User,
+  UserPlus,
   Phone,
   Mail,
   MapPin,
@@ -34,6 +27,7 @@ import {
   Shield,
   Info,
   Camera,
+  ChevronLeft,
 } from "lucide-react";
 import { toast } from "sonner";
 import { toSquareDataUrl } from "@/lib/image-utils";
@@ -99,64 +93,51 @@ export function CreateParentDialog({
 
   const isFormValid = Boolean(createForm.name?.trim() && createForm.phone?.trim());
 
+  if (!open) return null;
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className="w-full sm:w-[95vw] sm:max-w-2xl md:max-w-3xl lg:max-w-4xl p-0 overflow-hidden border  bg-card shadow-2xl rounded-2xl max-h-[92vh] flex flex-col focus:outline-none"
-        data-lenis-prevent
-        showCloseButton={false}
-      >
-        {/* Top Header Section with mint gradient aura and parentaddtop.avif illustration */}
-        <div className="relative px-6 sm:px-8 pt-6 pb-5 border-b  bg-gradient-to-r from-emerald-50/50 via-white to-emerald-50/20 dark:from-emerald-950/20 dark:via-zinc-900 dark:to-zinc-900 shrink-0 overflow-hidden">
-          {/* Close button at top right */}
+    <div className="space-y-5 pb-10 animate-in fade-in duration-200">
+      {/* Top 3-column Capsule Header */}
+      <div className="flex items-center justify-between sm:grid sm:grid-cols-[1fr_auto_1fr] gap-3">
+        <div className="justify-self-start">
           <button
+            type="button"
             onClick={() => onOpenChange(false)}
-            className="absolute top-5 right-5 p-1.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-accent dark:hover:text-muted-foreground transition-colors z-20"
-            aria-label="Close"
+            className="inline-flex items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs transition-colors hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer"
           >
-            <X className="size-5" />
+            <ChevronLeft className="size-3.5 stroke-[2.25] text-slate-500 dark:text-zinc-400" />
+            <span>Back to Parents</span>
           </button>
-
-          <div className="flex items-center justify-between gap-6 pr-8">
-            <div className="space-y-1 z-10 max-w-lg">
-              <p className="text-[11px] font-bold tracking-wider text-emerald-600 dark:text-emerald-400 uppercase">
-                ADD NEW PARENT
-              </p>
-              <DialogTitle className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">
-                Add New Parent
-              </DialogTitle>
-              <DialogDescription className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                Create a new parent account in the system. A unique Parent ID (e.g. PRN2026xxxx) will be automatically generated for login.
-              </DialogDescription>
-            </div>
-
-            {/* Top Right Decorative Illustration Image (parentaddtop.avif) */}
-            <div className="hidden sm:block relative w-36 h-24 shrink-0 -mr-2 select-none pointer-events-none">
-              <Image
-                src="/assets/admin/parentaddtop.avif"
-                alt="Parent card graphic"
-                fill
-                className="object-contain drop-shadow-sm opacity-95"
-                priority
-              />
-            </div>
-          </div>
         </div>
 
-        {/* Form Boundary: Isolates browser autofill strictly within this dialog */}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            onCreate();
-          }}
-          className="flex-1 flex flex-col min-h-0 overflow-hidden"
-          autoComplete="on"
-        >
-          {/* Scrollable Form Body with Section Cards */}
-          <div
-            className="flex-1 overflow-y-auto px-5 sm:px-8 py-5 space-y-5 overscroll-contain touch-pan-y"
-            data-lenis-prevent
+        <div className="hidden sm:inline-flex items-center gap-2 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs">
+          <UserPlus className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+          <span>Add New Parent</span>
+        </div>
+
+        <div className="justify-self-end flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleReset}
+            className="h-9 rounded-full gap-1.5 px-3.5 text-xs font-semibold border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 shadow-2xs hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer"
           >
+            <RotateCcw className="size-3.5 text-slate-400" />
+            Reset
+          </Button>
+        </div>
+      </div>
+
+      {/* Form Boundary */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          onCreate();
+        }}
+        className="space-y-5"
+        autoComplete="on"
+      >
+        <div className="space-y-5">
             {/* ────────────────────────────────────────────────────────── */}
             {/* SECTION 0: Profile Photo                                   */}
             {/* ────────────────────────────────────────────────────────── */}
@@ -464,31 +445,21 @@ export function CreateParentDialog({
           </div>
         </div>
 
-        {/* Modal Action Footer matching the screenshot */}
-        <div className="px-6 sm:px-8 py-4 bg-card border-t  flex items-center justify-between shrink-0">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleReset}
-            className="gap-2 text-xs font-semibold text-foreground  hover:bg-accent rounded-xl px-4 h-10"
-          >
-            <RotateCcw className="size-3.5 text-muted-foreground" />
-            Reset
-          </Button>
-
-          <div className="flex items-center gap-3">
+        {/* Sticky Bottom Capsule Action Bar */}
+        <div className="sticky bottom-3 z-20 flex justify-center pt-1">
+          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-700 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md p-1.5 shadow-lg">
             <Button
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
-              className="text-xs font-semibold text-foreground  hover:bg-accent rounded-xl px-5 h-10"
+              className="h-9 rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-semibold text-foreground hover:bg-slate-50 dark:hover:bg-zinc-800 px-5 cursor-pointer"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={creating || !isFormValid}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl px-5 h-10 gap-1.5 shadow-sm"
+              className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold text-xs px-5 gap-1.5 shadow-2xs cursor-pointer disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:opacity-100"
             >
               {creating ? (
                 <>
@@ -497,15 +468,14 @@ export function CreateParentDialog({
                 </>
               ) : (
                 <>
-                  <Plus className="size-4" />
+                  <Plus className="size-3.5" />
                   Create Parent
                 </>
               )}
             </Button>
           </div>
         </div>
-        </form>
-      </DialogContent>
-    </Dialog>
+      </form>
+    </div>
   );
 }

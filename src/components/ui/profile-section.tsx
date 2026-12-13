@@ -151,21 +151,21 @@ export function ProfileSection({
           : undefined
       }
     >
-      <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b ">
-        <div className="flex items-center gap-2.5">
-          <Icon className="size-4 text-emerald-600 dark:text-emerald-400" />
-          <h2 className="text-sm font-bold text-foreground">{title}</h2>
+      <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-slate-100 dark:border-zinc-800">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+          <Icon className="size-4 text-[#0D9488] dark:text-teal-400 shrink-0" />
+          <h2 className="text-sm font-bold text-foreground truncate">{title}</h2>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {editing ? (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <Button
                 size="sm"
                 variant="outline"
                 onClick={onCancel}
                 disabled={saving}
-                className="h-8 px-3 text-xs rounded-lg font-medium text-foreground  hover:bg-accent"
+                className="h-8 px-3 text-xs rounded-full font-medium text-foreground border-slate-200/90 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800"
               >
                 Cancel
               </Button>
@@ -173,7 +173,7 @@ export function ProfileSection({
                 size="sm"
                 onClick={onSave}
                 disabled={saving}
-                className="h-8 px-3 text-xs rounded-lg font-semibold bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 shadow-sm"
+                className="h-8 px-3.5 text-xs rounded-full font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white gap-1.5 shadow-2xs"
               >
                 {saving ? <Loader2 className="size-3 animate-spin" /> : <Check className="size-3.5" />}
                 {saveLabel}
@@ -185,7 +185,7 @@ export function ProfileSection({
               <button
                 type="button"
                 onClick={onEdit}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground px-3 py-1.5 rounded-lg border  hover:bg-accent transition-colors"
+                className="inline-flex items-center gap-1.5 h-8 text-xs font-semibold text-foreground px-3 rounded-full border border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Pencil className="size-3" /> {editLabel}
               </button>
@@ -196,7 +196,7 @@ export function ProfileSection({
             <button
               type="button"
               onClick={onToggleCollapse}
-              className="p-1.5 rounded-lg hover:bg-accent transition-colors text-muted-foreground ml-1"
+              className="size-8 inline-flex items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors text-slate-500 dark:text-zinc-400 shrink-0 cursor-pointer"
               aria-label="Toggle section"
             >
               {collapsed ? <ChevronDown className="size-4" /> : <ChevronUp className="size-4" />}

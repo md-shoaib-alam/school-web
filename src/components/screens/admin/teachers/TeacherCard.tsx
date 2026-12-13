@@ -49,14 +49,14 @@ export function TeacherCard({
 
   return (
     <Card
-      className="h-full rounded-[20px] border border-border bg-card shadow-sm cursor-pointer"
+      className="h-full rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-2xs hover:border-slate-300/90 dark:hover:border-zinc-700 hover:shadow-md transition-all cursor-pointer"
       onClick={() => onView(teacher)}
     >
-      <CardContent className="flex flex-col gap-[18px] p-5">
+      <CardContent className="flex flex-col gap-4 p-5">
         {/* Header */}
         <div className="flex items-center gap-3">
-          <Avatar className="size-[34px] shrink-0">
-            <AvatarFallback className="rounded-full bg-muted text-xs font-bold text-muted-foreground border-0">
+          <Avatar className="size-9 shrink-0">
+            <AvatarFallback className="rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-xs font-bold text-[#0D9488] dark:text-teal-300 border-0">
               {initials}
             </AvatarFallback>
           </Avatar>
@@ -81,10 +81,10 @@ export function TeacherCard({
               <button
                 type="button"
                 aria-label={`Edit ${teacher.name}`}
-                className="flex size-[30px] items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground"
+                className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-slate-100 hover:text-foreground dark:hover:bg-zinc-800 cursor-pointer"
                 onClick={() => onEdit(teacher)}
               >
-                <Pencil className="size-[17px]" aria-hidden />
+                <Pencil className="size-4" aria-hidden />
               </button>
             )}
               {canDelete && (
@@ -98,10 +98,10 @@ export function TeacherCard({
                     <button
                       type="button"
                       aria-label={`Delete ${teacher.name}`}
-                      className="flex size-[30px] items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-red-400"
+                      className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50 cursor-pointer"
                       onClick={() => setDeletingId(teacher.id)}
                     >
-                      <Trash2 className="size-[17px]" aria-hidden />
+                      <Trash2 className="size-4" aria-hidden />
                     </button>
                   </AlertDialogTrigger>
                   <AlertDialogContent>
@@ -133,7 +133,9 @@ export function TeacherCard({
         <div className="grid grid-cols-2 gap-4 border-t border-border pt-3">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground mb-1">Experience</p>
-            <p className="text-sm font-semibold text-foreground">{teacher.experience || "—"}</p>
+            <p className="text-sm font-semibold text-foreground">
+              {teacher.experience ? teacher.experience.replace(/^1\s+years$/i, "1 year") : "—"}
+            </p>
           </div>
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground mb-1">Qualification</p>

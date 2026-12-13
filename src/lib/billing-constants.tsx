@@ -27,6 +27,7 @@ export interface BillingTier {
   color: string;
   features: (string | PlanFeature)[];
   popular?: boolean;
+  intro?: string;
   badge?: string;
   badgeColor?: string;
 }
@@ -132,7 +133,7 @@ export const PARENT_PLANS: ParentPlan[] = [
   {
     id: "basic",
     name: "Basic",
-    description: "The essentials to stay in the loop: your child's attendance and school notices, free forever.",
+    description: "The basics for one child.",
     icon: <BookOpen className="size-6" />,
     color: "blue",
     pricing: {
@@ -140,15 +141,18 @@ export const PARENT_PLANS: ParentPlan[] = [
       quarterly: { price: 0, discountType: "none" },
       yearly: { price: 0, discountType: "none" },
     },
-    features: PARENT_FEATURES.map((text, idx) => ({
-      text,
-      included: idx < 1,
-    })),
+    features: [
+      "Attendance & notices dashboard",
+      "School event calendar",
+      "Daily summary notification",
+      "Community help centre",
+    ],
   },
   {
     id: "standard",
     name: "Standard",
-    description: "For everyday school life: detailed trends, online fee payments, performance analytics and real-time alerts.",
+    description: "For families who want the full picture.",
+    intro: "Everything in Basic, plus",
     badge: "Recommended",
     badgeColor: "bg-foreground text-background",
     popular: true,
@@ -159,15 +163,19 @@ export const PARENT_PLANS: ParentPlan[] = [
       quarterly: { price: 49, originalPrice: 79, discountType: "percentage" },
       yearly: { price: 149, originalPrice: 249, discountType: "percentage" },
     },
-    features: PARENT_FEATURES.map((text, idx) => ({
-      text,
-      included: idx < 5,
-    })),
+    features: [
+      "Detailed attendance trends",
+      "Online fee payment access & receipts",
+      "Detailed performance analytics",
+      "Real-time push notifications",
+      "Support reply within 24 hours",
+    ],
   },
   {
     id: "premium",
     name: "Premium",
-    description: "Everything in Standard plus AI insights, direct parent-teacher chat and monthly PDF progress reports.",
+    description: "Everything in Standard, plus AI & direct chat.",
+    intro: "Everything in Standard, plus",
     badge: "Best Value",
     badgeColor: "bg-emerald-600 text-white",
     icon: <Crown className="size-6" />,
@@ -177,9 +185,11 @@ export const PARENT_PLANS: ParentPlan[] = [
       quarterly: { price: 129, originalPrice: 199, discountType: "percentage" },
       yearly: { price: 399, originalPrice: 599, discountType: "percentage" },
     },
-    features: PARENT_FEATURES.map((text) => ({
-      text,
-      included: true,
-    })),
+    features: [
+      "AI performance insights",
+      "Direct parent-teacher chat",
+      "Monthly progress reports (PDF)",
+      "Priority same-day support",
+    ],
   },
 ];

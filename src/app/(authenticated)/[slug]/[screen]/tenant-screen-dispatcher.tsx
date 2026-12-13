@@ -44,6 +44,8 @@ const AcademicYearsScreen = dynamic(() => import('@/components/screens/admin/aca
 const ExpensesScreen = dynamic(() => import('@/components/screens/admin/expenses').then(m => m.ExpensesScreen), { loading: LoadingScreen });
 const AdminSubscription = dynamic(() => import('@/components/screens/admin/subscription').then(m => m.SchoolSubscriptionScreen), { loading: LoadingScreen });
 const ManagePlanScreen = dynamic(() => import('@/components/screens/admin/manage-plan').then(m => m.ManagePlanScreen), { loading: LoadingScreen });
+const AdminAiChat = dynamic(() => import('@/components/screens/admin/ai-chat').then(m => m.AdminAiChat), { loading: LoadingScreen });
+const AdminAiConnect = dynamic(() => import('@/components/screens/admin/ai-connect').then(m => m.AdminAiConnect), { loading: LoadingScreen });
 
 const TeacherClasses = dynamic(() => import('@/components/screens/teacher/my-classes').then(m => m.TeacherClasses), { loading: LoadingScreen });
 const TeacherSubjects = dynamic(() => import('@/components/screens/teacher/my-subjects').then(m => m.TeacherSubjects), { loading: LoadingScreen });
@@ -123,7 +125,9 @@ const STAFF_SCREEN_MODULES: Record<string, string> = (() => {
 const STAFF_FORBIDDEN_SCREENS = new Set(['roles', 'school-settings']);
 
 export default function TenantScreenDispatcherClient() {
-  const { slug, screen } = useParams();
+  const { slug, screen: rawScreen, detail: rawDetail } = useParams();
+  const isYearSegment = typeof rawScreen === 'string' && /^20\d{2}-\d{2,4}$/.test(rawScreen);
+  const screen = isYearSegment && typeof rawDetail === 'string' ? rawDetail : rawScreen;
   const mounted = useHydrated();
   const { currentUser } = useAppStore();
 
@@ -137,7 +141,7 @@ export default function TenantScreenDispatcherClient() {
     if (currentUser.role !== 'super_admin' && !isTenantMatch) {
       const correctSlug = currentUser.tenantSlug || currentUser.tenantId;
       if (correctSlug) {
-        redirect(`/${correctSlug}/${screen}`);
+        redirect(`/${correctSlug}/${String(screen)}`);
       }
     }
   }
@@ -220,6 +224,8 @@ export default function TenantScreenDispatcherClient() {
       case 'published-results': return <AdminExams key="published" initialTab="published" />;
       case 'print-marksheet': return <AdminPrintMarksheet />;
       case 'admit-cards': return <AdminAdmitCards />;
+      case 'ai': return <AdminAiChat />;
+      case 'ai-connect': return <AdminAiConnect />;
       default: {
         const tid = currentUser.tenantSlug || currentUser.tenantId || slug;
         if (screen !== 'dashboard') {
@@ -249,6 +255,8 @@ export default function TenantScreenDispatcherClient() {
       case 'calendar': return <TeacherCalendar />;
       case 'leaves': return <TeacherLeaves />;
       case 'tickets': return <TeacherTickets />;
+      case 'ai': return <AdminAiChat />;
+      case 'ai-connect': return <AdminAiConnect />;
       default: {
         const tid = currentUser.tenantSlug || currentUser.tenantId || slug;
         if (screen !== 'dashboard') {

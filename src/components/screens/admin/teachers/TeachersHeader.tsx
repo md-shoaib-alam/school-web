@@ -31,31 +31,39 @@ export function TeachersHeader({
         delay={400}
         className="hidden sm:block w-full sm:max-w-sm flex-1 order-2 sm:order-1"
       />
-      <div className="flex items-center justify-between sm:justify-start gap-3 w-full sm:w-auto order-1 sm:order-2">
-        <div className="flex items-center gap-1 bg-muted p-1 rounded-lg">
+      <div className="flex items-center justify-between sm:justify-start gap-2.5 w-full sm:w-auto order-1 sm:order-2">
+        <div className="flex items-center gap-1 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-1 shadow-2xs">
           <Button
-            variant={viewMode === "table" ? "secondary" : "ghost"}
+            variant="ghost"
             size="sm"
             onClick={() => setViewMode("table")}
-            className={`size-8 p-0 ${viewMode === "table" ? "bg-white dark:bg-zinc-700 shadow-sm" : ""}`}
+            className={`size-7 rounded-full p-0 ${
+              viewMode === "table"
+                ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
+                : "text-slate-500 hover:text-slate-800 dark:text-zinc-400"
+            }`}
           >
-            <List className="size-4" />
+            <List className="size-3.5" />
           </Button>
           <Button
-            variant={viewMode === "grid" ? "secondary" : "ghost"}
+            variant="ghost"
             size="sm"
             onClick={() => setViewMode("grid")}
-            className={`size-8 p-0 ${viewMode === "grid" ? "bg-white dark:bg-zinc-700 shadow-sm" : ""}`}
+            className={`size-7 rounded-full p-0 ${
+              viewMode === "grid"
+                ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
+                : "text-slate-500 hover:text-slate-800 dark:text-zinc-400"
+            }`}
           >
-            <LayoutGrid className="size-4" />
+            <LayoutGrid className="size-3.5" />
           </Button>
         </div>
         {canCreate && (
           <Button
-            className="bg-emerald-600 hover:bg-emerald-700 text-white shrink-0 shadow-sm"
+            className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-4 text-xs font-semibold shrink-0 shadow-2xs cursor-pointer"
             onClick={onAddClick}
           >
-            <Plus className="size-4 mr-2" />
+            <Plus className="size-3.5 mr-1.5" />
             Add Teacher
           </Button>
         )}

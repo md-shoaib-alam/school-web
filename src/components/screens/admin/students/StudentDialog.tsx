@@ -37,6 +37,8 @@ import {
   Phone,
   Mail,
   Contact,
+  Shield,
+  MapPin,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api";
@@ -205,15 +207,34 @@ export function StudentDialog({
     if (isCreate) {
       setFormData({
         name: "",
+        title: "",
+        firstName: "",
+        middleName: "",
+        lastName: "",
         email: "",
         username: "",
         password: "",
         phone: "",
+        alternatePhone: "",
+        address: "",
         rollNumber: "",
+        admissionNo: "",
+        admissionDate: "",
+        academicYear: "",
         classId: "",
         gender: "male",
+        status: "active",
         dateOfBirth: "",
         bloodGroup: "",
+        category: "",
+        religion: "",
+        nationality: "",
+        motherTongue: "",
+        aadhaarNumber: "",
+        peNumber: "",
+        abcId: "",
+        apaarId: "",
+        isRte: false,
         house: "",
         transportEnabled: false,
         routeId: "",
@@ -333,6 +354,66 @@ export function StudentDialog({
 
             {/* ── 02 Personal details ── */}
             <FormSection step="02" icon={Contact} title="Personal details">
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-foreground">Title</Label>
+                  <Select
+                    value={formData.title || ""}
+                    onValueChange={(val) => setFormData({ ...formData, title: val === "__none__" ? "" : val })}
+                  >
+                    <SelectTrigger className="h-10 text-xs rounded-xl bg-muted">
+                      <SelectValue placeholder="Title" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__none__">None</SelectItem>
+                      <SelectItem value="Mr.">Mr.</SelectItem>
+                      <SelectItem value="Ms.">Ms.</SelectItem>
+                      <SelectItem value="Master">Master</SelectItem>
+                      <SelectItem value="Miss">Miss</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-foreground">First name</Label>
+                  <Input
+                    value={formData.firstName || ""}
+                    onChange={(e) => {
+                      const firstName = e.target.value;
+                      const full = [firstName, formData.middleName, formData.lastName].filter(Boolean).join(" ").trim();
+                      setFormData({ ...formData, firstName, name: full || formData.name });
+                    }}
+                    placeholder="First name"
+                    className="h-10 text-xs rounded-xl bg-muted"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-foreground">Middle name</Label>
+                  <Input
+                    value={formData.middleName || ""}
+                    onChange={(e) => {
+                      const middleName = e.target.value;
+                      const full = [formData.firstName, middleName, formData.lastName].filter(Boolean).join(" ").trim();
+                      setFormData({ ...formData, middleName, name: full || formData.name });
+                    }}
+                    placeholder="Middle name"
+                    className="h-10 text-xs rounded-xl bg-muted"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-foreground">Last name</Label>
+                  <Input
+                    value={formData.lastName || ""}
+                    onChange={(e) => {
+                      const lastName = e.target.value;
+                      const full = [formData.firstName, formData.middleName, lastName].filter(Boolean).join(" ").trim();
+                      setFormData({ ...formData, lastName, name: full || formData.name });
+                    }}
+                    placeholder="Last name"
+                    className="h-10 text-xs rounded-xl bg-muted"
+                  />
+                </div>
+              </div>
+
               <div className="space-y-1.5">
                 <Label htmlFor="std_name" className="text-xs font-semibold text-foreground">
                   Full Name <span className="text-red-500">*</span>
@@ -346,7 +427,7 @@ export function StudentDialog({
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder="e.g. Rahul Sharma"
-                    className="pl-9 h-10 text-xs rounded-xl bg-muted  focus-visible:ring-emerald-500"
+                    className="pl-9 h-10 text-xs rounded-xl bg-muted focus-visible:ring-emerald-500"
                   />
                 </div>
               </div>
@@ -361,7 +442,7 @@ export function StudentDialog({
                       setFormData({ ...formData, dateOfBirth: formatted });
                     }}
                     placeholder="Pick date of birth"
-                    className="w-full h-10 text-xs rounded-xl bg-muted "
+                    className="w-full h-10 text-xs rounded-xl bg-muted"
                   />
                 </div>
 
@@ -372,7 +453,7 @@ export function StudentDialog({
                       value={formData.bloodGroup || ""}
                       onValueChange={(val) => setFormData({ ...formData, bloodGroup: val })}
                     >
-                      <SelectTrigger className="h-10 text-xs rounded-xl bg-muted  pl-9">
+                      <SelectTrigger className="h-10 text-xs rounded-xl bg-muted pl-9">
                         <Droplet className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
                         <SelectValue placeholder="Select blood group" />
                       </SelectTrigger>
@@ -386,17 +467,94 @@ export function StudentDialog({
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-foreground">Gender</Label>
-                <Segmented
-                  value={formData.gender}
-                  onChange={(val) => setFormData({ ...formData, gender: val })}
-                  options={[
-                    { value: "male", label: "Male" },
-                    { value: "female", label: "Female" },
-                    { value: "other", label: "Other" },
-                  ]}
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-foreground">Category</Label>
+                  <Select
+                    value={formData.category || ""}
+                    onValueChange={(val) => setFormData({ ...formData, category: val === "__none__" ? "" : val })}
+                  >
+                    <SelectTrigger className="h-10 text-xs rounded-xl bg-muted">
+                      <SelectValue placeholder="Select category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__none__">Not specified</SelectItem>
+                      <SelectItem value="general">General</SelectItem>
+                      <SelectItem value="obc">OBC</SelectItem>
+                      <SelectItem value="sc">SC</SelectItem>
+                      <SelectItem value="st">ST</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-foreground">Religion</Label>
+                  <Input
+                    value={formData.religion || ""}
+                    onChange={(e) => setFormData({ ...formData, religion: e.target.value })}
+                    placeholder="e.g. Hindu, Muslim, Christian"
+                    className="h-10 text-xs rounded-xl bg-muted"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-foreground">Nationality</Label>
+                  <Input
+                    value={formData.nationality || ""}
+                    onChange={(e) => setFormData({ ...formData, nationality: e.target.value })}
+                    placeholder="e.g. Indian"
+                    className="h-10 text-xs rounded-xl bg-muted"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-foreground">Mother tongue</Label>
+                  <Input
+                    value={formData.motherTongue || ""}
+                    onChange={(e) => setFormData({ ...formData, motherTongue: e.target.value })}
+                    placeholder="e.g. Hindi, English"
+                    className="h-10 text-xs rounded-xl bg-muted"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-foreground">Gender</Label>
+                  <Segmented
+                    value={formData.gender}
+                    onChange={(val) => setFormData({ ...formData, gender: val })}
+                    options={[
+                      { value: "male", label: "Male" },
+                      { value: "female", label: "Female" },
+                      { value: "other", label: "Other" },
+                    ]}
+                  />
+                </div>
+
+                <div className="flex items-center gap-6">
+                  <label className="flex items-center gap-2.5 cursor-pointer">
+                    <Switch
+                      checked={Boolean(formData.isRte)}
+                      onCheckedChange={(checked) => setFormData({ ...formData, isRte: checked })}
+                    />
+                    <span className="text-xs font-semibold text-foreground">RTE Student</span>
+                  </label>
+
+                  {!isCreate && (
+                    <label className="flex items-center gap-2.5 cursor-pointer">
+                      <Switch
+                        checked={(formData.status ?? "active") === "active"}
+                        onCheckedChange={(checked) =>
+                          setFormData({ ...formData, status: checked ? "active" : "inactive" })
+                        }
+                      />
+                      <span className="text-xs font-semibold text-foreground">Active</span>
+                    </label>
+                  )}
+                </div>
               </div>
             </FormSection>
 
@@ -417,7 +575,7 @@ export function StudentDialog({
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       placeholder="student@example.com"
-                      className="pl-9 h-10 text-xs rounded-xl bg-muted "
+                      className="pl-9 h-10 text-xs rounded-xl bg-muted"
                     />
                   </div>
                 </div>
@@ -426,8 +584,8 @@ export function StudentDialog({
                   <Label htmlFor="std_phone" className="text-xs font-semibold text-foreground">
                     Mobile number
                   </Label>
-                  <div className="flex rounded-xl overflow-hidden border  bg-muted focus-within:ring-1 focus-within:ring-emerald-500">
-                    <span className="inline-flex items-center px-2.5 text-xs text-muted-foreground bg-muted border-r  font-medium">
+                  <div className="flex rounded-xl overflow-hidden border bg-muted focus-within:ring-1 focus-within:ring-emerald-500">
+                    <span className="inline-flex items-center px-2.5 text-xs text-muted-foreground bg-muted border-r font-medium">
                       +91
                     </span>
                     <input
@@ -445,6 +603,50 @@ export function StudentDialog({
                   </div>
                 </div>
               </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="std_alt_phone" className="text-xs font-semibold text-foreground">
+                    Alternate phone <span className="text-muted-foreground font-normal">(Optional)</span>
+                  </Label>
+                  <div className="flex rounded-xl overflow-hidden border bg-muted focus-within:ring-1 focus-within:ring-emerald-500">
+                    <span className="inline-flex items-center px-2.5 text-xs text-muted-foreground bg-muted border-r font-medium">
+                      +91
+                    </span>
+                    <input
+                      id="std_alt_phone"
+                      type="tel"
+                      value={formData.alternatePhone || ""}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          alternatePhone: e.target.value.replace(/\D/g, "").slice(0, 10),
+                        })
+                      }
+                      placeholder="10-digit number"
+                      inputMode="numeric"
+                      maxLength={10}
+                      className="w-full h-10 px-3 text-xs bg-transparent focus:outline-none text-foreground"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="std_address" className="text-xs font-semibold text-foreground">
+                    Address <span className="text-muted-foreground font-normal">(Optional)</span>
+                  </Label>
+                  <div className="relative">
+                    <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+                    <Input
+                      id="std_address"
+                      value={formData.address || ""}
+                      onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                      placeholder="Residential address"
+                      className="pl-9 h-10 text-xs rounded-xl bg-muted"
+                    />
+                  </div>
+                </div>
+              </div>
             </FormSection>
 
             {/* ── 04 Academic enrollment ── */}
@@ -458,7 +660,7 @@ export function StudentDialog({
                     value={formData.classId}
                     onValueChange={(val) => setFormData({ ...formData, classId: val })}
                     placeholder="Select class"
-                    className="w-full h-10 text-xs rounded-xl bg-muted "
+                    className="w-full h-10 text-xs rounded-xl bg-muted"
                   />
                 </div>
 
@@ -473,15 +675,109 @@ export function StudentDialog({
                       value={formData.rollNumber}
                       onChange={(e) => setFormData({ ...formData, rollNumber: e.target.value })}
                       placeholder="Enter roll number"
-                      className="pl-8 h-10 text-xs rounded-xl bg-muted "
+                      className="pl-8 h-10 text-xs rounded-xl bg-muted"
                     />
                   </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="std_adm_no" className="text-xs font-semibold text-foreground">
+                    Admission no.
+                  </Label>
+                  <Input
+                    id="std_adm_no"
+                    value={formData.admissionNo || ""}
+                    onChange={(e) => setFormData({ ...formData, admissionNo: e.target.value })}
+                    placeholder="e.g. ADM2026001"
+                    className="h-10 text-xs rounded-xl bg-muted"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-foreground">Admission date</Label>
+                  <DatePicker
+                    date={
+                      formData.admissionDate && !isNaN(new Date(formData.admissionDate).getTime())
+                        ? new Date(formData.admissionDate)
+                        : undefined
+                    }
+                    onChange={(date) => {
+                      const formatted = date ? date.toISOString().split("T")[0] : "";
+                      setFormData({ ...formData, admissionDate: formatted });
+                    }}
+                    placeholder="Pick admission date"
+                    className="w-full h-10 text-xs rounded-xl bg-muted"
+                  />
                 </div>
               </div>
             </FormSection>
 
-            {/* ── 05 Transport ── */}
-            <FormSection step="05" icon={Bus} title="Transport">
+            {/* ── 05 Government & Statutory IDs ── */}
+            <FormSection step="05" icon={Shield} title="Government & Statutory IDs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="std_aadhaar" className="text-xs font-semibold text-foreground">
+                    Aadhaar no.
+                  </Label>
+                  <Input
+                    id="std_aadhaar"
+                    value={formData.aadhaarNumber || ""}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        aadhaarNumber: e.target.value.replace(/\D/g, "").slice(0, 12),
+                      })
+                    }
+                    placeholder="12-digit Aadhaar"
+                    inputMode="numeric"
+                    maxLength={12}
+                    className="h-10 text-xs rounded-xl bg-muted font-mono"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="std_pe" className="text-xs font-semibold text-foreground">
+                    PE number
+                  </Label>
+                  <Input
+                    id="std_pe"
+                    value={formData.peNumber || ""}
+                    onChange={(e) => setFormData({ ...formData, peNumber: e.target.value })}
+                    placeholder="Permanent Education Number"
+                    className="h-10 text-xs rounded-xl bg-muted font-mono"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="std_abc" className="text-xs font-semibold text-foreground">
+                    ABC ID
+                  </Label>
+                  <Input
+                    id="std_abc"
+                    value={formData.abcId || ""}
+                    onChange={(e) => setFormData({ ...formData, abcId: e.target.value })}
+                    placeholder="Academic Bank of Credits ID"
+                    className="h-10 text-xs rounded-xl bg-muted font-mono"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="std_apaar" className="text-xs font-semibold text-foreground">
+                    APAAR ID
+                  </Label>
+                  <Input
+                    id="std_apaar"
+                    value={formData.apaarId || ""}
+                    onChange={(e) => setFormData({ ...formData, apaarId: e.target.value })}
+                    placeholder="APAAR ID"
+                    className="h-10 text-xs rounded-xl bg-muted font-mono"
+                  />
+                </div>
+              </div>
+            </FormSection>
+
+            {/* ── 06 Transport ── */}
+            <FormSection step="06" icon={Bus} title="Transport">
               <div className="flex items-center justify-between">
                 <div>
                   <Label htmlFor="transport_toggle" className="text-xs font-bold text-foreground cursor-pointer">

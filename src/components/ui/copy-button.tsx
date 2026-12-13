@@ -159,7 +159,7 @@ export function CopyButton({
         className
       )}
     >
-      <span className={cn("relative", GLYPH_BOX[size])}>
+      <span className={cn("relative block shrink-0", GLYPH_BOX[size])}>
         <CopyGlyph
           className={cn(
             "absolute inset-0 size-full transition-all duration-200 ease-spring",
@@ -192,7 +192,7 @@ export function CopyButton({
             } as CSSProperties
           }
         >
-          <rect pathLength={100} />
+          <rect x={0} y={0} width="100%" height="100%" rx={12} ry={12} pathLength={100} />
         </svg>
       )}
       {word && <span className="truncate">{word}</span>}

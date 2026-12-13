@@ -159,16 +159,16 @@ export function AcademicYearsScreen() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-start sm:items-center gap-3">
-          <div className="size-10 sm:size-12 shrink-0 rounded-2xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-            <CalendarDays className="size-5 sm:size-6 text-blue-600 dark:text-blue-400" />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4">
+        <div className="flex items-center gap-3">
+          <div className="size-10 shrink-0 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 flex items-center justify-center">
+            <CalendarDays className="size-5 text-[#0D9488] dark:text-teal-300" />
           </div>
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
+          <div className="min-w-0">
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground leading-tight">
               Academic Years
             </h2>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-0.5 sm:mt-1">
+            <p className="text-xs text-muted-foreground mt-0.5 truncate sm:whitespace-normal">
               Manage your school's academic sessions and current year settings.
             </p>
           </div>
@@ -176,8 +176,11 @@ export function AcademicYearsScreen() {
 
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
-            <Button onClick={() => handleOpenDialog()} className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-500/20">
-              <Plus className="size-4 mr-2" />
+            <Button
+              onClick={() => handleOpenDialog()}
+              className="w-full sm:w-auto h-9 rounded-full px-4 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-2xs cursor-pointer"
+            >
+              <Plus className="size-3.5 mr-1.5" />
               Add Academic Year
             </Button>
           </DialogTrigger>

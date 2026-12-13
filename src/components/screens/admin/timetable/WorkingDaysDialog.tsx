@@ -43,19 +43,21 @@ export function WorkingDaysDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Settings className="size-5 text-emerald-600 dark:text-emerald-400" />
+      <DialogContent className="rounded-3xl p-6 sm:max-w-lg border-slate-200/90 dark:border-zinc-800 shadow-xl">
+        <DialogHeader className="space-y-1.5">
+          <DialogTitle className="flex items-center gap-2.5 text-base font-bold">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
+              <Settings className="size-4" />
+            </span>
             Working Days Configuration
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-xs leading-relaxed pl-10.5">
             Select the days your school operates. This will update the timetable
             grid for all classes.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid grid-cols-4 sm:grid-cols-7 gap-2 py-4">
+        <div className="grid grid-cols-4 sm:grid-cols-7 gap-2 py-2">
           {ALL_DAYS.map((day) => {
             const isSelected = draft.includes(day);
             return (
@@ -63,31 +65,33 @@ export function WorkingDaysDialog({
                 key={day}
                 type="button"
                 onClick={() => toggleDay(day)}
-                className={`flex flex-col items-center gap-1.5 p-2 rounded-xl border-2 transition-all ${
+                className={`flex flex-col items-center justify-center gap-1 min-h-[80px] p-2 rounded-2xl border transition-all cursor-pointer ${
                   isSelected
-                    ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400"
-                    : "border-transparent bg-muted/40 text-muted-foreground hover:bg-muted/60"
+                    ? "border-[#0D9488]/60 bg-[#E6F4F1]/60 dark:bg-teal-950/30 text-[#0D9488] dark:text-teal-300 shadow-2xs"
+                    : "border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/50 text-slate-400 hover:bg-slate-100 dark:hover:bg-zinc-800"
                 }`}
               >
                 <CalendarDays
-                  className={`size-5 ${isSelected ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground/50"}`}
+                  className={`size-4.5 ${isSelected ? "text-[#0D9488] dark:text-teal-400" : "text-slate-300 dark:text-zinc-600"}`}
                 />
-                <span className="text-[11px] font-bold uppercase tracking-wider">
+                <span className="text-[11px] font-bold uppercase tracking-wider leading-none mt-0.5">
                   {DAY_LABELS[day]}
                 </span>
-                {!isSelected && (
-                  <span className="text-[10px] text-muted-foreground font-medium">
-                    Holiday
-                  </span>
-                )}
+                <span
+                  className={`text-[9.5px] font-medium leading-none mt-0.5 ${
+                    isSelected ? "text-[#0D9488]/80 dark:text-teal-400/80" : "text-slate-400"
+                  }`}
+                >
+                  {isSelected ? "On" : "Off"}
+                </span>
               </button>
             );
           })}
         </div>
 
         {/* Quick presets */}
-        <div className="space-y-2 py-2">
-          <p className="text-xs font-medium text-muted-foreground">
+        <div className="space-y-2.5 pt-1">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
             Quick Presets
           </p>
           {/* Helper: compare two day arrays regardless of order */}
@@ -99,7 +103,8 @@ export function WorkingDaysDialog({
             const sorted = (arr: string[]) => arr.toSorted().join(",");
             const draftSorted = sorted(draft);
             const isActive = (preset: string[]) => draftSorted === sorted(preset);
-            const activeClass = "border-emerald-500 bg-emerald-50 text-emerald-700 dark:border-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400";
+            const baseClass = "h-8 rounded-full px-3.5 text-xs font-medium shadow-2xs cursor-pointer transition-colors";
+            const activeClass = "border-[#0D9488]/50 bg-[#E6F4F1] text-[#0D9488] hover:bg-[#d5ece7] hover:text-[#0F766E] dark:border-teal-700 dark:bg-teal-950/50 dark:text-teal-300";
 
             return (
               <div className="flex flex-wrap gap-2">
@@ -107,25 +112,25 @@ export function WorkingDaysDialog({
                   type="button"
                   variant="outline"
                   size="sm"
-                  className={`text-xs h-8 ${isActive(MON_FRI) ? activeClass : ""}`}
+                  className={`${baseClass} ${isActive(MON_FRI) ? activeClass : ""}`}
                   onClick={() => applyPreset(MON_FRI)}
                 >
-                  Mon-Fri (5-day week)
+                  Mon-Fri (5-day)
                 </Button>
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  className={`text-xs h-8 ${isActive(MON_SAT) ? activeClass : ""}`}
+                  className={`${baseClass} ${isActive(MON_SAT) ? activeClass : ""}`}
                   onClick={() => applyPreset(MON_SAT)}
                 >
-                  Mon-Sat (6-day week)
+                  Mon-Sat (6-day)
                 </Button>
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  className={`text-xs h-8 ${isActive(SUN_THU) ? activeClass : ""}`}
+                  className={`${baseClass} ${isActive(SUN_THU) ? activeClass : ""}`}
                   onClick={() => applyPreset(SUN_THU)}
                 >
                   Sun-Thu (Middle East)
@@ -134,16 +139,16 @@ export function WorkingDaysDialog({
                   type="button"
                   variant="outline"
                   size="sm"
-                  className={`text-xs h-8 ${isActive(SAT_THU) ? activeClass : ""}`}
+                  className={`${baseClass} ${isActive(SAT_THU) ? activeClass : ""}`}
                   onClick={() => applyPreset(SAT_THU)}
                 >
-                  Sat-Thu (Friday Holiday)
+                  Sat-Thu (Fri Off)
                 </Button>
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  className={`text-xs h-8 ${isActive(ALL_DAYS) ? activeClass : ""}`}
+                  className={`${baseClass} ${isActive(ALL_DAYS) ? activeClass : ""}`}
                   onClick={() => applyPreset(ALL_DAYS)}
                 >
                   All 7 Days
@@ -153,12 +158,13 @@ export function WorkingDaysDialog({
           })()}
         </div>
 
-        <DialogFooter className="gap-2 sm:gap-0">
+        <DialogFooter className="gap-2 pt-3">
           <Button
             type="button"
             variant="outline"
             onClick={() => onOpenChange(false)}
             disabled={saving}
+            className="h-9 rounded-full px-5 text-xs font-semibold border-slate-200/90 dark:border-zinc-700 cursor-pointer"
           >
             Cancel
           </Button>
@@ -166,10 +172,10 @@ export function WorkingDaysDialog({
             type="button"
             onClick={onSave}
             disabled={saving}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white"
+            className="h-9 rounded-full px-5 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-2xs cursor-pointer"
           >
             {saving && (
-              <Loader2 className="size-4 mr-1.5 animate-spin" />
+              <Loader2 className="size-3.5 mr-1.5 animate-spin" />
             )}
             {saving
               ? "Saving..."

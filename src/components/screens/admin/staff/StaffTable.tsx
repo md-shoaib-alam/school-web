@@ -51,11 +51,11 @@ export function StaffTable({
   canDelete,
 }: StaffTableProps) {
   return (
-    <Card className="shadow-sm border-0 overflow-hidden mb-4">
+    <Card className="rounded-2xl py-0 border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden mb-4">
       <CardContent className="p-0">
         <div className="overflow-x-auto">
       <Table className="text-left">
-        <TableHeader className="text-muted-foreground uppercase text-[10px] font-bold tracking-wider">
+        <TableHeader className="text-slate-500 dark:text-zinc-400 uppercase text-[11px] font-semibold tracking-wider">
           <TableRow>
             <TableHead className="px-6 py-4">Member</TableHead>
             <TableHead className="px-6 py-4 hidden sm:table-cell">Contact</TableHead>

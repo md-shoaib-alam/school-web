@@ -105,7 +105,7 @@ export function ClassesGridView({
                     <div className="flex items-center gap-1.5 pt-0.5">
                       <Button
                         variant="outline"
-                        className="mr-1 h-9 flex-1 gap-1.5 whitespace-nowrap rounded-xl border-emerald-500/40 bg-emerald-500/[0.07] text-xs sm:text-sm font-semibold text-emerald-600 dark:text-emerald-500 shadow-none hover:bg-emerald-500/15 hover:text-emerald-700 dark:hover:text-emerald-400"
+                        className="mr-1 h-9 flex-1 gap-1.5 whitespace-nowrap rounded-full border-[#0D9488]/30 bg-[#E6F4F1]/70 text-xs sm:text-sm font-semibold text-[#0D9488] hover:bg-[#E6F4F1] hover:text-[#0F766E] dark:border-teal-800 dark:bg-teal-950/40 dark:text-teal-300 dark:hover:bg-teal-950/70 shadow-2xs"
                         onClick={() => onViewStudents(cls)}
                       >
                         <Users className="size-4" aria-hidden />
@@ -116,7 +116,7 @@ export function ClassesGridView({
                           <button
                             type="button"
                             aria-label={`Edit ${cls.name} Section ${cls.section}`}
-                            className="flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground"
+                            className="flex size-8 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-[#E6F4F1]/70 hover:text-[#0D9488] dark:hover:bg-teal-950/50"
                             onClick={() => onEdit(cls)}
                           >
                             <Pencil className="size-4" aria-hidden />
@@ -126,7 +126,7 @@ export function ClassesGridView({
                           <button
                             type="button"
                             aria-label={`Delete ${cls.name} Section ${cls.section}`}
-                            className="flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-red-400"
+                            className="flex size-8 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
                             onClick={() => onDelete(cls)}
                           >
                             <Trash2 className="size-4" aria-hidden />

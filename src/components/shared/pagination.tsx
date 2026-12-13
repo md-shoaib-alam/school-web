@@ -32,16 +32,19 @@ function PaginationPages({
 
   const getPageNumbers = (): (number | "ellipsis")[] => {
     if (isMobile) {
-      if (totalPages <= 4) {
+      if (totalPages <= 5) {
         return Array.from({ length: totalPages }, (_, i) => i + 1);
       }
-      if (currentPage <= 3) {
-        return [1, 2, 3, "ellipsis", totalPages];
+      const pages: (number | "ellipsis")[] = [1];
+      if (currentPage > 3) pages.push("ellipsis");
+      const start = Math.max(2, currentPage - 1);
+      const end = Math.min(totalPages - 1, currentPage + 1);
+      for (let i = start; i <= end; i++) {
+        pages.push(i);
       }
-      if (currentPage >= totalPages - 2) {
-        return [1, "ellipsis", totalPages - 2, totalPages - 1, totalPages];
-      }
-      return [1, "ellipsis", currentPage, "ellipsis", totalPages];
+      if (currentPage < totalPages - 2) pages.push("ellipsis");
+      pages.push(totalPages);
+      return pages;
     }
 
     if (totalPages <= 4) {
@@ -97,7 +100,11 @@ function PaginationPages({
             key={page}
             variant={currentPage === page ? "default" : "outline"}
             size="icon"
-            className={`${isMobile ? "size-7 text-xs" : "size-8 text-sm"} ${currentPage === page ? "bg-emerald-600 hover:bg-emerald-700 text-white" : ""}`}
+            className={`${isMobile ? "size-7 text-xs" : "size-8 text-sm"} rounded-full ${
+              currentPage === page
+                ? "bg-[#0D9488] hover:bg-[#0F766E] text-white border-[#0D9488] shadow-2xs"
+                : "border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs"
+            }`}
             onClick={() => onPageChange(page)}
           >
             {page}
@@ -135,20 +142,20 @@ export function Pagination({
         {onLimitChange && (
           <div className="flex items-center gap-1.5 sm:gap-2">
             <span className="hidden sm:inline text-xs text-muted-foreground whitespace-nowrap">
-              Rows per page:
+              Rows:
             </span>
             <Select
               value={(itemsPerPage || 15).toString()}
               onValueChange={(v) => handleLimitChange(parseInt(v))}
             >
-              <SelectTrigger className="h-7 sm:h-8 w-[58px] sm:w-[70px] bg-transparent text-xs px-2">
+              <SelectTrigger className="h-8 w-[64px] sm:w-[72px] rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium px-3 shadow-2xs">
                 <SelectValue placeholder={(itemsPerPage || 15).toString()} />
               </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="15">15</SelectItem>
-                <SelectItem value="25">25</SelectItem>
-                <SelectItem value="50">50</SelectItem>
-                <SelectItem value="100">100</SelectItem>
+              <SelectContent className="rounded-2xl p-1">
+                <SelectItem value="15" className="rounded-xl text-xs">15</SelectItem>
+                <SelectItem value="25" className="rounded-xl text-xs">25</SelectItem>
+                <SelectItem value="50" className="rounded-xl text-xs">50</SelectItem>
+                <SelectItem value="100" className="rounded-xl text-xs">100</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -162,7 +169,7 @@ export function Pagination({
               <Button
                 variant="outline"
                 size="icon"
-                className="size-7"
+                className="size-7 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs"
                 disabled={currentPage <= 1}
                 onClick={() => handlePageChange(currentPage - 1)}
               >
@@ -177,7 +184,7 @@ export function Pagination({
               <Button
                 variant="outline"
                 size="icon"
-                className="size-7"
+                className="size-7 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs"
                 disabled={currentPage >= totalPages}
                 onClick={() => handlePageChange(currentPage + 1)}
               >
@@ -190,7 +197,7 @@ export function Pagination({
               <Button
                 variant="outline"
                 size="icon"
-                className="size-8"
+                className="size-8 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs"
                 disabled={currentPage <= 1}
                 onClick={() => handlePageChange(currentPage - 1)}
               >
@@ -204,7 +211,7 @@ export function Pagination({
               <Button
                 variant="outline"
                 size="icon"
-                className="size-8"
+                className="size-8 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs"
                 disabled={currentPage >= totalPages}
                 onClick={() => handlePageChange(currentPage + 1)}
               >
@@ -218,11 +225,11 @@ export function Pagination({
       {/* Showing entries text: Rendered at the bottom on both Mobile & Desktop with extra spacing */}
       <p className="text-xs sm:text-sm text-muted-foreground text-center pt-2 sm:pt-2.5">
         Showing{" "}
-        <span className="font-medium text-emerald-600 dark:text-emerald-400">
+        <span className="font-semibold text-[#0D9488] dark:text-teal-400">
           {Math.min((currentPage - 1) * itemsPerPage + 1, totalItems)}
         </span>
         {" to "}
-        <span className="font-medium text-emerald-600 dark:text-emerald-400">
+        <span className="font-semibold text-[#0D9488] dark:text-teal-400">
           {Math.min(currentPage * itemsPerPage, totalItems)}
         </span>
         {" of "}

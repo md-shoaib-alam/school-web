@@ -23,7 +23,7 @@ import { TeachersTableView } from "./teachers/TeachersTableView";
 import { TeachersGridView } from "./teachers/TeachersGridView";
 import { LayoutGroup } from "framer-motion";
 import { TeachersEmptyState } from "./teachers/TeachersEmptyState";
-import { Eye } from "lucide-react";
+import { Eye, Plus } from "lucide-react";
 import { SearchInput } from "@/components/ui/search-input";
 import type { TeacherInfo } from "./teachers/types";
 
@@ -159,6 +159,19 @@ const initialState: State = {
 export function AdminTeachers() {
   const { currentTenantId } = useAppStore();
   const { canCreate, canEdit, canDelete } = useModulePermissions("teachers");
+  const headerRef = useRef<HTMLDivElement>(null);
+  const [showFab, setShowFab] = useState(false);
+
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowFab(!entry.isIntersecting),
+      { threshold: 0 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const [state, dispatch] = useReducer(reducer, initialState);
   const { search, currentPage, itemsPerPage, dialogOpen, editingTeacher, formData, submitting, deletingId } = state;
@@ -488,14 +501,16 @@ export function AdminTeachers() {
         </div>
       )}
 
-      <TeachersHeader 
-        search={search}
-        onSearchChange={(val) => dispatch({ type: "SET_SEARCH", payload: val })}
-        viewMode={viewMode}
-        setViewMode={setViewMode}
-        canCreate={canCreate}
-        onAddClick={handleOpenAdd}
-      />
+      <div ref={headerRef}>
+        <TeachersHeader 
+          search={search}
+          onSearchChange={(val) => dispatch({ type: "SET_SEARCH", payload: val })}
+          viewMode={viewMode}
+          setViewMode={setViewMode}
+          canCreate={canCreate}
+          onAddClick={handleOpenAdd}
+        />
+      </div>
 
       {loading ? (
         <TeacherSkeleton />
@@ -560,6 +575,22 @@ export function AdminTeachers() {
         onSubmit={handleSubmit}
         isFormValid={formData.name.trim() !== "" && formData.email.trim() !== ""}
       />
+
+      {canCreate && (
+        <button
+          type="button"
+          onClick={handleOpenAdd}
+          aria-label="Add Teacher"
+          className={`fixed bottom-6 right-5 z-40 sm:hidden inline-flex items-center gap-1.5 h-11 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-5 text-xs font-semibold shadow-lg transition-all duration-200 cursor-pointer ${
+            showFab
+              ? "translate-y-0 opacity-100 pointer-events-auto"
+              : "translate-y-4 opacity-0 pointer-events-none"
+          }`}
+        >
+          <Plus className="size-4" strokeWidth={2.5} />
+          Add Teacher
+        </button>
+      )}
     </div>
   );
 }

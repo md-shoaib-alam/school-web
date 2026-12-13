@@ -307,8 +307,8 @@ export function AdminSubjects() {
       ) : !classFilter ? (
         <div className="animate-in fade-in-50 duration-300 space-y-5">
           <div className="flex items-center gap-3">
-            <div className="size-9 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center border border-emerald-100 dark:border-emerald-900/40">
-              <BookOpen className="size-4 text-emerald-600 dark:text-emerald-400" />
+            <div className="size-9 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 flex items-center justify-center">
+              <BookOpen className="size-4 text-[#0D9488] dark:text-teal-300" />
             </div>
             <div>
               <p className="text-sm font-semibold text-foreground">Select a Class</p>
@@ -321,14 +321,13 @@ export function AdminSubjects() {
                 key={c.id}
                 type="button"
                 onClick={() => dispatch({ type: 'SET_CLASS_FILTER', payload: c.id })}
-                className="group relative flex flex-col items-center justify-center gap-2 rounded-2xl border  bg-card px-3 py-5 text-center shadow hover:border-emerald-400 hover:shadow-lg hover:shadow-emerald-500/10 dark:hover:border-emerald-500/60 transition-all duration-200 active:scale-95 cursor-pointer overflow-hidden"
+                className="group relative flex flex-col items-center justify-center gap-2 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-5 text-center shadow-2xs hover:border-[#0D9488]/60 hover:shadow-sm transition-all duration-200 active:scale-[0.98] cursor-pointer overflow-hidden"
               >
-                <span className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-emerald-400 to-teal-400 opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-t-2xl" />
-                <span className="size-10 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800/50 group-hover:bg-emerald-100 dark:group-hover:bg-emerald-900/50 flex items-center justify-center transition-colors duration-200">
-                  <BookOpen className="size-4 text-emerald-600 dark:text-emerald-400" />
+                <span className="size-10 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 group-hover:bg-[#d5ece7] dark:group-hover:bg-teal-900/60 flex items-center justify-center transition-colors duration-200">
+                  <BookOpen className="size-4 text-[#0D9488] dark:text-teal-300" />
                 </span>
-                <span className="text-xs font-bold text-foreground leading-tight">{c.name}</span>
-                <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800/50 px-2.5 py-0.5 rounded-full">{c.section}</span>
+                <span className="text-xs font-semibold text-foreground leading-tight">{c.name}</span>
+                <span className="text-[10px] font-semibold text-[#0D9488] dark:text-teal-300 bg-[#E6F4F1] dark:bg-teal-950/50 border border-[#0D9488]/20 px-2.5 py-0.5 rounded-full">{c.section}</span>
               </button>
             ))}
           </div>

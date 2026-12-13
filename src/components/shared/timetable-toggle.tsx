@@ -68,7 +68,7 @@ export function TimetableToggle({
     <div
       ref={containerRef}
       className={cn(
-        "relative inline-flex items-center rounded-lg border bg-card p-0.5 shadow-xs shrink-0 select-none",
+        "relative inline-flex items-center rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-1 shadow-2xs shrink-0 select-none",
         className
       )}
       onPointerOver={(event) => {
@@ -88,14 +88,14 @@ export function TimetableToggle({
       <div
         ref={hoverPill}
         aria-hidden="true"
-        className="pointer-events-none absolute left-0 top-0 z-0 rounded-md bg-accent opacity-0 will-change-transform"
+        className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-slate-100 dark:bg-zinc-800 opacity-0 will-change-transform"
       />
 
       {/* Sliding Active Pill */}
       <div
         ref={activePill}
         aria-hidden="true"
-        className="pointer-events-none absolute left-0 top-0 z-0 rounded-md bg-blue-600 opacity-0 shadow-xs will-change-transform"
+        className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-[#0D9488] opacity-0 shadow-2xs will-change-transform"
       />
 
       {TABS.map(({ key, icon: Icon, label }) => {

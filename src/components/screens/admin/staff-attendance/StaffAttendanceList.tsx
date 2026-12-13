@@ -5,7 +5,7 @@ import { Card, CardHeader, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Search, CalendarDays } from 'lucide-react';
+import { Search, UserCheck, UserX, Users, X } from 'lucide-react';
 import { StaffAttendanceRow } from './StaffAttendanceRow';
 import { AttendanceStatus, StaffAttendanceItem } from './types';
 
@@ -35,64 +35,69 @@ export function StaffAttendanceList({
   const isTeacher = activeTab === 'teacher';
 
   return (
-    <div className="mt-6">
-      <Card className="rounded-xl shadow-sm border  overflow-hidden">
-        <CardHeader className="pb-3 sticky top-0 bg-card backdrop-blur-md z-10 border-b ">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center justify-between sm:justify-start sm:gap-4 flex-1">
-              <div className="flex items-center gap-2.5">
-                <div className="size-8 rounded-lg bg-blue-500/10 flex items-center justify-center border border-blue-500/20">
-                  <CalendarDays className="size-4 text-blue-500" />
-                </div>
-                <div>
-                  <h3 className="text-sm sm:text-base font-semibold text-foreground leading-none">
-                    {isTeacher ? 'Teachers List' : 'Staff List'}
-                  </h3>
-                  <p className="text-[10px] text-muted-foreground mt-1 font-medium">
-                    Attendance Registry
-                  </p>
-                </div>
+    <div className="mt-4">
+      <Card className="rounded-2xl shadow-2xs border border-slate-200/80 dark:border-zinc-800 overflow-hidden">
+        <CardHeader className="py-3 px-4 sticky top-0 bg-card/95 backdrop-blur-md z-10 border-b border-slate-200/80 dark:border-zinc-800">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5">
+              <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 flex items-center justify-center text-[#0D9488] dark:text-teal-300">
+                <Users className="size-4" />
               </div>
+              <h3 className="text-[15px] font-bold text-foreground leading-none">
+                {isTeacher ? 'Teachers List' : 'Staff List'}
+              </h3>
               <Badge
                 variant="secondary"
-                className="text-[10px] h-6 px-2 bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20 rounded-md font-bold"
+                className="text-[11px] h-6 px-2.5 bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 rounded-full font-semibold"
               >
                 {recordsCount} total
               </Badge>
             </div>
 
-            <div className="flex items-center gap-1.5 p-1 bg-muted border  rounded-xl sm:w-auto">
-              <div className="px-2.5 py-1 text-[9px] font-black uppercase tracking-widest text-muted-foreground italic">
-                Quick:
-              </div>
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                className="flex-1 sm:flex-none py-1.5 px-3 rounded-lg text-[10px] font-bold transition-all bg-emerald-500/10 text-emerald-600 dark:text-emerald-500 border border-emerald-500/20 hover:bg-emerald-500/20 active:scale-95 cursor-pointer"
+                className="h-8.5 px-3.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs font-medium inline-flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer active:scale-95"
                 onClick={() => onMarkAll('present')}
               >
-                All Present
+                <span className="size-1.5 rounded-full bg-emerald-500 inline-block" />
+                <UserCheck className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+                <span>All Present</span>
               </button>
               <button
                 type="button"
-                className="flex-1 sm:flex-none py-1.5 px-3 rounded-lg text-[10px] font-bold transition-all bg-red-500/10 text-red-600 dark:text-red-500 border border-red-500/20 hover:bg-red-500/20 active:scale-95 cursor-pointer"
+                className="h-8.5 px-3.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs font-medium inline-flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer active:scale-95"
                 onClick={() => onMarkAll('absent')}
               >
-                All Absent
+                <span className="size-1.5 rounded-full bg-rose-500 inline-block" />
+                <UserX className="size-3.5 text-rose-600 dark:text-rose-400" />
+                <span>All Absent</span>
               </button>
+
+              <div className="relative flex-1 sm:w-60 sm:flex-none">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-3.5 text-slate-400 pointer-events-none" />
+                <Input
+                  placeholder={`Search ${isTeacher ? 'teachers' : 'staff'}...`}
+                  value={searchQuery}
+                  onChange={(e) => onSearchChange(e.target.value)}
+                  className="pl-9 pr-8 h-8.5 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs shadow-2xs focus-visible:ring-[#0d9488]"
+                />
+                {searchQuery.length > 0 && (
+                  <button
+                    type="button"
+                    aria-label="Clear search"
+                    onClick={() => onSearchChange('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex size-5 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 transition-colors cursor-pointer"
+                  >
+                    <X className="size-3.5" />
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </CardHeader>
 
-        <CardContent className="p-4 pt-0">
-          <div className="relative group max-w-sm mb-4">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-            <Input
-              placeholder={`Search ${isTeacher ? 'teachers' : 'staff'}...`}
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              className="pl-9 rounded-xl"
-            />
-          </div>
+        <CardContent className="p-4 pt-3">
 
           <div className="space-y-2">
             {queryLoading ? (

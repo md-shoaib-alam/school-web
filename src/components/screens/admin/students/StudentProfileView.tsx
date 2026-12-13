@@ -6,11 +6,10 @@ import { useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { PillTabs } from "@/components/ui/pill-tabs";
 import {
-  ChevronLeft,
+  ArrowLeft,
   GraduationCap,
   Printer,
   Pencil,
-  MoreVertical,
   BookOpen,
   CalendarDays,
   CreditCard,
@@ -350,25 +349,28 @@ export function StudentProfileView({
 
   return (
     <div className="space-y-5 animate-in fade-in duration-200 pb-6">
-      {/* Top Breadcrumbs & Action Row matching TeacherProfileView */}
-      <div className="flex items-center justify-between gap-3">
-        {/* Back Button Pill */}
-        <div className="flex items-center gap-3">
+      {/* Top Breadcrumbs & Action Row */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        {/* Back Button & Breadcrumb Pills */}
+        <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-2 px-3.5 py-2 sm:py-1.5 rounded-full bg-emerald-50/70 hover:bg-emerald-100/70 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/40 text-foreground border border-emerald-200/70 dark:border-emerald-800/60 transition-all shadow-xs"
+            className="inline-flex h-9 items-center gap-1.5 px-3.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs hover:bg-slate-50 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer group"
           >
-            <ChevronLeft className="size-4 text-foreground stroke-[2.5]" />
-            <span className="text-xs sm:text-sm font-semibold tracking-tight">Back to Students</span>
+            <ArrowLeft className="size-3.5 text-[#0d9488] transition-transform group-hover:-translate-x-0.5" />
+            <span>Back</span>
           </button>
 
-          <span className="hidden sm:inline-block text-xs text-muted-foreground font-medium">
-            Students <span className="mx-1.5 text-muted-foreground">›</span> Student Profile
+          <span className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 px-3 text-xs text-slate-400">
+            <span>Students</span>
+            <span>›</span>
+            <span className="font-semibold text-slate-700 dark:text-zinc-200">Student Profile</span>
           </span>
         </div>
 
         {/* Actions Right */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 ml-auto">
           {canEdit && (
             <Button
               onClick={() => {
@@ -379,7 +381,7 @@ export function StudentProfileView({
                   setEditingSection("all");
                 }
               }}
-              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-xs"
+              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white rounded-full shadow-2xs cursor-pointer"
             >
               {editingSection === "all" ? <Check className="size-3.5" /> : <Pencil className="size-3.5" />}
               {editingSection === "all" ? "Done" : "Edit Profile"}
@@ -390,7 +392,7 @@ export function StudentProfileView({
             asChild
             variant="outline"
             size="sm"
-            className="hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 text-xs font-medium text-foreground rounded-xl hover:bg-accent"
+            className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-medium text-slate-700 dark:text-zinc-200 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800/80 shadow-2xs"
           >
             <a href={admissionFormHref} target="_blank" rel="noopener noreferrer" title="Open admission form in a new tab">
               <Printer className="size-3.5" />
@@ -406,15 +408,16 @@ export function StudentProfileView({
             label="Download"
             variant="theme"
             size="sm"
-            className="rounded-xl shadow-xs"
+            className="h-9 rounded-full px-3.5 shadow-2xs"
           />
 
           {/* More actions menu button */}
           <button
-            className="size-8 rounded-xl border text-muted-foreground hover:text-foreground hover:bg-accent transition-colors shadow-xs flex items-center justify-center shrink-0"
+            type="button"
+            className="size-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800/80 transition-colors shadow-2xs flex items-center justify-center shrink-0 cursor-pointer"
             aria-label="More options"
           >
-            <MoreVertical className="size-4" />
+            <MoreHorizontal className="size-4" />
           </button>
         </div>
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { GraduationCap, Briefcase } from "lucide-react";
+import { UserCheck } from "lucide-react";
 import { DatePicker } from "@/components/ui/date-picker";
 import { parseISO } from "date-fns";
 
@@ -17,34 +17,28 @@ export function AttendanceHeader({
   onDateChange,
   onOpenQR,
 }: AttendanceHeaderProps) {
+  const isTeacher = activeTab === "teacher";
+
   return (
-    <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
-      <div>
-        <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground flex items-center justify-center md:justify-start gap-2">
-          {activeTab === "teacher" ? (
-            <GraduationCap className="size-6 sm:size-7 text-emerald-600" />
-          ) : (
-            <Briefcase className="size-6 sm:size-7 text-emerald-600" />
-          )}
-          {activeTab === "teacher"
-            ? "Teacher Attendance"
-            : "Staff Attendance"}
+    <div className="flex flex-wrap items-center justify-between gap-2.5">
+      <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
+        <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
+          <UserCheck className="size-3.5" />
+        </span>
+        <h2 className="text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50">
+          {isTeacher ? "Teacher Attendance" : "Staff Attendance"}
         </h2>
-        <p className="text-muted-foreground mt-1 text-sm hidden sm:block">
-          {activeTab === "teacher"
-            ? "Manage daily attendance logs for all teachers."
-            : "Manage daily attendance logs for staff members."}
-        </p>
       </div>
-      <div className="grid grid-cols-2 gap-2.5 sm:flex sm:items-center sm:gap-3 w-full sm:w-auto">
+
+      <div className="flex items-center gap-2 ml-auto">
         {onOpenQR && (
           <button
             type="button"
             onClick={onOpenQR}
-            className="w-full sm:w-auto rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/80 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/50 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 h-10 shadow-2xs transition-all cursor-pointer active:scale-95"
+            className="h-9 rounded-full border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/80 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/50 text-xs font-semibold inline-flex items-center justify-center gap-2 px-3.5 shadow-2xs transition-all cursor-pointer active:scale-95"
           >
             <span className="size-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-            <span className="truncate">Live QR Attendance</span>
+            <span className="whitespace-nowrap">Live QR Attendance</span>
           </button>
         )}
 
@@ -64,7 +58,7 @@ export function AttendanceHeader({
             return date > today;
           }}
           align="end"
-          className="w-full sm:w-[165px] rounded-xl dark:[color-scheme:dark] bg-card hover:bg-accent"
+          className="h-9 w-auto sm:w-[155px] rounded-full border-slate-200/90 dark:border-zinc-800 dark:[color-scheme:dark] bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800/80 text-xs font-medium shadow-2xs"
         />
       </div>
     </div>

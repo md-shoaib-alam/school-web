@@ -26,7 +26,7 @@ export const actionKeywords: Record<string, string[]> = {
   "print-marksheet": ["report card print", "grade sheet", "marksheet print"],
 
   // --- Promotions Group ---
-  "promotions": ["class upgrade", "pass student", "promote"],
+  "promotions": ["class change", "move class", "section change", "class upgrade", "pass student", "promote"],
   "bulk-promote": ["mass promotion", "bulk class upgrade", "promote all"],
   "graduated": ["alumni", "passout"],
 

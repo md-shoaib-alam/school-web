@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { UserCheck, UserX } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AttendanceStatus, StaffAttendanceItem } from './types';
 
@@ -13,28 +13,6 @@ interface StaffAttendanceRowProps {
   isModified: boolean;
   onStatusChange: (userId: string, status: AttendanceStatus) => void;
 }
-
-const getStatusBg = (status: string) => {
-  switch (status) {
-    case 'present':
-      return 'bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-200/50 dark:border-emerald-900/30';
-    case 'absent':
-      return 'bg-red-50/40 dark:bg-red-950/20 border-red-200/50 dark:border-red-900/30';
-    default:
-      return 'bg-card border-border';
-  }
-};
-
-const getStatusIcon = (status: string) => {
-  switch (status) {
-    case 'present':
-      return <UserCheck className="size-3.5" />;
-    case 'absent':
-      return <UserX className="size-3.5" />;
-    default:
-      return null;
-  }
-};
 
 const getInitials = (name: string) => {
   return name
@@ -49,32 +27,57 @@ export function StaffAttendanceRow({
   staff,
   index,
   currentStatus,
+  isModified,
   onStatusChange,
 }: StaffAttendanceRowProps) {
+  const isPresent = currentStatus === 'present';
+  const isAbsent = currentStatus === 'absent';
+
   return (
     <div
-      className={`flex flex-col sm:flex-row items-start sm:items-center gap-3 p-3 rounded-xl border transition-all ${getStatusBg(
-        currentStatus
-      )}`}
+      className={cn(
+        "flex flex-col sm:flex-row items-start sm:items-center gap-3 px-3.5 py-2.5 rounded-xl border transition-colors",
+        "bg-white dark:bg-zinc-950 border-slate-200/80 dark:border-zinc-800/80 hover:bg-slate-50/70 dark:hover:bg-zinc-900/40",
+        isModified && "border-amber-300/80 dark:border-amber-700/60"
+      )}
     >
       <div className="flex items-center gap-3 w-full sm:w-auto">
-        <span className="text-xs text-muted-foreground font-mono w-6 text-center">
+        <span className="text-[11px] text-slate-400 dark:text-zinc-500 font-mono w-5 text-center tabular-nums">
           {index + 1}
         </span>
-        <Avatar className="size-8 flex-shrink-0">
-          <AvatarFallback className="text-[10px] font-semibold bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">
+        <Avatar className="size-8 shrink-0">
+          <AvatarFallback
+            className={cn(
+              "text-[11px] font-bold transition-colors",
+              isPresent
+                ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                : isAbsent
+                  ? "bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-300"
+                  : "bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300"
+            )}
+          >
             {getInitials(staff.staffName)}
           </AvatarFallback>
         </Avatar>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-foreground truncate capitalize">
-            {staff.staffName}
+          <div className="flex items-center gap-1.5">
+            <p className="text-[13.5px] font-semibold text-slate-900 dark:text-zinc-100 truncate capitalize">
+              {staff.staffName}
+            </p>
+            {isModified && (
+              <span
+                title="Unsaved change"
+                className="size-1.5 rounded-full bg-amber-500 shrink-0"
+              />
+            )}
+          </div>
+          <p className="text-[11px] text-slate-500 dark:text-zinc-400 capitalize">
+            {staff.role}
           </p>
-          <p className="text-xs text-muted-foreground">{staff.role}</p>
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5 w-full sm:w-auto mt-2 sm:mt-0 sm:ml-auto">
+      <div className="flex items-center gap-2 w-full sm:w-auto sm:ml-auto">
         {(['present', 'absent'] as AttendanceStatus[]).map((status) => {
           const isSelected = currentStatus === status;
           return (
@@ -83,18 +86,18 @@ export function StaffAttendanceRow({
               type="button"
               onClick={() => onStatusChange(staff.id, status)}
               className={cn(
-                "flex flex-1 sm:flex-none items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border cursor-pointer",
-                isSelected && status === 'present' && "bg-emerald-500/15 hover:bg-emerald-500/25 dark:bg-emerald-500/20 dark:hover:bg-emerald-500/30 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 dark:border-emerald-500/40 shadow-xs",
-                isSelected && status === 'absent' && "bg-red-500/15 hover:bg-red-500/25 dark:bg-red-500/20 dark:hover:bg-red-500/30 text-red-700 dark:text-red-300 border-red-500/30 dark:border-red-500/40 shadow-xs",
-                !isSelected && "bg-card border-border text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                "flex flex-1 sm:flex-none items-center justify-center gap-1.5 h-8 px-4 rounded-full text-xs font-semibold transition-all border cursor-pointer active:scale-95",
+                isSelected && status === 'present' && "bg-[#0D9488] border-[#0D9488] text-white shadow-2xs",
+                isSelected && status === 'absent' && "bg-rose-600 border-rose-600 text-white shadow-2xs",
+                !isSelected && "bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800"
               )}
             >
               {status === 'present' ? (
-                <UserCheck className={cn("size-3.5", isSelected ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground")} />
+                <Check className={cn("size-3.5", isSelected ? "text-white" : "text-emerald-600 dark:text-emerald-400")} />
               ) : (
-                <UserX className={cn("size-3.5", isSelected ? "text-red-600 dark:text-red-400" : "text-muted-foreground")} />
+                <X className={cn("size-3.5", isSelected ? "text-white" : "text-rose-500 dark:text-rose-400")} />
               )}
-              <span className="sm:inline capitalize">{status}</span>
+              <span>{status === 'present' ? 'Present' : 'Absent'}</span>
             </button>
           );
         })}

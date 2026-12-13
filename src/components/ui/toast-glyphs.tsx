@@ -1,55 +1,26 @@
 import React from "react";
 
 /**
- * Aurora Toast Document Glyph
- * Exact recreation of the folded-corner document with vertical gradient
- * and horizontal slit lines from the Aurora Toast design reference.
+ * Aurora Toast Info Glyph (Sky badge)
  */
-export function DocumentGlyph({ className = "w-[26px] h-[32px]" }: { className?: string }) {
+export function DocumentGlyph({ className = "w-[26px] h-[26px]" }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 28 34"
+      viewBox="0 0 28 28"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id="aurora-doc-grad" x1="14" y1="0" x2="14" y2="34" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="35%" stopColor="#E5E7EB" />
-          <stop offset="70%" stopColor="#9CA3AF" stopOpacity="0.8" />
-          <stop offset="100%" stopColor="#4B5563" stopOpacity="0.3" />
-        </linearGradient>
-        <linearGradient id="aurora-fold-grad" x1="21.5" y1="0.5" x2="21.5" y2="8.5" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#E5E7EB" />
-          <stop offset="100%" stopColor="#9CA3AF" />
+        <linearGradient id="aurora-info-grad" x1="14" y1="0" x2="14" y2="28" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#38BDF8" />
+          <stop offset="100%" stopColor="#0284C7" />
         </linearGradient>
       </defs>
-
-      {/* Main sheet body with clipped top-right corner */}
-      <path
-        d="M2.5 3.5C2.5 1.84315 3.84315 0.5 5.5 0.5H17.5L25.5 8.5V30.5C25.5 32.1569 24.1569 33.5 22.5 33.5H5.5C3.84315 33.5 2.5 32.1569 2.5 30.5V3.5Z"
-        fill="url(#aurora-doc-grad)"
-        stroke="currentColor"
-        strokeOpacity="0.18"
-        strokeWidth="1"
-      />
-
-      {/* Folded corner flap */}
-      <path
-        d="M17.5 0.5L25.5 8.5H19.5C18.3954 8.5 17.5 7.60457 17.5 6.5V0.5Z"
-        fill="url(#aurora-fold-grad)"
-        fillOpacity="0.85"
-        stroke="currentColor"
-        strokeOpacity="0.18"
-        strokeWidth="1"
-      />
-
-      {/* First horizontal line slit */}
-      <rect x="6.5" y="10" width="9.5" height="2.5" rx="1.25" fill="#374151" fillOpacity="0.55" />
-      {/* Second horizontal line slit */}
-      <rect x="6.5" y="15.5" width="13.5" height="2.5" rx="1.25" fill="#374151" fillOpacity="0.4" />
+      <circle cx="14" cy="14" r="13" fill="url(#aurora-info-grad)" fillOpacity="0.18" stroke="#38BDF8" strokeWidth="1.6" />
+      <circle cx="14" cy="9.2" r="1.4" fill="#0284C7" />
+      <path d="M14 13V19.2" stroke="#0284C7" strokeWidth="2.4" strokeLinecap="round" />
     </svg>
   );
 }

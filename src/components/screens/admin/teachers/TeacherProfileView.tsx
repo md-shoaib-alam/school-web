@@ -376,27 +376,28 @@ export function TeacherProfileView({
 
   return (
     <div className="space-y-5 animate-in fade-in duration-200 pb-24 sm:pb-6">
-      {/* Top Breadcrumbs & Action Row */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
+      {/* Top Navigation & Action Row */}
+      <div className="flex items-center justify-between sm:grid sm:grid-cols-[1fr_auto_1fr] gap-3">
+        <div className="justify-self-start">
           <button
             onClick={onBack}
-            className="inline-flex items-center gap-2 px-3.5 py-2 sm:py-1.5 rounded-full bg-emerald-50/70 hover:bg-emerald-100/70 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/40 text-foreground border border-emerald-200/70 dark:border-emerald-800/60 transition-all shadow-xs"
+            className="inline-flex items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs transition-colors hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer"
           >
-            <ChevronLeft className="size-4 text-foreground stroke-[2.5]" />
-            <span className="text-xs sm:text-sm font-semibold tracking-tight">Back to Teachers</span>
+            <ChevronLeft className="size-3.5 stroke-[2.25] text-slate-500 dark:text-zinc-400" />
+            <span>Back to Teachers</span>
           </button>
-
-          <span className="hidden sm:inline-block text-xs text-muted-foreground font-medium">
-            Teachers <span className="mx-1.5 text-muted-foreground">›</span> Teacher Profile
-          </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="hidden sm:inline-flex items-center gap-2 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs">
+          <GraduationCap className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+          <span>Teacher Profile</span>
+        </div>
+
+        <div className="justify-self-end flex items-center gap-2">
           {canEdit && (
             <Button
               onClick={() => (editingSection === "all" ? cancelEdit() : startEdit("all"))}
-              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-xs"
+              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white rounded-full shadow-2xs cursor-pointer"
             >
               {editingSection === "all" ? <Check className="size-3.5" /> : <Pencil className="size-3.5" />}
               {editingSection === "all" ? "Done" : "Edit Profile"}
@@ -407,14 +408,14 @@ export function TeacherProfileView({
             variant="outline"
             size="sm"
             onClick={handlePrint}
-            className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 text-xs font-medium text-foreground rounded-xl hover:bg-accent"
+            className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 rounded-full hover:bg-slate-50 dark:hover:bg-zinc-800 shadow-2xs cursor-pointer"
           >
             <Printer className="size-3.5" />
             Print
           </Button>
 
           <button
-            className="p-2.5 sm:p-2 rounded-xl border text-muted-foreground hover:text-foreground hover:bg-accent transition-colors shadow-xs"
+            className="inline-flex size-9 items-center justify-center rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-500 hover:text-slate-800 hover:bg-slate-50 dark:text-zinc-400 dark:hover:text-zinc-200 dark:hover:bg-zinc-800 transition-colors shadow-2xs cursor-pointer"
             aria-label="More options"
           >
             <MoreVertical className="size-4" />
