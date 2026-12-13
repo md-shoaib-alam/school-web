@@ -147,6 +147,8 @@ export function Header({ items, resolvedScreen, layoutPref = "comprehensive", on
               ? "Ask AI"
               : resolvedScreen === "ai-connect"
               ? "AI Connect"
+              : resolvedScreen === "ai-permissions"
+              ? "MCP Permissions"
               : items.find((i) => i.key === resolvedScreen)?.label || "Dashboard"}
           </h1>
         )}

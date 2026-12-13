@@ -189,20 +189,7 @@ export function AiSettingsDialog({
     switch (provider) {
       case "google":
         return (
-          <svg className="size-4" viewBox="0 0 24 24" aria-hidden="true">
-            <defs>
-              <linearGradient id="gemini-settings-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#4285F4" />
-                <stop offset="35%" stopColor="#9B72CB" />
-                <stop offset="70%" stopColor="#D96570" />
-                <stop offset="100%" stopColor="#F4B400" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M12 2a10 10 0 0 0 2.5 7.5A10 10 0 0 0 22 12a10 10 0 0 0-7.5 2.5A10 10 0 0 0 12 22a10 10 0 0 0-2.5-7.5A10 10 0 0 0 2 12a10 10 0 0 0 7.5-2.5A10 10 0 0 0 12 2z"
-              fill="url(#gemini-settings-grad)"
-            />
-          </svg>
+          <img src="/icons/gemini-sparkle.svg" alt="Google Gemini" className="size-4 object-contain" />
         );
       case "openai":
         return <ChatGPTMark size={16} fill="currentColor" />;

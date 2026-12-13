@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/search-input";
-import { UserPlus, List, LayoutGrid } from "lucide-react";
+import { UserPlus, List, LayoutGrid, Trash2 } from "lucide-react";
 
 interface ParentsHeaderProps {
   search: string;
@@ -12,6 +12,7 @@ interface ParentsHeaderProps {
   viewMode: "table" | "grid";
   setViewMode: (mode: "table" | "grid") => void;
   onAddClick: () => void;
+  onTrashClick?: () => void;
 }
 
 export function ParentsHeader({
@@ -20,6 +21,7 @@ export function ParentsHeader({
   viewMode,
   setViewMode,
   onAddClick,
+  onTrashClick,
 }: ParentsHeaderProps) {
   return (
     <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
@@ -33,7 +35,18 @@ export function ParentsHeader({
       />
       <div className="flex items-center justify-between sm:justify-start gap-2.5 w-full sm:w-auto order-1 sm:order-2">
         <div className="flex items-center gap-1 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-1 shadow-2xs">
+          {onTrashClick && (
           <Button
+            type="button"
+            variant="outline"
+            className="h-9 rounded-full px-3 text-xs font-medium text-rose-600 border-rose-200 hover:bg-rose-50 dark:border-rose-900/50 dark:hover:bg-rose-950/40 shrink-0 cursor-pointer"
+            onClick={onTrashClick}
+          >
+            <Trash2 className="size-3.5 mr-1.5" />
+            Trash
+          </Button>
+        )}
+        <Button
             variant="ghost"
             size="sm"
             onClick={() => setViewMode("table")}
@@ -45,7 +58,18 @@ export function ParentsHeader({
           >
             <List className="size-3.5" />
           </Button>
+          {onTrashClick && (
           <Button
+            type="button"
+            variant="outline"
+            className="h-9 rounded-full px-3 text-xs font-medium text-rose-600 border-rose-200 hover:bg-rose-50 dark:border-rose-900/50 dark:hover:bg-rose-950/40 shrink-0 cursor-pointer"
+            onClick={onTrashClick}
+          >
+            <Trash2 className="size-3.5 mr-1.5" />
+            Trash
+          </Button>
+        )}
+        <Button
             variant="ghost"
             size="sm"
             onClick={() => setViewMode("grid")}
@@ -58,6 +82,17 @@ export function ParentsHeader({
             <LayoutGrid className="size-3.5" />
           </Button>
         </div>
+        {onTrashClick && (
+          <Button
+            type="button"
+            variant="outline"
+            className="h-9 rounded-full px-3 text-xs font-medium text-rose-600 border-rose-200 hover:bg-rose-50 dark:border-rose-900/50 dark:hover:bg-rose-950/40 shrink-0 cursor-pointer"
+            onClick={onTrashClick}
+          >
+            <Trash2 className="size-3.5 mr-1.5" />
+            Trash
+          </Button>
+        )}
         <Button
           className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-4 text-xs font-semibold shrink-0 shadow-2xs cursor-pointer"
           onClick={onAddClick}

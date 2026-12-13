@@ -632,7 +632,7 @@ export function AiMessageContent({
                     throw new Error(err?.error || "Failed to restore");
                   }
                   setRestored(true);
-                  toast.success("Student restored", {
+                  toast.success("Restored", {
                     description: `${card.restoreAction!.label.replace(/^Restore\s+/i, "")} is active again.`,
                   });
                 } catch (err: any) {
@@ -649,7 +649,7 @@ export function AiMessageContent({
             {onNavigate && (
               <button
                 type="button"
-                onClick={() => onNavigate("/students?trash=1")}
+                onClick={() => onNavigate(card.actions?.[0]?.route || "/students?trash=1")}
                 className="inline-flex items-center gap-1 h-8 rounded-xl border border-border bg-background hover:bg-muted px-3 text-xs font-medium text-foreground transition-colors cursor-pointer"
               >
                 <span>Open Trash</span>
@@ -703,26 +703,113 @@ export function AiMessageContent({
     );
   }
 
-  // Fallback: render clean formatted prose, numbered steps, and bullet list without raw ** or `
+  // Fallback: render clean formatted prose, markdown pipe tables, numbered steps, and bullet lists
   const lines = content.split("\n");
-  const numberedLines = lines.filter((l) => /^\s*\d+[.)]\s+/.test(l));
-  const bulletLines = lines.filter((l) => /^\s*[-*•]\s+/.test(l));
-  const nonListLines = lines.filter(
+  const isPipeRow = (l: string) => /^\s*\|.+\|\s*$/.test(l);
+  const isPipeSep = (l: string) => /^\s*\|(?:\s*:?-{2,}:?\s*\|)+\s*$/.test(l);
+  const parsePipeCells = (l: string) =>
+    l
+      .trim()
+      .replace(/^\|/, "")
+      .replace(/\|$/, "")
+      .split("|")
+      .map((c) => c.trim());
+
+  const tableLines = lines.filter((l) => isPipeRow(l));
+  const sepIdx = tableLines.findIndex((l) => isPipeSep(l));
+  const mdTable: { headers: string[]; rows: string[][] } | null =
+    sepIdx >= 1
+      ? {
+          headers: parsePipeCells(tableLines[sepIdx - 1]!),
+          rows: tableLines.slice(sepIdx + 1).filter((l) => !isPipeSep(l)).map(parsePipeCells),
+        }
+      : null;
+
+  const nonTableLines = mdTable ? lines.filter((l) => !isPipeRow(l)) : lines;
+  const numberedLines = nonTableLines.filter((l) => /^\s*\d+[.)]\s+/.test(l));
+  const bulletLines = nonTableLines.filter((l) => /^\s*[-*•]\s+/.test(l));
+  const nonListLines = nonTableLines.filter(
     (l) => !/^\s*[-*•]\s+/.test(l) && !/^\s*\d+[.)]\s+/.test(l)
   );
 
+  // Split prose before vs after the table if a table exists
+  const firstPipeLineIdx = mdTable ? lines.findIndex((l) => isPipeRow(l)) : -1;
+  const lastPipeLineIdx = mdTable
+    ? lines.reduce((acc, l, idx) => (isPipeRow(l) ? idx : acc), -1)
+    : -1;
+  const introProse =
+    mdTable && firstPipeLineIdx > 0
+      ? lines
+          .slice(0, firstPipeLineIdx)
+          .filter((l) => !/^\s*[-*•]\s+/.test(l) && !/^\s*\d+[.)]\s+/.test(l))
+          .join("\n")
+          .trim()
+      : "";
+  const outroProse =
+    mdTable && lastPipeLineIdx !== -1
+      ? lines
+          .slice(lastPipeLineIdx + 1)
+          .filter((l) => !/^\s*[-*•]\s+/.test(l) && !/^\s*\d+[.)]\s+/.test(l))
+          .join("\n")
+          .trim()
+      : nonListLines.join("\n").trim();
+
   return (
     <div className="space-y-2.5">
-      {nonListLines
-        .join("\n")
-        .trim()
-        .split(/\n{2,}/)
-        .filter(Boolean)
-        .map((para, idx) => (
-          <p key={idx} className="text-sm leading-relaxed whitespace-pre-wrap">
-            {renderInlineBold(para)}
-          </p>
-        ))}
+      {introProse &&
+        introProse
+          .split(/\n{2,}/)
+          .filter(Boolean)
+          .map((para, idx) => (
+            <p key={`intro-${idx}`} className="text-sm leading-relaxed whitespace-pre-wrap">
+              {renderInlineBold(para)}
+            </p>
+          ))}
+
+      {mdTable && mdTable.headers.length > 0 && (
+        <div className="rounded-xl border border-border/80 bg-background/90 dark:bg-zinc-900/80 overflow-hidden shadow-2xs">
+          <div className="overflow-x-auto max-h-[340px]">
+            <table className="w-full text-xs border-collapse">
+              <thead className="sticky top-0 z-10 bg-muted">
+                <tr>
+                  {mdTable.headers.map((h, hi) => (
+                    <th
+                      key={hi}
+                      className="px-3 py-2 text-left font-semibold text-foreground border-b border-r last:border-r-0 border-border/70 whitespace-nowrap"
+                    >
+                      {renderInlineBold(h)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {mdTable.rows.map((r, ri) => (
+                  <tr key={ri} className="even:bg-muted/25 hover:bg-muted/40 transition-colors">
+                    {mdTable.headers.map((_, ci) => (
+                      <td
+                        key={ci}
+                        className="px-3 py-2 text-foreground border-b border-r last:border-r-0 border-border/60 align-top"
+                      >
+                        {r[ci] ? renderInlineBold(r[ci]!) : "—"}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {outroProse &&
+        outroProse
+          .split(/\n{2,}/)
+          .filter(Boolean)
+          .map((para, idx) => (
+            <p key={`outro-${idx}`} className="text-sm leading-relaxed whitespace-pre-wrap">
+              {renderInlineBold(para)}
+            </p>
+          ))}
       {numberedLines.length > 0 && (
         <ol className="space-y-2 pt-0.5">
           {numberedLines.map((line, idx) => {

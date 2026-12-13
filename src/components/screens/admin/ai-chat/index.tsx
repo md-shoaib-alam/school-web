@@ -185,6 +185,7 @@ export function AdminAiChat() {
   activeConversationIdRef.current = activeConversationId;
   const [promptInput, setPromptInput] = useState("");
   const [isSending, setIsSending] = useState(false);
+  const sendingRef = useRef(false);
   const [agentActivity, setAgentActivity] = useState<AgentActivity | undefined>(undefined);
   const [optimisticMessages, setOptimisticMessages] = useState<AiMessageItem[]>([]);
   const [deleteTarget, setDeleteTarget] = useState<AiConversationItem | null>(null);
@@ -327,8 +328,9 @@ export function AdminAiChat() {
 
   const sendMessageText = async (rawText: string) => {
     const text = rawText.trim();
-    if (!text || isSending || isQuotaBlocked) return;
+    if (!text || sendingRef.current || isSending || isQuotaBlocked) return;
 
+    sendingRef.current = true;
     setIsSending(true);
     setAgentActivity(undefined);
     setPromptInput("");
@@ -406,7 +408,9 @@ export function AdminAiChat() {
             );
           }
           setOptimisticMessages([]);
-          await Promise.all([
+          setIsSending(false);
+          sendingRef.current = false;
+          void Promise.all([
             queryClient.invalidateQueries({
               queryKey: ["ai-chat-thread", currentTenantId, currentConvId],
             }),
@@ -440,6 +444,7 @@ export function AdminAiChat() {
         },
       ]);
     } finally {
+      sendingRef.current = false;
       setIsSending(false);
       inputRef.current?.focus();
     }
