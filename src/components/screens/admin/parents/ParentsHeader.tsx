@@ -2,7 +2,13 @@
 
 import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/search-input";
-import { UserPlus, List, LayoutGrid, Trash2 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { UserPlus, List, LayoutGrid, Trash2, MoreHorizontal } from "lucide-react";
 
 interface ParentsHeaderProps {
   search: string;
@@ -33,20 +39,9 @@ export function ParentsHeader({
         delay={400}
         className="hidden sm:block w-full sm:max-w-sm flex-1 order-2 sm:order-1"
       />
-      <div className="flex items-center justify-between sm:justify-start gap-2.5 w-full sm:w-auto order-1 sm:order-2">
-        <div className="flex items-center gap-1 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-1 shadow-2xs">
-          {onTrashClick && (
+      <div className="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto order-1 sm:order-2">
+        <div className="flex items-center gap-1 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-1 shadow-2xs shrink-0">
           <Button
-            type="button"
-            variant="outline"
-            className="h-9 rounded-full px-3 text-xs font-medium text-rose-600 border-rose-200 hover:bg-rose-50 dark:border-rose-900/50 dark:hover:bg-rose-950/40 shrink-0 cursor-pointer"
-            onClick={onTrashClick}
-          >
-            <Trash2 className="size-3.5 mr-1.5" />
-            Trash
-          </Button>
-        )}
-        <Button
             variant="ghost"
             size="sm"
             onClick={() => setViewMode("table")}
@@ -58,18 +53,7 @@ export function ParentsHeader({
           >
             <List className="size-3.5" />
           </Button>
-          {onTrashClick && (
           <Button
-            type="button"
-            variant="outline"
-            className="h-9 rounded-full px-3 text-xs font-medium text-rose-600 border-rose-200 hover:bg-rose-50 dark:border-rose-900/50 dark:hover:bg-rose-950/40 shrink-0 cursor-pointer"
-            onClick={onTrashClick}
-          >
-            <Trash2 className="size-3.5 mr-1.5" />
-            Trash
-          </Button>
-        )}
-        <Button
             variant="ghost"
             size="sm"
             onClick={() => setViewMode("grid")}
@@ -82,23 +66,38 @@ export function ParentsHeader({
             <LayoutGrid className="size-3.5" />
           </Button>
         </div>
-        {onTrashClick && (
+        <div className="flex items-center gap-2 shrink-0">
           <Button
-            type="button"
-            variant="outline"
-            className="h-9 rounded-full px-3 text-xs font-medium text-rose-600 border-rose-200 hover:bg-rose-50 dark:border-rose-900/50 dark:hover:bg-rose-950/40 shrink-0 cursor-pointer"
-            onClick={onTrashClick}
+            className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-3.5 sm:px-4 text-xs font-semibold shrink-0 shadow-2xs cursor-pointer"
+            onClick={onAddClick}
           >
-            <Trash2 className="size-3.5 mr-1.5" />
-            Trash
+            <UserPlus className="size-3.5 mr-1.5" /> Add Parent
           </Button>
-        )}
-        <Button
-          className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-4 text-xs font-semibold shrink-0 shadow-2xs cursor-pointer"
-          onClick={onAddClick}
-        >
-          <UserPlus className="size-3.5 mr-1.5" /> Add Parent
-        </Button>
+          {onTrashClick && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  aria-label="More parent actions"
+                  className="hidden sm:inline-flex size-9 rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-2xs cursor-pointer"
+                >
+                  <MoreHorizontal className="size-4 text-slate-600 dark:text-zinc-300" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  onSelect={onTrashClick}
+                  className="text-rose-600 focus:text-rose-600 cursor-pointer"
+                >
+                  <Trash2 className="size-4 mr-2" />
+                  Trash
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </div>
       </div>
     </div>
   );

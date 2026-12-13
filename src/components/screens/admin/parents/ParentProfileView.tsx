@@ -216,9 +216,11 @@ export function ParentProfileView({
           {canEdit && (
             <Button
               onClick={() => startEdit("personal")}
-              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white rounded-full shadow-2xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-9 px-3 sm:px-4 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white rounded-full shadow-2xs cursor-pointer"
             >
-              <Pencil className="size-3.5" /> Edit Profile
+              <Pencil className="size-3.5" />
+              <span className="sm:hidden">Edit</span>
+              <span className="hidden sm:inline">Edit Profile</span>
             </Button>
           )}
           <Button
@@ -251,7 +253,7 @@ export function ParentProfileView({
                 disabled={!canEdit || photoSaving}
                 aria-label="Change parent photo"
                 title={canEdit ? "Click to change photo" : undefined}
-                className="group relative size-16 sm:size-[72px] rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 border-2 border-emerald-500/30 flex items-center justify-center text-emerald-800 dark:text-emerald-300 text-xl sm:text-2xl font-bold shadow-xs shrink-0 overflow-hidden transition-colors enabled:cursor-pointer enabled:hover:border-emerald-500/60"
+                className="group relative size-16 sm:size-[72px] rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 border border-[#0D9488]/25 flex items-center justify-center text-[#0D9488] dark:text-teal-300 text-xl sm:text-2xl font-bold shadow-xs shrink-0 overflow-hidden transition-colors enabled:cursor-pointer enabled:hover:border-[#0D9488]/60"
               >
                 {currentParent.avatar ? (
                   <img src={currentParent.avatar} alt={currentParent.name} className="size-full object-cover" />
@@ -265,18 +267,22 @@ export function ParentProfileView({
                 )}
               </button>
               <div className="min-w-0">
-                <h1 className="text-lg sm:text-xl font-bold text-foreground tracking-tight truncate">{currentParent.name}</h1>
-                <div className="flex flex-wrap items-center gap-2 mt-1.5">
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-800/80">Parent / Guardian</span>
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-800/80">
-                    <span className="size-1.5 rounded-full bg-emerald-500" />Active
-                  </span>
+                <div className="flex items-center gap-2 min-w-0">
+                  <h1 className="text-lg sm:text-xl font-bold text-foreground tracking-tight truncate">{currentParent.name}</h1>
+                  <span
+                    className="size-2.5 rounded-full bg-emerald-500 shrink-0"
+                    title="Active"
+                    aria-label="Active"
+                  />
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-muted text-foreground border border-border">Parent / Guardian</span>
                 </div>
               </div>
             </div>
 
             {/* Horizontal info row */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-4 pt-4 mt-3 border-t ">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-2.5 sm:gap-y-4 pt-3.5 sm:pt-4 mt-3 border-t ">
               <div className="flex items-center gap-2">
                 <div className="p-1.5 rounded-lg bg-muted"><User className="size-3.5 text-emerald-600 dark:text-emerald-400" /></div>
                 <div>
@@ -737,15 +743,6 @@ export function ParentProfileView({
         <div className="py-20 text-center text-muted-foreground bg-card rounded-2xl border ">
           <Building2 className="size-10 mx-auto mb-2 opacity-30" />
           <p className="text-sm font-medium">Coming soon</p>
-        </div>
-      )}
-
-      {/* Mobile Edit Button */}
-      {canEdit && (
-        <div className="sm:hidden sticky bottom-4 z-10 pt-2">
-          <Button onClick={() => startEdit("personal")} className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-xl py-3 gap-2 shadow-lg shadow-emerald-600/20">
-            <Pencil className="size-4" /> Edit Profile
-          </Button>
         </div>
       )}
     </div>

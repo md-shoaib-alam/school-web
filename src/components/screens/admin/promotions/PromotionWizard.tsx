@@ -193,7 +193,7 @@ function ScopeStep({
 
       <div className="space-y-2.5">
         <FieldLabel>Scope</FieldLabel>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
           {SCOPE_CARDS.map((c) => {
             const active = body.scope === c.key;
             return (
@@ -201,7 +201,7 @@ function ScopeStep({
                 key={c.key}
                 type="button"
                 onClick={() => setBody({ scope: c.key })}
-                className={`text-left rounded-2xl border p-4 transition-all cursor-pointer ${
+                className={`text-left rounded-2xl border p-3 sm:p-4 transition-all cursor-pointer ${
                   active
                     ? "border-[#0D9488] ring-1 ring-[#0D9488]/30 bg-[#E6F4F1]/60 dark:bg-teal-950/30 shadow-2xs"
                     : "border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-slate-300 dark:hover:border-zinc-700 shadow-2xs"
@@ -602,7 +602,7 @@ function EligibilityStep({
       </div>
 
       <Button
-        className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2"
+        className="w-full sm:w-auto rounded-full h-10 sm:h-9 px-5 bg-[#0D9488] hover:bg-[#0F766E] text-white gap-2 font-semibold"
         onClick={onRun}
         disabled={selected.length === 0}
       >
@@ -610,7 +610,54 @@ function EligibilityStep({
         {ran ? "Re-run eligibility check" : "Run eligibility check"}
       </Button>
 
-      <div className="rounded-xl border overflow-x-auto">
+      {/* Mobile Eligibility Cards */}
+      <div className="sm:hidden rounded-2xl border divide-y overflow-hidden">
+        {selected.length === 0 ? (
+          <div className="px-4 py-8 text-center text-sm text-muted-foreground">
+            Select students in the previous step first.
+          </div>
+        ) : (
+          selected.map((s) => {
+            const st = statusOf(s);
+            const v = verdicts.get(s.id);
+            const overridden = Boolean(overrides[s.id]);
+            const failedText = !ran
+              ? "Not checked yet"
+              : overridden
+                ? "Overridden by you"
+                : v && v.failedRules.length > 0
+                  ? v.failedRules.join(", ")
+                  : "All rules passed";
+            return (
+              <div key={s.id} className="p-3.5 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-sm truncate">{s.name}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {s.className ? s.className.replace("-", " - ") : "—"}
+                      {s.admissionNo ? ` · ADM ${s.admissionNo}` : ""}
+                    </p>
+                  </div>
+                  <span className={`text-[11px] px-2.5 py-0.5 rounded-full font-medium shrink-0 ${pill(st)}`}>
+                    {pillLabel(st)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-0.5">
+                  <p className="text-xs text-muted-foreground truncate">{failedText}</p>
+                  {ran && (st === "warning" || st === "blocked") && (
+                    <Button variant="outline" size="sm" className="h-7 px-3 rounded-full text-xs shrink-0" onClick={() => onToggleOverride(s.id)}>
+                      {overridden ? "Revert" : "Override"}
+                    </Button>
+                  )}
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Desktop Eligibility Table */}
+      <div className="hidden sm:block rounded-2xl border overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
@@ -709,9 +756,6 @@ function PlacementStep({
     <div className="space-y-6">
       <div>
         <h2 className="text-base font-semibold">Place students</h2>
-        <p className="text-sm text-muted-foreground">
-          Pick the target class and roll number for each promoted student. Detail / TC out / Skip rows don't need a target.
-        </p>
       </div>
 
       {isLoading ? null : classes.length === 0 ? (
@@ -720,10 +764,10 @@ function PlacementStep({
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-medium">Apply class to all promotes:</span>
+          <span className="text-xs sm:text-sm font-medium">Apply class to all promotes:</span>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="gap-1 min-w-40 justify-between">
+              <Button variant="outline" size="sm" className="h-9 rounded-full px-3.5 gap-1 min-w-40 justify-between">
                 Pick…
                 <ChevronDown className="size-4 text-muted-foreground" />
               </Button>
@@ -739,7 +783,89 @@ function PlacementStep({
         </div>
       )}
 
-      <div className="rounded-xl border overflow-x-auto">
+      {/* Mobile Placement Cards */}
+      <div className="sm:hidden rounded-2xl border divide-y overflow-hidden">
+        {selected.length === 0 ? (
+          <div className="px-4 py-8 text-center text-sm text-muted-foreground">
+            Select students in the previous step first.
+          </div>
+        ) : (
+          selected.map((s) => {
+            const p = placements[s.id] ?? defaultPlacement();
+            const isPromote = p.decision === "promote";
+            return (
+              <div key={s.id} className="p-3.5 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-sm truncate">{s.name}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {[s.className.replace("-", " - "), s.rollNumber].filter(Boolean).join(" · ") || "—"}
+                    </p>
+                  </div>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        type="button"
+                        className={`text-[11px] px-2.5 py-0.5 rounded-full font-medium shrink-0 ${DECISION_TONES[p.decision]}`}
+                      >
+                        {DECISIONS.find((d) => d.key === p.decision)?.label}
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      {DECISIONS.map((d) => (
+                        <DropdownMenuItem key={d.key} onSelect={() => setPlacement(s.id, { decision: d.key })}>
+                          {d.label}
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+
+                {isPromote && (
+                  <div className="grid grid-cols-2 gap-2 pt-0.5">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm" className="col-span-2 h-9 rounded-full justify-between font-normal text-xs">
+                          <span className={p.classId ? "truncate" : "text-muted-foreground truncate"}>
+                            {p.classId ? labelFor(p.classId) : "Select target class"}
+                          </span>
+                          <ChevronDown className="size-3.5 text-muted-foreground shrink-0" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="start" className="max-h-64 overflow-y-auto">
+                        {classes.length === 0 ? (
+                          <DropdownMenuItem disabled>No classes available</DropdownMenuItem>
+                        ) : (
+                          classes.map((c) => (
+                            <DropdownMenuItem key={c.id} onSelect={() => setPlacement(s.id, { classId: c.id })}>
+                              {`${c.name} - ${c.section}`}
+                            </DropdownMenuItem>
+                          ))
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                    <Input
+                      value={p.roll}
+                      onChange={(e) => setPlacement(s.id, { roll: e.target.value })}
+                      placeholder="Roll"
+                      className="h-9 rounded-full px-3 text-xs"
+                    />
+                    <Input
+                      value={p.regNo}
+                      onChange={(e) => setPlacement(s.id, { regNo: e.target.value })}
+                      placeholder="Reg. no."
+                      className="h-9 rounded-full px-3 text-xs"
+                    />
+                  </div>
+                )}
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Desktop Placement Table */}
+      <div className="hidden sm:block rounded-2xl border overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
@@ -999,9 +1125,44 @@ export function PromotionWizard({ run, onExit }: PromotionWizardProps) {
         <div />
       </div>
 
-      <div className="grid lg:grid-cols-[240px_1fr] gap-6">
-        {/* Step rail */}
-        <aside className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3 shadow-2xs h-fit">
+      <div className="grid lg:grid-cols-[240px_1fr] gap-4 lg:gap-6">
+        {/* Mobile compact horizontal step pills */}
+        <div className="lg:hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          {WIZARD_STEPS.map((s) => {
+            const done = s.n < step;
+            const live = s.n <= 4;
+            const active = s.n === step;
+            return (
+              <button
+                key={s.n}
+                type="button"
+                disabled={!live}
+                onClick={() => live && setStep(s.n)}
+                className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold border transition-colors ${
+                  active
+                    ? "bg-[#E6F4F1] dark:bg-teal-950/60 border-[#0D9488]/30 text-[#0D9488] dark:text-teal-300"
+                    : done
+                      ? "bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-foreground"
+                      : "bg-white/70 dark:bg-zinc-900/60 border-slate-200/70 dark:border-zinc-800 text-muted-foreground"
+                } ${!live ? "opacity-55" : "cursor-pointer"}`}
+              >
+                <span
+                  className={`size-4.5 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 ${
+                    done || active
+                      ? "bg-[#0D9488] text-white"
+                      : "bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400"
+                  }`}
+                >
+                  {done ? <Check className="size-2.5" /> : s.n}
+                </span>
+                <span className="whitespace-nowrap">{s.title}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Desktop Step rail */}
+        <aside className="hidden lg:block rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3 shadow-2xs h-fit">
           <ol className="space-y-1">
             {WIZARD_STEPS.map((s) => {
               const done = s.n < step;
@@ -1042,7 +1203,7 @@ export function PromotionWizard({ run, onExit }: PromotionWizardProps) {
         </aside>
 
       {/* Step body */}
-      <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 sm:p-6 shadow-2xs space-y-6 min-w-0">
+      <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-6 shadow-2xs space-y-5 sm:space-y-6 min-w-0">
         {step === 1 && <ScopeStep body={form} setBody={setBody} currentYearName={currentYearName} />}
         {step === 2 && <SelectionStep body={form} selected={selected} setSelected={setSelected} />}
         {step === 3 && (

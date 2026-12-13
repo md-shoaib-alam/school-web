@@ -34,26 +34,38 @@ export function SelectionControls({
   exams,
 }: SelectionControlsProps) {
   return (
-    <Card className="border-orange-500/20 dark:border-orange-500/10 shadow-sm overflow-hidden">
-      <CardHeader className="p-4 pb-2">
-        <CardTitle className="text-base flex items-center gap-3">
-          <div className="size-7 rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400 flex items-center justify-center text-sm font-bold">
-            {selectedExam ? <CheckCircle2 className="size-4" /> : "1"}
-          </div>
-          Select Class & Subject
-        </CardTitle>
+    <Card className="py-0 gap-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-2xs overflow-hidden">
+      <CardHeader className="p-4 sm:px-5 sm:pt-5 sm:pb-3">
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="text-sm sm:text-base flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="size-7 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
+              {selectedExam ? <CheckCircle2 className="size-4" aria-hidden="true" /> : "1"}
+            </div>
+            <span className="truncate">Select Class &amp; Subject</span>
+          </CardTitle>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-8 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 px-3 text-xs font-medium text-slate-600 dark:text-zinc-300 shadow-2xs shrink-0 cursor-pointer"
+            onClick={onBack}
+          >
+            <ArrowLeft className="size-3.5 mr-1 sm:mr-1.5" aria-hidden="true" />
+            Exit Entry
+          </Button>
+        </div>
       </CardHeader>
-      <CardContent className="p-4 pt-0">
-        <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-4">
-          
+      <CardContent className="p-4 pt-0 sm:px-5 sm:pb-5 sm:pt-0">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
           {/* Dropdown 1: Select Class */}
-          <div className="flex-1 min-w-[200px]">
-            <label htmlFor="results-class-select" className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block mb-1">Class</label>
+          <div className="min-w-0">
+            <label htmlFor="results-class-select" className="text-[11px] font-semibold text-muted-foreground uppercase tracking-[0.06em] block mb-1.5">Class</label>
             <Select value={resultsClassId} onValueChange={onResultsClassChange}>
-              <SelectTrigger id="results-class-select" className="w-full h-10">
-                <div className="flex items-center gap-2">
-                  <School className="size-4 text-orange-500 shrink-0" />
-                  <SelectValue placeholder="Choose a class..." />
+              <SelectTrigger id="results-class-select" className="w-full h-9 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium shadow-2xs">
+                <div className="flex items-center gap-2 min-w-0">
+                  <School className="size-3.5 text-[#0D9488] dark:text-teal-400 shrink-0" aria-hidden="true" />
+                  <span className="truncate"><SelectValue placeholder="Choose a class..." /></span>
                 </div>
               </SelectTrigger>
               <SelectContent className="max-h-60">
@@ -65,8 +77,8 @@ export function SelectionControls({
           </div>
 
           {/* Dropdown 2: Select Exam Group */}
-          <div className="flex-1 min-w-[200px]">
-            <label htmlFor="results-exam-select" className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block mb-1">Exam</label>
+          <div className="min-w-0">
+            <label htmlFor="results-exam-select" className="text-[11px] font-semibold text-muted-foreground uppercase tracking-[0.06em] block mb-1.5">Exam</label>
             <Select 
               value={selectedExamGroup} 
               onValueChange={(val) => {
@@ -75,10 +87,10 @@ export function SelectionControls({
               }}
               disabled={!resultsClassId}
             >
-              <SelectTrigger id="results-exam-select" className={`w-full h-10 ${resultsClassId ? 'border-orange-200 dark:border-orange-900/50' : 'opacity-50'}`}>
-                <div className="flex items-center gap-2">
-                  <Trophy className="size-4 text-blue-500 shrink-0" />
-                  <SelectValue placeholder="Select Exam..." />
+              <SelectTrigger id="results-exam-select" className={`w-full h-9 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium shadow-2xs ${!resultsClassId ? 'opacity-50' : ''}`}>
+                <div className="flex items-center gap-2 min-w-0">
+                  <Trophy className="size-3.5 text-[#0D9488] dark:text-teal-400 shrink-0" aria-hidden="true" />
+                  <span className="truncate"><SelectValue placeholder="Select Exam..." /></span>
                 </div>
               </SelectTrigger>
               <SelectContent className="max-h-60">
@@ -94,8 +106,8 @@ export function SelectionControls({
           </div>
 
           {/* Dropdown 3: Select Subject */}
-          <div className="flex-1 min-w-[200px]">
-            <label htmlFor="results-subject-select" className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block mb-1">Subject</label>
+          <div className="min-w-0">
+            <label htmlFor="results-subject-select" className="text-[11px] font-semibold text-muted-foreground uppercase tracking-[0.06em] block mb-1.5">Subject</label>
             <Select 
               value={selectedExam?.id || ''} 
               onValueChange={(id) => {
@@ -104,10 +116,10 @@ export function SelectionControls({
               }}
               disabled={!selectedExamGroup}
             >
-              <SelectTrigger id="results-subject-select" className={`w-full h-10 ${selectedExamGroup ? 'border-emerald-200 dark:border-emerald-900/50' : 'opacity-50'}`}>
-                <div className="flex items-center gap-2">
-                  <BookOpen className="size-4 text-emerald-500 shrink-0" />
-                  <SelectValue placeholder="Select Subject..." />
+              <SelectTrigger id="results-subject-select" className={`w-full h-9 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium shadow-2xs ${!selectedExamGroup ? 'opacity-50' : ''}`}>
+                <div className="flex items-center gap-2 min-w-0">
+                  <BookOpen className="size-3.5 text-[#0D9488] dark:text-teal-400 shrink-0" aria-hidden="true" />
+                  <span className="truncate"><SelectValue placeholder="Select Subject..." /></span>
                 </div>
               </SelectTrigger>
               <SelectContent className="max-h-60">
@@ -122,13 +134,6 @@ export function SelectionControls({
                 )}
               </SelectContent>
             </Select>
-          </div>
-
-          <div className="flex items-end self-end h-10 lg:ml-auto">
-            <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={onBack}>
-              <ArrowLeft className="size-4 mr-2" />
-              Exit Entry
-            </Button>
           </div>
         </div>
       </CardContent>

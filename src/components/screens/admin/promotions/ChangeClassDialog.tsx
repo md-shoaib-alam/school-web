@@ -84,13 +84,13 @@ export function ChangeClassDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[540px] max-h-[90vh] overflow-y-auto rounded-2xl p-5 sm:p-6">
-        <DialogHeader>
-          <div className="flex items-center gap-2.5">
-            <span className="grid size-8 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+      <DialogContent className="sm:max-w-[540px] max-h-[90vh] overflow-y-auto rounded-3xl p-5 sm:p-6">
+        <DialogHeader className="text-left">
+          <div className="flex items-center gap-3">
+            <span className="grid size-9 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
               <Users className="size-4" />
             </span>
-            <div>
+            <div className="min-w-0">
               <DialogTitle className="text-base font-bold tracking-tight">Change student class</DialogTitle>
               <DialogDescription className="text-xs mt-0.5">
                 {isBulk
@@ -101,7 +101,7 @@ export function ChangeClassDialog({
           </div>
         </DialogHeader>
 
-        <div className="rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 px-3.5 py-2.5">
+        <div className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 px-3.5 py-3">
           {single ? (
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
@@ -110,18 +110,29 @@ export function ChangeClassDialog({
                   Roll {single.rollNumber}
                 </p>
               </div>
-              <span className="rounded-full bg-white dark:bg-zinc-800 border border-slate-200/80 dark:border-zinc-700 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 dark:text-zinc-200 shrink-0">
+              <span className="rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 px-2.5 py-0.5 text-[11px] font-semibold text-[#0D9488] dark:text-teal-300 shrink-0">
                 {single.className}
               </span>
             </div>
           ) : (
-            <div className="space-y-1.5">
-              <p className="text-sm font-semibold">{targets.length} students selected</p>
-              <div data-lenis-prevent className="max-h-24 overflow-y-auto overscroll-contain">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-semibold text-slate-700 dark:text-zinc-200">Selected students</p>
+                <span className="rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 px-2 py-0.5 text-[11px] font-semibold text-[#0D9488] dark:text-teal-300">
+                  {targets.length}
+                </span>
+              </div>
+              <div data-lenis-prevent className="max-h-24 overflow-y-auto overscroll-contain flex flex-wrap gap-1.5">
                 {targets.map((target) => (
-                  <p key={target.id} className="text-[11.5px] text-muted-foreground truncate">
-                    {target.name} · Roll {target.rollNumber}
-                  </p>
+                  <span
+                    key={target.id}
+                    className="inline-flex items-center gap-1 rounded-full bg-white dark:bg-zinc-800 border border-slate-200/80 dark:border-zinc-700 px-2.5 py-0.5 text-[11px] font-medium text-slate-700 dark:text-zinc-200"
+                  >
+                    <span className="truncate max-w-[130px]">{target.name}</span>
+                    {target.rollNumber && (
+                      <span className="text-slate-400 dark:text-zinc-400 font-mono text-[10px]">#{target.rollNumber}</span>
+                    )}
+                  </span>
                 ))}
               </div>
             </div>
@@ -137,7 +148,7 @@ export function ChangeClassDialog({
               <ClassSelect
                 value={form.targetClassId}
                 onValueChange={(v) => patch({ targetClassId: v === "all" ? "" : v })}
-                className="w-full h-9.5 rounded-xl"
+                className="w-full h-10 rounded-full"
                 placeholder="Select class"
               />
             </div>
@@ -151,7 +162,7 @@ export function ChangeClassDialog({
                   value={form.newRollNumber}
                   onChange={(e) => patch({ newRollNumber: e.target.value })}
                   placeholder={single?.rollNumber}
-                  className="h-9.5 rounded-xl"
+                  className="h-10 rounded-full px-4"
                 />
               </div>
             )}
@@ -169,7 +180,7 @@ export function ChangeClassDialog({
                   patch({ effectiveDate: d ? format(d, "yyyy-MM-dd") : "" });
                 }}
                 placeholder="Pick the date"
-                className="w-full h-9.5 rounded-xl"
+                className="w-full h-10 rounded-full"
               />
             </div>
 
@@ -178,7 +189,7 @@ export function ChangeClassDialog({
                 Reason <span className="text-red-500">*</span>
               </Label>
               <Select value={form.reason} onValueChange={(v) => patch({ reason: v })}>
-                <SelectTrigger className="w-full h-9.5 rounded-xl">
+                <SelectTrigger className="w-full h-10 rounded-full px-4">
                   <SelectValue placeholder="Select a reason" />
                 </SelectTrigger>
                 <SelectContent>
@@ -201,24 +212,24 @@ export function ChangeClassDialog({
               onChange={(e) => patch({ remarks: e.target.value })}
               placeholder="Anything the office should know"
               rows={2}
-              className="rounded-xl resize-none"
+              className="rounded-2xl resize-none px-4 py-2.5"
             />
           </div>
 
           {error && <p className="text-xs font-medium text-red-600 dark:text-red-400">{error}</p>}
         </div>
 
-        <div className="flex items-center justify-end gap-2 pt-2">
+        <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 pt-2">
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
             disabled={submitting}
-            className="h-9 rounded-full px-4 text-xs font-semibold"
+            className="h-10 sm:h-9 rounded-full px-4 text-xs font-semibold"
           >
             Cancel
           </Button>
           <Button
-            className="h-9 rounded-full px-5 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-2xs"
+            className="h-10 sm:h-9 rounded-full px-5 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-2xs"
             onClick={handleSubmit}
             disabled={submitting}
           >

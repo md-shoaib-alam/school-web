@@ -43,36 +43,38 @@ export function WorkingDaysDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="rounded-3xl p-6 sm:max-w-lg border-slate-200/90 dark:border-zinc-800 shadow-xl">
-        <DialogHeader className="space-y-1.5">
-          <DialogTitle className="flex items-center gap-2.5 text-base font-bold">
+      <DialogContent className="w-[95vw] max-w-lg max-h-[90dvh] overflow-y-auto rounded-3xl p-4 sm:p-6 border-slate-200/90 dark:border-zinc-800 shadow-xl">
+        <DialogHeader className="space-y-1 text-left">
+          <DialogTitle className="flex items-center gap-2.5 text-base font-bold pr-6">
             <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
-              <Settings className="size-4" />
+              <Settings className="size-4" aria-hidden="true" />
             </span>
             Working Days Configuration
           </DialogTitle>
-          <DialogDescription className="text-xs leading-relaxed pl-10.5">
-            Select the days your school operates. This will update the timetable
-            grid for all classes.
+          <DialogDescription className="sr-only">
+            Select working days for the timetable.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid grid-cols-4 sm:grid-cols-7 gap-2 py-2">
+        <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5 sm:gap-2 py-1 sm:py-2">
           {ALL_DAYS.map((day) => {
             const isSelected = draft.includes(day);
             return (
               <button
                 key={day}
                 type="button"
+                aria-pressed={isSelected}
+                aria-label={DAY_FULL_LABELS[day]}
                 onClick={() => toggleDay(day)}
-                className={`flex flex-col items-center justify-center gap-1 min-h-[80px] p-2 rounded-2xl border transition-all cursor-pointer ${
+                className={`flex flex-col items-center justify-center gap-1 min-h-[64px] sm:min-h-[76px] p-1.5 sm:p-2 rounded-2xl border transition-all cursor-pointer ${
                   isSelected
                     ? "border-[#0D9488]/60 bg-[#E6F4F1]/60 dark:bg-teal-950/30 text-[#0D9488] dark:text-teal-300 shadow-2xs"
                     : "border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/50 text-slate-400 hover:bg-slate-100 dark:hover:bg-zinc-800"
                 }`}
               >
                 <CalendarDays
-                  className={`size-4.5 ${isSelected ? "text-[#0D9488] dark:text-teal-400" : "text-slate-300 dark:text-zinc-600"}`}
+                  className={`size-4 sm:size-4.5 ${isSelected ? "text-[#0D9488] dark:text-teal-400" : "text-slate-300 dark:text-zinc-600"}`}
+                  aria-hidden="true"
                 />
                 <span className="text-[11px] font-bold uppercase tracking-wider leading-none mt-0.5">
                   {DAY_LABELS[day]}
@@ -103,11 +105,11 @@ export function WorkingDaysDialog({
             const sorted = (arr: string[]) => arr.toSorted().join(",");
             const draftSorted = sorted(draft);
             const isActive = (preset: string[]) => draftSorted === sorted(preset);
-            const baseClass = "h-8 rounded-full px-3.5 text-xs font-medium shadow-2xs cursor-pointer transition-colors";
+            const baseClass = "h-7 sm:h-8 rounded-full px-2.5 sm:px-3.5 text-[11px] sm:text-xs font-medium shadow-2xs cursor-pointer transition-colors";
             const activeClass = "border-[#0D9488]/50 bg-[#E6F4F1] text-[#0D9488] hover:bg-[#d5ece7] hover:text-[#0F766E] dark:border-teal-700 dark:bg-teal-950/50 dark:text-teal-300";
 
             return (
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5 sm:gap-2">
                 <Button
                   type="button"
                   variant="outline"
@@ -179,7 +181,7 @@ export function WorkingDaysDialog({
             )}
             {saving
               ? "Saving..."
-              : `Save ${draft.length} Working Days`}
+              : `Save ${draft.length} Working ${draft.length === 1 ? "Day" : "Days"}`}
           </Button>
         </DialogFooter>
       </DialogContent>

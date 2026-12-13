@@ -32,7 +32,7 @@ export function SubjectsGridView({
   onDelete,
 }: SubjectsGridViewProps) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-4">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-4">
       <LazyMotion features={domMax}>
         <AnimatePresence mode="popLayout">
           {filtered.map((subject, index) => (
@@ -43,78 +43,81 @@ export function SubjectsGridView({
               initial={enter ? { y: 6 } : undefined}
               animate={{ y: 0 }}
               transition={enter ? { ...premiumLayoutTransition, delay: Math.min(index, 10) * 0.03 } : premiumLayoutTransition}
-              className="group"
+              className="group h-full"
             >
-              <Card className="h-full border-0 shadow-sm hover:shadow-md transition-all duration-300 group-hover:ring-1 group-hover:ring-emerald-500/30">
-                <CardContent className="p-5">
-                  <div className="flex justify-between items-start mb-4">
-                    <div className="size-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shadow-inner">
-                      <BookOpen className="size-5" />
+              <Card className="h-full rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-2xs hover:border-slate-300/90 dark:hover:border-zinc-700 hover:shadow-md transition-all">
+                <CardContent className="flex flex-col gap-4 p-4 sm:p-5">
+                  <div className="flex items-center gap-3">
+                    <div className="size-10 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center shrink-0">
+                      <BookOpen className="size-4.5" aria-hidden="true" />
                     </div>
-                    <div className="flex items-center gap-1 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                      {canEdit && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="size-7 rounded-lg text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30"
-                          onClick={() => onEdit(subject)}
-                        >
-                          <Pencil className="size-3.5" />
-                        </Button>
-                      )}
-                      {canDelete && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="size-7 rounded-lg text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30"
-                          onClick={() => onDelete(subject)}
-                        >
-                          <Trash2 className="size-3.5" />
-                        </Button>
-                      )}
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-base font-semibold text-foreground truncate">
+                        {subject.name}
+                      </h3>
+                      <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider truncate">
+                        {subject.code}
+                      </p>
                     </div>
+                    {(canEdit || canDelete) && (
+                      <div className="flex items-center gap-1 shrink-0">
+                        {canEdit && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Edit ${subject.name}`}
+                            className="size-9 sm:size-8 rounded-full text-muted-foreground hover:text-[#0D9488] hover:bg-[#E6F4F1]/70 dark:hover:bg-teal-950/50 cursor-pointer"
+                            onClick={() => onEdit(subject)}
+                          >
+                            <Pencil className="size-3.5" aria-hidden="true" />
+                          </Button>
+                        )}
+                        {canDelete && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Delete ${subject.name}`}
+                            className="size-9 sm:size-8 rounded-full text-muted-foreground hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 cursor-pointer"
+                            onClick={() => onDelete(subject)}
+                          >
+                            <Trash2 className="size-3.5" aria-hidden="true" />
+                          </Button>
+                        )}
+                      </div>
+                    )}
                   </div>
 
-                  <div className="space-y-1">
-                    <h3 className="font-semibold text-foreground truncate">
-                      {subject.name}
-                    </h3>
-                    <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
-                      {subject.code}
-                    </p>
-                  </div>
-
-                  <div className="mt-4 pt-4 border-t  space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-tighter">Class</span>
-                      <Badge variant="secondary" className="text-[10px] px-2 py-0">
+                  <div className="pt-3 border-t border-border space-y-2.5">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground shrink-0">Class</span>
+                      <Badge variant="outline" className="rounded-full border-slate-200/90 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800/80 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:text-zinc-300">
                         {subject.className}
                       </Badge>
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-tighter">Teacher</span>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground shrink-0">Teacher</span>
                       {subject.teacherName && subject.teacherName !== "Not Assigned" ? (
-                        <div className="flex items-center gap-1.5">
-                          <div className="size-5 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 flex items-center justify-center text-[8px] font-bold">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <div className="size-5 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 flex items-center justify-center text-[9px] font-bold shrink-0">
                             {subject.teacherName.split(" ").map((n: string) => n[0]).join("").slice(0, 2)}
                           </div>
-                          <span className="text-xs font-medium text-foreground max-w-[100px] truncate">
+                          <span className="text-xs font-medium text-foreground truncate">
                             {subject.teacherName}
                           </span>
                         </div>
                       ) : (
-                        <span className="text-[10px] text-amber-500 font-medium italic">Unassigned</span>
+                        <span className="text-xs text-amber-600 dark:text-amber-400 font-medium italic">Unassigned</span>
                       )}
                     </div>
 
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-tighter">Status</span>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground shrink-0">Status</span>
                       {subject.teacherName && subject.teacherName !== "Not Assigned" ? (
-                        <Badge className="bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800 text-[10px]">
+                        <Badge className="rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 border border-[#0D9488]/20 text-[11px] font-semibold px-2.5 py-0.5 shadow-none">
                           Active
                         </Badge>
                       ) : (
-                        <Badge className="bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800 text-[10px]">
+                        <Badge className="rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60 text-[11px] font-semibold px-2.5 py-0.5 shadow-none">
                           Unassigned
                         </Badge>
                       )}

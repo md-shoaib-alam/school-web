@@ -488,71 +488,91 @@ function AdminManagerView({ initialTab }: { initialTab: string }) {
 
       {/* ── 8. View Detail Modal ── */}
       <Dialog open={detailModal.open} onOpenChange={v => setDetailModal(p => ({ ...p, open: v }))}>
-        <DialogContent className="max-w-md rounded-2xl">
-          <DialogHeader>
-            <DialogTitle className="text-lg font-bold flex items-center gap-2">
-              <FileText className="size-5 text-blue-600" />
-              Leave Details
-            </DialogTitle>
+        <DialogContent className="max-w-md rounded-3xl p-5 sm:p-6">
+          <DialogHeader className="text-left">
+            <div className="flex items-center gap-3">
+              <span className="grid size-9 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+                <FileText className="size-4" />
+              </span>
+              <DialogTitle className="text-base font-bold tracking-tight">
+                Leave Details
+              </DialogTitle>
+            </div>
           </DialogHeader>
 
-          {detailModal.leave && (
-            <div className="py-2 space-y-3.5 text-xs text-foreground">
-              <div className="grid grid-cols-2 gap-3 p-3 rounded-xl bg-muted border ">
-                <div>
-                  <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">Applicant</span>
-                  <p className="font-bold text-sm text-foreground mt-0.5">{detailModal.leave.userName}</p>
-                  <p className="text-[11px] text-muted-foreground">{detailModal.leave.userEmail}</p>
+          {detailModal.leave && (() => {
+            const leave = detailModal.leave;
+            const duration = getDurationDays(leave.startDate, leave.endDate);
+            const initials = leave.userName
+              ?.split(' ')
+              .map(n => n[0])
+              .join('')
+              .slice(0, 2)
+              .toUpperCase() || 'U';
+
+            return (
+              <div className="space-y-3 text-xs text-foreground">
+                {/* Applicant & Status */}
+                <div className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50/80 dark:bg-zinc-900/60 border border-slate-200/80 dark:border-zinc-800">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="size-9 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center text-xs font-bold shrink-0">
+                      {initials}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-bold text-sm text-foreground truncate">{leave.userName}</p>
+                      {leave.userEmail && (
+                        <p className="text-[11px] text-muted-foreground truncate">{leave.userEmail}</p>
+                      )}
+                    </div>
+                  </div>
+                  <Badge className={cn("text-[11px] font-semibold rounded-full px-2.5 py-0.5 border shadow-none shrink-0", statusConfig[leave.status]?.bg)}>
+                    {statusConfig[leave.status]?.label || leave.status}
+                  </Badge>
                 </div>
-                <div>
-                  <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">Status</span>
-                  <div className="mt-1">
-                    <Badge className={cn("text-xs font-semibold rounded-lg px-2.5 py-0.5", statusConfig[detailModal.leave.status]?.bg)}>
-                      {statusConfig[detailModal.leave.status]?.label || detailModal.leave.status}
-                    </Badge>
+
+                {/* Type, Duration & Dates */}
+                <div className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5 space-y-3">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">Leave Type</span>
+                      <p className="font-semibold text-foreground capitalize mt-0.5">{leave.leaveType}</p>
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">Duration</span>
+                      <p className="font-semibold text-foreground mt-0.5">
+                        {duration} {duration === 1 ? 'day' : 'days'}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="pt-2.5 border-t border-slate-100 dark:border-zinc-800/80">
+                    <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">Dates</span>
+                    <p className="font-semibold text-foreground mt-0.5">
+                      {formatDateString(leave.startDate)} – {formatDateString(leave.endDate)}
+                    </p>
                   </div>
                 </div>
-              </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="p-3 rounded-xl bg-muted border ">
-                  <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">Leave Type</span>
-                  <p className="font-semibold text-foreground capitalize mt-0.5">{detailModal.leave.leaveType}</p>
+                {/* Reason */}
+                <div className="p-3.5 rounded-2xl bg-slate-50/70 dark:bg-zinc-900/50 border border-slate-200/80 dark:border-zinc-800 space-y-1">
+                  <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">Reason</span>
+                  <p className="text-foreground leading-relaxed">{leave.reason || 'No reason provided.'}</p>
                 </div>
-                <div className="p-3 rounded-xl bg-muted border ">
-                  <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">Duration</span>
-                  <p className="font-semibold text-foreground mt-0.5">
-                    {getDurationDays(detailModal.leave.startDate, detailModal.leave.endDate)} days
-                  </p>
-                </div>
+
+                {leave.approverRemarks && (
+                  <div className="p-3.5 rounded-2xl bg-[#E6F4F1]/60 dark:bg-teal-950/20 border border-[#0D9488]/20 space-y-1">
+                    <span className="text-[10px] text-[#0D9488] dark:text-teal-300 uppercase tracking-wider font-semibold">Approver Remarks</span>
+                    <p className="text-foreground leading-relaxed">{leave.approverRemarks}</p>
+                  </div>
+                )}
               </div>
+            );
+          })()}
 
-              <div className="p-3 rounded-xl bg-muted border  space-y-1">
-                <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">Dates</span>
-                <p className="font-semibold text-foreground">
-                  {formatDateString(detailModal.leave.startDate)} to {formatDateString(detailModal.leave.endDate)}
-                </p>
-              </div>
-
-              <div className="p-3 rounded-xl bg-muted border  space-y-1">
-                <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">Reason</span>
-                <p className="text-foreground leading-relaxed">{detailModal.leave.reason || 'No reason provided.'}</p>
-              </div>
-
-              {detailModal.leave.approverRemarks && (
-                <div className="p-3 rounded-xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900/40 space-y-1">
-                  <span className="text-[10px] text-blue-600 dark:text-blue-400 uppercase tracking-wider font-semibold">Approver Remarks</span>
-                  <p className="text-foreground leading-relaxed">{detailModal.leave.approverRemarks}</p>
-                </div>
-              )}
-            </div>
-          )}
-
-          <DialogFooter>
+          <DialogFooter className="pt-1">
             <Button
               variant="outline"
               onClick={() => setDetailModal({ open: false, leave: null })}
-              className="rounded-xl text-xs"
+              className="w-full sm:w-auto h-9 rounded-full px-5 text-xs font-semibold"
             >
               Close
             </Button>

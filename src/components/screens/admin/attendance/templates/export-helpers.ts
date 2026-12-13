@@ -160,33 +160,124 @@ export async function exportMonthlyRegisterExcelFile(
   );
 }
 
+async function renderHtmlToPdfClient(
+  html: string,
+  filename: string,
+  orientation: "landscape" | "portrait"
+) {
+  const captureWidth = orientation === "landscape" ? 1123 : 794;
+  const captureHeight = orientation === "landscape" ? 794 : 1123;
+
+  const iframe = document.createElement("iframe");
+  Object.assign(iframe.style, {
+    position: "fixed",
+    left: "-9999px",
+    top: "0",
+    width: `${captureWidth}px`,
+    height: `${captureHeight}px`,
+    border: "0",
+    opacity: "0",
+    pointerEvents: "none",
+  });
+  document.body.appendChild(iframe);
+
+  try {
+    const doc = iframe.contentDocument;
+    if (!doc) throw new Error("Unable to initialize PDF frame");
+    doc.open();
+    doc.write(html);
+    doc.close();
+
+    if (doc.fonts?.ready) {
+      await doc.fonts.ready.catch(() => {});
+    }
+    await new Promise((r) => setTimeout(r, 300));
+
+    const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+      import("html2canvas"),
+      import("jspdf"),
+    ]);
+
+    const target = doc.body || doc.documentElement;
+    const canvas = await html2canvas(target, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: "#ffffff",
+      width: captureWidth,
+      windowWidth: captureWidth,
+    });
+
+    const a4WidthMM = orientation === "landscape" ? 297 : 210;
+    const a4HeightMM = orientation === "landscape" ? 210 : 297;
+    const pdf = new jsPDF({
+      orientation,
+      unit: "mm",
+      format: "a4",
+      compress: true,
+    });
+
+    const pagePixelHeight = Math.floor((canvas.width * a4HeightMM) / a4WidthMM);
+    const totalPages = Math.max(1, Math.ceil(canvas.height / pagePixelHeight));
+
+    for (let page = 0; page < totalPages; page++) {
+      const sliceY = page * pagePixelHeight;
+      const sliceHeight = Math.min(pagePixelHeight, canvas.height - sliceY);
+      const sliceCanvas = document.createElement("canvas");
+      sliceCanvas.width = canvas.width;
+      sliceCanvas.height = sliceHeight;
+      const ctx = sliceCanvas.getContext("2d");
+      if (ctx) {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+        ctx.drawImage(canvas, 0, sliceY, canvas.width, sliceHeight, 0, 0, canvas.width, sliceHeight);
+      }
+      const imgData = sliceCanvas.toDataURL("image/jpeg", 0.96);
+      const imgHeightMM = (sliceHeight * a4WidthMM) / canvas.width;
+      if (page > 0) pdf.addPage();
+      pdf.addImage(imgData, "JPEG", 0, 0, a4WidthMM, imgHeightMM, undefined, "FAST");
+    }
+
+    const safeFilename = filename.replace(/[/\\?%*:|"<>]/g, "_");
+    pdf.save(safeFilename);
+  } finally {
+    if (iframe.parentNode) {
+      iframe.parentNode.removeChild(iframe);
+    }
+  }
+}
+
 async function downloadHtmlTemplateAsPdf(
   html: string,
   filename: string,
   orientation: "landscape" | "portrait"
 ) {
-  const res = await apiFetch("/api/attendance/pdf", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      html,
-      filename,
-      landscape: orientation === "landscape",
-    }),
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.error || "Failed to generate PDF");
+  try {
+    const res = await apiFetch("/api/attendance/pdf", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        html,
+        filename,
+        landscape: orientation === "landscape",
+      }),
+    });
+    if (res.ok) {
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      return;
+    }
+  } catch {
+    // Fall back to client-side PDF rendering below
   }
-  const blob = await res.blob();
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+
+  await renderHtmlToPdfClient(html, filename, orientation);
 }
 
 async function resolveSchoolLogoDataUri(logo?: string | null): Promise<string | undefined> {

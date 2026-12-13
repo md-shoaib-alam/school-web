@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -75,24 +75,23 @@ export function GraduatedTab({
     }
   }, [selectedYear, gradAcademicYear, setGradAcademicYear]);
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Quick Graduate Card */}
-      <Card className="border-violet-200 dark:border-violet-800">
-        <CardHeader>
-          <CardTitle className="text-base flex items-center gap-2">
-            <GraduationCap className="size-4 text-violet-500" />
+      <Card className="rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+        <CardHeader className="p-4 sm:p-5 pb-3">
+          <CardTitle className="text-base font-semibold flex items-center gap-2.5">
+            <span className="grid size-7 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+              <GraduationCap className="size-4" />
+            </span>
             Quick Graduate / Pass-Out
           </CardTitle>
-          <CardDescription>
-            Select a class and mark students as graduated (passed out from school). Use this for students in the final/highest class.
-          </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Class *</label>
+        <CardContent className="p-4 sm:p-5 pt-0 space-y-4 sm:space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Class *</label>
               <Select value={gradClassId} onValueChange={handleGradClassChange}>
-                <SelectTrigger>
+                <SelectTrigger className="h-10 rounded-full px-4">
                   <SelectValue placeholder="Select class to graduate from" />
                 </SelectTrigger>
                 <SelectContent>
@@ -106,13 +105,13 @@ export function GraduatedTab({
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Academic Year *</label>
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Academic Year *</label>
               <Select
                 value={selectedYear}
                 onValueChange={setGradAcademicYear}
               >
-                <SelectTrigger className="w-full">
+                <SelectTrigger className="w-full h-10 rounded-full px-4">
                   <SelectValue placeholder="Select academic year" />
                 </SelectTrigger>
                 <SelectContent>
@@ -146,10 +145,10 @@ export function GraduatedTab({
                   <span>Select students to graduate</span>
                 </div>
                 <div className="flex gap-2">
-                  <Button variant="outline" size="sm" onClick={() => setGradSelectedIds(new Set(gradPreview.map((s) => s.id)))}>
+                  <Button variant="outline" size="sm" className="rounded-full h-8 text-xs" onClick={() => setGradSelectedIds(new Set(gradPreview.map((s) => s.id)))}>
                     Select All
                   </Button>
-                  <Button variant="outline" size="sm" onClick={() => setGradSelectedIds(new Set())}>
+                  <Button variant="outline" size="sm" className="rounded-full h-8 text-xs" onClick={() => setGradSelectedIds(new Set())}>
                     Clear
                   </Button>
                 </div>
@@ -177,7 +176,7 @@ export function GraduatedTab({
                   </TableHeader>
                   <TableBody>
                     {gradPreview.map((s, i) => (
-                      <TableRow key={s.id} className={gradSelectedIds.has(s.id) ? 'bg-violet-50/50 dark:bg-violet-900/20' : ''}>
+                      <TableRow key={s.id} className={gradSelectedIds.has(s.id) ? 'bg-[#E6F4F1]/50 dark:bg-teal-950/20' : ''}>
                         <TableCell>
                           <Checkbox
                             checked={gradSelectedIds.has(s.id)}
@@ -197,7 +196,7 @@ export function GraduatedTab({
 
           {/* Submit */}
           <Button
-            className="bg-violet-600 hover:bg-violet-700 text-white"
+            className="w-full sm:w-auto rounded-full h-10 px-5 bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold"
             onClick={handleGraduate}
             disabled={gradSubmitting || !gradClassId || !gradAcademicYear || gradSelectedIds.size === 0}
           >

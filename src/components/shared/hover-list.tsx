@@ -36,9 +36,22 @@ export function HoverList({
         "[&_[data-highlighted]:not([data-variant=destructive])]:bg-transparent!",
         className,
       )}
-      onPointerMove={(event) => place(pill.current, row(event.target))}
+      onPointerMove={(event) => {
+        if (event.pointerType === "touch") return;
+        place(pill.current, row(event.target));
+      }}
       onPointerLeave={() => place(pill.current, null)}
-      onFocus={(event) => place(pill.current, row(event.target))}
+      onFocus={(event) => {
+        const target = row(event.target);
+        if (target && event.target instanceof HTMLElement && event.target.matches(":focus-visible")) {
+          place(pill.current, target);
+        }
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          place(pill.current, null);
+        }
+      }}
     >
       <div
         ref={pill}

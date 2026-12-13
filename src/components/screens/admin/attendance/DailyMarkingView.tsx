@@ -417,41 +417,45 @@ export function DailyMarkingView() {
   const formattedPickerDate = format(selectedDate, "EEE, MMM d, yyyy");
 
   return (
-    <div className="space-y-4 px-1 py-1">
+    <div className="space-y-3 sm:space-y-4 px-1 py-1">
       {/* Top Header with Calendar Date Picker */}
-      <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-2.5">
-        <div className="flex items-center justify-start">
-          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-1.5 shadow-2xs">
-            <span
-              className={cn(
-                "size-2 rounded-full",
-                isToday ? "bg-[#0D9488]" : "bg-slate-400 dark:bg-zinc-500",
-              )}
-            />
-            <h1 className="text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50">
-              {isToday ? "Today" : format(selectedDate, "EEEE")}
-            </h1>
+      <div className="flex flex-col sm:grid sm:grid-cols-[1fr_auto_1fr] items-stretch sm:items-center gap-2 sm:gap-2.5">
+        <div className="flex items-center justify-between gap-2 sm:contents">
+          <div className="flex items-center justify-start">
+            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-1.5 shadow-2xs">
+              <span
+                className={cn(
+                  "size-2 rounded-full",
+                  isToday ? "bg-[#0D9488]" : "bg-slate-400 dark:bg-zinc-500",
+                )}
+              />
+              <h1 className="text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50">
+                {isToday ? "Today" : format(selectedDate, "EEEE")}
+              </h1>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-end sm:justify-center">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-1.5 text-[12px] font-medium leading-none text-slate-600 dark:text-zinc-300 shadow-2xs">
+              <span className={cn("size-1.5 rounded-full", counts.marked > 0 ? "bg-emerald-500" : "bg-slate-400")} />
+              <span className="font-semibold text-slate-800 dark:text-zinc-100">{counts.marked}</span>
+              <span className="text-slate-400 dark:text-zinc-500">of {counts.all} marked</span>
+            </span>
           </div>
         </div>
 
-        <div className="flex items-center justify-start sm:justify-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-1.5 text-[12px] font-medium leading-none text-slate-600 dark:text-zinc-300 shadow-2xs">
-            <span className={cn("size-1.5 rounded-full", counts.marked > 0 ? "bg-emerald-500" : "bg-slate-400")} />
-            <span className="font-semibold text-slate-800 dark:text-zinc-100">{counts.marked}</span>
-            <span className="text-slate-400 dark:text-zinc-500">of {counts.all} marked</span>
-          </span>
-        </div>
-
         {/* Calendar Date Picker */}
-        <div className="flex items-center justify-start sm:justify-end gap-2">
+        <div className="flex items-center justify-between sm:justify-end gap-2">
           <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
             <PopoverTrigger asChild>
               <button
                 type="button"
-                className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-[12px] font-medium text-slate-700 dark:text-zinc-200 shadow-sm hover:bg-slate-50 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+                className="inline-flex flex-1 sm:flex-initial h-9 items-center justify-between sm:justify-start gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-[12px] font-medium text-slate-700 dark:text-zinc-200 shadow-sm hover:bg-slate-50 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
               >
-                <CalendarIcon className="size-3.5 text-slate-500 dark:text-zinc-400" />
-                <span>{formattedPickerDate}</span>
+                <span className="inline-flex items-center gap-2">
+                  <CalendarIcon className="size-3.5 text-slate-500 dark:text-zinc-400" />
+                  <span>{formattedPickerDate}</span>
+                </span>
                 <ChevronDown className="size-3 text-slate-400 dark:text-zinc-500 ml-0.5" />
               </button>
             </PopoverTrigger>
@@ -543,7 +547,7 @@ export function DailyMarkingView() {
       {/* Filter Pills + Search & Sort Unified Toolbar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
         {/* Status Filter Pills */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0 sm:flex-wrap">
           {(
             [
               { key: "all", label: "All", count: counts.all },
@@ -558,7 +562,7 @@ export function DailyMarkingView() {
               type="button"
               onClick={() => setActiveTab(tab.key)}
               className={cn(
-                "rounded-full px-3 py-1 text-[12px] inline-flex items-center gap-1.5 transition-all cursor-pointer border select-none",
+                "rounded-full px-3 py-1 text-[12px] inline-flex items-center gap-1.5 transition-all cursor-pointer border select-none shrink-0 whitespace-nowrap",
                 activeTab === tab.key
                   ? "border-[#0D9488] bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/40 dark:border-teal-500 dark:text-teal-200 font-semibold"
                   : "border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800/60 font-medium",

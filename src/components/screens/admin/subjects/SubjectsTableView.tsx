@@ -48,12 +48,12 @@ export function SubjectsTableView({
           <Table>
             <TableHeader>
               <TableRow className="border-slate-100 dark:border-zinc-800">
-                <TableHead className="px-5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Subject Name</TableHead>
-                <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Code</TableHead>
+                <TableHead className="px-3.5 sm:px-5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Subject Name</TableHead>
+                <TableHead className="hidden sm:table-cell text-[11px] font-semibold uppercase tracking-wider text-slate-500">Code</TableHead>
                 <TableHead className="hidden sm:table-cell text-[11px] font-semibold uppercase tracking-wider text-slate-500">Class</TableHead>
                 <TableHead className="hidden md:table-cell text-[11px] font-semibold uppercase tracking-wider text-slate-500">Teacher</TableHead>
-                <TableHead className="w-24 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-500">Status</TableHead>
-                <TableHead className="w-24 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <TableHead className="w-20 sm:w-24 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-500">Status</TableHead>
+                <TableHead className="w-20 sm:w-24 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                   {(canEdit || canDelete) && "Actions"}
                 </TableHead>
               </TableRow>
@@ -71,15 +71,22 @@ export function SubjectsTableView({
                       transition={enter ? { ...premiumLayoutTransition, delay: Math.min(index, 10) * 0.03 } : premiumLayoutTransition}
                       className="hover:bg-slate-50/80 dark:hover:bg-zinc-800/40 transition-colors border-b border-slate-100 dark:border-zinc-800 last:border-none"
                     >
-                      <TableCell className="px-5 py-3.5">
-                        <div className="flex items-center gap-3">
+                      <TableCell className="px-3.5 py-3 sm:px-5 sm:py-3.5">
+                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                           <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center shrink-0">
-                            <BookOpen className="size-4" />
+                            <BookOpen className="size-4" aria-hidden="true" />
                           </div>
-                          <span className="font-semibold text-sm text-foreground">{subject.name}</span>
+                          <div className="flex flex-col min-w-0 max-w-[140px] sm:max-w-none">
+                            <span className="font-semibold text-sm text-foreground truncate">{subject.name}</span>
+                            <div className="flex items-center gap-1.5 sm:hidden mt-0.5">
+                              <span className="text-[10px] font-mono text-muted-foreground uppercase">{subject.code}</span>
+                              <span className="text-[10px] text-muted-foreground">•</span>
+                              <span className="text-[10px] font-medium text-muted-foreground truncate">{subject.className}</span>
+                            </div>
+                          </div>
                         </div>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="hidden sm:table-cell">
                         <code className="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-[11px] font-mono font-medium">
                           {subject.code}
                         </code>
@@ -119,20 +126,22 @@ export function SubjectsTableView({
                               <Button
                                 variant="ghost"
                                 size="icon"
-                                className="size-8 rounded-full text-slate-400 hover:text-[#0D9488] hover:bg-[#E6F4F1]/70 dark:hover:bg-teal-950/50"
+                                aria-label={`Edit ${subject.name}`}
+                                className="size-9 sm:size-8 rounded-full text-slate-400 hover:text-[#0D9488] hover:bg-[#E6F4F1]/70 dark:hover:bg-teal-950/50"
                                 onClick={() => onEdit(subject)}
                               >
-                                <Pencil className="size-3.5" />
+                                <Pencil className="size-3.5" aria-hidden="true" />
                               </Button>
                             )}
                             {canDelete && (
                               <Button
                                 variant="ghost"
                                 size="icon"
-                                className="size-8 rounded-full text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40"
+                                aria-label={`Delete ${subject.name}`}
+                                className="size-9 sm:size-8 rounded-full text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40"
                                 onClick={() => onDelete(subject)}
                               >
-                                <Trash2 className="size-3.5" />
+                                <Trash2 className="size-3.5" aria-hidden="true" />
                               </Button>
                             )}
                           </div>

@@ -98,23 +98,20 @@ export function EntityTrashDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl rounded-2xl max-h-[85vh] flex flex-col">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Trash2 className="size-5 text-rose-500" />
-            {meta.title} (Protected Backup)
+      <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-xl rounded-3xl p-5 sm:p-6 max-h-[85vh] flex flex-col gap-4">
+        <DialogHeader className="text-left space-y-1">
+          <DialogTitle className="flex items-center gap-2.5 text-base font-bold">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
+              <Trash2 className="size-4" />
+            </span>
+            {meta.title}
           </DialogTitle>
-          <DialogDescription className="text-xs">
-            Deleted {meta.plural} are safely kept here and cannot be permanently deleted. Click Restore to bring them back to Active.
+          <DialogDescription className="text-xs pl-10.5">
+            Restore deleted {meta.plural} back to active.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-3 py-2 text-[11px] text-emerald-700 dark:text-emerald-400">
-          <ShieldCheck className="size-4 shrink-0" />
-          <span>Protected temp backup — permanent delete is disabled so no record is ever lost by mistake.</span>
-        </div>
-
-        <div className="flex-1 min-h-[160px] overflow-y-auto rounded-xl border border-border/70 divide-y divide-border/60">
+        <div className="flex-1 min-h-[160px] overflow-y-auto rounded-2xl border border-slate-200/80 dark:border-zinc-800 divide-y divide-slate-100 dark:divide-zinc-800">
           {loading ? (
             <div className="flex items-center justify-center gap-2 py-12 text-xs text-muted-foreground">
               <Loader2 className="size-4 animate-spin" />
@@ -122,10 +119,12 @@ export function EntityTrashDialog({
             </div>
           ) : items.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center px-4">
-              <Trash2 className="size-7 text-muted-foreground/40 mb-2" />
-              <p className="text-sm font-medium text-foreground">Trash is empty</p>
+              <div className="grid size-10 place-items-center rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-400 mb-2.5">
+                <Trash2 className="size-4" />
+              </div>
+              <p className="text-sm font-semibold text-foreground">Trash is empty</p>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Any {meta.singular} removed via AI chat will appear here safely for recovery.
+                Deleted {meta.plural} appear here for recovery.
               </p>
             </div>
           ) : (
@@ -147,7 +146,7 @@ export function EntityTrashDialog({
                   variant="outline"
                   disabled={restoringId === item.logId}
                   onClick={() => void handleRestore(item)}
-                  className="h-8 rounded-lg px-3 text-xs gap-1.5 shrink-0 cursor-pointer"
+                  className="h-8 rounded-full px-3.5 text-xs font-semibold gap-1.5 shrink-0 border-[#0D9488]/30 text-[#0D9488] hover:bg-[#E6F4F1] dark:text-teal-300 dark:hover:bg-teal-950/50 cursor-pointer"
                 >
                   {restoringId === item.logId ? (
                     <Loader2 className="size-3.5 animate-spin" />

@@ -397,10 +397,11 @@ export function TeacherProfileView({
           {canEdit && (
             <Button
               onClick={() => (editingSection === "all" ? cancelEdit() : startEdit("all"))}
-              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white rounded-full shadow-2xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-9 px-3 sm:px-4 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white rounded-full shadow-2xs cursor-pointer"
             >
               {editingSection === "all" ? <Check className="size-3.5" /> : <Pencil className="size-3.5" />}
-              {editingSection === "all" ? "Done" : "Edit Profile"}
+              <span className="sm:hidden">{editingSection === "all" ? "Done" : "Edit"}</span>
+              <span className="hidden sm:inline">{editingSection === "all" ? "Done" : "Edit Profile"}</span>
             </Button>
           )}
 
@@ -424,9 +425,18 @@ export function TeacherProfileView({
       </div>
 
       {/* Main Profile Header Box */}
-      <div className="relative rounded-2xl border bg-card p-5 sm:p-7 shadow-[0_1px_3px_rgba(0,0,0,0.02)] overflow-hidden">
+      <div className="relative rounded-2xl border bg-card p-4 sm:p-7 shadow-[0_1px_3px_rgba(0,0,0,0.02)] overflow-hidden">
+        <span
+          className={`absolute top-4 right-4 sm:top-5 sm:right-5 size-2.5 rounded-full ${
+            !currentTeacher.status || currentTeacher.status.toLowerCase() === "active"
+              ? "bg-emerald-500"
+              : "bg-slate-400 dark:bg-zinc-500"
+          }`}
+          title={currentTeacher.status ? currentTeacher.status.charAt(0).toUpperCase() + currentTeacher.status.slice(1) : "Active"}
+          aria-label={currentTeacher.status ? currentTeacher.status.charAt(0).toUpperCase() + currentTeacher.status.slice(1) : "Active"}
+        />
         <div className="flex flex-row items-center justify-between gap-4">
-          <div className="flex flex-row items-center gap-4 sm:gap-5 w-full">
+          <div className="flex flex-row items-center gap-3.5 sm:gap-5 w-full">
             {/* Avatar — the tile itself opens the picker, matching the student profile */}
             <input ref={photoRef} type="file" accept="image/png,image/jpeg" onChange={handlePhoto} className="hidden" />
             <button
@@ -435,7 +445,7 @@ export function TeacherProfileView({
               disabled={!canEdit || photoSaving}
               aria-label="Change teacher photo"
               title={canEdit ? "Click to change photo" : undefined}
-              className="group relative size-20 sm:size-24 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 border-2 border-emerald-500/30 flex items-center justify-center text-emerald-800 dark:text-emerald-300 text-2xl sm:text-3xl font-bold shadow-xs shrink-0 overflow-hidden transition-colors enabled:cursor-pointer enabled:hover:border-emerald-500/60"
+              className="group relative size-16 sm:size-24 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 border border-[#0D9488]/25 flex items-center justify-center text-[#0D9488] dark:text-teal-300 text-xl sm:text-3xl font-bold shadow-xs shrink-0 overflow-hidden transition-colors enabled:cursor-pointer enabled:hover:border-[#0D9488]/60"
             >
               {currentTeacher.avatar ? (
                 <img src={currentTeacher.avatar} alt={currentTeacher.name} className="size-full object-cover" />
@@ -450,11 +460,13 @@ export function TeacherProfileView({
             </button>
 
             <div className="space-y-1.5 flex-1 min-w-0">
-              <h1 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight truncate">
-                {currentTeacher.name}
-              </h1>
+              <div className="flex items-center gap-2 min-w-0 pr-5">
+                <h1 className="text-lg sm:text-2xl font-bold text-foreground tracking-tight truncate">
+                  {currentTeacher.name}
+                </h1>
+              </div>
 
-              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                 {currentTeacher.classes && currentTeacher.classes.length > 0 ? (
                   currentTeacher.classes.map((cls) => (
                     <span
@@ -475,13 +487,9 @@ export function TeacherProfileView({
                   <GraduationCap className="size-3 text-muted-foreground" />
                   Teacher
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                  <span className="size-1.5 rounded-full bg-emerald-500" />
-                  {currentTeacher.status ? currentTeacher.status.charAt(0).toUpperCase() + currentTeacher.status.slice(1) : "Active"}
-                </span>
               </div>
 
-              <p className="text-xs text-muted-foreground pt-2.5">
+              <p className="text-xs text-muted-foreground pt-1">
                 Session: {currentSession || "—"}
               </p>
             </div>
@@ -504,7 +512,7 @@ export function TeacherProfileView({
         </div>
 
         {/* Horizontal info row with copy functionality */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-4 pt-4 mt-3 border-t border-border">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-2.5 sm:gap-y-4 pt-3.5 sm:pt-4 mt-3 border-t border-border">
           <div className="flex items-center gap-2">
             <div className="p-1.5 rounded-lg bg-muted text-foreground">
               <User className="size-3.5" />
@@ -785,20 +793,7 @@ export function TeacherProfileView({
         </div>
       )}
 
-      {/* Mobile Sticky Bottom Edit Profile Button */}
-      {canEdit && editingSection === null && activeTab === "overview" && (
-        <FixedDock className="fixed bottom-6 left-0 right-0 z-40 pointer-events-none px-4 sm:hidden">
-          <div className="pointer-events-auto mx-auto w-full max-w-[420px]">
-            <Button
-              onClick={() => startEdit("all")}
-              className="w-full h-12 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-full py-3 gap-2 shadow-xl shadow-emerald-950/25 active:scale-[0.98] transition-all cursor-pointer"
-            >
-              <Pencil className="size-4" />
-              Edit Profile
-            </Button>
-          </div>
-        </FixedDock>
-      )}
+      {/* Mobile Sticky Bottom Edit Profile Button removed (Edit is available in header & per-section) */}
 
       <AlertDialog open={pendingClassRemoval !== null} onOpenChange={(open) => !open && setPendingClassRemoval(null)}>
         <AlertDialogContent className="rounded-2xl">

@@ -562,30 +562,30 @@ function TemplatesListView({
     <div className="space-y-4">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-[22px] font-bold tracking-tight font-[family-name:var(--font-lexend)] text-[#0F172A] dark:text-zinc-50">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <h1 className="text-lg sm:text-[22px] font-bold tracking-tight font-[family-name:var(--font-lexend)] text-[#0F172A] dark:text-zinc-50">
             Reports
           </h1>
-          <p className="mt-1 text-[13px] text-slate-500 dark:text-zinc-400">
-            {templates.length} templates · build row-level and summary reports
-          </p>
+          <span className="inline-flex items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 px-2.5 py-0.5 text-[11px] font-semibold">
+            {templates.length} {templates.length === 1 ? "template" : "templates"}
+          </span>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           <Button
             type="button"
             variant="outline"
             onClick={() => onNavigate("generate")}
-            className="h-9 gap-1.5 rounded-lg border-slate-200 bg-white text-xs font-semibold text-slate-800 shadow-2xs hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 cursor-pointer"
+            className="flex-1 sm:flex-initial h-9 gap-1.5 rounded-full border-slate-200/90 bg-white px-4 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 cursor-pointer"
           >
-            <Zap className="size-3.5 text-slate-600 dark:text-zinc-400" />
+            <Zap className="size-3.5 text-[#0D9488] dark:text-teal-400" />
             Quick Report
           </Button>
 
           <Button
             type="button"
             onClick={() => onNavigate("create-template")}
-            className="h-9 gap-1.5 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold shadow-2xs cursor-pointer dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+            className="flex-1 sm:flex-initial h-9 gap-1.5 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-4 text-xs font-semibold shadow-2xs cursor-pointer"
           >
             <Plus className="size-3.5" />
             Create Template
@@ -593,28 +593,28 @@ function TemplatesListView({
         </div>
       </div>
 
-      {/* Search and Tabs Bar matching Screenshot 4 */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+      {/* Search and Tabs Bar */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
         <div className="relative w-full sm:w-72">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-slate-400" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-3.5 text-slate-400" />
           <Input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search templates..."
-            className="h-9 pl-9 text-xs rounded-lg border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"
+            className="h-9 pl-9 pr-4 text-xs rounded-full border-slate-200/90 bg-white dark:border-zinc-800 dark:bg-zinc-900 shadow-2xs"
           />
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setFilterTab("all")}
             className={cn(
-              "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer",
+              "inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
               filterTab === "all"
-                ? "border border-teal-500 bg-[#E6FFFA] text-[#00A389] font-semibold dark:bg-teal-950/40 dark:text-teal-300 dark:border-teal-700"
-                : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+                ? "border border-[#0D9488]/40 bg-[#E6F4F1] text-[#0D9488] font-semibold dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-700"
+                : "border border-slate-200/90 bg-white text-slate-600 hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
             )}
           >
             <LayoutGrid className="size-3.5" />
@@ -625,10 +625,10 @@ function TemplatesListView({
             type="button"
             onClick={() => setFilterTab("row-level")}
             className={cn(
-              "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer",
+              "inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
               filterTab === "row-level"
-                ? "border border-teal-500 bg-[#E6FFFA] text-[#00A389] font-semibold dark:bg-teal-950/40 dark:text-teal-300 dark:border-teal-700"
-                : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+                ? "border border-[#0D9488]/40 bg-[#E6F4F1] text-[#0D9488] font-semibold dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-700"
+                : "border border-slate-200/90 bg-white text-slate-600 hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
             )}
           >
             <TableIcon className="size-3.5" />
@@ -639,10 +639,10 @@ function TemplatesListView({
             type="button"
             onClick={() => setFilterTab("summary")}
             className={cn(
-              "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer",
+              "inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
               filterTab === "summary"
-                ? "border border-teal-500 bg-[#E6FFFA] text-[#00A389] font-semibold dark:bg-teal-950/40 dark:text-teal-300 dark:border-teal-700"
-                : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+                ? "border border-[#0D9488]/40 bg-[#E6F4F1] text-[#0D9488] font-semibold dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-700"
+                : "border border-slate-200/90 bg-white text-slate-600 hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
             )}
           >
             <BarChart3 className="size-3.5" />
@@ -675,7 +675,85 @@ function TemplatesListView({
           </div>
         </div>
       ) : (
-        <div className="rounded-xl border border-slate-200/90 bg-white overflow-hidden shadow-2xs dark:border-zinc-800 dark:bg-zinc-900">
+        <>
+          {/* Mobile Card List (md:hidden) */}
+          <div className="md:hidden space-y-2.5">
+            {filteredTemplates.map((template) => (
+              <div
+                key={template.id}
+                className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5 shadow-2xs space-y-3"
+              >
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="size-9 rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400 grid place-items-center shrink-0 border border-blue-100/60 dark:border-blue-900/50">
+                      <TableIcon className="size-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-semibold text-slate-900 dark:text-zinc-100 text-xs truncate">
+                        {template.name}
+                      </p>
+                      {template.description && (
+                        <p className="text-[11px] text-slate-400 dark:text-zinc-500 mt-0.5 line-clamp-1">
+                          {template.description}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <span
+                    className={cn(
+                      "inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium border whitespace-nowrap shrink-0",
+                      template.type === "row-level"
+                        ? "bg-blue-50 text-blue-700 border-blue-200/60 dark:bg-blue-950/40 dark:text-blue-300"
+                        : "bg-purple-50 text-purple-700 border-purple-200/60 dark:bg-purple-950/40 dark:text-purple-300"
+                    )}
+                  >
+                    {template.type === "row-level" ? "Row Level" : "Summary"}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2 text-[11px] text-slate-500 dark:text-zinc-400">
+                  <span>{template.columnsCount} columns</span>
+                  <span>•</span>
+                  <span>{template.createdAt}</span>
+                </div>
+
+                <div className="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-zinc-800">
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => onNavigate(template.id)}
+                    className="flex-1 h-8 px-3 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold shadow-2xs gap-1.5 cursor-pointer"
+                  >
+                    <Play className="size-3 fill-current" />
+                    Generate
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate("create-template", template.id)}
+                    className="size-8 rounded-full border border-slate-200/90 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 grid place-items-center shadow-2xs cursor-pointer dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200 transition-colors shrink-0"
+                    title="Edit Template"
+                  >
+                    <Pencil className="size-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onDeleteTemplate(template.id)}
+                    className="size-8 rounded-full bg-[#E53E3E] hover:bg-red-700 text-white grid place-items-center shadow-2xs cursor-pointer transition-colors shrink-0"
+                    title="Delete Template"
+                  >
+                    <Trash2 className="size-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+
+            <div className="px-1 pt-1 text-xs text-slate-500 dark:text-zinc-400">
+              {filteredTemplates.length} {filteredTemplates.length === 1 ? "template" : "templates"}
+            </div>
+          </div>
+
+          {/* Desktop Table (unchanged) */}
+          <div className="hidden md:block rounded-xl border border-slate-200/90 bg-white overflow-hidden shadow-2xs dark:border-zinc-800 dark:bg-zinc-900">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
@@ -793,6 +871,7 @@ function TemplatesListView({
             {filteredTemplates.length} {filteredTemplates.length === 1 ? "template" : "templates"}
           </div>
         </div>
+        </>
       )}
     </div>
   );
@@ -963,36 +1042,31 @@ function CreateTemplateView({
   };
 
   return (
-    <div className="space-y-4 max-w-6xl pb-10">
+    <div className="space-y-4 max-w-6xl pb-10 animate-in fade-in duration-200">
       {/* Top back button */}
       <div>
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 h-8 rounded-full border border-slate-200/90 bg-white px-3 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
         >
           <ArrowLeft className="size-3.5" />
           Back to reports
         </button>
       </div>
 
-      {/* Header matching Screenshot 1 & 2 */}
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-[22px] font-bold tracking-tight font-[family-name:var(--font-lexend)] text-[#0F172A] dark:text-zinc-50">
-            {editTemplate ? "Edit Template" : "Create Template"}
-          </h1>
-          <p className="mt-1 text-[13px] text-slate-500 dark:text-zinc-400">
-            Define columns, sorting, grouping and filters for your report
-          </p>
-        </div>
+        <h1 className="text-lg sm:text-[22px] font-bold tracking-tight font-[family-name:var(--font-lexend)] text-[#0F172A] dark:text-zinc-50">
+          {editTemplate ? "Edit Template" : "Create Template"}
+        </h1>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           <Button
             type="button"
             variant="outline"
             onClick={onBack}
-            className="h-9 px-4 rounded-lg border-slate-200 bg-white text-xs font-medium text-slate-700 shadow-2xs hover:bg-slate-50 cursor-pointer"
+            className="flex-1 sm:flex-initial h-9 px-4 rounded-full border-slate-200/90 bg-white text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 cursor-pointer"
           >
             Cancel
           </Button>
@@ -1000,7 +1074,7 @@ function CreateTemplateView({
           <Button
             type="button"
             onClick={handleSubmit}
-            className="h-9 px-4 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold shadow-2xs cursor-pointer dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+            className="flex-1 sm:flex-initial h-9 px-5 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold shadow-2xs cursor-pointer"
           >
             {editTemplate ? "Save Changes" : "Create Template"}
           </Button>
@@ -1008,18 +1082,18 @@ function CreateTemplateView({
       </div>
 
       {/* Report Type Selector */}
-      <div className="flex items-center gap-2 pt-1">
-        <span className="text-xs font-semibold text-slate-600 dark:text-zinc-400 mr-2">
+      <div className="flex flex-wrap items-center gap-2 pt-0.5">
+        <span className="text-xs font-semibold text-slate-600 dark:text-zinc-400 mr-1">
           Report Type
         </span>
         <button
           type="button"
           onClick={() => setReportType("row-level")}
           className={cn(
-            "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer",
+            "inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
             reportType === "row-level"
-              ? "bg-[#0F172A] text-white font-semibold shadow-xs dark:bg-zinc-100 dark:text-zinc-900"
-              : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+              ? "border border-[#0D9488]/40 bg-[#E6F4F1] text-[#0D9488] font-semibold dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-700"
+              : "border border-slate-200/90 bg-white text-slate-700 hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
           )}
         >
           <TableIcon className="size-3.5" />
@@ -1030,10 +1104,10 @@ function CreateTemplateView({
           type="button"
           onClick={() => setReportType("summary")}
           className={cn(
-            "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer",
+            "inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
             reportType === "summary"
-              ? "bg-[#0F172A] text-white font-semibold shadow-xs dark:bg-zinc-100 dark:text-zinc-900"
-              : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+              ? "border border-[#0D9488]/40 bg-[#E6F4F1] text-[#0D9488] font-semibold dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-700"
+              : "border border-slate-200/90 bg-white text-slate-700 hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
           )}
         >
           <BarChart3 className="size-3.5" />
@@ -1041,13 +1115,13 @@ function CreateTemplateView({
         </button>
       </div>
 
-      {/* Row Level Form (Screenshot 1) */}
+      {/* Row Level Form */}
       {reportType === "row-level" ? (
         <div className="space-y-4">
           {/* Top 2 Cards: Basic Information & Sorting/Grouping */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Card 1: Basic Information */}
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs space-y-4 dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-2xs space-y-4 dark:border-zinc-800 dark:bg-zinc-900">
               <h3 className="text-xs font-bold text-slate-800 dark:text-zinc-200">
                 Basic Information
               </h3>
@@ -1061,7 +1135,7 @@ function CreateTemplateView({
                   value={templateName}
                   onChange={(e) => setTemplateName(e.target.value)}
                   placeholder="e.g., Class Wise Student List"
-                  className="h-10 text-xs rounded-xl border-slate-200 bg-white dark:border-zinc-700 dark:bg-zinc-800"
+                  className="h-9 px-3.5 text-xs rounded-full border-slate-200/90 bg-white dark:border-zinc-700 dark:bg-zinc-800"
                 />
               </div>
 
@@ -1074,13 +1148,13 @@ function CreateTemplateView({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Describe what this report template is for..."
-                  className="w-full p-3 text-xs rounded-xl border border-slate-200 bg-white dark:border-zinc-700 dark:bg-zinc-800 focus:outline-hidden focus:ring-2 focus:ring-slate-900 resize-none"
+                  className="w-full p-3 text-xs rounded-2xl border border-slate-200/90 bg-white dark:border-zinc-700 dark:bg-zinc-800 focus:outline-hidden focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/15 resize-none"
                 />
               </div>
             </div>
 
             {/* Card 2: Sorting, Grouping & Settings */}
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs space-y-4 dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-2xs space-y-4 dark:border-zinc-800 dark:bg-zinc-900">
               <h3 className="text-xs font-bold text-slate-800 dark:text-zinc-200">
                 Sorting, Grouping & Settings
               </h3>
@@ -1090,9 +1164,9 @@ function CreateTemplateView({
                 <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                   Sort by
                 </label>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <Select value={sortByField} onValueChange={setSortByField}>
-                    <SelectTrigger className="h-10 text-xs rounded-xl border-slate-200 bg-white dark:border-zinc-700 dark:bg-zinc-800">
+                    <SelectTrigger className="h-9 px-3.5 text-xs rounded-full border-slate-200/90 bg-white dark:border-zinc-700 dark:bg-zinc-800">
                       <SelectValue placeholder="Sort by field..." />
                     </SelectTrigger>
                     <SelectContent>
@@ -1616,10 +1690,17 @@ function GeneratedReportView({
 
   // Active columns to render in table
   const activeColIds = useMemo(() => {
-    if (template.config?.columns && template.config.columns.length > 0) {
-      return template.config.columns;
+    const raw =
+      template.config?.columns && template.config.columns.length > 0
+        ? [...template.config.columns]
+        : ["dob", "photo", "fullName", "lastName"];
+    const lastIdx = raw.indexOf("lastName");
+    const firstOrFullIdx = Math.max(raw.indexOf("fullName"), raw.indexOf("firstName"));
+    if (lastIdx !== -1 && firstOrFullIdx !== -1 && lastIdx < firstOrFullIdx) {
+      const col = raw.splice(firstOrFullIdx, 1)[0];
+      raw.splice(lastIdx, 0, col);
     }
-    return ["dob", "photo", "lastName", "fullName"];
+    return raw;
   }, [template]);
 
   const activeColDefs = useMemo(() => {
@@ -1662,40 +1743,50 @@ function GeneratedReportView({
   };
 
   return (
-    <div className="space-y-4 max-w-6xl pb-10">
+    <div className="space-y-4 max-w-6xl pb-10 animate-in fade-in duration-200">
       {/* Top back button */}
       <div>
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 h-8 rounded-full border border-slate-200/90 bg-white px-3 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
         >
           <ArrowLeft className="size-3.5" />
           Back to reports
         </button>
       </div>
 
-      {/* Header matching Screenshot 5 */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <h1 className="text-[24px] font-bold tracking-tight font-[family-name:var(--font-lexend)] text-[#0F172A] dark:text-zinc-50">
-          {template.name}
-        </h1>
+      {/* Header */}
+      <div className="rounded-2xl sm:rounded-none border sm:border-0 border-slate-200/80 dark:border-zinc-800 bg-white sm:bg-transparent dark:bg-zinc-900 sm:dark:bg-transparent p-3.5 sm:p-0 shadow-2xs sm:shadow-none flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="flex items-center justify-between sm:justify-start gap-2.5 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="grid size-8 sm:hidden shrink-0 place-items-center rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
+              <FileText className="size-4" />
+            </span>
+            <h1 className="text-base sm:text-[24px] font-bold tracking-tight font-[family-name:var(--font-lexend)] text-[#0F172A] dark:text-zinc-50 truncate">
+              {template.name}
+            </h1>
+          </div>
+          <span className="inline-flex sm:hidden items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300 whitespace-nowrap shrink-0">
+            {template.type === "summary" ? "Summary" : "Row Level"}
+          </span>
+        </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           <Button
             type="button"
             variant="outline"
             onClick={handleExportCSV}
-            className="h-9 px-3.5 gap-1.5 rounded-lg border-slate-200 bg-white text-xs font-medium text-slate-700 shadow-2xs hover:bg-slate-50 cursor-pointer"
+            className="flex-1 sm:flex-initial h-9 px-4 gap-1.5 rounded-full border-slate-200/90 bg-white text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 cursor-pointer"
           >
-            <Download className="size-3.5 text-slate-500" />
+            <Download className="size-3.5 text-[#0D9488] dark:text-teal-400" />
             Download CSV
           </Button>
 
           <Button
             type="button"
             onClick={onEdit}
-            className="h-9 px-4 gap-1.5 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold shadow-2xs cursor-pointer dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+            className="flex-1 sm:flex-initial h-9 px-4 gap-1.5 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold shadow-2xs cursor-pointer"
           >
             <Pencil className="size-3.5" />
             Edit Template
@@ -1703,99 +1794,108 @@ function GeneratedReportView({
         </div>
       </div>
 
-      {/* Stat Pills Bar matching Screenshot 5 */}
-      <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-2xs space-y-3 dark:border-zinc-800 dark:bg-zinc-900">
+      {/* Stat Pills Bar */}
+      <div className="rounded-2xl border border-slate-200/80 bg-white p-3.5 sm:p-4 shadow-2xs space-y-3 dark:border-zinc-800 dark:bg-zinc-900">
         {/* Top Metric Row */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
-          {/* Total 25 */}
-          <div className="flex items-center gap-1.5 font-bold text-slate-900 dark:text-zinc-100">
-            <Users className="size-3.5 text-slate-500" />
-            <span>Total</span>
-            <span className="text-slate-900 dark:text-zinc-50 font-extrabold">25</span>
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-x-4 sm:gap-y-2.5 text-xs">
+          {/* Total & RTE */}
+          <div className="flex items-center gap-2 sm:gap-4">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 sm:p-0 rounded-full sm:rounded-none bg-slate-50 sm:bg-transparent dark:bg-zinc-800/70 sm:dark:bg-transparent font-bold text-slate-900 dark:text-zinc-100">
+              <Users className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+              <span>Total</span>
+              <span className="text-slate-900 dark:text-zinc-50 font-extrabold">25</span>
+            </div>
+
+            <span className="hidden sm:inline text-slate-200 dark:text-zinc-700">|</span>
+
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 sm:p-0 rounded-full sm:rounded-none bg-slate-50 sm:bg-transparent dark:bg-zinc-800/70 sm:dark:bg-transparent font-bold text-slate-700 dark:text-zinc-300">
+              <GraduationCap className="size-3.5 text-slate-400" />
+              <span>RTE</span>
+              <span className="font-extrabold text-slate-900 dark:text-zinc-50">0</span>
+            </div>
           </div>
 
-          <span className="text-slate-200 dark:text-zinc-700">|</span>
-
-          {/* RTE 0 */}
-          <div className="flex items-center gap-1.5 font-bold text-slate-700 dark:text-zinc-300">
-            <GraduationCap className="size-3.5 text-slate-400" />
-            <span>RTE</span>
-            <span className="font-extrabold text-slate-900 dark:text-zinc-50">0</span>
-          </div>
-
-          <span className="text-slate-200 dark:text-zinc-700">|</span>
+          <span className="hidden sm:inline text-slate-200 dark:text-zinc-700">|</span>
 
           {/* GENDER: FEMALE 15, MALE 10 */}
-          <div className="flex items-center gap-1.5">
+          <div className="grid grid-cols-[68px_1fr] sm:flex sm:flex-wrap items-center gap-1.5">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
               Gender
             </span>
-            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/60 dark:bg-blue-950/40 dark:text-blue-300">
-              FEMALE 15
-            </span>
-            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/60 dark:bg-blue-950/40 dark:text-blue-300">
-              MALE 10
-            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/60 dark:bg-blue-950/40 dark:text-blue-300">
+                FEMALE 15
+              </span>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/60 dark:bg-blue-950/40 dark:text-blue-300">
+                MALE 10
+              </span>
+            </div>
           </div>
 
-          <span className="text-slate-200 dark:text-zinc-700">|</span>
+          <span className="hidden sm:inline text-slate-200 dark:text-zinc-700">|</span>
 
           {/* CATEGORY: GENERAL 12, OBC 6, SC 5, ST 2 */}
-          <div className="flex items-center gap-1.5">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <div className="grid grid-cols-[68px_1fr] sm:flex sm:flex-wrap items-start sm:items-center gap-1.5">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 pt-1 sm:pt-0">
               Category
             </span>
-            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/60 dark:bg-amber-950/40 dark:text-amber-300">
-              GENERAL 12
-            </span>
-            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/60 dark:bg-amber-950/40 dark:text-amber-300">
-              OBC 6
-            </span>
-            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/60 dark:bg-amber-950/40 dark:text-amber-300">
-              SC 5
-            </span>
-            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/60 dark:bg-amber-950/40 dark:text-amber-300">
-              ST 2
-            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/60 dark:bg-amber-950/40 dark:text-amber-300">
+                GENERAL 12
+              </span>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/60 dark:bg-amber-950/40 dark:text-amber-300">
+                OBC 6
+              </span>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/60 dark:bg-amber-950/40 dark:text-amber-300">
+                SC 5
+              </span>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/60 dark:bg-amber-950/40 dark:text-amber-300">
+                ST 2
+              </span>
+            </div>
           </div>
 
-          <span className="text-slate-200 dark:text-zinc-700">|</span>
+          <span className="hidden sm:inline text-slate-200 dark:text-zinc-700">|</span>
 
           {/* STATUS: ACTIVE 25 */}
-          <div className="flex items-center gap-1.5">
+          <div className="grid grid-cols-[68px_1fr] sm:flex sm:flex-wrap items-center gap-1.5">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
               Status
             </span>
-            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 dark:bg-zinc-800 dark:text-zinc-300">
-              ACTIVE 25
-            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 dark:bg-zinc-800 dark:text-zinc-300">
+                ACTIVE 25
+              </span>
+            </div>
           </div>
         </div>
 
         {/* Bottom Row: Classes */}
-        <div className="flex items-center gap-2 pt-1 border-t border-slate-100 dark:border-zinc-800 text-xs">
+        <div className="grid grid-cols-[68px_1fr] sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2 pt-2.5 border-t border-slate-100 dark:border-zinc-800 text-xs">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             Classes
           </span>
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60 dark:bg-emerald-950/40 dark:text-emerald-300">
-            Class 5th 25
-          </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#E6F4F1] text-[#0D9488] border border-[#0D9488]/20 dark:bg-teal-950/40 dark:text-teal-300">
+              Class 5th 25
+            </span>
+          </div>
         </div>
       </div>
 
-      {/* Student Data Table matching Screenshot 5 */}
-      <div className="rounded-xl border border-slate-200/90 bg-white overflow-hidden shadow-2xs dark:border-zinc-800 dark:bg-zinc-900">
+      {/* Student Data Table */}
+      <div className="rounded-2xl border border-slate-200/90 bg-white overflow-hidden shadow-2xs dark:border-zinc-800 dark:bg-zinc-900">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-slate-100 dark:border-zinc-800 bg-[#f8fafc] dark:bg-zinc-800/60">
-                <th className="px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 w-16">
+                <th className="px-3.5 sm:px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 w-14 sm:w-16">
                   S.NO
                 </th>
                 {activeColDefs.map((col) => (
                   <th
                     key={col.id}
-                    className="px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 whitespace-nowrap"
+                    className="px-3.5 sm:px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 whitespace-nowrap"
                   >
                     {col.label.toUpperCase()}
                   </th>

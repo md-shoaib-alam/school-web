@@ -318,10 +318,11 @@ export function StaffProfileView({
           {canEdit && (
             <Button
               onClick={() => (editingSection === "all" ? cancelEdit() : startEdit("all"))}
-              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white rounded-full shadow-2xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-9 px-3 sm:px-4 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white rounded-full shadow-2xs cursor-pointer"
             >
               {editingSection === "all" ? <CheckCircle2 className="size-3.5" /> : <Pencil className="size-3.5" />}
-              {editingSection === "all" ? "Done" : "Edit Profile"}
+              <span className="sm:hidden">{editingSection === "all" ? "Done" : "Edit"}</span>
+              <span className="hidden sm:inline">{editingSection === "all" ? "Done" : "Edit Profile"}</span>
             </Button>
           )}
           <Button
@@ -1000,14 +1001,6 @@ export function StaffProfileView({
         </div>
       )}
 
-      {/* Mobile Sticky Edit Button */}
-      {canEdit && editingSection === null && activeTab === "overview" && (
-        <div className="sm:hidden sticky bottom-4 z-10 pt-2">
-          <Button onClick={() => startEdit("all")} className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-xl py-3 gap-2 shadow-lg shadow-emerald-600/20">
-            <Pencil className="size-4" /> Edit Profile
-          </Button>
-        </div>
-      )}
     </div>
   );
 }

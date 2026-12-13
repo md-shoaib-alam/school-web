@@ -2,12 +2,11 @@
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { GraduationCap, Users, Activity, Calendar } from "lucide-react";
-import Image from "next/image";
 
 interface WelcomeBannerProps {
   userName: string;
   tenantName: string;
-  tenantLogo: string;
+  tenantLogo?: string;
   isLoading: boolean;
   summaryData?: {
     totalStudents: number;
@@ -18,9 +17,7 @@ interface WelcomeBannerProps {
 }
 
 export function WelcomeBanner({
-  userName,
   tenantName,
-  tenantLogo,
   isLoading,
   summaryData
 }: WelcomeBannerProps) {
@@ -29,23 +26,10 @@ export function WelcomeBanner({
       <div className="absolute top-0 right-0 size-72 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/3" />
       <div className="absolute bottom-0 left-1/3 size-48 bg-white/5 rounded-full translate-y-1/2" />
       <div className="relative z-10">
-        <div className="flex items-center gap-4 mb-3">
-          <div className="size-14 rounded-2xl bg-white/20 flex items-center justify-center backdrop-blur-sm overflow-hidden relative">
-            <Image
-              src={tenantLogo || "/test.webp"}
-              alt={tenantName || "School Logo"}
-              fill
-              priority
-              fetchPriority="high"
-              className="object-cover"
-              sizes="56px"
-            />
-          </div>
-          <div>
-            <h2 className="text-2xl font-semibold tracking-tight" suppressHydrationWarning>
-              {tenantName || "the school"}
-            </h2>
-          </div>
+        <div className="mb-3">
+          <h2 className="text-xl sm:text-2xl font-semibold tracking-tight" suppressHydrationWarning>
+            {tenantName || "the school"}
+          </h2>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
           {isLoading && !summaryData ? (

@@ -24,7 +24,14 @@ import { TeachersGridView } from "./teachers/TeachersGridView";
 import { LayoutGroup } from "framer-motion";
 import { TeachersEmptyState } from "./teachers/TeachersEmptyState";
 import { EntityTrashDialog } from "./students/StudentTrashDialog";
-import { Eye, Plus } from "lucide-react";
+import { Eye, Plus, MoreHorizontal, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { SearchInput } from "@/components/ui/search-input";
 import type { TeacherInfo } from "./teachers/types";
 
@@ -309,7 +316,7 @@ export function AdminTeachers() {
     }
 
     const isEdit = !!editingTeacher;
-    const queryKey = [queryKeys.teachers, currentTenantId, search, currentPage, 12];
+    const queryKey = [queryKeys.teachers, currentTenantId, search, currentPage, itemsPerPage];
 
     if (isEdit && editingTeacher) {
       updateTeacherOptimistic(queryClient, queryKey, editingTeacher, formData);
@@ -354,7 +361,7 @@ export function AdminTeachers() {
   };
 
   const executeDeletion = async (id: string) => {
-    const queryKey = [queryKeys.teachers, currentTenantId, search, currentPage, 12];
+    const queryKey = [queryKeys.teachers, currentTenantId, search, currentPage, itemsPerPage];
     const previousTeachers = queryClient.getQueryData(queryKey);
     
     deleteTeacherFromCache(queryKey, id);
@@ -479,18 +486,42 @@ export function AdminTeachers() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3 sm:space-y-6">
       {/* Mobile Sticky Search Bar (Sticks to top header for entire page) */}
-      <div className="sticky -top-4 z-20 -mx-4 px-4 py-2.5 bg-background border-b border-border/40 sm:hidden">
-        <SearchInput
-          id="search_teachers_mobile"
-          value={search}
-          onChange={(val) => dispatch({ type: "SET_SEARCH", payload: val })}
-          placeholder="Search teachers..."
-          delay={400}
-          className="w-full"
-          inputClassName="h-9"
-        />
+      <div className="sticky -top-4 z-20 -mx-4 px-4 py-1.5 bg-background border-b border-border/40 sm:hidden">
+        <div className="flex items-center gap-2">
+          <SearchInput
+            id="search_teachers_mobile"
+            value={search}
+            onChange={(val) => dispatch({ type: "SET_SEARCH", payload: val })}
+            placeholder="Search teachers..."
+            delay={400}
+            className="flex-1"
+            inputClassName="h-9"
+          />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label="More teacher actions"
+                className="size-9 rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-2xs shrink-0 cursor-pointer"
+              >
+                <MoreHorizontal className="size-4 text-slate-600 dark:text-zinc-300" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                onSelect={() => setTrashOpen(true)}
+                className="text-rose-600 focus:text-rose-600 cursor-pointer"
+              >
+                <Trash2 className="size-4 mr-2" />
+                Trash
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
 
       {/* Read-only banner */}

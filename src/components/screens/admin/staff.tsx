@@ -19,10 +19,17 @@ import {
   AlertDialogCancel,
 } from "@/components/ui/alert-dialog";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
   Plus,
   LayoutGrid,
   List,
-  Trash2
+  Trash2,
+  MoreHorizontal
 } from "lucide-react";
 import { SearchInput } from "@/components/ui/search-input";
 import { cn } from "@/lib/utils";
@@ -450,18 +457,42 @@ export function AdminStaff() {
           }}
         />
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-3 sm:space-y-5">
           {/* Mobile Sticky Search Bar (Sticks to top header for entire page) */}
-          <div className="sticky -top-4 z-20 -mx-4 px-4 py-2.5 bg-background border-b border-border/40 sm:hidden">
-            <SearchInput
-              id="search_staff_mobile"
-              value={search}
-              onChange={(val) => dispatch({ type: 'SET_SEARCH', payload: val })}
-              placeholder="Search by name, email, phone..."
-              delay={400}
-              className="w-full"
-              inputClassName="h-9"
-            />
+          <div className="sticky -top-4 z-20 -mx-4 px-4 py-2 bg-background border-b border-border/40 sm:hidden">
+            <div className="flex items-center gap-2">
+              <SearchInput
+                id="search_staff_mobile"
+                value={search}
+                onChange={(val) => dispatch({ type: 'SET_SEARCH', payload: val })}
+                placeholder="Search by name, email, phone..."
+                delay={400}
+                className="flex-1"
+                inputClassName="h-9"
+              />
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    aria-label="More staff actions"
+                    className="size-9 rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-2xs shrink-0 cursor-pointer"
+                  >
+                    <MoreHorizontal className="size-4 text-slate-600 dark:text-zinc-300" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem
+                    onSelect={() => setTrashOpen(true)}
+                    className="text-rose-600 focus:text-rose-600 cursor-pointer"
+                  >
+                    <Trash2 className="size-4 mr-2" />
+                    Trash
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
           </div>
 
           {/* Header */}
@@ -507,20 +538,33 @@ export function AdminStaff() {
                 </Button>
               </div>
 
-              <Button
-                type="button"
-                variant="outline"
-                className="h-9 rounded-full px-3 text-xs font-medium text-rose-600 border-rose-200 hover:bg-rose-50 dark:border-rose-900/50 dark:hover:bg-rose-950/40 shrink-0 cursor-pointer"
-                onClick={() => setTrashOpen(true)}
-              >
-                <Trash2 className="size-3.5 mr-1.5" />
-                Trash
-              </Button>
               {canCreate && (
                 <Button className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-4 text-xs font-semibold shrink-0 shadow-2xs cursor-pointer" onClick={handleOpenCreate}>
                   <Plus className="size-3.5 mr-1.5" /> Add Staff
                 </Button>
               )}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    aria-label="More staff actions"
+                    className="hidden sm:inline-flex size-9 rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-2xs shrink-0 cursor-pointer"
+                  >
+                    <MoreHorizontal className="size-4 text-slate-600 dark:text-zinc-300" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem
+                    onSelect={() => setTrashOpen(true)}
+                    className="text-rose-600 focus:text-rose-600 cursor-pointer"
+                  >
+                    <Trash2 className="size-4 mr-2" />
+                    Trash
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
 

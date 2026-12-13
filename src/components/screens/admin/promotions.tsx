@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
-import { Eye, MoveRight, X } from "lucide-react";
+import { ArrowLeftRight, Eye, MoveRight, X } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { queryKeys } from "@/lib/graphql/keys";
 import { useAppStore } from "@/store/use-app-store";
@@ -169,17 +169,22 @@ function AdminClassChangeContent() {
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-[22px] sm:text-[26px] font-semibold tracking-tight font-[family-name:var(--font-lexend)] text-[#0F172A] dark:text-zinc-50">
-          Class change
-        </h1>
-        <p className="mt-1 text-[12px] sm:text-[13px] text-slate-500 dark:text-zinc-400">
-          {totalItems} students · move between classes within this session
-        </p>
+    <div className="space-y-4 sm:space-y-5">
+      <div className="flex items-center justify-between gap-3">
+        <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs min-w-0">
+          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+            <ArrowLeftRight className="size-3.5" aria-hidden="true" />
+          </span>
+          <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap truncate">
+            Class Change
+          </h1>
+        </div>
+        <span className="inline-flex items-center h-8 px-3 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-zinc-300 shadow-2xs shrink-0 tabular-nums">
+          {totalItems} students
+        </span>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2.5">
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5">
         <SearchInput
           id="search_class_change"
           value={search}
@@ -189,8 +194,8 @@ function AdminClassChangeContent() {
           }}
           placeholder="Search students..."
           delay={400}
-          className="w-full max-w-[280px]"
-          inputClassName="rounded-xl bg-white dark:bg-zinc-900 border-slate-200/80 dark:border-zinc-800 h-10 text-sm placeholder:text-slate-400 pl-9 shadow-2xs"
+          className="col-span-2 w-full sm:max-w-xs"
+          inputClassName="rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 h-9 text-xs sm:text-sm placeholder:text-slate-400 pl-9 shadow-2xs"
         />
         <ClassSelect
           value={classFilter}
@@ -199,7 +204,7 @@ function AdminClassChangeContent() {
             resetPage();
           }}
           showAllOption
-          className="w-[150px] h-10 rounded-xl bg-white dark:bg-zinc-900 border-slate-200/80 dark:border-zinc-800 shadow-2xs text-xs sm:text-sm text-slate-700 dark:text-zinc-200"
+          className="col-span-2 w-full sm:w-[155px] h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 shadow-2xs text-xs font-medium text-slate-700 dark:text-zinc-200"
           placeholder="All classes"
         />
         <Select
@@ -209,7 +214,7 @@ function AdminClassChangeContent() {
             resetPage();
           }}
         >
-          <SelectTrigger className="w-[140px] h-10 rounded-xl bg-white dark:bg-zinc-900 border-slate-200/80 dark:border-zinc-800 shadow-2xs text-xs sm:text-sm text-slate-700 dark:text-zinc-200">
+          <SelectTrigger className="w-full sm:w-[140px] h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 shadow-2xs text-xs font-medium text-slate-700 dark:text-zinc-200">
             <SelectValue placeholder="All genders" />
           </SelectTrigger>
           <SelectContent>
@@ -225,7 +230,7 @@ function AdminClassChangeContent() {
             resetPage();
           }}
         >
-          <SelectTrigger className="w-[140px] h-10 rounded-xl bg-white dark:bg-zinc-900 border-slate-200/80 dark:border-zinc-800 shadow-2xs text-xs sm:text-sm text-slate-700 dark:text-zinc-200">
+          <SelectTrigger className="w-full sm:w-[140px] h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 shadow-2xs text-xs font-medium text-slate-700 dark:text-zinc-200">
             <SelectValue placeholder="All statuses" />
           </SelectTrigger>
           <SelectContent>
@@ -246,24 +251,30 @@ function AdminClassChangeContent() {
       )}
 
       {selected.size > 0 && (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-900/15 px-4 py-2.5">
-          <span className="text-[13px] font-semibold text-emerald-800 dark:text-emerald-300">
-            {selected.size} student{selected.size === 1 ? "" : "s"} selected
-          </span>
-          <button
-            type="button"
-            onClick={() => setSelected(new Map())}
-            className="inline-flex items-center gap-1 text-[13px] text-emerald-700/80 dark:text-emerald-400/80 hover:text-emerald-900 dark:hover:text-emerald-200"
-          >
-            <X className="size-3.5" />
-            Clear
-          </button>
+        <div className="flex items-center justify-between gap-2 rounded-full border border-[#0D9488]/25 bg-[#E6F4F1]/70 dark:bg-teal-950/25 px-3.5 sm:px-4 py-1.5 sm:py-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="text-xs sm:text-[13px] font-semibold text-[#0D9488] dark:text-teal-300 truncate">
+              <span className="sm:hidden">{selected.size} selected</span>
+              <span className="hidden sm:inline">
+                {selected.size} student{selected.size === 1 ? "" : "s"} selected
+              </span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setSelected(new Map())}
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#0D9488]/80 dark:text-teal-300/80 hover:text-[#0F766E] shrink-0"
+              aria-label="Clear selection"
+            >
+              <X className="size-3.5" />
+              <span>Clear</span>
+            </button>
+          </div>
           <Button
             size="sm"
-            className="ml-auto h-8 bg-emerald-600 hover:bg-emerald-700 text-white"
+            className="h-8 rounded-full px-3 sm:px-3.5 bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold shrink-0"
             onClick={openForMany}
           >
-            <MoveRight className="size-3.5 mr-1.5" />
+            <MoveRight className="size-3.5 mr-1 sm:mr-1.5" />
             Change class
           </Button>
         </div>

@@ -1,12 +1,17 @@
 'use client';
 
+import { useState } from 'react';
+import { format, parseISO } from 'date-fns';
+import { DateRange } from 'react-day-picker';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
-import { Search, RotateCcw, Filter, X } from 'lucide-react';
+import { Search, RotateCcw, Filter, X, Calendar as CalendarIcon } from 'lucide-react';
 import { leaveTypeConfig } from './leave-request';
 
 interface LeaveFilterBarProps {
@@ -42,11 +47,27 @@ export function LeaveFilterBar({
   onResetFilters,
   onApplyFilters,
 }: LeaveFilterBarProps) {
+  const [dateOpen, setDateOpen] = useState(false);
+
+  const selectedRange: DateRange | undefined =
+    startDateFilter || endDateFilter
+      ? {
+          from: startDateFilter ? parseISO(startDateFilter) : undefined,
+          to: endDateFilter ? parseISO(endDateFilter) : undefined,
+        }
+      : undefined;
+
+  const rangeLabel = selectedRange?.from
+    ? selectedRange.to
+      ? `${format(selectedRange.from, 'MMM d')} – ${format(selectedRange.to, 'MMM d, yyyy')}`
+      : `${format(selectedRange.from, 'MMM d, yyyy')} – …`
+    : 'Date range';
+
   return (
-    <Card className="rounded-2xl py-0 border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5 sm:p-4 shadow-2xs">
-      <div className="flex flex-wrap items-center gap-2.5">
+    <Card className="rounded-2xl py-0 border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3 sm:p-4 shadow-2xs">
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5">
         {/* Search Box */}
-        <div className="relative flex-1 min-w-[200px] sm:min-w-[260px]">
+        <div className="col-span-2 relative sm:flex-1 sm:min-w-[240px]">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" />
           <Input
             value={searchQuery}
@@ -67,9 +88,9 @@ export function LeaveFilterBar({
         </div>
 
         {/* Status Dropdown */}
-        <div className="w-[calc(50%-5px)] sm:w-36">
+        <div className="w-full sm:w-34">
           <Select value={statusFilter} onValueChange={onStatusFilterChange}>
-            <SelectTrigger className="h-9 rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 text-xs font-medium shadow-2xs">
+            <SelectTrigger className="w-full h-9 rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 text-xs font-medium shadow-2xs">
               <SelectValue placeholder="All Status" />
             </SelectTrigger>
             <SelectContent className="rounded-2xl p-1">
@@ -83,9 +104,9 @@ export function LeaveFilterBar({
         </div>
 
         {/* Type Dropdown */}
-        <div className="w-[calc(50%-5px)] sm:w-36">
+        <div className="w-full sm:w-34">
           <Select value={leaveTypeFilter} onValueChange={onLeaveTypeFilterChange}>
-            <SelectTrigger className="h-9 rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 text-xs font-medium shadow-2xs">
+            <SelectTrigger className="w-full h-9 rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 text-xs font-medium shadow-2xs">
               <SelectValue placeholder="All Types" />
             </SelectTrigger>
             <SelectContent className="rounded-2xl p-1">
@@ -99,41 +120,66 @@ export function LeaveFilterBar({
           </Select>
         </div>
 
-        {/* Date Filter (Start Date) */}
-        <div className="w-[calc(50%-5px)] sm:w-38">
-          <Input
-            type="date"
-            value={startDateFilter}
-            min={minFromDate}
-            onChange={e => onStartDateFilterChange(e.target.value)}
-            placeholder="From Date"
-            className="h-9 rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 text-xs shadow-2xs"
-          />
-        </div>
-
-        {/* Date Filter (End Date) */}
-        <div className="w-[calc(50%-5px)] sm:w-38">
-          <Input
-            type="date"
-            value={endDateFilter}
-            onChange={e => onEndDateFilterChange(e.target.value)}
-            placeholder="To Date"
-            className="h-9 rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 text-xs shadow-2xs"
-          />
+        {/* Unified Date Range Picker */}
+        <div className="col-span-2 sm:w-auto">
+          <Popover open={dateOpen} onOpenChange={setDateOpen}>
+            <PopoverTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full sm:w-auto min-w-[180px] h-9 rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 text-xs font-medium shadow-2xs justify-between gap-2"
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <CalendarIcon className="size-3.5 text-[#0D9488] shrink-0" />
+                  <span className={`truncate ${!selectedRange?.from ? 'text-muted-foreground' : 'text-foreground'}`}>
+                    {rangeLabel}
+                  </span>
+                </span>
+                {(startDateFilter || endDateFilter) && (
+                  <span
+                    role="button"
+                    aria-label="Clear date range"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onStartDateFilterChange('');
+                      onEndDateFilterChange('');
+                    }}
+                    className="size-4 rounded-full hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-center justify-center text-muted-foreground shrink-0"
+                  >
+                    <X className="size-3" />
+                  </span>
+                )}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0 rounded-2xl" align="start" collisionPadding={16}>
+              <Calendar
+                mode="range"
+                selected={selectedRange}
+                onSelect={(range) => {
+                  onStartDateFilterChange(range?.from ? format(range.from, 'yyyy-MM-dd') : '');
+                  onEndDateFilterChange(range?.to ? format(range.to, 'yyyy-MM-dd') : '');
+                  if (range?.from && range?.to) setDateOpen(false);
+                }}
+                disabled={minFromDate ? (d) => d < parseISO(minFromDate) : undefined}
+                numberOfMonths={1}
+                initialFocus
+              />
+            </PopoverContent>
+          </Popover>
         </div>
 
         {/* Action Buttons: Reset & Filter */}
-        <div className="flex items-center gap-2 ml-auto w-full sm:w-auto justify-end">
+        <div className="col-span-2 grid grid-cols-2 sm:flex items-center gap-2 sm:ml-auto w-full sm:w-auto">
           <Button
             variant="outline"
             onClick={onResetFilters}
-            className="h-9 px-3.5 rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-foreground hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs font-semibold gap-1.5 shadow-2xs cursor-pointer"
+            className="w-full sm:w-auto h-9 px-3.5 rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-foreground hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs font-semibold gap-1.5 shadow-2xs cursor-pointer"
           >
             <RotateCcw className="size-3.5" />
             <span>Reset</span>
           </Button>
           <Button
-            className="h-9 px-4 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold shadow-2xs gap-1.5 cursor-pointer"
+            className="w-full sm:w-auto h-9 px-4 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold shadow-2xs gap-1.5 cursor-pointer"
             onClick={onApplyFilters}
           >
             <Filter className="size-3.5" />

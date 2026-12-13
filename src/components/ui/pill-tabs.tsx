@@ -25,16 +25,19 @@ export function PillTabs<T extends string>({ tabs, active, onChange }: PillTabsP
   useLayoutEffect(() => {
     const box = bar.current;
     if (!box) return;
-    place(activePill.current, box.querySelector<HTMLElement>("[data-tab][data-active]"));
+    const activeEl = box.querySelector<HTMLElement>("[data-tab][data-active]");
+    place(activePill.current, activeEl);
     place(hoverPill.current, hovered.current);
+    activeEl?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
   }, [active, tabs, place]);
 
   return (
-    <div className="bg-card rounded-xl border px-2 py-2 overflow-x-auto no-scrollbar">
+    <div className="bg-card rounded-xl border p-1.5 sm:p-2 overflow-x-auto no-scrollbar">
       <div
         ref={bar}
-        className="relative flex items-center gap-1.5 min-w-max sm:min-w-0"
+        className="relative flex items-center gap-1 sm:gap-1.5 min-w-max sm:min-w-0"
         onPointerOver={(event) => {
+          if (event.pointerType === "touch") return;
           const target = (event.target as HTMLElement).closest<HTMLElement>("[data-tab]");
           hovered.current = target;
           // Over the open tab there is nothing to add, the solid band already sits there.
@@ -65,13 +68,13 @@ export function PillTabs<T extends string>({ tabs, active, onChange }: PillTabsP
               data-tab
               data-active={isActive || undefined}
               onClick={() => onChange(tab.id)}
-              className={`relative flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] font-semibold whitespace-nowrap transition-all duration-300 ease-spring active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 ${
+              className={`relative flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all duration-300 ease-spring active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 ${
                 isActive
                   ? "text-white"
                   : "text-muted-foreground hover:text-emerald-600 dark:hover:text-emerald-400"
               }`}
             >
-              <Icon className={`size-4 shrink-0 ${isActive ? "stroke-[2.2]" : "stroke-[1.8]"}`} />
+              <Icon className={`size-3.5 sm:size-4 shrink-0 ${isActive ? "stroke-[2.2]" : "stroke-[1.8]"}`} />
               <span>{tab.label}</span>
             </button>
           );

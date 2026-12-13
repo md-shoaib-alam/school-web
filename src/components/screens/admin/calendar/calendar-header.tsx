@@ -37,16 +37,16 @@ export function CalendarHeader({
   return (
     <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
       {/* Title & Actions Top Row */}
-      <div className="p-4 sm:px-5 sm:py-4 flex flex-col sm:flex-row gap-3 sm:gap-4 justify-between items-start sm:items-center">
-        <div className="flex items-center gap-3 w-full sm:w-auto">
-          <div className="size-9 shrink-0 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center">
+      <div className="p-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row gap-2.5 sm:gap-4 justify-between items-start sm:items-center">
+        <div className="flex items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
+          <div className="size-8 sm:size-9 shrink-0 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center">
             <CalendarDays className="size-4" />
           </div>
           <div className="min-w-0">
-            <h1 className="text-lg sm:text-xl font-bold text-foreground tracking-tight leading-tight">
+            <h1 className="text-base sm:text-xl font-bold text-foreground tracking-tight leading-tight">
               {title}
             </h1>
-            <p className="text-xs text-muted-foreground mt-0.5 truncate">
+            <p className="hidden sm:block text-xs text-muted-foreground mt-0.5 truncate">
               {description}
             </p>
           </div>

@@ -847,38 +847,40 @@ export function ClassRegisterView({
     <div className="space-y-5 print:p-0">
       {/* Unified Header: Back + Breadcrumb (left), Class pill (center), Actions (right) */}
       <div className="space-y-2.5">
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] items-center gap-2.5 print:hidden">
-          <div className="flex flex-wrap items-center justify-start gap-2">
-            <button
-              type="button"
-              onClick={onBack}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs hover:bg-slate-50 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer group"
-            >
-              <ArrowLeft className="size-3.5 text-[#0d9488] transition-transform group-hover:-translate-x-0.5" />
-              <span>Back</span>
-            </button>
-            <div className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 px-3 text-xs text-slate-400">
-              <span>Attendance</span>
-              <span>›</span>
-              <span className="font-semibold text-slate-700 dark:text-zinc-200">
-                {activeTab === "summary" ? "Summary" : "Register"}
-              </span>
+        <div className="flex flex-col lg:grid lg:grid-cols-[1fr_auto_1fr] items-stretch lg:items-center gap-2 lg:gap-2.5 print:hidden">
+          <div className="flex items-center justify-between gap-2 lg:contents">
+            <div className="flex flex-wrap items-center justify-start gap-2">
+              <button
+                type="button"
+                onClick={onBack}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs hover:bg-slate-50 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer group"
+              >
+                <ArrowLeft className="size-3.5 text-[#0d9488] transition-transform group-hover:-translate-x-0.5" />
+                <span>Back</span>
+              </button>
+              <div className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 px-3 text-xs text-slate-400">
+                <span>Attendance</span>
+                <span>›</span>
+                <span className="font-semibold text-slate-700 dark:text-zinc-200">
+                  {activeTab === "summary" ? "Summary" : "Register"}
+                </span>
+              </div>
             </div>
-          </div>
 
-          <div className="flex items-center justify-start lg:justify-center">
-            <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
-              <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
-                <Users className="size-3.5" />
-              </span>
-              <h1 className="text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-100">
-                {classTitle}
-              </h1>
+            <div className="flex items-center justify-end lg:justify-center">
+              <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
+                <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
+                  <Users className="size-3.5" />
+                </span>
+                <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-100 whitespace-nowrap">
+                  {classTitle}
+                </h1>
+              </div>
             </div>
           </div>
 
           {/* Right Toolbar: Class Switcher + Excel & PDF */}
-          <div className="flex flex-wrap items-center justify-start lg:justify-end gap-2">
+          <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2">
           {classes && classes.length > 0 && onSelectClass && (
             <Select
               value={classSlug}
@@ -965,7 +967,7 @@ export function ClassRegisterView({
             </Button>
           </div>
 
-          <span className="inline-flex h-8.5 items-center gap-1.5 rounded-full border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs text-slate-500 dark:text-zinc-400 shadow-2xs">
+          <span className="inline-flex w-full sm:w-auto justify-center h-8.5 items-center gap-1.5 rounded-full border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs text-slate-500 dark:text-zinc-400 shadow-2xs">
             {activeTab === "summary" ? (
               <span>Per-student attendance totals for the full session</span>
             ) : (
@@ -1100,14 +1102,14 @@ export function ClassRegisterView({
                 <tr className="bg-[#e6f4f1] dark:bg-zinc-900 text-xs">
                   {/* # column header */}
                   <th
-                    className="sticky top-0 left-0 z-40 bg-[#e6f4f1] dark:bg-zinc-900 text-emerald-800 dark:text-emerald-400 font-bold text-center px-2 py-3 w-12 min-w-[48px] max-w-[48px] border-r border-slate-200/80 dark:border-zinc-800 border-b border-slate-200/80 dark:border-zinc-800"
+                    className="sticky top-0 left-0 z-40 bg-[#e6f4f1] dark:bg-zinc-900 text-emerald-800 dark:text-emerald-400 font-bold text-center px-1.5 sm:px-2 py-3 w-8 min-w-[32px] max-w-[32px] sm:w-12 sm:min-w-[48px] sm:max-w-[48px] border-r border-slate-200/80 dark:border-zinc-800 border-b border-slate-200/80 dark:border-zinc-800"
                   >
                     #
                   </th>
 
-                  {/* STUDENTS column header matching Image 2 */}
+                  {/* STUDENTS column header */}
                   <th
-                    className="sticky top-0 left-[48px] z-40 bg-[#e6f4f1] dark:bg-zinc-900 text-emerald-800 dark:text-emerald-400 font-bold px-3.5 py-3 w-[220px] min-w-[220px] max-w-[220px] border-r-2 border-slate-200/90 dark:border-zinc-700 border-b border-slate-200/80 dark:border-zinc-800 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.06)] dark:shadow-[4px_0_10px_-2px_rgba(0,0,0,0.3)] text-xs uppercase tracking-wider"
+                    className="sticky top-0 left-[32px] sm:left-[48px] z-40 bg-[#e6f4f1] dark:bg-zinc-900 text-emerald-800 dark:text-emerald-400 font-bold px-2.5 sm:px-3.5 py-3 w-[132px] min-w-[132px] max-w-[132px] sm:w-[220px] sm:min-w-[220px] sm:max-w-[220px] border-r-2 border-slate-200/90 dark:border-zinc-700 border-b border-slate-200/80 dark:border-zinc-800 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.06)] dark:shadow-[4px_0_10px_-2px_rgba(0,0,0,0.3)] text-[11px] sm:text-xs uppercase tracking-wider"
                   >
                     STUDENTS
                   </th>
@@ -1270,10 +1272,10 @@ export function ClassRegisterView({
                 {loadingStudents ? (
                   Array.from({ length: 10 }).map((_, i) => (
                     <tr key={`skel-s-${i}`}>
-                      <td className="sticky left-0 bg-white dark:bg-zinc-950 px-2 py-3 text-center w-12 min-w-[48px] max-w-[48px] border-r border-slate-200 dark:border-zinc-800 border-b border-slate-100 dark:border-zinc-800/60">
+                      <td className="sticky left-0 bg-white dark:bg-zinc-950 px-1.5 sm:px-2 py-3 text-center w-8 min-w-[32px] max-w-[32px] sm:w-12 sm:min-w-[48px] sm:max-w-[48px] border-r border-slate-200 dark:border-zinc-800 border-b border-slate-100 dark:border-zinc-800/60">
                         <Skeleton className="h-4 w-4 mx-auto" />
                       </td>
-                      <td className="sticky left-[48px] bg-white dark:bg-zinc-950 px-3.5 py-3 w-[220px] min-w-[220px] max-w-[220px] border-r-2 border-slate-200 dark:border-zinc-800 border-b border-slate-100 dark:border-zinc-800/60 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.06)]">
+                      <td className="sticky left-[32px] sm:left-[48px] bg-white dark:bg-zinc-950 px-2.5 sm:px-3.5 py-3 w-[132px] min-w-[132px] max-w-[132px] sm:w-[220px] sm:min-w-[220px] sm:max-w-[220px] border-r-2 border-slate-200 dark:border-zinc-800 border-b border-slate-100 dark:border-zinc-800/60 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.06)]">
                         <div className="flex items-center gap-2">
                           <Skeleton className="size-6 rounded-full" />
                           <Skeleton className="h-4 w-28" />
@@ -1330,27 +1332,27 @@ export function ClassRegisterView({
                         className="hover:bg-slate-50/60 dark:hover:bg-zinc-900/30 transition-colors group"
                       >
                         {/* Index column (#) */}
-                        <td className="sticky left-0 z-10 bg-white group-hover:bg-slate-50/95 dark:bg-zinc-950 dark:group-hover:bg-zinc-900 text-center text-[12px] font-medium text-slate-500 dark:text-zinc-400 px-2 py-2 w-12 min-w-[48px] max-w-[48px] border-r border-slate-200/80 dark:border-zinc-800 border-b border-slate-100 dark:border-zinc-800/60 h-11">
+                        <td className="sticky left-0 z-10 bg-white group-hover:bg-slate-50/95 dark:bg-zinc-950 dark:group-hover:bg-zinc-900 text-center text-[11px] sm:text-[12px] font-medium text-slate-500 dark:text-zinc-400 px-1.5 sm:px-2 py-2 w-8 min-w-[32px] max-w-[32px] sm:w-12 sm:min-w-[48px] sm:max-w-[48px] border-r border-slate-200/80 dark:border-zinc-800 border-b border-slate-100 dark:border-zinc-800/60 h-11">
                           {idx + 1}
                         </td>
 
                         {/* Student Details column */}
-                        <td className="sticky left-[48px] z-10 bg-white group-hover:bg-slate-50/95 dark:bg-zinc-950 dark:group-hover:bg-zinc-900 px-3.5 py-2 w-[220px] min-w-[220px] max-w-[220px] border-r-2 border-slate-200/90 dark:border-zinc-700 border-b border-slate-100 dark:border-zinc-800/60 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.06)] dark:shadow-[4px_0_10px_-2px_rgba(0,0,0,0.3)] whitespace-nowrap h-11">
+                        <td className="sticky left-[32px] sm:left-[48px] z-10 bg-white group-hover:bg-slate-50/95 dark:bg-zinc-950 dark:group-hover:bg-zinc-900 px-2.5 sm:px-3.5 py-2 w-[132px] min-w-[132px] max-w-[132px] sm:w-[220px] sm:min-w-[220px] sm:max-w-[220px] border-r-2 border-slate-200/90 dark:border-zinc-700 border-b border-slate-100 dark:border-zinc-800/60 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.06)] dark:shadow-[4px_0_10px_-2px_rgba(0,0,0,0.3)] whitespace-nowrap h-11">
                           <div className="flex items-center justify-between gap-2 h-7">
-                            <div className="flex items-center gap-2 min-w-0">
+                            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
                               <span
-                                className={`size-7 rounded-full ${avatarTint} flex items-center justify-center font-bold text-[10px] shrink-0`}
+                                className={`size-6 sm:size-7 rounded-full ${avatarTint} flex items-center justify-center font-bold text-[10px] shrink-0`}
                               >
                                 {initials}
                               </span>
-                              <span className="text-xs font-semibold text-slate-900 dark:text-zinc-100 truncate max-w-[130px]">
+                              <span className="text-xs font-semibold text-slate-900 dark:text-zinc-100 truncate max-w-[80px] sm:max-w-[130px]">
                                 {student.name}
                               </span>
                             </div>
 
                             {/* Roll number pill badge */}
                             {student.rollNumber && (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 shrink-0">
+                              <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 shrink-0">
                                 {student.rollNumber}
                               </span>
                             )}

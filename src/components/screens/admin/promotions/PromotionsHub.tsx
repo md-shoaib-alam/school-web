@@ -187,34 +187,35 @@ export function PromotionsHub({ onNew, onOpenRun }: PromotionsHubProps) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-[22px] font-medium tracking-tight font-[family-name:var(--font-lexend)] text-[#0F172A] dark:text-zinc-50">
-            Promotion management
+      <div className="flex items-center justify-between gap-2 sm:gap-3">
+        <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 sm:px-3.5 shadow-2xs min-w-0">
+          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+            <GraduationCap className="size-3.5" />
+          </span>
+          <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap truncate">
+            Bulk Promote
           </h1>
-          <p className="mt-1 text-[13px] text-[#64748B] dark:text-zinc-400">
-            Updated just now · {runs.length > 0 ? `${runs.length} runs this school` : "No runs yet"}
-          </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Split/grouped Action Button */}
-          <div className="inline-flex rounded-lg shadow-2xs overflow-hidden">
+          <div className="inline-flex rounded-full shadow-2xs overflow-hidden">
             <button
               type="button"
               onClick={onNew}
-              className="inline-flex items-center gap-1.5 bg-[#0D9488] hover:bg-[#0F766E] text-white px-3.5 h-9 text-[13px] font-medium transition-colors border-r border-[#0F766E]/40"
+              className="inline-flex items-center gap-1.5 bg-[#0D9488] hover:bg-[#0F766E] text-white px-3 sm:px-3.5 h-9 text-xs sm:text-[13px] font-semibold transition-colors border-r border-[#0F766E]/40 whitespace-nowrap"
             >
-              <Plus className="size-4" strokeWidth={2.5} />
-              New promotion
+              <Plus className="size-3.5 sm:size-4 shrink-0" strokeWidth={2.5} />
+              <span className="sm:hidden">New</span>
+              <span className="hidden sm:inline">New promotion</span>
             </button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  className="bg-[#0D9488] hover:bg-[#0F766E] text-white px-2 h-9 transition-colors inline-flex items-center justify-center"
+                  className="bg-[#0D9488] hover:bg-[#0F766E] text-white px-2.5 h-9 transition-colors inline-flex items-center justify-center"
                 >
                   <ChevronDown className="size-3.5" />
                 </button>
@@ -238,7 +239,7 @@ export function PromotionsHub({ onNew, onOpenRun }: PromotionsHubProps) {
               <Button
                 variant="outline"
                 size="icon"
-                className="h-9 w-9 rounded-lg border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-2xs"
+                className="h-9 w-9 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs"
                 aria-label="More promotion actions"
               >
                 <MoreHorizontal className="size-4 text-slate-600 dark:text-zinc-300" />
@@ -260,13 +261,13 @@ export function PromotionsHub({ onNew, onOpenRun }: PromotionsHubProps) {
       </div>
 
       {/* 5 Status Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+      <div className="hidden sm:grid sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
         {/* 1. Drafts */}
         <div
           onClick={() => setStatusFilter(statusFilter === "draft" ? "all" : "draft")}
-          className={`cursor-pointer rounded-xl border bg-white dark:bg-zinc-900 p-4 transition-all shadow-2xs ${
+          className={`cursor-pointer rounded-2xl border bg-white dark:bg-zinc-900 p-3 sm:p-4 transition-all shadow-2xs ${
             statusFilter === "draft"
-              ? "border-emerald-500/60 ring-1 ring-emerald-500/30"
+              ? "border-[#0D9488]/60 ring-1 ring-[#0D9488]/30"
               : "border-slate-200/90 dark:border-zinc-800 hover:border-slate-300"
           }`}
         >
@@ -441,11 +442,11 @@ export function PromotionsHub({ onNew, onOpenRun }: PromotionsHubProps) {
       </div>
 
       {/* Filter Pills */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar sm:flex-wrap pb-0.5 sm:pb-0">
         <button
           type="button"
           onClick={() => setStatusFilter("all")}
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12.5px] font-medium transition-all ${
+          className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12.5px] font-medium transition-all ${
             statusFilter === "all"
               ? "bg-[#CCFBF1] dark:bg-teal-950/60 text-[#0F766E] dark:text-teal-300 border border-[#99F6E4] dark:border-teal-800 shadow-2xs"
               : "bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 border border-slate-200 dark:border-zinc-800 hover:bg-slate-50"
@@ -470,7 +471,7 @@ export function PromotionsHub({ onNew, onOpenRun }: PromotionsHubProps) {
               key={s}
               type="button"
               onClick={() => setStatusFilter(s)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12.5px] font-medium transition-all ${
+              className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12.5px] font-medium transition-all ${
                 isActive
                   ? "bg-[#CCFBF1] dark:bg-teal-950/60 text-[#0F766E] dark:text-teal-300 border border-[#99F6E4] dark:border-teal-800 shadow-2xs"
                   : "bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 border border-slate-200 dark:border-zinc-800 hover:bg-slate-50"
@@ -492,54 +493,57 @@ export function PromotionsHub({ onNew, onOpenRun }: PromotionsHubProps) {
       </div>
 
       {/* Toolbar Controls */}
-      <div className="flex flex-wrap items-center gap-2.5">
-        <div className="relative min-w-56 flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
+      <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <div className="relative w-full sm:min-w-56 sm:flex-1 sm:max-w-sm">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search runs by id or session..."
-            className="pl-9 pr-9 h-9 text-[12.5px] rounded-lg border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 placeholder:text-slate-400 shadow-2xs"
+            className="pl-9 pr-4 sm:pr-9 h-9 text-[12.5px] rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 placeholder:text-slate-400 shadow-2xs"
           />
-          <span className="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 dark:bg-zinc-800 text-slate-400 border border-slate-200/60 dark:border-zinc-700 pointer-events-none">
+          <span className="hidden sm:inline-flex absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 dark:bg-zinc-800 text-slate-400 border border-slate-200/60 dark:border-zinc-700 pointer-events-none">
             ⌘K
           </span>
         </div>
 
-        <Button
-          variant="outline"
-          className="h-9 px-3 text-[12.5px] text-slate-600 dark:text-zinc-300 rounded-lg border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-2xs gap-1.5 hover:bg-slate-50"
-        >
-          <CalendarDays className="size-4 text-slate-400" />
-          Any time
-          <ChevronDown className="size-3.5 text-slate-400 ml-0.5" />
-        </Button>
+        <div className="grid grid-cols-3 gap-2 w-full sm:flex sm:w-auto sm:items-center">
+          <Button
+            variant="outline"
+            className="w-full sm:w-auto h-9 px-2.5 sm:px-3.5 text-xs sm:text-[12.5px] text-slate-600 dark:text-zinc-300 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs gap-1 sm:gap-1.5 hover:bg-slate-50 justify-center"
+          >
+            <CalendarDays className="size-3.5 sm:size-4 text-slate-400 shrink-0" />
+            <span className="truncate">Any time</span>
+            <ChevronDown className="size-3.5 text-slate-400 shrink-0 hidden sm:inline" />
+          </Button>
 
-        <Select value={sessionFilter} onValueChange={setSessionFilter}>
-          <SelectTrigger className="w-auto h-9 px-3 text-[12.5px] text-slate-700 dark:text-zinc-200 font-medium rounded-lg border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-2xs gap-1 hover:bg-slate-50">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All sessions</SelectItem>
-            {sessions.map((y) => (
-              <SelectItem key={y} value={y}>
-                From session: {y}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          <Select value={sessionFilter} onValueChange={setSessionFilter}>
+            <SelectTrigger className="w-full sm:w-auto h-9 px-2.5 sm:px-3.5 text-xs sm:text-[12.5px] text-slate-700 dark:text-zinc-200 font-medium rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs gap-1 hover:bg-slate-50 justify-center">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All sessions</SelectItem>
+              {sessions.map((y) => (
+                <SelectItem key={y} value={y}>
+                  From session: {y}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-        <Button
-          variant="outline"
-          className="h-9 px-3 text-[12.5px] text-slate-600 dark:text-zinc-300 rounded-lg border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-2xs gap-1.5 hover:bg-slate-50"
-        >
-          <SlidersHorizontal className="size-3.5 text-slate-400" />
-          More filters
-        </Button>
+          <Button
+            variant="outline"
+            className="w-full sm:w-auto h-9 px-2.5 sm:px-3.5 text-xs sm:text-[12.5px] text-slate-600 dark:text-zinc-300 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs gap-1 sm:gap-1.5 hover:bg-slate-50 justify-center"
+          >
+            <SlidersHorizontal className="size-3.5 text-slate-400 shrink-0" />
+            <span className="sm:hidden truncate">Filters</span>
+            <span className="hidden sm:inline">More filters</span>
+          </Button>
+        </div>
       </div>
 
       {/* Main Roster / Runs Table matching reference screenshot */}
-      <div className="rounded-xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden shadow-2xs">
+      <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden shadow-2xs">
         {isLoading ? (
           <div className="p-6 space-y-4">
             {[0, 1, 2, 3].map((i) => (

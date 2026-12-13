@@ -39,6 +39,16 @@ import {
   DialogFooter,
   DialogDescription
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { 
   DropdownMenu, 
   DropdownMenuContent, 
@@ -81,6 +91,7 @@ export function AcademicYearsScreen() {
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingYear, setEditingYear] = useState<any>(null);
+  const [deleteTarget, setDeleteTarget] = useState<any>(null);
   const [formData, setFormData] = useState({
     name: "",
     startDate: "",
@@ -137,13 +148,12 @@ export function AcademicYearsScreen() {
   };
 
   const handleDelete = async (id: string) => {
-    if (confirm("Are you sure you want to delete this academic year?")) {
-      try {
-        await deleteAcademicYear(id);
-        toast.success("Academic year deleted");
-      } catch (error) {
-        toast.error("Failed to delete academic year");
-      }
+    try {
+      await deleteAcademicYear(id);
+      toast.success("Academic year deleted");
+      setDeleteTarget(null);
+    } catch (error) {
+      toast.error("Failed to delete academic year");
     }
   };
 
@@ -159,32 +169,28 @@ export function AcademicYearsScreen() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4">
-        <div className="flex items-center gap-3">
-          <div className="size-10 shrink-0 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 flex items-center justify-center">
-            <CalendarDays className="size-5 text-[#0D9488] dark:text-teal-300" />
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div className="size-9 sm:size-10 shrink-0 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 flex items-center justify-center">
+            <CalendarDays className="size-4 sm:size-5 text-[#0D9488] dark:text-teal-300" />
           </div>
-          <div className="min-w-0">
-            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground leading-tight">
-              Academic Years
-            </h2>
-            <p className="text-xs text-muted-foreground mt-0.5 truncate sm:whitespace-normal">
-              Manage your school's academic sessions and current year settings.
-            </p>
-          </div>
+          <h2 className="text-base sm:text-xl font-bold tracking-tight text-foreground leading-tight truncate">
+            Academic Years
+          </h2>
         </div>
 
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
             <Button
               onClick={() => handleOpenDialog()}
-              className="w-full sm:w-auto h-9 rounded-full px-4 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-2xs cursor-pointer"
+              className="h-9 rounded-full px-3.5 sm:px-4 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-2xs shrink-0 cursor-pointer"
             >
               <Plus className="size-3.5 mr-1.5" />
-              Add Academic Year
+              <span className="sm:hidden">Add Year</span>
+              <span className="hidden sm:inline">Add Academic Year</span>
             </Button>
           </DialogTrigger>
-          <DialogContent className="w-[95vw] max-w-[425px] rounded-2xl border-blue-100 dark:border-blue-900/50 p-5 sm:p-6">
+          <DialogContent className="w-[95vw] max-w-[425px] rounded-2xl border-border p-5 sm:p-6">
             <DialogHeader>
               <DialogTitle>{editingYear ? "Edit Academic Year" : "New Academic Year"}</DialogTitle>
               <DialogDescription>
@@ -228,7 +234,7 @@ export function AcademicYearsScreen() {
                 </div>
               </div>
               <DialogFooter className="pt-4">
-                <Button type="submit" disabled={isCreating || isUpdating} className="w-full bg-blue-600 hover:bg-blue-700 text-white">
+                <Button type="submit" disabled={isCreating || isUpdating} className="w-full rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white cursor-pointer">
                   {isCreating || isUpdating ? "Saving..." : (editingYear ? "Update Year" : "Create Year")}
                 </Button>
               </DialogFooter>
@@ -238,16 +244,16 @@ export function AcademicYearsScreen() {
       </div>
 
       {/* Stats / Info */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-        <Card className="border-blue-100 dark:border-blue-900/30 bg-blue-50/30 dark:bg-blue-950/10 shadow-sm col-span-2 lg:col-span-1">
-          <CardContent className="p-4 sm:p-6">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
+        <Card className="rounded-2xl border-blue-100 dark:border-blue-900/30 bg-blue-50/30 dark:bg-blue-950/10 shadow-sm col-span-2 lg:col-span-1">
+          <CardContent className="p-3.5 sm:p-6">
             <div className="flex items-center gap-3 sm:gap-4">
-              <div className="size-9 sm:size-10 shrink-0 rounded-xl sm:rounded-full bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center">
+              <div className="size-9 sm:size-10 shrink-0 rounded-full bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center">
                 <ShieldCheck className="size-4 sm:size-5 text-blue-600 dark:text-blue-400" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs sm:text-sm font-medium text-blue-800 dark:text-blue-300 truncate">Current Session</p>
-                <p className="text-lg sm:text-2xl font-bold text-blue-900 dark:text-blue-100 truncate">
+                <p className="text-[11px] sm:text-sm font-medium text-blue-800 dark:text-blue-300 leading-tight">Current Session</p>
+                <p className="text-base sm:text-2xl font-bold text-blue-900 dark:text-blue-100 truncate mt-0.5">
                   {academicYears.find((y: any) => y.isCurrent)?.name || "Not Set"}
                 </p>
               </div>
@@ -255,15 +261,15 @@ export function AcademicYearsScreen() {
           </CardContent>
         </Card>
         
-        <Card className="border-emerald-100 dark:border-emerald-900/30 bg-emerald-50/30 dark:bg-emerald-950/10 shadow-sm">
-          <CardContent className="p-4 sm:p-6">
-            <div className="flex items-center gap-3 sm:gap-4">
-              <div className="size-9 sm:size-10 shrink-0 rounded-xl sm:rounded-full bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center">
+        <Card className="rounded-2xl border-emerald-100 dark:border-emerald-900/30 bg-emerald-50/30 dark:bg-emerald-950/10 shadow-sm">
+          <CardContent className="p-3.5 sm:p-6">
+            <div className="flex items-center gap-2.5 sm:gap-4">
+              <div className="size-8 sm:size-10 shrink-0 rounded-full bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center">
                 <CheckCircle2 className="size-4 sm:size-5 text-emerald-600 dark:text-emerald-400" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs sm:text-sm font-medium text-emerald-800 dark:text-emerald-300 truncate">Active Sessions</p>
-                <p className="text-lg sm:text-2xl font-bold text-emerald-900 dark:text-emerald-100">
+                <p className="text-[11px] sm:text-sm font-medium text-emerald-800 dark:text-emerald-300 leading-tight">Active Sessions</p>
+                <p className="text-base sm:text-2xl font-bold text-emerald-900 dark:text-emerald-100 mt-0.5">
                   {academicYears.filter((y: any) => y.status === "active").length}
                 </p>
               </div>
@@ -271,15 +277,15 @@ export function AcademicYearsScreen() {
           </CardContent>
         </Card>
 
-        <Card className="border-amber-100 dark:border-amber-900/30 bg-amber-50/30 dark:bg-amber-950/10 shadow-sm">
-          <CardContent className="p-4 sm:p-6">
-            <div className="flex items-center gap-3 sm:gap-4">
-              <div className="size-9 sm:size-10 shrink-0 rounded-xl sm:rounded-full bg-amber-100 dark:bg-amber-900/50 flex items-center justify-center">
+        <Card className="rounded-2xl border-amber-100 dark:border-amber-900/30 bg-amber-50/30 dark:bg-amber-950/10 shadow-sm">
+          <CardContent className="p-3.5 sm:p-6">
+            <div className="flex items-center gap-2.5 sm:gap-4">
+              <div className="size-8 sm:size-10 shrink-0 rounded-full bg-amber-100 dark:bg-amber-900/50 flex items-center justify-center">
                 <Clock className="size-4 sm:size-5 text-amber-600 dark:text-amber-400" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs sm:text-sm font-medium text-amber-800 dark:text-amber-300 truncate">Upcoming Sessions</p>
-                <p className="text-lg sm:text-2xl font-bold text-amber-900 dark:text-amber-100" suppressHydrationWarning>
+                <p className="text-[11px] sm:text-sm font-medium text-amber-800 dark:text-amber-300 leading-tight">Upcoming Sessions</p>
+                <p className="text-base sm:text-2xl font-bold text-amber-900 dark:text-amber-100 mt-0.5" suppressHydrationWarning>
                   {getUpcomingCount(academicYears)}
                 </p>
               </div>
@@ -409,16 +415,23 @@ export function AcademicYearsScreen() {
           {/* Mobile Card List (visible on md and below) */}
           <div className="grid grid-cols-1 gap-3 md:hidden">
             {academicYears.map((year: any) => (
-              <Card key={year.id} className="p-4  shadow-sm relative overflow-hidden">
+              <Card
+                key={year.id}
+                className={`gap-3 p-4 rounded-2xl shadow-2xs relative overflow-hidden ${
+                  year.isCurrent
+                    ? "border-[#0D9488]/40 dark:border-teal-700/60 bg-white dark:bg-zinc-950"
+                    : "border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950"
+                }`}
+              >
                 {year.isCurrent && (
-                  <div className="absolute top-0 left-0 right-0 h-1 bg-blue-600" />
+                  <div className="absolute top-0 left-0 right-0 h-1 bg-[#0D9488]" />
                 )}
-                <div className="flex items-start justify-between gap-2 mb-3">
-                  <div className="flex flex-col">
-                    <div className="flex items-center gap-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex flex-col min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-semibold text-base text-foreground">{year.name}</span>
                       {year.isCurrent && (
-                        <Badge variant="secondary" className="bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300 text-[10px] px-1.5 py-0">
+                        <Badge className="rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300 border border-[#0D9488]/20 text-[10px] font-semibold px-2 py-0 shadow-none">
                           Current
                         </Badge>
                       )}
@@ -430,29 +443,41 @@ export function AcademicYearsScreen() {
 
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="size-8 -mr-1">
-                        <MoreVertical className="size-4" />
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Actions for ${year.name}`}
+                        className="size-9 -mr-1.5 -mt-1 rounded-full shrink-0"
+                      >
+                        <MoreVertical className="size-4" aria-hidden="true" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-40">
-                      <DropdownMenuItem onClick={() => handleOpenDialog(year)}>
-                        <Edit2 className="size-4 mr-2" />
+                      <DropdownMenuItem onClick={() => handleOpenDialog(year)} className="cursor-pointer">
+                        <Edit2 className="size-4 mr-2" aria-hidden="true" />
                         Edit
                       </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => handleSetCurrent(year.id)} disabled={year.isCurrent}>
-                        <CheckCircle2 className="size-4 mr-2" />
+                      <DropdownMenuItem onClick={() => handleSetCurrent(year.id)} disabled={year.isCurrent} className="cursor-pointer">
+                        <CheckCircle2 className="size-4 mr-2" aria-hidden="true" />
                         Make Current
                       </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => handleDelete(year.id)} className="text-red-600 focus:text-red-600">
-                        <Trash2 className="size-4 mr-2" />
+                      <DropdownMenuItem onSelect={() => setDeleteTarget(year)} className="text-red-600 focus:text-red-600 cursor-pointer">
+                        <Trash2 className="size-4 mr-2" aria-hidden="true" />
                         Delete
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
 
-                <div className="flex items-center justify-between pt-2 border-t  text-xs">
-                  <Badge variant={year.status === "active" ? "default" : "secondary"} className={`text-[11px] capitalize ${year.status === "active" ? "bg-emerald-500 hover:bg-emerald-600" : ""}`}>
+                <div className="flex items-center justify-between pt-3 border-t border-border text-xs">
+                  <Badge
+                    variant={year.status === "active" ? "default" : "secondary"}
+                    className={`rounded-full text-[11px] font-semibold capitalize px-2.5 py-0.5 shadow-none ${
+                      year.status === "active"
+                        ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300 border border-[#0D9488]/20 hover:bg-[#E6F4F1]"
+                        : ""
+                    }`}
+                  >
                     {year.status}
                   </Badge>
                   {!year.isCurrent ? (
@@ -460,13 +485,13 @@ export function AcademicYearsScreen() {
                       variant="outline" 
                       size="sm" 
                       onClick={() => handleSetCurrent(year.id)}
-                      className="h-7 text-xs text-muted-foreground hover:text-blue-600"
+                      className="h-8 rounded-full px-3 text-xs font-medium text-muted-foreground hover:text-[#0D9488] hover:border-[#0D9488]/40 cursor-pointer"
                     >
                       Set as Current
                     </Button>
                   ) : (
-                    <span className="text-xs font-medium text-blue-600 dark:text-blue-400 flex items-center gap-1">
-                      <CheckCircle2 className="size-3.5" /> Active Session
+                    <span className="text-xs font-semibold text-[#0D9488] dark:text-teal-300 flex items-center gap-1.5">
+                      <CheckCircle2 className="size-3.5" aria-hidden="true" /> Active Session
                     </span>
                   )}
                 </div>
@@ -475,33 +500,40 @@ export function AcademicYearsScreen() {
           </div>
 
           {/* Desktop Table (hidden on mobile, visible md and up) */}
-          <Card className="hidden md:block overflow-hidden  shadow-sm">
+          <Card className="hidden md:block py-0 overflow-hidden rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs">
             <Table>
-              <TableHeader className="bg-card">
-                <TableRow className="hover:bg-transparent">
-                  <TableHead className="font-semibold">Session Name</TableHead>
-                  <TableHead className="font-semibold">Start Date</TableHead>
-                  <TableHead className="font-semibold">End Date</TableHead>
-                  <TableHead className="font-semibold">Status</TableHead>
-                  <TableHead className="font-semibold">Current</TableHead>
-                  <TableHead className="text-right font-semibold">Actions</TableHead>
+              <TableHeader>
+                <TableRow className="border-slate-100 dark:border-zinc-800 hover:bg-transparent">
+                  <TableHead className="px-5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Session Name</TableHead>
+                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Start Date</TableHead>
+                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">End Date</TableHead>
+                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Status</TableHead>
+                  <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Current</TableHead>
+                  <TableHead className="px-5 text-right text-[11px] font-semibold uppercase tracking-wider text-slate-500">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {academicYears.map((year: any) => (
-                  <TableRow key={year.id} className="hover:bg-transparent transition-colors">
-                    <TableCell className="font-medium">{year.name}</TableCell>
-                    <TableCell suppressHydrationWarning>{formatSessionDate(year.startDate)}</TableCell>
-                    <TableCell suppressHydrationWarning>{formatSessionDate(year.endDate)}</TableCell>
-                    <TableCell>
-                      <Badge variant={year.status === "active" ? "default" : "secondary"} className={year.status === "active" ? "bg-emerald-500 hover:bg-emerald-600" : ""}>
+                  <TableRow key={year.id} className="hover:bg-slate-50/80 dark:hover:bg-zinc-800/40 transition-colors border-b border-slate-100 dark:border-zinc-800 last:border-none">
+                    <TableCell className="px-5 py-3.5 font-semibold text-foreground">{year.name}</TableCell>
+                    <TableCell className="py-3.5" suppressHydrationWarning>{formatSessionDate(year.startDate)}</TableCell>
+                    <TableCell className="py-3.5" suppressHydrationWarning>{formatSessionDate(year.endDate)}</TableCell>
+                    <TableCell className="py-3.5">
+                      <Badge
+                        variant={year.status === "active" ? "default" : "secondary"}
+                        className={`rounded-full text-[11px] font-semibold capitalize px-2.5 py-0.5 shadow-none ${
+                          year.status === "active"
+                            ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300 border border-[#0D9488]/20 hover:bg-[#E6F4F1]"
+                            : ""
+                        }`}
+                      >
                         {year.status}
                       </Badge>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="py-3.5">
                       {year.isCurrent ? (
-                        <div className="flex items-center gap-1.5 text-blue-600 dark:text-blue-400 font-semibold">
-                          <CheckCircle2 className="size-4" />
+                        <div className="flex items-center gap-1.5 text-[#0D9488] dark:text-teal-300 font-semibold text-xs">
+                          <CheckCircle2 className="size-4" aria-hidden="true" />
                           <span>Current</span>
                         </div>
                       ) : (
@@ -509,30 +541,30 @@ export function AcademicYearsScreen() {
                           variant="ghost" 
                           size="sm" 
                           onClick={() => handleSetCurrent(year.id)}
-                          className="text-xs text-muted-foreground hover:text-blue-600"
+                          className="h-8 rounded-full text-xs text-muted-foreground hover:text-[#0D9488] hover:bg-[#E6F4F1]/70 dark:hover:bg-teal-950/50 cursor-pointer"
                         >
                           Set as Current
                         </Button>
                       )}
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="px-5 py-3.5 text-right">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="size-8">
-                            <MoreVertical className="size-4" />
+                          <Button variant="ghost" size="icon" aria-label={`Actions for ${year.name}`} className="size-8 rounded-full">
+                            <MoreVertical className="size-4" aria-hidden="true" />
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-40">
-                          <DropdownMenuItem onClick={() => handleOpenDialog(year)}>
-                            <Edit2 className="size-4 mr-2" />
+                          <DropdownMenuItem onClick={() => handleOpenDialog(year)} className="cursor-pointer">
+                            <Edit2 className="size-4 mr-2" aria-hidden="true" />
                             Edit
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleSetCurrent(year.id)} disabled={year.isCurrent}>
-                            <CheckCircle2 className="size-4 mr-2" />
+                          <DropdownMenuItem onClick={() => handleSetCurrent(year.id)} disabled={year.isCurrent} className="cursor-pointer">
+                            <CheckCircle2 className="size-4 mr-2" aria-hidden="true" />
                             Make Current
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleDelete(year.id)} className="text-red-600 focus:text-red-600">
-                            <Trash2 className="size-4 mr-2" />
+                          <DropdownMenuItem onSelect={() => setDeleteTarget(year)} className="text-red-600 focus:text-red-600 cursor-pointer">
+                            <Trash2 className="size-4 mr-2" aria-hidden="true" />
                             Delete
                           </DropdownMenuItem>
                         </DropdownMenuContent>
@@ -543,6 +575,27 @@ export function AcademicYearsScreen() {
               </TableBody>
             </Table>
           </Card>
+
+          <AlertDialog open={!!deleteTarget} onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete Academic Year</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Are you sure you want to delete <strong>{deleteTarget?.name}</strong>? This action cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel onClick={() => setDeleteTarget(null)}>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  disabled={isDeleting}
+                  className="bg-red-600 hover:bg-red-700 text-white"
+                  onClick={() => deleteTarget && handleDelete(deleteTarget.id)}
+                >
+                  {isDeleting ? "Deleting..." : "Delete"}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </>
       )}
     </div>

@@ -409,62 +409,66 @@ export function ClassDailyAttendanceView({
       {/* Upper content */}
       <div className="space-y-4 flex-1">
         {/* 1. Header: Back + unsaved (left), Class badge (center), Date & Marked pill (right) */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] items-center gap-2.5 pt-1">
-          <div className="flex flex-wrap items-center justify-start gap-2">
-            <button
-              type="button"
-              onClick={onBack}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs hover:bg-slate-50 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer group"
-            >
-              <ArrowLeft className="size-3.5 text-[#0d9488] transition-transform group-hover:-translate-x-0.5" />
-              <span>Back</span>
-            </button>
-            {unsavedCount > 0 && (
-              <span className="inline-flex h-9 items-center px-3 rounded-full text-[11.5px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/50">
-                {unsavedCount} unsaved
-              </span>
-            )}
-          </div>
+        <div className="flex flex-col lg:grid lg:grid-cols-[1fr_auto_1fr] items-stretch lg:items-center gap-2 lg:gap-2.5 pt-1">
+          <div className="flex items-center justify-between gap-2 lg:contents">
+            <div className="flex flex-wrap items-center justify-start gap-2">
+              <button
+                type="button"
+                onClick={onBack}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs hover:bg-slate-50 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer group"
+              >
+                <ArrowLeft className="size-3.5 text-[#0d9488] transition-transform group-hover:-translate-x-0.5" />
+                <span>Back</span>
+              </button>
+              {unsavedCount > 0 && (
+                <span className="inline-flex h-9 items-center px-3 rounded-full text-[11.5px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/50">
+                  {unsavedCount} unsaved
+                </span>
+              )}
+            </div>
 
-          <div className="flex items-center justify-start lg:justify-center">
-            <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
-              <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
-                <Users className="size-3.5" />
-              </span>
-              <h1 className="text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-100">
-                {classTitle}
-              </h1>
+            <div className="flex items-center justify-end lg:justify-center">
+              <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
+                <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
+                  <Users className="size-3.5" />
+                </span>
+                <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-100 whitespace-nowrap">
+                  {classTitle}
+                </h1>
+              </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-start lg:justify-end gap-2">
-            <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
+          <div className="flex items-center justify-start lg:justify-end gap-2">
+            <div className="inline-flex w-full sm:w-auto h-9 items-center justify-between sm:justify-start gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
               <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 whitespace-nowrap">
                 {tallies.marked} of {tallies.total} marked
               </span>
-              <span className="text-slate-300 dark:text-zinc-700">·</span>
-              <CalendarDays className="size-3.5 text-[#0D9488] shrink-0" />
-              <span className="text-xs font-semibold text-slate-700 dark:text-zinc-200 whitespace-nowrap">
-                {format(selectedDate, "MMM d, yyyy")}
-              </span>
-              <span className="rounded-full bg-[#E6F4F1] dark:bg-teal-950/50 px-2 py-0.5 text-[11px] font-semibold text-[#0D9488] dark:text-teal-300 whitespace-nowrap">
-                {dayLabel}
+              <span className="hidden sm:inline text-slate-300 dark:text-zinc-700">·</span>
+              <span className="inline-flex items-center gap-1.5">
+                <CalendarDays className="size-3.5 text-[#0D9488] shrink-0" />
+                <span className="text-xs font-semibold text-slate-700 dark:text-zinc-200 whitespace-nowrap">
+                  {format(selectedDate, "MMM d, yyyy")}
+                </span>
+                <span className="rounded-full bg-[#E6F4F1] dark:bg-teal-950/50 px-2 py-0.5 text-[11px] font-semibold text-[#0D9488] dark:text-teal-300 whitespace-nowrap">
+                  {dayLabel}
+                </span>
               </span>
             </div>
           </div>
         </div>
 
-      {/* 2. Controls Row: Mark all present, Mark all absent, Reset & Search matching Image 2 */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1">
+      {/* 2. Controls Row: Mark all present, Mark all absent, Reset & Search */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-3 pt-0.5 sm:pt-1">
         {/* Left Quick Action Buttons */}
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5 md:pb-0 md:flex-wrap">
           {/* Mark all present */}
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={handleMarkAllPresent}
-            className="h-8.5 px-3.5 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs font-medium gap-1.5 shadow-2xs cursor-pointer"
+            className="h-8.5 px-3 sm:px-3.5 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs font-medium gap-1.5 shadow-2xs shrink-0 whitespace-nowrap cursor-pointer"
           >
             <span className="size-1.5 rounded-full bg-emerald-500 inline-block" />
             <UserCheck className="size-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -477,7 +481,7 @@ export function ClassDailyAttendanceView({
             variant="outline"
             size="sm"
             onClick={handleMarkAllAbsent}
-            className="h-8.5 px-3.5 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs font-medium gap-1.5 shadow-2xs cursor-pointer"
+            className="h-8.5 px-3 sm:px-3.5 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs font-medium gap-1.5 shadow-2xs shrink-0 whitespace-nowrap cursor-pointer"
           >
             <span className="size-1.5 rounded-full bg-rose-500 inline-block" />
             <UserX className="size-3.5 text-rose-600 dark:text-rose-400" />
@@ -490,7 +494,7 @@ export function ClassDailyAttendanceView({
             variant="outline"
             size="sm"
             onClick={handleReset}
-            className="h-8.5 px-3.5 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs font-medium gap-1.5 shadow-2xs cursor-pointer"
+            className="h-8.5 px-3 sm:px-3.5 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs font-medium gap-1.5 shadow-2xs shrink-0 whitespace-nowrap cursor-pointer"
           >
             <span className="size-1.5 rounded-full bg-slate-400 inline-block" />
             <RotateCcw className="size-3 text-slate-500 dark:text-zinc-400" />
@@ -521,8 +525,149 @@ export function ClassDailyAttendanceView({
         </div>
       </div>
 
-      {/* 3. Students Daily Attendance Table matching Image 2 & 3 */}
-      <div className="bg-white dark:bg-zinc-950 rounded-2xl border border-slate-200/80 dark:border-zinc-800/80 shadow-xs overflow-hidden flex flex-col">
+      {/* 3. Mobile Attendance Cards (< md) */}
+      <div className="md:hidden space-y-2.5">
+        {filteredStudents.length === 0 ? (
+          <div className="bg-white dark:bg-zinc-950 rounded-2xl border border-slate-200/80 dark:border-zinc-800/80 py-12 text-center text-xs text-slate-500 dark:text-zinc-400">
+            No students found matching "{search}"
+          </div>
+        ) : (
+          filteredStudents.map((student) => {
+            const currentStatus = getStudentStatus(student.id);
+            const isUnsaved = isStudentUnsaved(student.id);
+            const initials = getInitials(student.name);
+            const statusOptions: Array<{
+              key: DailyAttendanceStatus;
+              short: string;
+              title: string;
+              activeClass: string;
+            }> = [
+              {
+                key: "present",
+                short: "P",
+                title: "Present",
+                activeClass:
+                  "bg-emerald-50 text-emerald-700 border-2 border-emerald-500/80 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-500",
+              },
+              {
+                key: "absent",
+                short: "A",
+                title: "Absent",
+                activeClass:
+                  "bg-rose-50 text-rose-700 border-2 border-rose-500/80 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-500",
+              },
+              {
+                key: "late",
+                short: "L",
+                title: "Late",
+                activeClass:
+                  "bg-amber-50 text-amber-700 border-2 border-amber-500/80 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-500",
+              },
+              {
+                key: "halfDay",
+                short: "½",
+                title: "Half Day",
+                activeClass:
+                  "bg-blue-50 text-blue-700 border-2 border-blue-500/80 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-500",
+              },
+              {
+                key: "leave",
+                short: "LV",
+                title: "Leave",
+                activeClass:
+                  "bg-purple-50 text-purple-700 border-2 border-purple-500/80 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-500",
+              },
+            ];
+
+            return (
+              <div
+                key={student.id}
+                className="bg-white dark:bg-zinc-950 rounded-2xl border border-slate-200/80 dark:border-zinc-800/80 p-3.5 shadow-2xs space-y-3"
+              >
+                <div className="flex items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="size-9 rounded-full bg-teal-50 dark:bg-teal-950/50 border border-teal-100 dark:border-teal-900/60 text-[#0d9488] font-bold text-xs flex items-center justify-center shrink-0">
+                      {initials}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-sm font-semibold text-slate-900 dark:text-zinc-100 truncate">
+                          {student.name}
+                        </span>
+                        {isUnsaved && (
+                          <span
+                            className="size-2 rounded-full bg-amber-500 shrink-0 inline-block"
+                            title="Unsaved change"
+                          />
+                        )}
+                      </div>
+                      <p className="text-[11px] text-slate-400 dark:text-zinc-500 truncate">
+                        Roll {student.rollNumber} · {student.admissionNo}
+                      </p>
+                    </div>
+                  </div>
+
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className={cn(
+                          "size-8 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 shrink-0 cursor-pointer",
+                          studentNotes[student.id] && "text-[#0d9488] dark:text-[#0d9488]"
+                        )}
+                        title={studentNotes[student.id] ? "View/edit note" : "Add note"}
+                      >
+                        <MessageSquare className="size-4" />
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent align="end" className="w-64 p-3 space-y-2">
+                      <span className="text-xs font-semibold text-slate-800 dark:text-zinc-200">
+                        Note for {student.name}
+                      </span>
+                      <textarea
+                        rows={3}
+                        value={studentNotes[student.id] || ""}
+                        onChange={(e) =>
+                          setStudentNotes((prev) => ({
+                            ...prev,
+                            [student.id]: e.target.value,
+                          }))
+                        }
+                        placeholder="Reason for absence or remark..."
+                        className="w-full text-xs p-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+
+                <div className="grid grid-cols-5 gap-1.5">
+                  {statusOptions.map((opt) => (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      onClick={() => handleSelectStatus(student.id, opt.key)}
+                      title={opt.title}
+                      className={cn(
+                        "h-9 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center justify-center select-none shadow-2xs",
+                        currentStatus === opt.key
+                          ? opt.activeClass
+                          : "bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800/80"
+                      )}
+                    >
+                      {opt.short}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* 3. Students Daily Attendance Table (Desktop >= md) */}
+      <div className="hidden md:flex bg-white dark:bg-zinc-950 rounded-2xl border border-slate-200/80 dark:border-zinc-800/80 shadow-xs overflow-hidden flex-col">
         <div className="overflow-x-auto relative" style={{ scrollbarWidth: "thin" }}>
           <table className="w-full text-left border-collapse">
             <thead className="sticky top-0 z-20">
@@ -716,17 +861,17 @@ export function ClassDailyAttendanceView({
       </div>
 
       {/* 4. Floating bottom capsule */}
-      <div className="sticky bottom-1 z-30 mx-auto w-fit max-w-full flex flex-wrap items-center justify-center gap-3 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md px-3 py-2 shadow-lg">
+      <div className="sticky bottom-2 z-30 mx-auto w-full sm:w-fit max-w-full flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2 sm:gap-3 rounded-2xl sm:rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md p-2.5 sm:px-3 sm:py-2 shadow-lg">
         {/* Left Status counts */}
-        <div className="flex items-center gap-2 sm:gap-2.5">
+        <div className="flex items-center justify-center gap-2 sm:gap-2.5 min-w-0">
           {/* If all unmarked */}
           {tallies.marked === 0 ? (
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-slate-500 dark:text-zinc-400">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-[11px] sm:text-xs font-medium text-slate-500 dark:text-zinc-400">
               <span className="size-1.5 rounded-full bg-slate-400 inline-block" />
               <span>— {tallies.unmarked}</span>
             </div>
           ) : (
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-slate-600 dark:text-zinc-300">
+            <div className="inline-flex flex-wrap sm:flex-nowrap items-center justify-center gap-x-2.5 gap-y-1 px-3 py-1 rounded-2xl sm:rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-[11px] sm:text-xs font-medium text-slate-600 dark:text-zinc-300">
               <div className="flex items-center gap-1.5">
                 <span className="size-1.5 rounded-full bg-emerald-500 inline-block" />
                 <span className="font-semibold text-slate-700 dark:text-zinc-200">Present {tallies.present}</span>
@@ -764,9 +909,9 @@ export function ClassDailyAttendanceView({
         </div>
 
         {/* Right Save / Saved button */}
-        <div>
+        <div className="w-full sm:w-auto">
           {unsavedCount === 0 ? (
-            <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold bg-[#4ca69a] text-white select-none cursor-default shadow-xs">
+            <div className="inline-flex w-full sm:w-auto items-center justify-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold bg-[#4ca69a] text-white select-none cursor-default shadow-xs">
               <Check className="size-3.5" />
               <span>All saved</span>
             </div>
@@ -776,7 +921,7 @@ export function ClassDailyAttendanceView({
               size="sm"
               disabled={isSaving}
               onClick={handleSaveAll}
-              className="h-8.5 px-4 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold gap-1.5 shadow-xs transition-all cursor-pointer"
+              className="w-full sm:w-auto h-9 sm:h-8.5 px-4 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold gap-1.5 shadow-xs transition-all cursor-pointer"
             >
               <Check className="size-3.5" />
               <span>{isSaving ? "Saving..." : `Save ${unsavedCount} ${unsavedCount === 1 ? "change" : "changes"}`}</span>
