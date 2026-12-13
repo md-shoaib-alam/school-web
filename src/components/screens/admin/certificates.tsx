@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef } from 'react';
+import { format, parseISO } from 'date-fns';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useReactToPrint } from 'react-to-print';
 import { useAppStore } from '@/store/use-app-store';
@@ -8,7 +9,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Textarea } from '@/components/ui/textarea';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
@@ -444,96 +445,166 @@ export function AdminCertificates() {
       </Card>
 
       <Dialog open={generateOpen} onOpenChange={setGenerateOpen}>
-        <DialogContent className="no-print">
-          <VisuallyHidden.Root>
-            <DialogHeader>
-              <DialogTitle>New Certificate</DialogTitle>
-              <DialogDescription>Form to generate a new certificate for a student.</DialogDescription>
-            </DialogHeader>
-          </VisuallyHidden.Root>
-          <DialogHeader><DialogTitle>New Certificate</DialogTitle></DialogHeader>
-          <div className="space-y-4 py-4">
-            <Select value={selectedClassId} onValueChange={setSelectedClassId}>
-              <SelectTrigger><SelectValue placeholder="Select Class" /></SelectTrigger>
-              <SelectContent>{classes.map((c: any) => <SelectItem key={c.id} value={c.id}>{c.name}-{c.section}</SelectItem>)}</SelectContent>
-            </Select>
+        <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto rounded-3xl p-5 sm:p-6 no-print">
+          <DialogHeader className="text-left">
+            <div className="flex items-center gap-3">
+              <span className="grid size-9 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+                <Award className="size-4" />
+              </span>
+              <div className="min-w-0">
+                <DialogTitle className="text-base font-bold tracking-tight">New Certificate</DialogTitle>
+                <DialogDescription className="text-xs text-muted-foreground mt-0.5">
+                  Generate an official certificate for a student.
+                </DialogDescription>
+              </div>
+            </div>
+          </DialogHeader>
 
-            <Select value={form.studentId} onValueChange={v => setForm({...form, studentId: v})} disabled={!selectedClassId || studentsLoading}>
-              <SelectTrigger>{studentsLoading ? <Loader2 className="size-4 animate-spin mx-auto" /> : <SelectValue placeholder="Select Student" />}</SelectTrigger>
-              <SelectContent>{students.map((s: any) => <SelectItem key={s.id} value={s.id}>{s.name || 'Unknown'}</SelectItem>)}</SelectContent>
-            </Select>
+          <div className="space-y-3.5 py-1">
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground block">Class</label>
+              <Select value={selectedClassId} onValueChange={setSelectedClassId}>
+                <SelectTrigger className="w-full h-10 rounded-full px-4 text-sm">
+                  <SelectValue placeholder="Select Class" />
+                </SelectTrigger>
+                <SelectContent className="rounded-2xl max-h-60">
+                  {classes.map((c: any) => (
+                    <SelectItem key={c.id} value={c.id} className="rounded-xl">{c.name}-{c.section}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
-            <Select value={form.certificateType} onValueChange={v => setForm({...form, certificateType: v})}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="bonafide">Bonafide Certificate</SelectItem>
-                <SelectItem value="transfer">Transfer Certificate</SelectItem>
-                <SelectItem value="character">Character Certificate</SelectItem>
-              </SelectContent>
-            </Select>
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground block">Student</label>
+              <Select value={form.studentId} onValueChange={v => setForm({...form, studentId: v})} disabled={!selectedClassId || studentsLoading}>
+                <SelectTrigger className="w-full h-10 rounded-full px-4 text-sm">
+                  {studentsLoading ? <Loader2 className="size-4 animate-spin mx-auto" /> : <SelectValue placeholder="Select Student" />}
+                </SelectTrigger>
+                <SelectContent className="rounded-2xl max-h-60">
+                  {students.map((s: any) => (
+                    <SelectItem key={s.id} value={s.id} className="rounded-xl">{s.name || 'Unknown'}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
-            <Input type="date" value={form.issueDate} onChange={e => setForm({...form, issueDate: e.target.value})} />
-            <Textarea placeholder="Additional Notes..." value={form.notes} onChange={e => setForm({...form, notes: e.target.value})} />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground block">Certificate Type</label>
+                <Select value={form.certificateType} onValueChange={v => setForm({...form, certificateType: v})}>
+                  <SelectTrigger className="w-full h-10 rounded-full px-4 text-sm">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="rounded-2xl">
+                    <SelectItem value="bonafide" className="rounded-xl">Bonafide Certificate</SelectItem>
+                    <SelectItem value="transfer" className="rounded-xl">Transfer Certificate</SelectItem>
+                    <SelectItem value="character" className="rounded-xl">Character Certificate</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground block">Issue Date</label>
+                <DatePicker
+                  date={form.issueDate ? parseISO(form.issueDate) : undefined}
+                  onChange={d => setForm({...form, issueDate: d ? format(d, 'yyyy-MM-dd') : ''})}
+                  placeholder="Pick date"
+                  className="w-full h-10 rounded-full px-3.5"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground block">Notes <span className="normal-case font-normal">(optional)</span></label>
+              <Textarea
+                placeholder="Additional Notes..."
+                value={form.notes}
+                onChange={e => setForm({...form, notes: e.target.value})}
+                className="rounded-2xl px-4 py-2.5 min-h-[76px] text-sm resize-none"
+              />
+            </div>
           </div>
-          <DialogFooter>
-            <Button className="bg-amber-600" onClick={() => generateMutation.mutate({ studentId: form.studentId, certificateType: form.certificateType, issueDate: form.issueDate, content: { notes: form.notes } })} disabled={generateMutation.isPending}>
-              {generateMutation.isPending && <Loader2 className="size-4 mr-2 animate-spin" />} Generate
+
+          <DialogFooter className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 pt-1">
+            <Button
+              variant="outline"
+              onClick={() => setGenerateOpen(false)}
+              className="h-10 sm:h-9 rounded-full px-4 text-xs font-semibold"
+            >
+              Cancel
+            </Button>
+            <Button
+              className="h-10 sm:h-9 rounded-full px-5 bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold shadow-2xs"
+              onClick={() => generateMutation.mutate({ studentId: form.studentId, certificateType: form.certificateType, issueDate: form.issueDate, content: { notes: form.notes } })}
+              disabled={generateMutation.isPending || !form.studentId}
+            >
+              {generateMutation.isPending && <Loader2 className="size-3.5 mr-1.5 animate-spin" />}
+              Generate
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       <Dialog open={!!viewCert} onOpenChange={v => !v && setViewCert(null)}>
-        <DialogContent className="sm:max-w-4xl p-0 overflow-hidden no-print text-foreground">
+        <DialogContent className="sm:max-w-4xl p-0 overflow-hidden rounded-3xl no-print text-foreground">
           <VisuallyHidden.Root>
             <DialogHeader>
               <DialogTitle>Certificate Preview</DialogTitle>
               <DialogDescription>Full preview of the student certificate before printing.</DialogDescription>
             </DialogHeader>
           </VisuallyHidden.Root>
-          <div className="p-3 sm:p-4 border-b flex justify-between bg-card sticky top-0 z-10">
-            <h3 className="font-semibold text-foreground truncate mr-2">Preview</h3>
-            <div className="flex items-center gap-2">
+          <div className="px-4 py-3 border-b flex items-center justify-between gap-2 bg-card sticky top-0 z-10">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="grid size-7 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+                <Award className="size-3.5" />
+              </span>
+              <h3 className="font-bold text-sm sm:text-base text-foreground truncate">Preview</h3>
+            </div>
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <Button 
+                variant="outline"
                 onClick={() => handlePrint()} 
-                className="hidden sm:inline-flex bg-emerald-600 hover:bg-emerald-700 text-white h-9 px-3 shrink-0 gap-2"
+                className="hidden sm:inline-flex rounded-full h-8 px-3.5 text-xs font-semibold border-slate-200 dark:border-zinc-700 shrink-0 gap-1.5"
               >
-                <Printer className="size-4" /> 
-                <span className="text-sm font-bold">Print</span>
+                <Printer className="size-3.5" /> 
+                <span>Print</span>
               </Button>
               <Button 
                 onClick={handleDownloadPDF} 
                 disabled={downloading}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white h-9 px-3 shrink-0 gap-2"
+                className="bg-[#0D9488] hover:bg-[#0F766E] text-white rounded-full h-8 px-3.5 text-xs font-semibold shrink-0 gap-1.5 shadow-2xs"
               >
                 {downloading ? (
-                  <Loader2 className="size-4 animate-spin" />
+                  <Loader2 className="size-3.5 animate-spin" />
                 ) : (
-                  <Download className="size-4" />
+                  <Download className="size-3.5" />
                 )}
-                <span className="text-sm font-bold">Download</span>
+                <span>Download</span>
               </Button>
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-9 w-9 shrink-0 text-muted-foreground"
+                className="h-8 w-8 rounded-full shrink-0 text-muted-foreground"
                 onClick={() => setViewCert(null)}
               >
-                <X className="size-5" />
+                <X className="size-4" />
                 <span className="sr-only">Close</span>
               </Button>
             </div>
           </div>
-          <div className="max-h-[75vh] overflow-y-auto p-4 sm:p-8 bg-muted flex justify-center">
-            <div className="scale-[0.38] xs:scale-[0.45] sm:scale-[0.7] lg:scale-100 origin-top">
-              <div ref={contentRef} className="w-[210mm] bg-white shadow-2xl">
-                <CertificateTemplate 
-                  cert={viewCert} 
-                  formatDate={formatDate}
-                  schoolName={tenantData?.tenantName}
-                  affiliation={tenantData?.affiliation}
-                  schoolAddress={tenantData?.tenantAddress}
-                />
+          <div className="max-h-[82vh] overflow-y-auto p-3 sm:p-5 bg-slate-100/80 dark:bg-zinc-950/60 flex justify-center">
+            <div className="h-[430px] sm:h-[640px] lg:h-[630px] xl:h-[690px] overflow-hidden flex justify-center">
+              <div className="scale-[0.38] sm:scale-[0.56] lg:scale-[0.56] xl:scale-[0.61] origin-top">
+                <div ref={contentRef} className="w-[210mm] bg-white shadow-xl rounded-sm">
+                  <CertificateTemplate 
+                    cert={viewCert} 
+                    formatDate={formatDate}
+                    schoolName={tenantData?.tenantName}
+                    affiliation={tenantData?.affiliation}
+                    schoolAddress={tenantData?.tenantAddress}
+                  />
+                </div>
               </div>
             </div>
           </div>
@@ -541,19 +612,20 @@ export function AdminCertificates() {
       </Dialog>
 
       <Dialog open={!!revokeCert} onOpenChange={v => !v && setRevokeCert(null)}>
-        <DialogContent>
-           <VisuallyHidden.Root>
-             <DialogHeader>
-               <DialogTitle>Revoke Certificate</DialogTitle>
-               <DialogDescription>Confirmation dialog to revoke an issued certificate.</DialogDescription>
-             </DialogHeader>
-           </VisuallyHidden.Root>
-           <DialogHeader><DialogTitle className="text-red-600">Revoke Certificate</DialogTitle></DialogHeader>
-           <p className="py-4 text-sm">Are you sure you want to revoke <strong>{revokeCert?.certificateNo}</strong>?</p>
-           <DialogFooter>
-              <Button variant="outline" onClick={() => setRevokeCert(null)}>Cancel</Button>
-              <Button className="bg-red-600" onClick={() => revokeCert && revokeMutation.mutate(revokeCert.id)} disabled={revokeMutation.isPending}>Confirm Revoke</Button>
-           </DialogFooter>
+        <DialogContent className="max-w-sm rounded-3xl p-5 sm:p-6">
+          <DialogHeader className="text-left">
+            <DialogTitle className="text-base font-bold text-red-600 flex items-center gap-2">
+              <ShieldBan className="size-4" />
+              Revoke Certificate
+            </DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground pt-1">
+              Are you sure you want to revoke <strong>{revokeCert?.certificateNo}</strong>? This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="grid grid-cols-2 sm:flex sm:justify-end gap-2 pt-2">
+            <Button variant="outline" className="h-9 rounded-full text-xs font-semibold" onClick={() => setRevokeCert(null)}>Cancel</Button>
+            <Button className="h-9 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-semibold" onClick={() => revokeCert && revokeMutation.mutate(revokeCert.id)} disabled={revokeMutation.isPending}>Confirm Revoke</Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
