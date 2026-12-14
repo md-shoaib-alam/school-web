@@ -61,7 +61,7 @@ export function SuperAdminAuditLogs() {
   };
 
   return (
-    <div className="space-y-4 pb-12">
+    <div className="space-y-4 pb-4">
       <LogExplorer
         loading={loading}
         rows={filtered}

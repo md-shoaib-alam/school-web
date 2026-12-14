@@ -394,10 +394,10 @@ export function LogExplorer({
 
   return (
     <div
-      className="relative flex overflow-hidden rounded-2xl border border-border bg-card shadow-2xs"
+      className="relative flex overflow-hidden rounded-2xl border border-border bg-card shadow-2xs xl:h-[calc(100vh-9.5rem)]"
       onKeyDown={onRootKey}
     >
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 min-h-0 flex-1 flex-col">
         {/* Toolbar. */}
         <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2.5">
           <div
@@ -434,10 +434,10 @@ export function LogExplorer({
               aria-pressed={live}
               onClick={() => onLiveChange(!live)}
               className={cn(
-                "inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors",
+                "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors cursor-pointer",
                 live
-                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                  : "border-border text-muted-foreground hover:text-foreground",
+                  ? "border-[#0D9488]/30 bg-[#E6F4F1] text-[#0F766E] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]"
+                  : "border-slate-200 dark:border-zinc-700 text-muted-foreground hover:text-foreground",
               )}
               title={live ? "Fetching new events every 30 seconds" : "Streaming paused"}
             >
@@ -453,13 +453,13 @@ export function LogExplorer({
           </div>
         </div>
 
-        {/* The query. */}
-        <div className="border-b border-border px-3 py-2.5">
+        {/* Search Query Pill */}
+        <div className="border-b border-slate-100 dark:border-zinc-800 px-3.5 py-2.5 bg-slate-50/40 dark:bg-zinc-900/30">
           <label
-            className="flex h-10 items-center gap-2 rounded-lg border border-input bg-background px-3 focus-within:border-brand/50 focus-within:ring-2 focus-within:ring-brand/20"
+            className="flex h-9.5 items-center gap-2.5 rounded-full border border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs transition-all focus-within:border-[#0D9488]/60 focus-within:ring-2 focus-within:ring-[#0D9488]/15"
             htmlFor="audit-query"
           >
-            <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <Search className="size-3.5 shrink-0 text-[#0D9488]" aria-hidden="true" />
             <span className="relative h-full min-w-0 flex-1 overflow-hidden">
               <span
                 ref={mirror}
@@ -499,14 +499,14 @@ export function LogExplorer({
                   input.current?.focus();
                 }}
                 aria-label="Clear the query"
-                className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="rounded-full p-1 text-muted-foreground hover:bg-slate-100 dark:hover:bg-zinc-800 hover:text-foreground transition-colors cursor-pointer"
               >
                 <X className="size-3.5" />
               </button>
             ) : (
               <kbd
                 aria-hidden="true"
-                className="hidden rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:block"
+                className="hidden rounded-full border border-slate-200/90 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-2 py-0.5 font-mono text-[10px] font-medium text-muted-foreground sm:block"
               >
                 /
               </kbd>
@@ -565,7 +565,7 @@ export function LogExplorer({
 
         {/* The events, or the breakdown. */}
         {view === "list" ? (
-          <div className="overflow-x-auto">
+          <div data-lenis-prevent className="min-h-0 flex-1 overflow-auto overscroll-contain">
             <div
               role="grid"
               aria-label="Audit events, newest first"
@@ -751,7 +751,7 @@ export function LogExplorer({
           />
           <aside
             aria-label="Event details"
-            className="fixed inset-y-3 right-3 z-50 flex w-[min(calc(100%-1.5rem),420px)] animate-in slide-in-from-right-4 flex-col rounded-3xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-2xl overflow-hidden duration-200 xl:sticky xl:top-4 xl:z-auto xl:w-[400px] xl:max-h-[calc(100vh-5.5rem)] xl:animate-none xl:shrink-0 xl:rounded-3xl xl:border xl:shadow-lg"
+            className="fixed top-[5rem] bottom-5 right-3 z-50 flex w-[min(calc(100%-1.5rem),420px)] animate-in slide-in-from-right-4 flex-col rounded-3xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-2xl overflow-hidden duration-200 xl:static xl:top-auto xl:bottom-auto xl:right-auto xl:z-auto xl:w-[390px] xl:h-[calc(100%-1.25rem)] xl:my-2.5 xl:mr-2.5 xl:min-h-0 xl:animate-none xl:shrink-0 xl:rounded-2xl xl:border xl:border-slate-200/80 xl:dark:border-zinc-800 xl:shadow-sm"
           >
             <div className="flex items-center gap-2 border-b border-slate-100 dark:border-zinc-800 px-3.5 py-2.5 shrink-0">
               <CategoryBadge category={selected.category} />
