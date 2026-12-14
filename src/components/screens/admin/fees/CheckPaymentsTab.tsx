@@ -483,16 +483,38 @@ export function CheckPaymentsTab() {
       {/* Payment Method Distribution (Desktop always; Mobile in Detail View) */}
       {Object.keys(methodDistribution).length > 0 && (
         <Card className={`${showDetails ? 'block' : 'hidden sm:block'} py-0 gap-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden`}>
-          <CardHeader className="px-4 py-2.5 sm:px-5 sm:py-3 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
-            <CardTitle className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-muted-foreground">Payment Method Distribution</CardTitle>
-          </CardHeader>
-          <CardContent className="p-3 sm:p-4">
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-2.5">
+          <div className="px-4 py-2.5 sm:px-5 sm:py-3 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
+            <h3 className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-muted-foreground">Payment Method Distribution</h3>
+          </div>
+          <CardContent className="p-0 sm:p-4">
+            {/* Mobile Clean Rows (< sm) */}
+            <div className="sm:hidden divide-y divide-slate-100 dark:divide-zinc-800/80">
+              {Object.entries(methodDistribution).map(([method, data]) => {
+                const cfg = paymentMethodConfig[method] || paymentMethodConfig.cash;
+                return (
+                  <div key={method} className="px-4 py-3 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className={`size-8 rounded-lg flex items-center justify-center shrink-0 ${cfg.color}`}>
+                        {cfg.icon}
+                      </div>
+                      <span className="text-sm font-semibold text-foreground capitalize truncate">{method}</span>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <span className="text-sm font-bold text-[#0D9488] dark:text-teal-300 tabular-nums">₹{data.total.toLocaleString()}</span>
+                      <span className="text-[11px] text-muted-foreground ml-1.5 tabular-nums">({data.count} txns)</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Grid (>= sm) */}
+            <div className="hidden sm:grid sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
               {Object.entries(methodDistribution).map(([method, data]) => {
                 const cfg = paymentMethodConfig[method] || paymentMethodConfig.cash;
                 return (
                   <div key={method} className="group flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200/70 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-950/40 hover:border-[#0D9488]/30 transition-all">
-                    <div className={`size-8 sm:size-9 rounded-lg flex items-center justify-center shrink-0 ${cfg.color}`}>
+                    <div className={`size-9 rounded-lg flex items-center justify-center shrink-0 ${cfg.color}`}>
                       {cfg.icon}
                     </div>
                     <div className="min-w-0">
