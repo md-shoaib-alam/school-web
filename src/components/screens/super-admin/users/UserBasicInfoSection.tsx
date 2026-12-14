@@ -169,63 +169,45 @@ export function UserBasicInfoSection({
             </div>
           </div>
         ) : (
-          /* View Cards */
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {/* Full Name Card */}
-            <div className="p-3 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 flex items-center gap-3">
-              <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
-                <UserRound className="size-3.5" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[10.5px] font-medium text-muted-foreground">Full Name</p>
-                <p className="text-xs sm:text-[13px] font-bold text-foreground truncate mt-0.5">
-                  {name}
-                </p>
-              </div>
+          /* Compact Inspector Key-Value Card */
+          <dl className="rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 divide-y divide-slate-100 dark:divide-zinc-800/80 overflow-hidden shadow-2xs">
+            <div className="flex items-center gap-3 px-3.5 py-2.5 text-xs hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 transition-colors">
+              <dt className="w-[100px] shrink-0 font-mono text-[11px] text-slate-500 dark:text-zinc-400">
+                name
+              </dt>
+              <dd className="min-w-0 flex-1 font-mono text-xs font-medium text-foreground truncate">
+                {name}
+              </dd>
             </div>
 
-            {/* System Role Card */}
-            <div className="p-3 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 flex items-center gap-3">
-              <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
-                <UserRound className="size-3.5" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[10.5px] font-medium text-muted-foreground">System Role</p>
-                <p className="text-xs sm:text-[13px] font-bold text-foreground truncate mt-0.5">
-                  {roleConf.label}
-                </p>
-              </div>
+            <div className="flex items-center gap-3 px-3.5 py-2.5 text-xs hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 transition-colors">
+              <dt className="w-[100px] shrink-0 font-mono text-[11px] text-slate-500 dark:text-zinc-400">
+                role
+              </dt>
+              <dd className="min-w-0 flex-1 font-mono text-xs font-medium text-foreground truncate">
+                {roleConf.label}
+              </dd>
             </div>
 
-            {/* Email Address Card */}
-            <div className="col-span-1 sm:col-span-2 p-3 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0 flex-1">
-                <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
-                  <Mail className="size-3.5" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[10.5px] font-medium text-muted-foreground">Email Address</p>
-                  <p className="text-xs sm:text-[13px] font-bold text-foreground break-all select-all mt-0.5 leading-snug">
-                    {email}
-                  </p>
-                </div>
-              </div>
-              <CopyButton value={email} toastSubject="Email" size="lg" className="shrink-0" />
+            <div className="flex items-center gap-3 px-3.5 py-2.5 text-xs hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 transition-colors">
+              <dt className="w-[100px] shrink-0 font-mono text-[11px] text-slate-500 dark:text-zinc-400">
+                email
+              </dt>
+              <dd className="min-w-0 flex-1 font-mono text-xs text-foreground break-all select-all">
+                {email}
+              </dd>
+              <CopyButton value={email} toastSubject="Email" size="sm" className="shrink-0 size-7 rounded-full" />
             </div>
 
-            {/* Phone Number Card */}
-            <div className="col-span-1 sm:col-span-2 p-3 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 flex items-center gap-3">
-              <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
-                <Phone className="size-3.5" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[10.5px] font-medium text-muted-foreground">Phone Number</p>
-                <p className="text-xs sm:text-[13px] font-bold text-foreground truncate mt-0.5">
-                  {phone || "Not provided"}
-                </p>
-              </div>
+            <div className="flex items-center gap-3 px-3.5 py-2.5 text-xs hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 transition-colors">
+              <dt className="w-[100px] shrink-0 font-mono text-[11px] text-slate-500 dark:text-zinc-400">
+                phone
+              </dt>
+              <dd className="min-w-0 flex-1 font-mono text-xs text-foreground truncate">
+                {phone || "—"}
+              </dd>
             </div>
-          </div>
+          </dl>
         )}
       </div>
   );

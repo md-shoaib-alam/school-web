@@ -147,33 +147,31 @@ export function UserSchoolInfoSection({
           </Popover>
       </div>
 
-      <div className="p-3.5 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className={`size-9 rounded-full flex items-center justify-center shrink-0 ${
-            tenant
-              ? "bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]"
-              : "bg-muted text-muted-foreground"
-          }`}>
-            <Building2 className="size-4" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-xs sm:text-[13px] font-bold text-foreground truncate">
-              {tenant?.name || "Platform Level (No Tenant)"}
-            </p>
-            <p className="text-[11px] text-muted-foreground mt-0.5 truncate">
-              {tenant?.slug ? `/${tenant.slug}` : "Global Admin • No School Assigned"}
-            </p>
-          </div>
+      <dl className="rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 divide-y divide-slate-100 dark:divide-zinc-800/80 overflow-hidden shadow-2xs">
+        <div className="flex items-center gap-3 px-3.5 py-2.5 text-xs">
+          <dt className="w-[100px] shrink-0 font-mono text-[11px] text-slate-500 dark:text-zinc-400">
+            school
+          </dt>
+          <dd className="min-w-0 flex-1 font-mono text-xs font-medium text-foreground truncate">
+            {tenant?.name || "Platform Level"}
+          </dd>
         </div>
-
-        <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-auto">
+        <div className="flex items-center gap-3 px-3.5 py-2.5 text-xs">
+          <dt className="w-[100px] shrink-0 font-mono text-[11px] text-slate-500 dark:text-zinc-400">
+            slug
+          </dt>
+          <dd className="min-w-0 flex-1 font-mono text-xs text-muted-foreground truncate">
+            {tenant?.slug ? `/${tenant.slug}` : "—"}
+          </dd>
+        </div>
+        <div className="flex items-center justify-end gap-1.5 px-3.5 py-2.5 bg-slate-50/50 dark:bg-zinc-900/50">
           {tenant ? (
             <>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={onViewSchool}
-                className="h-7.5 px-3 rounded-full border-[#0D9488]/30 bg-[#E6F4F1]/60 hover:bg-[#0D9488] hover:text-white text-[#0F766E] dark:text-[#2DD4BF] text-xs font-semibold gap-1.5 transition-colors cursor-pointer"
+                className="h-7 px-3 rounded-full border-[#0D9488]/30 bg-[#E6F4F1]/60 hover:bg-[#0D9488] hover:text-white text-[#0F766E] dark:text-[#2DD4BF] text-[11px] font-semibold gap-1 transition-colors cursor-pointer"
               >
                 <span>View</span>
                 <ExternalLink className="size-3" />
@@ -184,7 +182,7 @@ export function UserSchoolInfoSection({
                 size="sm"
                 disabled={isSaving}
                 onClick={() => onRequestSchoolChange(null)}
-                className="h-7.5 px-3 rounded-full border-rose-200 dark:border-rose-900/60 bg-rose-50/50 hover:bg-rose-100/70 text-rose-600 dark:text-rose-400 text-xs font-semibold gap-1.5 cursor-pointer"
+                className="h-7 px-3 rounded-full border-rose-200 dark:border-rose-900/60 bg-rose-50/50 hover:bg-rose-100/70 text-rose-600 dark:text-rose-400 text-[11px] font-semibold gap-1 cursor-pointer"
                 title="Deassign / remove this school"
               >
                 <UserMinus className="size-3" />
@@ -196,14 +194,14 @@ export function UserSchoolInfoSection({
               variant="outline"
               size="sm"
               onClick={() => setIsSchoolPopoverOpen(true)}
-              className="h-7.5 px-3 rounded-full border-[#0D9488]/30 bg-[#E6F4F1]/60 hover:bg-[#0D9488] hover:text-white text-[#0F766E] dark:text-[#2DD4BF] text-xs font-semibold gap-1.5 transition-colors cursor-pointer"
+              className="h-7 px-3 rounded-full border-[#0D9488]/30 bg-[#E6F4F1]/60 hover:bg-[#0D9488] hover:text-white text-[#0F766E] dark:text-[#2DD4BF] text-[11px] font-semibold gap-1 transition-colors cursor-pointer"
             >
               <Plus className="size-3" />
               <span>Assign School</span>
             </Button>
           )}
         </div>
-      </div>
+      </dl>
     </div>
   );
 }

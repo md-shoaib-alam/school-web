@@ -2,8 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
-import { ScrollText } from "lucide-react";
-import { PageHeader } from "@/components/ui/page-header";
 import { useAuditLogs, useTenants } from "@/lib/graphql/hooks";
 
 import { LogExplorer } from "./audit-logs/LogExplorer";
@@ -63,13 +61,7 @@ export function SuperAdminAuditLogs() {
   };
 
   return (
-    <div className="space-y-6 pb-12">
-      <PageHeader
-        icon={<ScrollText />}
-        title="Audit Logs"
-        description="Every change made across the platform, newest first. Type to filter the events on this page."
-      />
-
+    <div className="space-y-4 pb-12">
       <LogExplorer
         loading={loading}
         rows={filtered}

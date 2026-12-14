@@ -219,7 +219,7 @@ export function UserDetailSheet({
       <SheetContent
         side="right"
         hideClose
-        className="w-full sm:max-w-xl p-0 overflow-hidden bg-card border-l  shadow-2xl flex flex-col focus:outline-none h-full max-h-screen"
+        className="w-[calc(100%-1.5rem)] sm:max-w-xl p-0 overflow-hidden bg-white dark:bg-zinc-950 border border-slate-200/80 dark:border-zinc-800 rounded-3xl shadow-2xl flex flex-col focus:outline-none top-3 bottom-3 right-3 h-[calc(100vh-1.5rem)]"
       >
         {/* Top Header Controls (Close & Options) */}
         <UserDetailSheetHeader

@@ -178,35 +178,36 @@ export function SuperAdminAnalytics() {
       </div>
 
       {/* Status Bar */}
-      <div className="flex items-center justify-between px-4 py-3 bg-card border rounded-lg shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs">
         <div className="flex items-center gap-2">
-          <div className={`size-2 rounded-full ${data?.status === "healthy" ? "bg-emerald-500" : "bg-amber-500"}`} />
-          <span className="text-sm font-medium text-muted-foreground">
-            Platform Status:
-          </span>
+          <span className={`size-2 rounded-full shrink-0 ${data?.status === "healthy" ? "bg-emerald-500" : "bg-amber-500"}`} />
+          <span className="text-xs font-semibold text-muted-foreground">Status</span>
           <StatusBadge tone={getStatusTone(data?.status)}>
             {data?.status || "unknown"}
           </StatusBadge>
         </div>
-        <div className="flex items-center gap-4 text-xs text-muted-foreground">
-           <span className="hidden sm:inline">Environment: <span className="font-semibold uppercase text-foreground">{server?.environment || "N/A"}</span></span>
-           <span className="hidden sm:inline h-4 w-px bg-border" />
-           <span>Checked: {lastChecked}</span>
+        <div className="flex items-center gap-2 text-[11px] text-muted-foreground font-mono">
+          <span className="inline-flex items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] px-2 py-0.5 text-[10px] font-sans font-semibold uppercase">
+            {server?.environment || "N/A"}
+          </span>
+          <span className="tabular-nums">{lastChecked}</span>
         </div>
       </div>
 
-      {/* Core Metrics Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Core Metrics Grid (2x2 on mobile, 4 on desktop) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {coreMetrics.map((metric) => (
-          <Card key={metric.label} className="border shadow-sm bg-card">
-            <CardContent className="p-5">
-              <div className="flex items-center gap-3 mb-2">
-                <div className={`${metric.color}`}>
+          <Card key={metric.label} className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs">
+            <CardContent className="p-3.5 sm:p-4 space-y-2">
+              <div className="flex items-center gap-2">
+                <span className={`size-7 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 flex items-center justify-center shrink-0 ${metric.color}`}>
                   {metric.icon}
-                </div>
-                <span className="text-xs font-medium text-muted-foreground">{metric.label}</span>
+                </span>
+                <span className="text-[11px] font-semibold text-muted-foreground truncate">
+                  {metric.label}
+                </span>
               </div>
-              <div className="text-2xl font-bold text-foreground">
+              <div className="text-lg sm:text-2xl font-bold text-foreground tracking-tight tabular-nums leading-none">
                 {metric.value}
               </div>
             </CardContent>
@@ -214,40 +215,54 @@ export function SuperAdminAnalytics() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 items-start">
         {/* Service Connectivity */}
-        <Card className="lg:col-span-2 border shadow-sm bg-card">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base font-bold flex items-center gap-2">
-              <Wifi className="size-4 text-emerald-600" />
+        <Card className="lg:col-span-2 py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
+          <CardHeader className="px-4 py-3.5 sm:px-5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
+            <CardTitle className="text-sm font-bold flex items-center gap-2">
+              <span className="size-7 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+                <Wifi className="size-3.5" />
+              </span>
               Service Connectivity
             </CardTitle>
-            <CardDescription className="text-xs">Connection status and latency for core platform services</CardDescription>
           </CardHeader>
-          <CardContent className="pt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <CardContent className="p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {[
               { label: "Database", status: services?.database?.status, latency: services?.database?.latency, icon: <Database className="size-4" /> },
               { label: "Redis Cache", status: services?.redis?.status, latency: services?.redis?.latency, icon: <Zap className="size-4" /> },
               { label: "Razorpay", status: services?.razorpay?.status, icon: <CreditCard className="size-4" /> },
-              { label: "BullMQ (Queues)", status: services?.bullmq?.status, icon: <Workflow className="size-4" /> },
+              { label: "BullMQ Queues", status: services?.bullmq?.status, icon: <Workflow className="size-4" /> },
               { label: "Firebase (FCM)", status: services?.firebase?.status, sub: services?.firebase?.serviceAccountName, icon: <Cloud className="size-4" /> },
-              { label: "Object Storage (R2)", status: services?.storage?.status, icon: <Box className="size-4" /> },
+              { label: "Storage (R2)", status: services?.storage?.status, icon: <Box className="size-4" /> },
             ].map((svc, i) => (
-              <div key={i} className="flex items-center justify-between p-3 rounded-lg border bg-muted/20">
-                <div className="flex items-center gap-3">
-                  <div className={svc.status === "connected" ? "text-emerald-500" : "text-muted-foreground"}>
+              <div
+                key={i}
+                className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border border-slate-200/70 dark:border-zinc-800 bg-slate-50/40 dark:bg-zinc-800/20"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span
+                    className={`size-8 rounded-full flex items-center justify-center shrink-0 ${
+                      svc.status === "connected"
+                        ? "bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]"
+                        : "bg-slate-100 dark:bg-zinc-800 text-muted-foreground"
+                    }`}
+                  >
                     {svc.icon}
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-sm font-bold text-foreground">{svc.label}</span>
-                    {svc.sub && <span className="text-xs text-muted-foreground truncate max-w-[120px]">{svc.sub}</span>}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs sm:text-[13px] font-bold text-foreground truncate">{svc.label}</p>
+                    {svc.sub && <p className="text-[10.5px] text-muted-foreground truncate">{svc.sub}</p>}
                   </div>
                 </div>
-                <div className="flex flex-col items-end">
-                  <StatusBadge tone={getStatusTone(svc.status)} className="text-xs">
+                <div className="flex flex-col items-end shrink-0">
+                  <StatusBadge tone={getStatusTone(svc.status)} className="text-[10.5px]">
                     {svc.status || "offline"}
                   </StatusBadge>
-                  {svc.latency && <span className="text-xs text-muted-foreground mt-1">{svc.latency}</span>}
+                  {svc.latency && (
+                    <span className="text-[10.5px] font-mono text-muted-foreground mt-0.5 tabular-nums">
+                      {svc.latency}
+                    </span>
+                  )}
                 </div>
               </div>
             ))}
@@ -255,40 +270,44 @@ export function SuperAdminAnalytics() {
         </Card>
 
         {/* Platform Statistics */}
-        <Card className="border shadow-sm bg-card">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base font-bold flex items-center gap-2">
-              <Shield className="size-4 text-teal-600" />
+        <Card className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
+          <CardHeader className="px-4 py-3.5 sm:px-5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
+            <CardTitle className="text-sm font-bold flex items-center gap-2">
+              <span className="size-7 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+                <Shield className="size-3.5" />
+              </span>
               Platform Records
             </CardTitle>
-            <CardDescription className="text-xs">Aggregate counts across all tenants</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3 pt-4">
+          <CardContent className="p-0 divide-y divide-slate-100 dark:divide-zinc-800/80">
             {[
-              { label: "Total Schools", value: records?.schools, icon: <Building2 className="size-3.5" /> },
-              { label: "Total Users", value: records?.users, icon: <Users className="size-3.5" /> },
+              { label: "schools", value: records?.schools, icon: <Building2 className="size-3.5 text-muted-foreground" /> },
+              { label: "users", value: records?.users, icon: <Users className="size-3.5 text-muted-foreground" /> },
             ].map((stat) => (
-              <div key={stat.label} className="flex justify-between items-center py-2 border-b last:border-0">
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <div key={stat.label} className="flex justify-between items-center px-4 py-3">
+                <div className="flex items-center gap-2 font-mono text-[11.5px] text-slate-500 dark:text-zinc-400">
                   {stat.icon}
                   {stat.label}
                 </div>
-                <span className="text-sm font-bold text-foreground">{(stat.value || 0).toLocaleString()}</span>
+                <span className="font-mono text-sm font-bold text-foreground tabular-nums">
+                  {(stat.value || 0).toLocaleString()}
+                </span>
               </div>
             ))}
           </CardContent>
         </Card>
 
         {/* Memory Allocation */}
-        <Card className="border shadow-sm bg-card">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base font-bold flex items-center gap-2">
-              <HardDrive className="size-4 text-violet-600" />
+        <Card className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
+          <CardHeader className="px-4 py-3.5 sm:px-5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
+            <CardTitle className="text-sm font-bold flex items-center gap-2">
+              <span className="size-7 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+                <HardDrive className="size-3.5" />
+              </span>
               Memory Allocation
             </CardTitle>
-            <CardDescription className="text-xs">Node.js process memory distribution</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4 pt-4">
+          <CardContent className="p-4 space-y-3.5">
             {(() => {
               const parseMB = (val: string) => {
                 if (!val) return 0;
@@ -301,17 +320,17 @@ export function SuperAdminAnalytics() {
                 return `${Math.min(100, Math.max(2, Math.round((num / rssVal) * 100)))}%`;
               };
               return [
-                { label: "Heap Used", value: memory?.heapUsed, percent: getPercent(memory?.heapUsed), color: "bg-violet-500" },
-                { label: "Heap Total", value: memory?.heapTotal, percent: getPercent(memory?.heapTotal), color: "bg-blue-500" },
+                { label: "Heap Used", value: memory?.heapUsed, percent: getPercent(memory?.heapUsed), color: "bg-[#0D9488]" },
+                { label: "Heap Total", value: memory?.heapTotal, percent: getPercent(memory?.heapTotal), color: "bg-sky-500" },
                 { label: "External", value: memory?.external, percent: getPercent(memory?.external), color: "bg-amber-500" },
               ].map((mem) => (
-                <div key={mem.label} className="space-y-1">
+                <div key={mem.label} className="space-y-1.5">
                   <div className="flex justify-between text-xs font-medium">
                     <span className="text-muted-foreground">{mem.label}</span>
-                    <span className="text-foreground">{mem.value}</span>
+                    <span className="font-mono text-foreground tabular-nums">{mem.value}</span>
                   </div>
-                  <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-                    <div className={`h-full ${mem.color} transition-all duration-500`} style={{ width: mem.percent }} />
+                  <div className="h-1.5 w-full bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+                    <div className={`h-full ${mem.color} rounded-full transition-all duration-500`} style={{ width: mem.percent }} />
                   </div>
                 </div>
               ));
@@ -320,51 +339,53 @@ export function SuperAdminAnalytics() {
         </Card>
 
         {/* Connection Pool */}
-        <Card className="border shadow-sm bg-card">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base font-bold flex items-center gap-2">
-              <Layers className="size-4 text-amber-600" />
+        <Card className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
+          <CardHeader className="px-4 py-3.5 sm:px-5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
+            <CardTitle className="text-sm font-bold flex items-center gap-2">
+              <span className="size-7 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+                <Layers className="size-3.5" />
+              </span>
               Connection Pool
             </CardTitle>
-            <CardDescription className="text-xs">Database pooling and saturation</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3 pt-4">
-            <div className="flex justify-between items-center py-2 border-b">
-              <span className="text-sm text-muted-foreground">Active / Max</span>
-              <span className="text-sm font-bold text-foreground">{pool?.active} / {pool?.max}</span>
+          <CardContent className="p-0 divide-y divide-slate-100 dark:divide-zinc-800/80">
+            <div className="flex justify-between items-center px-4 py-2.5 text-xs">
+              <span className="font-mono text-[11px] text-slate-500 dark:text-zinc-400">active / max</span>
+              <span className="font-mono font-bold text-foreground tabular-nums">{pool?.active} / {pool?.max}</span>
             </div>
-            <div className="flex justify-between items-center py-2 border-b">
-              <span className="text-sm text-muted-foreground">Idle / Waiting</span>
-              <span className="text-sm font-bold text-foreground">{pool?.idle} / {pool?.waiting}</span>
+            <div className="flex justify-between items-center px-4 py-2.5 text-xs">
+              <span className="font-mono text-[11px] text-slate-500 dark:text-zinc-400">idle / waiting</span>
+              <span className="font-mono font-bold text-foreground tabular-nums">{pool?.idle} / {pool?.waiting}</span>
             </div>
-            <div className="flex justify-between items-center py-2">
-              <span className="text-sm text-muted-foreground">Total Count</span>
-              <span className="text-sm font-bold text-foreground">{pool?.totalCount}</span>
+            <div className="flex justify-between items-center px-4 py-2.5 text-xs">
+              <span className="font-mono text-[11px] text-slate-500 dark:text-zinc-400">total</span>
+              <span className="font-mono font-bold text-foreground tabular-nums">{pool?.totalCount}</span>
             </div>
           </CardContent>
         </Card>
 
         {/* Runtime Environment */}
-        <Card className="border shadow-sm bg-card">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base font-bold flex items-center gap-2">
-              <Server className="size-4 text-muted-foreground" />
+        <Card className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
+          <CardHeader className="px-4 py-3.5 sm:px-5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
+            <CardTitle className="text-sm font-bold flex items-center gap-2">
+              <span className="size-7 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+                <Server className="size-3.5" />
+              </span>
               Runtime Details
             </CardTitle>
-            <CardDescription className="text-xs">System environment and node version</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3 pt-4">
-            <div className="flex justify-between items-center py-2 border-b">
-              <span className="text-sm text-muted-foreground">OS Platform</span>
-              <span className="text-sm font-bold text-foreground uppercase">{server?.platform || "Unknown"}</span>
+          <CardContent className="p-0 divide-y divide-slate-100 dark:divide-zinc-800/80">
+            <div className="flex justify-between items-center px-4 py-2.5 text-xs">
+              <span className="font-mono text-[11px] text-slate-500 dark:text-zinc-400">platform</span>
+              <span className="font-mono font-bold text-foreground uppercase">{server?.platform || "Unknown"}</span>
             </div>
-            <div className="flex justify-between items-center py-2 border-b">
-              <span className="text-sm text-muted-foreground">Node Engine</span>
-              <span className="text-sm font-bold text-foreground">{server?.nodeVersion || "N/A"}</span>
+            <div className="flex justify-between items-center px-4 py-2.5 text-xs">
+              <span className="font-mono text-[11px] text-slate-500 dark:text-zinc-400">node</span>
+              <span className="font-mono font-bold text-foreground">{server?.nodeVersion || "N/A"}</span>
             </div>
-            <div className="flex justify-between items-center py-2">
-              <span className="text-sm text-muted-foreground">Environment</span>
-              <span className="text-sm font-bold text-foreground capitalize">{server?.environment || "N/A"}</span>
+            <div className="flex justify-between items-center px-4 py-2.5 text-xs">
+              <span className="font-mono text-[11px] text-slate-500 dark:text-zinc-400">env</span>
+              <span className="font-mono font-bold text-foreground capitalize">{server?.environment || "N/A"}</span>
             </div>
           </CardContent>
         </Card>
