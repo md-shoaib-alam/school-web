@@ -1,4 +1,4 @@
-import { Search, Plus, ShieldCheck, LayoutGrid, List, Users, UserCheck, UserX, Clock, ChevronDown, ChevronUp, BarChart3 } from "lucide-react";
+import { Search, Plus, ShieldCheck, LayoutGrid, List, Users, UserCheck, UserX, Clock, ChevronDown, ChevronUp, BarChart3, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -169,10 +169,20 @@ export function AdminHeader({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground opacity-50 group-focus-within:opacity-100 transition-opacity" />
           <Input
             placeholder="Search admins by name or email..."
-            className="pl-9 h-9 text-xs rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 placeholder:text-muted-foreground shadow-2xs"
+            className="pl-9 pr-8 h-9 text-xs rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 placeholder:text-muted-foreground shadow-2xs"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
           />
+          {search && (
+            <button
+              type="button"
+              onClick={() => onSearchChange("")}
+              aria-label="Clear search"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              <X className="size-3.5" />
+            </button>
+          )}
         </div>
 
         <div className="flex items-center gap-2">

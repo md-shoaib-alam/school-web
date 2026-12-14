@@ -14,7 +14,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import Image from "next/image";
 import { 
   Bell, 
   Users, 
@@ -182,7 +181,7 @@ export function SuperAdminPlatformNotices() {
           <div className="space-y-4 sm:space-y-5">
             {/* Header with Edit/Compose icon */}
             <div className="flex items-start gap-2.5 sm:gap-3 min-w-0">
-              <div className="size-8 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-100 dark:border-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
+              <div className="size-8.5 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0 mt-0.5">
                 <FileText className="size-4" />
               </div>
               <div className="min-w-0">
@@ -299,18 +298,18 @@ export function SuperAdminPlatformNotices() {
             </div>
 
             {/* Buttons: Reset & Publish */}
-            <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-border">
-              <Button 
-                variant="outline" 
+            <div className="pt-3 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-zinc-800">
+              <Button
+                variant="outline"
                 size="sm"
-                className="h-9 px-4 text-xs font-semibold rounded-xl border-border hover:bg-muted cursor-pointer"
+                className="h-9 px-4 text-xs font-semibold rounded-full border-slate-200 dark:border-zinc-700 hover:bg-slate-50 cursor-pointer"
                 onClick={() => { setTitle(""); setBody(""); }}
               >
                 Reset
               </Button>
-              <Button 
+              <Button
                 size="sm"
-                className="h-9 px-4 text-xs font-semibold rounded-xl bg-orange-600 hover:bg-orange-700 text-white gap-2 shadow-2xs cursor-pointer"
+                className="h-9 px-5 text-xs font-semibold rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white gap-1.5 shadow-xs cursor-pointer"
                 onClick={handleSend}
                 disabled={sending}
               >

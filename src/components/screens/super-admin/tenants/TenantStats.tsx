@@ -36,39 +36,20 @@ const StatCard = memo(function StatCard({
   trendType = "neutral",
 }: StatCardProps) {
   return (
-    <div className={`rounded-xl p-2.5 sm:p-3.5 border ${cardBg} ${cardBorder} shadow-2xs transition-all duration-200`}>
-      <div className="flex items-start gap-2 sm:gap-3">
-        <div className={`size-8 sm:size-9 rounded-lg flex items-center justify-center shrink-0 ${iconBg}`}>
+    <div className="rounded-2xl p-3 sm:p-4 border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs transition-all">
+      <div className="flex items-center gap-3">
+        <div className={`size-9 sm:size-10 rounded-full flex items-center justify-center shrink-0 ${iconBg}`}>
           {icon}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-[9px] sm:text-[10px] font-bold tracking-wider text-muted-foreground uppercase truncate">
+          <p className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase truncate">
             {title}
           </p>
-          <div className="flex flex-wrap items-baseline gap-1 sm:gap-1.5 mt-0.5">
-            <span className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
+          <div className="flex flex-wrap items-baseline gap-1.5 mt-0.5">
+            <span className="text-lg sm:text-2xl font-bold tracking-tight text-foreground tabular-nums leading-none">
               {value}
             </span>
-            {trendText && (
-              <span
-                className={`inline-flex items-center text-[9px] sm:text-[10px] font-semibold px-1 sm:px-1.5 py-0.2 rounded-full ${
-                  trendType === "up"
-                    ? "text-emerald-700 bg-emerald-100/80 dark:text-emerald-400 dark:bg-emerald-950/50"
-                    : trendType === "down"
-                    ? "text-rose-700 bg-rose-100/80 dark:text-rose-400 dark:bg-rose-950/50"
-                    : "text-amber-800 bg-amber-100/80 dark:text-amber-400 dark:bg-amber-950/50"
-                }`}
-              >
-                {trendType === "up" && <ArrowUp className="size-2 sm:size-2.5 mr-0.5 inline stroke-[2.5]" />}
-                {trendType === "down" && <ArrowDown className="size-2 sm:size-2.5 mr-0.5 inline stroke-[2.5]" />}
-                {trendType === "neutral" && <Minus className="size-2 sm:size-2.5 mr-0.5 inline stroke-[2.5]" />}
-                {trendText}
-              </span>
-            )}
           </div>
-          <p className="text-[10px] sm:text-[11px] text-muted-foreground mt-0.5 font-normal truncate">
-            {subtitle}
-          </p>
         </div>
       </div>
     </div>
@@ -94,13 +75,13 @@ export function TenantStats({ stats }: TenantStatsProps) {
         <button
           type="button"
           onClick={() => setShowStatsOnMobile((prev) => !prev)}
-          className="w-full flex items-center justify-between px-3.5 py-2 rounded-xl border border-border bg-card hover:bg-muted/40 text-xs font-semibold text-foreground transition-all shadow-2xs cursor-pointer"
+          className="w-full flex items-center justify-between px-3.5 py-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-semibold text-foreground shadow-2xs cursor-pointer"
         >
           <div className="flex items-center gap-2">
-            <div className="size-6 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+            <span className="size-6 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center">
               <BarChart3 className="size-3.5" />
-            </div>
-            <span>Platform Overview ({stats.total} Schools)</span>
+            </span>
+            <span>Overview ({stats.total} Schools)</span>
           </div>
           <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
             <span>{showStatsOnMobile ? "Hide" : "Show"}</span>
@@ -119,45 +100,37 @@ export function TenantStats({ stats }: TenantStatsProps) {
           title="TOTAL SCHOOLS"
           value={stats.total}
           subtitle="All registered schools"
-          icon={<Building2 className="size-4 sm:size-4.5 text-blue-600 dark:text-blue-400" />}
-          iconBg="bg-blue-100 dark:bg-blue-900/40"
-          cardBg="bg-blue-50/50 dark:bg-blue-950/15"
-          cardBorder="border-blue-100 dark:border-blue-900/30"
-          trendText="+20%"
-          trendType="up"
+          icon={<Building2 className="size-4 sm:size-4.5 text-[#0D9488] dark:text-[#2DD4BF]" />}
+          iconBg="bg-[#E6F4F1] dark:bg-[#0D9488]/20"
+          cardBg=""
+          cardBorder=""
         />
         <StatCard
-          title="ACTIVE SCHOOLS"
+          title="ACTIVE"
           value={stats.active}
-          subtitle="Currently active & operational"
+          subtitle="Operational"
           icon={<CheckCircle2 className="size-4 sm:size-4.5 text-emerald-600 dark:text-emerald-400" />}
-          iconBg="bg-emerald-100 dark:bg-emerald-900/40"
-          cardBg="bg-emerald-50/50 dark:bg-emerald-950/15"
-          cardBorder="border-emerald-100 dark:border-emerald-900/30"
-          trendText={stats.total > 0 ? `+${Math.round((stats.active / stats.total) * 100)}%` : "+25%"}
-          trendType="up"
+          iconBg="bg-emerald-50 dark:bg-emerald-950/40"
+          cardBg=""
+          cardBorder=""
         />
         <StatCard
-          title="TRIAL SCHOOLS"
+          title="TRIAL"
           value={stats.trial}
           subtitle="In trial period"
           icon={<Clock className="size-4 sm:size-4.5 text-amber-600 dark:text-amber-400" />}
-          iconBg="bg-amber-100 dark:bg-amber-900/40"
-          cardBg="bg-amber-50/50 dark:bg-amber-950/15"
-          cardBorder="border-amber-100 dark:border-amber-900/30"
-          trendText="0%"
-          trendType="neutral"
+          iconBg="bg-amber-50 dark:bg-amber-950/40"
+          cardBg=""
+          cardBorder=""
         />
         <StatCard
           title="SUSPENDED"
           value={stats.suspended}
-          subtitle="Temporarily suspended"
+          subtitle="Suspended"
           icon={<Ban className="size-4 sm:size-4.5 text-rose-600 dark:text-rose-400" />}
-          iconBg="bg-rose-100 dark:bg-rose-900/40"
-          cardBg="bg-rose-50/50 dark:bg-rose-950/15"
-          cardBorder="border-rose-100 dark:border-rose-900/30"
-          trendText={stats.suspended > 0 ? `+${stats.suspended}%` : "+0%"}
-          trendType={stats.suspended > 0 ? "down" : "neutral"}
+          iconBg="bg-rose-50 dark:bg-rose-950/40"
+          cardBg=""
+          cardBorder=""
         />
       </div>
     </div>

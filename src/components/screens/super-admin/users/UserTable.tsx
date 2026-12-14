@@ -25,12 +25,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
   Building2,
-  ChevronLeft,
-  ChevronRight,
   Eye,
   Power,
   Users
 } from "lucide-react";
+import { DataTablePagination } from "@/components/ui/data-table-pagination";
+import { HighlightText } from "@/components/ui/highlight-text";
 import { PlatformUser, ROLE_CONFIG } from "./types";
 import { CopyGlyph } from "@/components/ui/copy-button";
 import { copyToClipboard } from "@/lib/clipboard";
@@ -48,6 +48,7 @@ interface UserTableProps {
   onUserClick: (user: PlatformUser) => void;
   onToggleStatus?: (userId: string, currentActive: boolean) => void;
   formatDate: (val: string) => string;
+  highlight?: string;
 }
 
 const AVATAR_COLORS = [
@@ -72,6 +73,7 @@ export function UserTable({
   onUserClick,
   onToggleStatus,
   formatDate,
+  highlight,
 }: UserTableProps) {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
@@ -179,37 +181,39 @@ export function UserTable({
   }
 
   return (
-    <div className="rounded-2xl border  bg-card shadow-2xs overflow-hidden">
+    <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
       <div className="overflow-x-auto">
         <Table>
           <TableHeader>
-            <TableRow className="bg-muted hover:bg-transparent border-b ">
-              <TableHead className="w-10 py-3.5 pl-4">
+            <TableRow className="bg-[#E6F4F1]/60 dark:bg-[#0D9488]/10 hover:bg-[#E6F4F1]/60 dark:hover:bg-[#0D9488]/10 border-b border-slate-200/70 dark:border-zinc-800">
+              <TableHead className="w-10 py-3 pl-4">
                 <input
                   type="checkbox"
                   checked={isAllSelected}
                   onChange={(e) => handleSelectAll(e.target.checked)}
                   aria-label="Select all"
-                  className="rounded  text-blue-600 focus:ring-blue-500 size-3.5"
+                  className="rounded accent-[#0D9488] size-3.5"
                 />
               </TableHead>
-              <TableHead className="w-12 text-xs font-semibold text-muted-foreground py-3.5">#</TableHead>
-              <TableHead className={commonClasses}>Name</TableHead>
-              <TableHead className={commonClasses}>Email</TableHead>
-              <TableHead className={commonClasses}>Role</TableHead>
-              <TableHead className={commonClasses}>School</TableHead>
-              <TableHead className={commonClasses}>Status</TableHead>
-              <TableHead className={commonClasses}>Joined</TableHead>
-              <TableHead className={`${commonClasses} text-right pr-4`}>Actions</TableHead>
+              <TableHead className="w-12 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300 py-3">#</TableHead>
+              <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300 py-3">Name</TableHead>
+              <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300 py-3">Email</TableHead>
+              <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300 py-3">Role</TableHead>
+              <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300 py-3">School</TableHead>
+              <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300 py-3">Status</TableHead>
+              <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300 py-3">Joined</TableHead>
+              <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300 py-3 text-right pr-4">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {users.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={9} className="text-center py-20 text-muted-foreground">
-                  <Users className="size-12 mx-auto mb-3 opacity-20" />
-                  <p className="text-sm font-semibold text-foreground">No users found</p>
-                  <p className="text-xs text-muted-foreground mt-1">Try adjusting your filters or search terms</p>
+              <TableRow className="hover:bg-transparent">
+                <TableCell colSpan={9} className="text-center py-16 text-muted-foreground">
+                  <div className="size-11 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center mx-auto mb-3">
+                    <Users className="size-5" />
+                  </div>
+                  <p className="text-sm font-bold text-foreground">No users found</p>
+                  <p className="text-xs text-muted-foreground mt-1">Try adjusting your filters or search terms.</p>
                 </TableCell>
               </TableRow>
             ) : (
@@ -228,8 +232,8 @@ export function UserTable({
                 return (
                   <TableRow
                     key={user.id}
-                    className={`border-b  hover:bg-muted dark:hover:bg-slate-800/40 transition-colors cursor-pointer ${
-                      isSelected ? "bg-blue-50/30 dark:bg-blue-950/20" : ""
+                    className={`border-b border-slate-100 dark:border-zinc-800/80 last:border-none hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 transition-colors cursor-pointer ${
+                      isSelected ? "bg-[#E6F4F1]/40 dark:bg-[#0D9488]/10" : ""
                     }`}
                     onClick={() => onUserClick(user)}
                   >
@@ -240,7 +244,7 @@ export function UserTable({
                         checked={isSelected}
                         onChange={() => handleToggleRow(user.id)}
                         aria-label={`Select ${user.name}`}
-                        className="rounded  text-blue-600 focus:ring-blue-500 size-3.5"
+                        className="rounded accent-[#0D9488] size-3.5"
                       />
                     </TableCell>
 
@@ -258,14 +262,14 @@ export function UserTable({
                           {initials}
                         </div>
                         <span className="font-semibold text-xs text-foreground truncate max-w-[160px]">
-                          {user.name}
+                          <HighlightText text={user.name} query={highlight} />
                         </span>
                       </div>
                     </TableCell>
 
                     {/* Email */}
                     <TableCell className="py-3 text-xs text-muted-foreground font-normal">
-                      {user.email}
+                      <HighlightText text={user.email} query={highlight} />
                     </TableCell>
 
                     {/* Role */}
@@ -283,7 +287,11 @@ export function UserTable({
                       <div className="flex items-center gap-1.5 text-foreground text-xs font-medium">
                         <Building2 className="size-3.5 text-muted-foreground shrink-0" />
                         <span className="truncate max-w-[160px]">
-                          {user.tenant?.name || "–"}
+                          {user.tenant?.name ? (
+                            <HighlightText text={user.tenant.name} query={highlight} />
+                          ) : (
+                            "–"
+                          )}
                         </span>
                       </div>
                     </TableCell>
@@ -365,90 +373,39 @@ export function UserTable({
         </Table>
       </div>
 
-      {/* Pagination Footer matching styling */}
-      <div className="flex items-center justify-between gap-2 px-3 sm:px-6 py-2.5 sm:py-3.5 border-t  bg-card">
-        {/* Rows Per Page */}
-        <div className="flex items-center gap-1.5 sm:gap-2 text-xs text-muted-foreground font-medium shrink-0">
-          <span className="hidden sm:inline">Rows per page</span>
-          <span className="sm:hidden text-[11px]">Rows:</span>
-          {onPageSizeChange ? (
-            <Select
-              value={String(pageSize)}
-              onValueChange={(v) => onPageSizeChange(Number(v))}
-            >
-              <SelectTrigger className="h-7 w-14 sm:w-16 rounded-lg  text-xs font-semibold bg-background px-2">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="rounded-xl  text-xs">
-                <SelectItem value="10" className="text-xs">10</SelectItem>
-                <SelectItem value="25" className="text-xs">25</SelectItem>
-                <SelectItem value="50" className="text-xs">50</SelectItem>
-                <SelectItem value="100" className="text-xs">100</SelectItem>
-              </SelectContent>
-            </Select>
-          ) : (
-            <span className="font-semibold text-foreground">{pageSize}</span>
-          )}
-        </div>
-
-        {/* Page Number Buttons */}
-        {totalPages > 1 && (
-          <div className="flex items-center gap-0.5 sm:gap-1 shrink-0 overflow-x-auto">
-            <Button
-              variant="ghost"
-              size="icon"
-              disabled={currentPage <= 1}
-              onClick={() => onPageChange(currentPage - 1)}
-              className="size-7 rounded-lg text-muted-foreground hover:bg-accent disabled:opacity-30"
-            >
-              <ChevronLeft className="size-3.5" />
-            </Button>
-
-            {renderPageNumbers().map((p, idx) => {
-              if (p === "...") {
-                return (
-                  <span
-                    key={`ellipsis-${idx}`}
-                    className="size-6 sm:size-7 flex items-center justify-center text-xs text-muted-foreground"
-                  >
-                    …
-                  </span>
-                );
-              }
-              const pageNum = Number(p);
-              const isActive = pageNum === currentPage;
-              const isSibling = Math.abs(pageNum - currentPage) === 1 && pageNum !== 1 && pageNum !== totalPages;
-
-              return (
-                <button
-                  key={`page-${pageNum}`}
-                  type="button"
-                  onClick={() => onPageChange(pageNum)}
-                  className={`size-6.5 sm:size-7 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                    isActive
-                      ? "bg-blue-600 text-white shadow-2xs"
-                      : isSibling
-                      ? "hidden sm:inline-flex items-center justify-center text-foreground hover:bg-accent"
-                      : "text-foreground hover:bg-accent"
-                  }`}
-                >
-                  {pageNum}
-                </button>
-              );
-            })}
-
-            <Button
-              variant="ghost"
-              size="icon"
-              disabled={currentPage >= totalPages}
-              onClick={() => onPageChange(currentPage + 1)}
-              className="size-7 rounded-lg text-muted-foreground hover:bg-accent disabled:opacity-30"
-            >
-              <ChevronRight className="size-3.5" />
-            </Button>
+      {/* Unified Pagination Footer */}
+      {totalPages > 1 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3 border-t border-slate-100 dark:border-zinc-800 bg-white dark:bg-zinc-900">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium shrink-0">
+            <span className="hidden sm:inline">Rows per page</span>
+            <span className="sm:hidden text-[11px]">Rows:</span>
+            {onPageSizeChange ? (
+              <Select
+                value={String(pageSize)}
+                onValueChange={(v) => onPageSizeChange(Number(v))}
+              >
+                <SelectTrigger className="h-8 w-16 rounded-full border-slate-200 dark:border-zinc-700 text-xs font-semibold bg-background px-2.5">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="rounded-xl text-xs">
+                  <SelectItem value="10" className="text-xs">10</SelectItem>
+                  <SelectItem value="25" className="text-xs">25</SelectItem>
+                  <SelectItem value="50" className="text-xs">50</SelectItem>
+                  <SelectItem value="100" className="text-xs">100</SelectItem>
+                </SelectContent>
+              </Select>
+            ) : (
+              <span className="font-semibold text-foreground">{pageSize}</span>
+            )}
           </div>
-        )}
-      </div>
+
+          <DataTablePagination
+            page={currentPage}
+            totalPages={totalPages}
+            onPageChange={onPageChange}
+          />
+        </div>
+      )}
     </div>
   );
 }

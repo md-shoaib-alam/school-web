@@ -1,4 +1,4 @@
-import { Search, Filter, Download } from "lucide-react";
+import { Search, Filter, Download, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,14 +25,24 @@ export function SubscriptionFilters({
   return (
     <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
       {/* Full-width search — always on its own row on mobile */}
-      <div className="relative flex-1">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+      <div className="relative flex-1 min-w-0">
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
         <Input
           placeholder="Search by parent name, email or transaction ID..."
-          className="pl-9 h-9 text-xs rounded-lg border bg-background placeholder:text-muted-foreground"
+          className="pl-9 pr-8 h-9 text-xs rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 placeholder:text-muted-foreground shadow-2xs"
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
         />
+        {search && (
+          <button
+            type="button"
+            onClick={() => onSearchChange("")}
+            aria-label="Clear search"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+          >
+            <X className="size-3.5" />
+          </button>
+        )}
       </div>
 
       {/* Status + Export — same row on mobile, inline on desktop */}

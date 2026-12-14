@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Search, LayoutGrid, List } from "lucide-react";
+import { Search, LayoutGrid, List, X } from "lucide-react";
 import { ViewMode } from "./types";
 import { SCHOOL_PLANS } from "@/lib/billing-constants";
 
@@ -98,10 +98,23 @@ export function TenantFilters({
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
           <Input
             placeholder="Search schools..."
-            className="pl-9 h-9 bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 rounded-full text-xs placeholder:text-muted-foreground shadow-2xs"
+            className="pl-9 pr-8 h-9 bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 rounded-full text-xs placeholder:text-muted-foreground shadow-2xs"
             value={localSearch}
             onChange={(e) => setLocalSearch(e.target.value)}
           />
+          {localSearch && (
+            <button
+              type="button"
+              onClick={() => {
+                setLocalSearch("");
+                onSearchChange("");
+              }}
+              aria-label="Clear search"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              <X className="size-3.5" />
+            </button>
+          )}
         </div>
 
         {/* View Mode Toggle near search bar on mobile */}

@@ -297,6 +297,7 @@ export function SuperAdminUsers() {
         onUserClick={handleUserClick}
         onToggleStatus={handleToggleStatus}
         formatDate={formatDate}
+        highlight={search}
       />
 
       <UserDetailSheet 

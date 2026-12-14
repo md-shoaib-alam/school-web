@@ -83,123 +83,126 @@ export function SendNotificationScreen() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="lg:col-span-2 border-none shadow-sm">
-          <CardHeader>
-            <CardTitle>Compose Direct Push Message</CardTitle>
-            <CardDescription>Send an ephemeral push alert to a single device token via Next.js route handler.</CardDescription>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 items-start">
+        <Card className="lg:col-span-2 py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
+          <CardHeader className="px-4 py-3.5 sm:px-5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
+            <CardTitle className="text-sm font-bold">Compose Direct Push</CardTitle>
+            <CardDescription className="text-xs">Send a test notification to a single FCM device token.</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-2">
-              <Label htmlFor="token" className="flex items-center gap-1.5">
-                <Smartphone className="size-4 text-indigo-500" />
-                FCM Device Registration Token
+          <CardContent className="p-4 sm:p-5 space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="token" className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+                <Smartphone className="size-3.5 text-[#0D9488]" />
+                Device Registration Token *
               </Label>
-              <Input 
-                id="token" 
-                placeholder="Paste the target device token here..." 
+              <Input
+                id="token"
+                placeholder="Paste FCM device token..."
+                className="h-9.5 rounded-full px-4 text-xs sm:text-sm"
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
               />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="title">Notification Title</Label>
-                <Input 
-                  id="title" 
-                  placeholder="e.g. Platform Alert: System Online" 
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="space-y-1.5">
+                <Label htmlFor="title" className="text-xs font-semibold text-muted-foreground">Title *</Label>
+                <Input
+                  id="title"
+                  placeholder="e.g. System Alert"
+                  className="h-9.5 rounded-full px-4 text-xs sm:text-sm"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                 />
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="link" className="flex items-center gap-1.5">
-                  <Link2 className="size-4 text-indigo-500" />
-                  Target Redirect URL (Optional)
+              <div className="space-y-1.5">
+                <Label htmlFor="link" className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+                  <Link2 className="size-3.5 text-[#0D9488]" />
+                  Redirect URL (Optional)
                 </Label>
-                <Input 
-                  id="link" 
-                  placeholder="e.g. https://localhost:3000/dashboard" 
+                <Input
+                  id="link"
+                  placeholder="https://localhost:3000/dashboard"
+                  className="h-9.5 rounded-full px-4 text-xs sm:text-sm"
                   value={link}
                   onChange={(e) => setLink(e.target.value)}
                 />
               </div>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="imageUrl" className="flex items-center gap-1.5">
-                <ImageIcon className="size-4 text-indigo-500" />
-                Notification Image URL (Optional)
+            <div className="space-y-1.5">
+              <Label htmlFor="imageUrl" className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+                <ImageIcon className="size-3.5 text-[#0D9488]" />
+                Image URL (Optional)
               </Label>
-              <Input 
-                id="imageUrl" 
-                placeholder="e.g. https://example.com/image.png" 
+              <Input
+                id="imageUrl"
+                placeholder="https://example.com/image.png"
+                className="h-9.5 rounded-full px-4 text-xs sm:text-sm"
                 value={imageUrl}
                 onChange={(e) => setImageUrl(e.target.value)}
               />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="body">Notification Message Body</Label>
-              <Textarea 
-                id="body" 
-                placeholder="Type the message body here..." 
-                className="min-h-[100px]"
+            <div className="space-y-1.5">
+              <Label htmlFor="body" className="text-xs font-semibold text-muted-foreground">Message Body *</Label>
+              <Textarea
+                id="body"
+                placeholder="Type the message body..."
+                className="min-h-[96px] rounded-2xl text-xs sm:text-sm resize-none"
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
               />
             </div>
 
-            <div className="pt-4 flex justify-end gap-3">
-              <Button variant="outline" onClick={() => { setToken(""); setTitle(""); setBody(""); setLink(""); setImageUrl(""); }}>
+            <div className="pt-3 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-end gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-9 px-4 rounded-full text-xs font-semibold cursor-pointer"
+                onClick={() => { setToken(""); setTitle(""); setBody(""); setLink(""); setImageUrl(""); }}
+              >
                 Reset
               </Button>
-              <Button 
-                className="bg-indigo-600 hover:bg-indigo-700 text-white gap-2"
+              <Button
+                size="sm"
+                className="h-9 px-5 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold gap-1.5 shadow-xs cursor-pointer"
                 onClick={handleSend}
                 disabled={sending}
               >
-                {sending ? "Sending..." : "Send Test Notification"}
-                <Send className="size-4" />
+                {sending ? "Sending..." : "Send Notification"}
+                <Send className="size-3.5" />
               </Button>
             </div>
           </CardContent>
         </Card>
 
-        <div className="space-y-6">
-          <Card className="border-none shadow-sm bg-gradient-to-br from-indigo-50 to-white dark:from-indigo-950/10 dark:to-zinc-900">
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <Info className="size-5 text-indigo-600" />
-                How to Test
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                1. Allow notification permission in your browser when prompted.
-              </p>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                2. Open your browser console to retrieve your generated FCM device token.
-              </p>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                3. Paste the token into the form on the left, write your message, and hit send!
-              </p>
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 text-xs font-medium text-indigo-700 dark:text-indigo-400">
-                  <Wifi className="size-3" />
-                  ephemeral flow
-                </div>
-                <ul className="text-sm text-muted-foreground space-y-1.5 list-disc pl-4 leading-relaxed">
-                  <li>No database record is created.</li>
-                  <li>Dispatched directly via Firebase API.</li>
-                  <li>Delivered immediately in background and foreground.</li>
-                </ul>
+        <Card className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
+          <CardHeader className="px-4 py-3.5 sm:px-5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
+            <CardTitle className="text-sm font-bold flex items-center gap-2">
+              <span className="grid size-6 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+                <Info className="size-3.5" />
+              </span>
+              How to Test
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-4 sm:p-5 space-y-3 text-xs text-muted-foreground leading-relaxed">
+            <p>1. Allow notification permission in your browser.</p>
+            <p>2. Copy your FCM device token from the browser console.</p>
+            <p>3. Paste the token, fill in the message, and send.</p>
+            <div className="pt-2 border-t border-slate-100 dark:border-zinc-800 space-y-1.5">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+                <Wifi className="size-3" />
+                Ephemeral Delivery
               </div>
-            </CardContent>
-          </Card>
-        </div>
+              <ul className="space-y-1 list-disc pl-4 text-[11.5px]">
+                <li>No database record is created.</li>
+                <li>Sent directly via Firebase API.</li>
+              </ul>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
