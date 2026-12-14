@@ -1044,47 +1044,22 @@ export function AdminAiConnect({
 
   return (
     <div className="space-y-4 max-w-[1400px] mx-auto pb-12 animate-in fade-in duration-200">
-      {/* Top Header */}
-      <div className="space-y-2.5 sm:space-y-0 sm:flex sm:items-center sm:justify-between sm:gap-4 sm:sticky sm:-top-4 lg:sm:-top-6 sm:z-20 sm:-mx-4 sm:px-4 lg:sm:-mx-6 lg:sm:px-6 sm:-mt-2.5 lg:sm:-mt-4 sm:py-1.5 sm:bg-background/95 sm:backdrop-blur-md">
-        <div className="sticky -top-4 z-20 -mx-4 px-4 -mt-2.5 py-1.5 bg-background/95 backdrop-blur-md sm:static sm:mx-0 sm:px-0 sm:mt-0 sm:py-0 sm:bg-transparent sm:backdrop-blur-none flex items-center justify-between gap-2">
-          <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
-            <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
-              <Radio className="size-3.5" />
-            </span>
-            <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
-              AI Connect
-            </h1>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide bg-[#E6F4F1] text-[#0F766E] dark:bg-teal-950/50 dark:text-teal-300">
-              MCP
-            </span>
-          </div>
-
-          <div className="flex sm:hidden items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                setCreatedToken(null);
-                setTestKeyResult(null);
-                setKeysModalOpen(true);
-              }}
-              className="inline-flex items-center gap-1.5 h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] px-3 text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer"
-            >
-              <KeyRound className="size-3.5" />
-              <span>Keys</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => openPermissionsPage(undefined, false)}
-              title="Permissions & Settings"
-              aria-label="Permissions & Settings"
-              className="inline-flex items-center justify-center size-9 rounded-full border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 shadow-2xs hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] transition-colors cursor-pointer"
-            >
-              <ShieldCheck className="size-4 text-[#0D9488] dark:text-teal-400" />
-            </button>
-          </div>
+      {/* Sticky Top Header (stays pinned for the full page scroll on mobile & desktop) */}
+      <div className="sticky -top-4 lg:-top-6 z-20 -mx-4 px-4 lg:-mx-6 lg:px-6 -mt-2.5 lg:-mt-4 py-1.5 bg-background/95 backdrop-blur-md flex items-center justify-between gap-2 sm:gap-4">
+        <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs shrink-0">
+          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
+            <Radio className="size-3.5" />
+          </span>
+          <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
+            AI Connect
+          </h1>
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide bg-[#E6F4F1] text-[#0F766E] dark:bg-teal-950/50 dark:text-teal-300">
+            MCP
+          </span>
         </div>
 
-        <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
+        {/* Mobile Quick Actions */}
+        <div className="flex sm:hidden items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -1092,7 +1067,32 @@ export function AdminAiConnect({
               setTestKeyResult(null);
               setKeysModalOpen(true);
             }}
-            className="hidden sm:inline-flex items-center gap-1.5 h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] px-3.5 text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] px-3 text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer"
+          >
+            <KeyRound className="size-3.5" />
+            <span>Keys</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => openPermissionsPage(undefined, false)}
+            title="Permissions & Settings"
+            aria-label="Permissions & Settings"
+            className="inline-flex items-center justify-center size-9 rounded-full border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 shadow-2xs hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] transition-colors cursor-pointer"
+          >
+            <ShieldCheck className="size-4 text-[#0D9488] dark:text-teal-400" />
+          </button>
+        </div>
+
+        {/* Desktop Actions + Time Filter */}
+        <div className="hidden sm:flex items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setCreatedToken(null);
+              setTestKeyResult(null);
+              setKeysModalOpen(true);
+            }}
+            className="inline-flex items-center gap-1.5 h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] px-3.5 text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer"
           >
             <KeyRound className="size-3.5" />
             <span>Manage keys</span>
@@ -1101,38 +1101,63 @@ export function AdminAiConnect({
           <button
             type="button"
             onClick={() => openPermissionsPage(undefined, false)}
-            className="hidden sm:inline-flex items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-2xs hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] hover:border-[#0D9488]/30 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-2xs hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] hover:border-[#0D9488]/30 transition-colors cursor-pointer"
           >
             <ShieldCheck className="size-3.5 text-[#0D9488] dark:text-teal-400" />
             <span>Permissions</span>
           </button>
 
-          {/* Time filter pill selector */}
           <div
             role="group"
             aria-label="Time range"
-            className="inline-flex w-full sm:w-auto justify-between sm:justify-start gap-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-1 shadow-2xs"
+            className="inline-flex gap-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-1 shadow-2xs"
           >
-          {(["7", "30", "90"] as const).map((range) => (
-            <button
-              key={range}
-              onClick={() => setTimeRange(range)}
-              className={`flex-1 sm:flex-initial rounded-full transition-colors text-xs font-semibold px-3 py-1 cursor-pointer ${
-                timeRange === range
-                  ? "bg-[#0D9488] text-white shadow-2xs"
-                  : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-              }`}
-              style={
-                timeRange === range
-                  ? { background: "var(--action-primary, #0D9488)", color: "var(--action-on-primary, #FFFFFF)" }
-                  : undefined
-              }
-            >
-              {range} days
-            </button>
-          ))}
+            {(["7", "30", "90"] as const).map((range) => (
+              <button
+                key={range}
+                onClick={() => setTimeRange(range)}
+                className={`rounded-full transition-colors text-xs font-semibold px-3 py-1 cursor-pointer ${
+                  timeRange === range
+                    ? "bg-[#0D9488] text-white shadow-2xs"
+                    : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                }`}
+                style={
+                  timeRange === range
+                    ? { background: "var(--action-primary, #0D9488)", color: "var(--action-on-primary, #FFFFFF)" }
+                    : undefined
+                }
+              >
+                {range} days
+              </button>
+            ))}
           </div>
         </div>
+      </div>
+
+      {/* Mobile Time Filter Row */}
+      <div
+        role="group"
+        aria-label="Time range"
+        className="flex sm:hidden w-full justify-between gap-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-1 shadow-2xs"
+      >
+        {(["7", "30", "90"] as const).map((range) => (
+          <button
+            key={range}
+            onClick={() => setTimeRange(range)}
+            className={`flex-1 rounded-full transition-colors text-xs font-semibold px-3 py-1 cursor-pointer ${
+              timeRange === range
+                ? "bg-[#0D9488] text-white shadow-2xs"
+                : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+            }`}
+            style={
+              timeRange === range
+                ? { background: "var(--action-primary, #0D9488)", color: "var(--action-on-primary, #FFFFFF)" }
+                : undefined
+            }
+          >
+            {range} days
+          </button>
+        ))}
       </div>
 
       {/* Hero Section */}
