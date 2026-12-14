@@ -1,6 +1,6 @@
 "use client";
 
-import { useReducer, useMemo, useState } from 'react';
+import { useReducer, useMemo, useState, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -20,7 +20,7 @@ import {
 } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { DateRange } from 'react-day-picker';
-import { Search, CircleDollarSign, TrendingUp, Percent, DollarSign, Eye, Calendar as CalendarIcon } from 'lucide-react';
+import { Search, CircleDollarSign, TrendingUp, Percent, DollarSign, Eye, Calendar as CalendarIcon, X, BarChart3, ArrowLeft } from 'lucide-react';
 import { format } from 'date-fns';
 import { useFeeReceipts } from '@/hooks/use-fees';
 import { FeeTabHeader } from './config';
@@ -87,6 +87,9 @@ export function CheckPaymentsTab() {
   const payments = data?.items || [];
   
   const [state, dispatch] = useReducer(reducer, initialState);
+  const [showDetails, setShowDetails] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const sliderRef = useRef<HTMLDivElement>(null);
   const [isFromCalendarOpen, setIsFromCalendarOpen] = useState(false);
   const [isToCalendarOpen, setIsToCalendarOpen] = useState(false);
 
@@ -206,76 +209,229 @@ export function CheckPaymentsTab() {
     <div className="space-y-4 sm:space-y-6">
       <FeeTabHeader
         icon={<CircleDollarSign className="size-3.5" />}
-        title="Check Payments"
+        title={showDetails ? "Payment Details" : "Check Payments"}
         right={
-          <span className="inline-flex items-center h-8 px-3 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-semibold text-slate-600 dark:text-zinc-300 shadow-2xs tabular-nums">
-            {filtered.length} payments
-          </span>
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <span className="hidden sm:inline-flex items-center h-8 px-3 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-semibold text-slate-600 dark:text-zinc-300 shadow-2xs tabular-nums">
+              {filtered.length} payments
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setShowDetails(v => !v)}
+              className="sm:hidden h-8.5 px-3.5 rounded-full text-xs font-semibold border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] hover:border-[#0D9488]/30 shadow-2xs gap-1.5 cursor-pointer"
+            >
+              {showDetails ? (
+                <>
+                  <ArrowLeft className="size-3.5 text-[#0D9488]" />
+                  <span>Back</span>
+                </>
+              ) : (
+                <>
+                  <BarChart3 className="size-3.5 text-[#0D9488]" />
+                  <span>Details</span>
+                </>
+              )}
+            </Button>
+          </div>
         }
       />
 
       {/* Summary Cards */}
       {loading ? (
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-          <Card className="rounded-2xl border  bg-card p-5 space-y-3">
+        <div className="space-y-3">
+          <Card className="rounded-2xl border bg-card p-5 space-y-3">
             <Skeleton className="h-4 w-28" />
             <Skeleton className="h-8 w-20" />
             <Skeleton className="h-3 w-32" />
           </Card>
-          <div className="lg:col-span-3 flex overflow-x-auto gap-4 pb-4 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:pb-0">
-            {[...Array(3)].map((_, i) => (
-              <Card key={i} className="min-w-[240px] sm:min-w-0 rounded-2xl border  bg-card p-5 space-y-3">
-                <Skeleton className="h-4 w-28" />
-                <Skeleton className="h-8 w-20" />
-                <Skeleton className="h-3 w-32" />
-              </Card>
-            ))}
-          </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-          {/* Main Card (Total Payments) */}
-          {summaryCards.slice(0, 1).map(card => {
-            const cls = {
-              gradient: 'to-teal-50/20 dark:to-teal-950/10',
-              hover: 'hover:border-[#0D9488]/30',
-              bg: 'bg-[#E6F4F1]/60 dark:bg-teal-950/30',
-              iconBg: 'bg-[#E6F4F1] dark:bg-teal-950/60',
-              iconText: 'text-[#0D9488] dark:text-teal-300',
-              dot: 'bg-[#0D9488]'
-            };
-            return (
-              <Card key={card.label} className={`relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-linear-to-br from-white ${cls.gradient} dark:from-zinc-950 p-4 sm:p-5 flex flex-col justify-between shadow-2xs hover:shadow-sm ${cls.hover} transition-all duration-300 group`}>
-                <div className={`absolute top-0 right-0 w-20 h-20 ${cls.bg} rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform duration-300`} />
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] text-foreground font-bold uppercase tracking-wider block">{card.label}</span>
-                    <div className={`p-2 rounded-lg ${cls.iconBg} ${cls.iconText}`}>
-                      {card.icon}
+        <div className="space-y-3">
+          {/* Mobile (< sm): Compact Total Payments + Capsules, or 4-card Slider in Details */}
+          <div className="sm:hidden space-y-3">
+          {!showDetails ? (
+            <>
+              {/* Main Card (Total Payments) */}
+              {summaryCards.slice(0, 1).map(card => {
+                const cls = {
+                  gradient: 'to-teal-50/20 dark:to-teal-950/10',
+                  hover: 'hover:border-[#0D9488]/30',
+                  bg: 'bg-[#E6F4F1]/60 dark:bg-teal-950/30',
+                  iconBg: 'bg-[#E6F4F1] dark:bg-teal-950/60',
+                  iconText: 'text-[#0D9488] dark:text-teal-300',
+                  dot: 'bg-[#0D9488]'
+                };
+                return (
+                  <Card key={card.label} className={`relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-linear-to-br from-white ${cls.gradient} dark:from-zinc-950 p-4 flex flex-col justify-between shadow-2xs hover:shadow-sm ${cls.hover} transition-all duration-300 group`}>
+                    <div className={`absolute top-0 right-0 w-20 h-20 ${cls.bg} rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform duration-300`} />
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] text-foreground font-bold uppercase tracking-wider block">{card.label}</span>
+                        <div className={`p-2 rounded-lg ${cls.iconBg} ${cls.iconText}`}>
+                          {card.icon}
+                        </div>
+                      </div>
+                      <span className={`text-2xl font-extrabold block tracking-tight ${cls.iconText}`}>
+                        ₹{Math.round(card.amount).toLocaleString()}
+                      </span>
                     </div>
-                  </div>
-                  <span className={`text-2xl font-extrabold block tracking-tight ${cls.iconText}`}>
-                    ₹{Math.round(card.amount).toLocaleString()}
-                  </span>
-                </div>
-                <div className="text-[10px] text-muted-foreground mt-4 flex items-center gap-1.5 font-medium border-t pt-2 ">
-                  <span className={`inline-block size-1.5 rounded-full ${cls.dot} animate-pulse`} />
-                  {card.subtext}
-                </div>
-              </Card>
-            );
-          })}
+                    <div className="text-[10px] text-muted-foreground mt-4 flex items-center gap-1.5 font-medium border-t pt-2 ">
+                      <span className={`inline-block size-1.5 rounded-full ${cls.dot} animate-pulse`} />
+                      {card.subtext}
+                    </div>
+                  </Card>
+                );
+              })}
 
-          {/* Other Cards Row - Scrollable on mobile */}
-          <div className="lg:col-span-3 flex overflow-x-auto gap-4 pb-4 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:pb-0 scrollbar-hide">
-            {summaryCards.slice(1).map(card => {
+              {/* Main Page: Payment Method Capsules below Total Payments */}
+              {Object.keys(methodDistribution).length > 0 && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {Object.entries(methodDistribution).map(([method, data]) => {
+                    const cfg = paymentMethodConfig[method] || paymentMethodConfig.cash;
+                    const isSelected = methodFilter === method;
+                    return (
+                      <button
+                        key={method}
+                        type="button"
+                        onClick={() => dispatch({ type: 'SET_METHOD_FILTER', payload: isSelected ? 'all' : method })}
+                        className={`inline-flex items-center gap-2 h-9 px-3.5 rounded-full border text-xs font-semibold transition-all cursor-pointer shadow-2xs ${
+                          isSelected
+                            ? 'border-[#0D9488] bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0F766E] dark:text-teal-300'
+                            : 'border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-foreground hover:border-[#0D9488]/40'
+                        }`}
+                      >
+                        <span className={`size-5 rounded-full flex items-center justify-center shrink-0 ${cfg.color}`}>
+                          {cfg.icon}
+                        </span>
+                        <span className="capitalize">{method}</span>
+                        <span className="text-[11px] text-muted-foreground font-medium tabular-nums">
+                          {data.count} × ₹{data.total.toLocaleString()}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </>
+          ) : (
+            /* Mobile Detail View: All 4 cards in one horizontal sliding row (1 full card at a time) */
+            <div className="space-y-2">
+              <div
+                ref={sliderRef}
+                onScroll={(e) => {
+                  const el = e.currentTarget;
+                  if (el.clientWidth > 0) {
+                    const idx = Math.round(el.scrollLeft / el.clientWidth);
+                    setActiveSlide(Math.max(0, Math.min(summaryCards.length - 1, idx)));
+                  }
+                }}
+                className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-1 no-scrollbar"
+              >
+              {summaryCards.map((card) => {
+                const colorClasses: Record<string, any> = {
+                  emerald: {
+                    gradient: 'to-teal-50/20 dark:to-teal-950/10',
+                    hover: 'hover:border-[#0D9488]/30',
+                    bg: 'bg-[#E6F4F1]/60 dark:bg-teal-950/30',
+                    iconBg: 'bg-[#E6F4F1] dark:bg-teal-950/60',
+                    iconText: 'text-[#0D9488] dark:text-teal-300',
+                    amountText: 'text-[#0D9488] dark:text-teal-300',
+                    dot: 'bg-[#0D9488]'
+                  },
+                  amber: {
+                    gradient: 'to-amber-50/10 dark:to-amber-950/5',
+                    hover: 'hover:border-amber-500/30 dark:hover:border-amber-500/20',
+                    bg: 'bg-amber-500/5 dark:bg-amber-500/10',
+                    iconBg: 'bg-amber-50 dark:bg-amber-950/50',
+                    iconText: 'text-amber-600 dark:text-amber-400',
+                    amountText: 'text-foreground',
+                    dot: 'bg-amber-500'
+                  },
+                  violet: {
+                    gradient: 'to-violet-50/10 dark:to-violet-950/5',
+                    hover: 'hover:border-violet-500/30 dark:hover:border-violet-500/20',
+                    bg: 'bg-violet-500/5 dark:bg-violet-500/10',
+                    iconBg: 'bg-violet-50 dark:bg-violet-950/50',
+                    iconText: 'text-violet-600 dark:text-violet-400',
+                    amountText: 'text-foreground',
+                    dot: 'bg-violet-500'
+                  },
+                  blue: {
+                    gradient: 'to-blue-50/10 dark:to-blue-950/5',
+                    hover: 'hover:border-blue-500/30 dark:hover:border-blue-500/20',
+                    bg: 'bg-blue-500/5 dark:bg-blue-500/10',
+                    iconBg: 'bg-blue-50 dark:bg-blue-950/50',
+                    iconText: 'text-blue-600 dark:text-blue-400',
+                    amountText: 'text-foreground',
+                    dot: 'bg-blue-500'
+                  }
+                };
+                const cls = colorClasses[card.color as keyof typeof colorClasses] || colorClasses.emerald;
+
+                return (
+                  <Card key={card.label} className={`w-full snap-center shrink-0 relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-linear-to-br from-white ${cls.gradient} dark:from-zinc-950 p-4 flex flex-col justify-between shadow-2xs hover:shadow-sm ${cls.hover} transition-all duration-300 group`}>
+                    <div className={`absolute top-0 right-0 w-20 h-20 ${cls.bg} rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform duration-300`} />
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] text-foreground font-bold uppercase tracking-wider block">{card.label}</span>
+                        <div className={`p-2 rounded-lg shrink-0 ${cls.iconBg} ${cls.iconText}`}>
+                          {card.icon}
+                        </div>
+                      </div>
+                      <span className={`text-2xl font-extrabold block tracking-tight tabular-nums ${cls.amountText}`}>
+                        ₹{Math.round(card.amount).toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="text-[10px] text-muted-foreground mt-4 flex items-center gap-1.5 font-medium border-t pt-2">
+                      <span className={`inline-block size-1.5 rounded-full ${cls.dot}`} />
+                      {card.subtext}
+                    </div>
+                  </Card>
+                );
+              })}
+              </div>
+              <div className="flex items-center justify-center gap-1.5">
+                {summaryCards.map((card, i) => (
+                  <button
+                    key={card.label}
+                    type="button"
+                    aria-label={`View ${card.label}`}
+                    onClick={() => {
+                      const el = sliderRef.current;
+                      if (el) el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' });
+                    }}
+                    className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                      activeSlide === i ? 'w-4 bg-[#0D9488]' : 'w-1.5 bg-slate-300 dark:bg-zinc-700'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+          </div>
+
+          {/* Desktop (>= sm): Original full 4-column summary cards */}
+          <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {summaryCards.map((card) => {
               const colorClasses: Record<string, any> = {
+                emerald: {
+                  gradient: 'to-teal-50/20 dark:to-teal-950/10',
+                  hover: 'hover:border-[#0D9488]/30',
+                  bg: 'bg-[#E6F4F1]/60 dark:bg-teal-950/30',
+                  iconBg: 'bg-[#E6F4F1] dark:bg-teal-950/60',
+                  iconText: 'text-[#0D9488] dark:text-teal-300',
+                  amountText: 'text-[#0D9488] dark:text-teal-300',
+                  dot: 'bg-[#0D9488]'
+                },
                 amber: {
                   gradient: 'to-amber-50/10 dark:to-amber-950/5',
                   hover: 'hover:border-amber-500/30 dark:hover:border-amber-500/20',
                   bg: 'bg-amber-500/5 dark:bg-amber-500/10',
                   iconBg: 'bg-amber-50 dark:bg-amber-950/50',
                   iconText: 'text-amber-600 dark:text-amber-400',
+                  amountText: 'text-foreground',
                   dot: 'bg-amber-500'
                 },
                 violet: {
@@ -284,6 +440,7 @@ export function CheckPaymentsTab() {
                   bg: 'bg-violet-500/5 dark:bg-violet-500/10',
                   iconBg: 'bg-violet-50 dark:bg-violet-950/50',
                   iconText: 'text-violet-600 dark:text-violet-400',
+                  amountText: 'text-foreground',
                   dot: 'bg-violet-500'
                 },
                 blue: {
@@ -292,26 +449,27 @@ export function CheckPaymentsTab() {
                   bg: 'bg-blue-500/5 dark:bg-blue-500/10',
                   iconBg: 'bg-blue-50 dark:bg-blue-950/50',
                   iconText: 'text-blue-600 dark:text-blue-400',
+                  amountText: 'text-foreground',
                   dot: 'bg-blue-500'
                 }
               };
-              const cls = colorClasses[card.color as keyof typeof colorClasses] || colorClasses.amber;
+              const cls = colorClasses[card.color as keyof typeof colorClasses] || colorClasses.emerald;
 
               return (
-                <Card key={card.label} className={`min-w-[240px] sm:min-w-0 relative overflow-hidden rounded-xl border  bg-linear-to-br from-white ${cls.gradient} dark:from-zinc-950 p-5 flex flex-col justify-between shadow-xs hover:shadow-md ${cls.hover} transition-all duration-300 group`}>
+                <Card key={card.label} className={`relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-linear-to-br from-white ${cls.gradient} dark:from-zinc-950 p-5 flex flex-col justify-between shadow-2xs hover:shadow-sm ${cls.hover} transition-all duration-300 group`}>
                   <div className={`absolute top-0 right-0 w-20 h-20 ${cls.bg} rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform duration-300`} />
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="text-[11px] text-foreground font-bold uppercase tracking-wider block">{card.label}</span>
-                      <div className={`p-2 rounded-lg ${cls.iconBg} ${cls.iconText}`}>
+                      <div className={`p-2 rounded-lg shrink-0 ${cls.iconBg} ${cls.iconText}`}>
                         {card.icon}
                       </div>
                     </div>
-                    <span className={`text-2xl font-extrabold block tracking-tight text-foreground`}>
+                    <span className={`text-2xl font-extrabold block tracking-tight tabular-nums ${cls.amountText}`}>
                       ₹{Math.round(card.amount).toLocaleString()}
                     </span>
                   </div>
-                  <div className="text-[10px] text-muted-foreground mt-4 flex items-center gap-1.5 font-medium border-t pt-2 ">
+                  <div className="text-[10px] text-muted-foreground mt-4 flex items-center gap-1.5 font-medium border-t pt-2">
                     <span className={`inline-block size-1.5 rounded-full ${cls.dot}`} />
                     {card.subtext}
                   </div>
@@ -322,25 +480,25 @@ export function CheckPaymentsTab() {
         </div>
       )}
 
-      {/* Payment Method Distribution */}
+      {/* Payment Method Distribution (Desktop always; Mobile in Detail View) */}
       {Object.keys(methodDistribution).length > 0 && (
-        <Card className="border-none shadow-sm bg-muted">
-          <CardHeader className="pb-1 sm:pb-4">
-            <CardTitle className="text-[11px] sm:text-sm font-bold uppercase tracking-wider text-foreground">Payment Method Distribution</CardTitle>
+        <Card className={`${showDetails ? 'block' : 'hidden sm:block'} py-0 gap-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden`}>
+          <CardHeader className="px-4 py-2.5 sm:px-5 sm:py-3 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
+            <CardTitle className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-muted-foreground">Payment Method Distribution</CardTitle>
           </CardHeader>
-          <CardContent className="pt-0 sm:pt-6">
-            <div className="flex overflow-x-auto gap-2.5 pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 lg:grid-cols-5 sm:pb-0 scrollbar-hide">
+          <CardContent className="p-3 sm:p-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-2.5">
               {Object.entries(methodDistribution).map(([method, data]) => {
                 const cfg = paymentMethodConfig[method] || paymentMethodConfig.cash;
                 return (
-                  <div key={method} className="min-w-[160px] sm:min-w-0 group flex items-center gap-2.5 p-2.5 rounded-xl border  bg-card hover:border-emerald-500/30 dark:hover:border-emerald-500/20 hover:shadow-sm transition-all duration-300">
-                    <div className={`size-9 rounded-lg flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-110 ${cfg.color}`}>
+                  <div key={method} className="group flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200/70 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-950/40 hover:border-[#0D9488]/30 transition-all">
+                    <div className={`size-8 sm:size-9 rounded-lg flex items-center justify-center shrink-0 ${cfg.color}`}>
                       {cfg.icon}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-foreground capitalize">{method}</p>
-                      <p className="text-[10px] font-medium text-muted-foreground">
-                        {data.count} <span className="text-[9px] opacity-70 mx-0.5">×</span> ₹{data.total.toLocaleString()}
+                      <p className="text-xs font-bold text-foreground capitalize truncate">{method}</p>
+                      <p className="text-[11px] font-medium text-muted-foreground tabular-nums truncate">
+                        {data.count} × ₹{data.total.toLocaleString()}
                       </p>
                     </div>
                   </div>
@@ -352,14 +510,29 @@ export function CheckPaymentsTab() {
       )}
 
       {/* Filters */}
-      <div className="flex flex-col lg:flex-row gap-3 items-start lg:items-center flex-wrap">
+      <div className="flex flex-col lg:flex-row gap-2 sm:gap-2.5 items-stretch lg:items-center flex-wrap">
         <div className="relative w-full lg:flex-1 lg:max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-          <Input placeholder="Search by name, phone, or receipt #..." className="pl-9 h-9 text-sm" value={search} onChange={e => dispatch({ type: 'SET_SEARCH', payload: e.target.value })} />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
+          <Input
+            placeholder="Search by name, phone, or receipt #..."
+            className="pl-9.5 pr-8 h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs sm:text-sm shadow-2xs"
+            value={search}
+            onChange={e => dispatch({ type: 'SET_SEARCH', payload: e.target.value })}
+          />
+          {search.length > 0 && (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={() => dispatch({ type: 'SET_SEARCH', payload: '' })}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex size-5 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
+            >
+              <X className="size-3.5" />
+            </button>
+          )}
         </div>
         <div className="flex flex-row gap-2 w-full lg:w-auto">
           <Select value={methodFilter} onValueChange={(v) => dispatch({ type: 'SET_METHOD_FILTER', payload: v })}>
-            <SelectTrigger className="flex-1 lg:w-40 h-9 text-xs"><SelectValue placeholder="Method" /></SelectTrigger>
+            <SelectTrigger className="flex-1 lg:w-40 h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 px-3.5 text-xs font-medium shadow-2xs"><SelectValue placeholder="Method" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Methods</SelectItem>
               <SelectItem value="cash">Cash</SelectItem>
@@ -370,7 +543,7 @@ export function CheckPaymentsTab() {
             </SelectContent>
           </Select>
           <Select value={dateFilter} onValueChange={v => dispatch({ type: 'SET_DATE_FILTER', payload: v })}>
-            <SelectTrigger className="flex-1 lg:w-36 h-9 text-xs"><SelectValue placeholder="Period" /></SelectTrigger>
+            <SelectTrigger className="flex-1 lg:w-36 h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 px-3.5 text-xs font-medium shadow-2xs"><SelectValue placeholder="Period" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Time</SelectItem>
               <SelectItem value="today">Today</SelectItem>
@@ -443,8 +616,8 @@ export function CheckPaymentsTab() {
             </div>
           ) : (
             <>
-              {/* Mobile 1-per-row Card Grid */}
-              <div className="sm:hidden p-2.5 grid grid-cols-1 gap-2.5 bg-slate-50/40 dark:bg-zinc-950/30">
+              {/* Mobile Compact Rows */}
+              <div className="sm:hidden divide-y divide-slate-100 dark:divide-zinc-800/80">
                 {filtered.map(p => {
                   const cfg = paymentMethodConfig[p.paymentMethod] || paymentMethodConfig.cash;
                   const stCfg = receiptStatusConfig[p.status] || receiptStatusConfig.completed;
@@ -452,7 +625,7 @@ export function CheckPaymentsTab() {
                     <div
                       key={p.id}
                       onClick={() => dispatch({ type: 'OPEN_VIEW', payload: p })}
-                      className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5 space-y-2 shadow-2xs cursor-pointer active:scale-[0.99]"
+                      className="p-3.5 space-y-2 hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 transition-colors cursor-pointer"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2.5 min-w-0">
@@ -466,7 +639,7 @@ export function CheckPaymentsTab() {
                         </div>
                         <Badge variant="outline" className={`${stCfg.bg} rounded-full border-0 font-semibold capitalize text-[10px] shrink-0`}>{p.status}</Badge>
                       </div>
-                      <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100 dark:border-zinc-800/80">
+                      <div className="flex items-center justify-between gap-2 pl-10">
                         <div className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium capitalize ${cfg.color}`}>
                           {cfg.icon}{p.paymentMethod}
                         </div>

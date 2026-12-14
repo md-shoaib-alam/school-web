@@ -99,7 +99,7 @@ export function NoticeDialogs({
   return (
     <>
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-lg rounded-3xl p-5 sm:p-6">
+        <DialogContent className="sm:max-w-lg rounded-3xl p-5 sm:p-6">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2.5 text-base font-bold">
               <span className="grid size-8 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
@@ -121,7 +121,7 @@ export function NoticeDialogs({
       </Dialog>
 
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-lg rounded-3xl p-5 sm:p-6">
+        <DialogContent className="sm:max-w-lg rounded-3xl p-5 sm:p-6">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2.5 text-base font-bold">
               <span className="grid size-8 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">

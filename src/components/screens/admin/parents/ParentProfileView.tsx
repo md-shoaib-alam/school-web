@@ -267,14 +267,7 @@ export function ParentProfileView({
                 )}
               </button>
               <div className="min-w-0">
-                <div className="flex items-center gap-2 min-w-0">
-                  <h1 className="text-lg sm:text-xl font-bold text-foreground tracking-tight truncate">{currentParent.name}</h1>
-                  <span
-                    className="size-2.5 rounded-full bg-emerald-500 shrink-0"
-                    title="Active"
-                    aria-label="Active"
-                  />
-                </div>
+                <h1 className="text-lg sm:text-xl font-bold text-foreground tracking-tight truncate">{currentParent.name}</h1>
                 <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                   <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-muted text-foreground border border-border">Parent / Guardian</span>
                 </div>

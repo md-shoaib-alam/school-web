@@ -11,7 +11,7 @@ export function FeeTabHeader({
   right?: ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between gap-2 sm:gap-3">
+    <div className="sticky -top-4 lg:-top-6 z-20 -mx-4 px-4 lg:-mx-6 lg:px-6 -mt-2.5 lg:-mt-4 py-1.5 bg-background/95 backdrop-blur-md flex items-center justify-between gap-2 sm:gap-3">
       <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs min-w-0">
         <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
           {icon}

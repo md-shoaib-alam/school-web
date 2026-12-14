@@ -43,7 +43,7 @@ export function WorkingDaysDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[95vw] max-w-lg max-h-[90dvh] overflow-y-auto rounded-3xl p-4 sm:p-6 border-slate-200/90 dark:border-zinc-800 shadow-xl">
+      <DialogContent className="sm:max-w-lg max-h-[90dvh] overflow-y-auto rounded-3xl p-4 sm:p-6 border-slate-200/90 dark:border-zinc-800 shadow-xl">
         <DialogHeader className="space-y-1 text-left">
           <DialogTitle className="flex items-center gap-2.5 text-base font-bold pr-6">
             <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">

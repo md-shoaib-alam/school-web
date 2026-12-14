@@ -31,7 +31,7 @@ export function AttendanceHistoryDialog({
 }: AttendanceHistoryDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[calc(100%-1.5rem)] sm:max-w-xl max-h-[85vh] p-4 sm:p-6 rounded-2xl flex flex-col gap-3">
+      <DialogContent className="sm:max-w-xl max-h-[85vh] p-4 sm:p-6 rounded-2xl flex flex-col gap-3">
         <DialogHeader className="text-left sm:text-left pr-8 space-y-1">
           <div className="flex items-center gap-2.5">
             <div className="size-8 rounded-lg bg-blue-500/10 dark:bg-blue-500/20 flex items-center justify-center shrink-0">

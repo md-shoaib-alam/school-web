@@ -400,29 +400,29 @@ export function StaffProfileView({
         </div>
 
         {/* Horizontal info row with copy functionality */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-4 pt-4 mt-3 border-t border-border">
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-muted text-foreground">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3 pt-4 mt-3 border-t border-slate-100 dark:border-zinc-800">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
               <User className="size-3.5" />
             </div>
-            <div>
+            <div className="min-w-0 flex-1">
               <p className="text-[10px] text-muted-foreground font-medium leading-none mb-0.5">Staff Login ID</p>
-              <div className="flex items-center gap-1">
-                <p className="text-xs font-bold text-foreground font-mono">{displayStaffId}</p>
+              <div className="flex items-center gap-1.5 min-w-0">
+                <p className="text-xs font-bold text-foreground font-mono truncate">{displayStaffId}</p>
                 {displayStaffId && displayStaffId !== "—" && (
-                  <CopyButton value={displayStaffId} toastSubject="Login ID" size="sm" />
+                  <CopyButton value={displayStaffId} toastSubject="Login ID" size="sm" className="shrink-0" />
                 )}
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-muted text-foreground">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
               <Mail className="size-3.5" />
             </div>
-            <div>
+            <div className="min-w-0 flex-1">
               <p className="text-[10px] text-muted-foreground font-medium leading-none mb-0.5">Email Address</p>
-              <div className="flex items-center gap-1">
-                <p className="text-xs font-bold text-foreground break-all">{currentMember.email || "—"}</p>
+              <div className="flex items-center gap-1.5 min-w-0">
+                <p className="text-xs font-bold text-foreground truncate">{currentMember.email || "—"}</p>
                 {currentMember.email && (
                   <CopyButton value={currentMember.email} toastSubject="Email" size="sm" className="shrink-0" />
                 )}
@@ -430,15 +430,15 @@ export function StaffProfileView({
             </div>
           </div>
           {currentMember.phone && (
-            <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-lg bg-muted text-foreground">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
                 <Phone className="size-3.5" />
               </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className="text-[10px] text-muted-foreground font-medium leading-none mb-0.5">Phone Number</p>
-                <div className="flex items-center gap-1">
-                  <p className="text-xs font-bold text-foreground">{currentMember.phone}</p>
-                  <CopyButton value={currentMember.phone} toastSubject="Phone" size="sm" />
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <p className="text-xs font-bold text-foreground truncate">{currentMember.phone}</p>
+                  <CopyButton value={currentMember.phone} toastSubject="Phone" size="sm" className="shrink-0" />
                 </div>
               </div>
             </div>

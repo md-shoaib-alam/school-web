@@ -3,9 +3,8 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { UserCheck, Search, ChevronRight } from "lucide-react";
+import { UserCheck, Search, ChevronRight, X } from "lucide-react";
 import type { StudentOption, ClassOption } from "../types";
-import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface StudentSelectorProps {
   classFilter: string;
@@ -43,16 +42,26 @@ export function StudentSelector({
             </SelectContent>
           </Select>
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
             <Input 
               placeholder="Search by name or phone..." 
-              className="pl-9.5 h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs sm:text-sm shadow-2xs" 
+              className="pl-9.5 pr-8 h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs sm:text-sm shadow-2xs" 
               value={studentSearch} 
               onChange={e => setStudentSearch(e.target.value)} 
             />
+            {studentSearch.length > 0 && (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => setStudentSearch("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex size-5 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
+              >
+                <X className="size-3.5" />
+              </button>
+            )}
           </div>
         </div>
-        <ScrollArea data-lenis-prevent className="flex-1 min-h-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800">
+        <div data-lenis-prevent className="flex-1 min-h-0 overflow-y-auto overscroll-contain rounded-2xl border border-slate-200/80 dark:border-zinc-800">
           <div className="divide-y">
             {!classFilter ? (
               <div className="p-10 text-center text-muted-foreground flex flex-col items-center justify-center h-48 select-none">
@@ -85,7 +94,7 @@ export function StudentSelector({
               ))
             )}
           </div>
-        </ScrollArea>
+        </div>
       </CardContent>
     </Card>
   );

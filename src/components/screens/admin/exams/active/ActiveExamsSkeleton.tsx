@@ -8,9 +8,6 @@ export function ActiveExamsSkeleton() {
     <>
       {[...Array(5)].map((_, i) => (
         <TableRow key={i} className="hover:bg-transparent border-slate-100 dark:border-zinc-800/80">
-          <TableCell className="py-3.5 pl-4 pr-2">
-            <Skeleton className="size-4 rounded-md" />
-          </TableCell>
           <TableCell className="py-3.5 px-2 text-center">
             <Skeleton className="h-3.5 w-5 mx-auto rounded-full" />
           </TableCell>

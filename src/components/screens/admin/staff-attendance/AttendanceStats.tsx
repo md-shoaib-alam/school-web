@@ -23,7 +23,7 @@ export function AttendanceStats({
   const interactive = Boolean(onFilterChange);
 
   return (
-    <div className="sticky top-0 z-20 bg-background/95 backdrop-blur-md py-2 -mx-4 px-4 lg:-mx-6 lg:px-6 grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+    <div className="sticky -top-4 lg:-top-6 z-20 bg-background/95 backdrop-blur-md py-2 -mx-4 px-4 lg:-mx-6 lg:px-6 grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
       <button
         type="button"
         onClick={() => onFilterChange?.('all')}

@@ -83,7 +83,7 @@ export function ExamSettingsDialog({ open, onOpenChange }: ExamSettingsDialogPro
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-md rounded-3xl p-5 sm:p-6 gap-5">
+      <DialogContent className="sm:max-w-md rounded-3xl p-5 sm:p-6 gap-5">
         <DialogHeader className="text-left space-y-1">
           <DialogTitle className="flex items-center gap-2.5 text-base font-bold">
             <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]">

@@ -44,7 +44,7 @@ export function SignoutConfirmDialog({
         if (!next && !busy) onOpenChange(false);
       }}
     >
-      <AlertDialogContent className="w-[calc(100%-2.5rem)] sm:max-w-[340px] rounded-3xl p-6 gap-0 border border-slate-200/90 dark:border-zinc-800 shadow-xl">
+      <AlertDialogContent className="sm:max-w-[340px] rounded-3xl p-6 gap-0 border border-slate-200/90 dark:border-zinc-800 shadow-xl">
         <AlertDialogHeader className="items-center text-center p-0 gap-1.5">
           <span className="mb-1 flex size-11 items-center justify-center rounded-full bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400">
             <Icon className="size-5" />

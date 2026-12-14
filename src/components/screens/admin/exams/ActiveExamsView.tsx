@@ -2,13 +2,12 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Checkbox } from '@/components/ui/checkbox';
 import { ExamRecord, ClassOption } from './types';
 import { ActiveExamsTabs, TabType } from './active/ActiveExamsTabs';
 import { ActiveExamsPagination } from './active/ActiveExamsPagination';
 import { ActiveExamsSkeleton } from './active/ActiveExamsSkeleton';
 import { ActiveExamsEmptyState } from './active/ActiveExamsEmptyState';
-import { ActiveExamTableRow, ProcessedExam } from './active/ActiveExamTableRow';
+import { ActiveExamTableRow, ActiveExamMobileCard, ProcessedExam } from './active/ActiveExamTableRow';
 import { useActiveExamsData } from './active/useActiveExamsData';
 import { ExamDetailView } from './detail/ExamDetailView';
 
@@ -149,28 +148,63 @@ export function ActiveExamsView({
         onSearchChange={externalOnSearchChange || setInternalSearchQuery}
       />
 
-      {/* Main Table Card — displays single row per exam cycle (Image 1) */}
-      <div className="bg-card border border-border/70 rounded-2xl shadow-sm overflow-hidden">
-        <div className="overflow-x-auto px-2 sm:px-6">
+      {/* Mobile Card List (< sm) */}
+      <div className="sm:hidden space-y-3">
+        {loadingExams ? (
+          [...Array(3)].map((_, i) => (
+            <div key={i} className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 space-y-3 animate-pulse">
+              <div className="h-4 w-32 rounded-full bg-slate-200 dark:bg-zinc-800" />
+              <div className="h-3 w-44 rounded-full bg-slate-100 dark:bg-zinc-800" />
+              <div className="flex justify-between pt-2 border-t border-slate-100 dark:border-zinc-800">
+                <div className="h-5 w-20 rounded-full bg-slate-100 dark:bg-zinc-800" />
+                <div className="h-4 w-24 rounded-full bg-slate-100 dark:bg-zinc-800" />
+              </div>
+            </div>
+          ))
+        ) : paginatedExams.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-8 text-center space-y-2">
+            <p className="text-sm font-semibold text-foreground">No exams found</p>
+            <p className="text-xs text-muted-foreground">Create a new exam to get started.</p>
+          </div>
+        ) : (
+          paginatedExams.map((exam) => (
+            <ActiveExamMobileCard
+              key={exam.id}
+              exam={exam}
+              onViewDetails={handleOpenViewResults}
+              onViewExamDetail={(detailExam) => {
+                if (onOpenExamDetail) {
+                  onOpenExamDetail(detailExam);
+                } else {
+                  setSelectedExamDetail(detailExam);
+                }
+              }}
+              onEdit={(fullExam) => {
+                setEditForm(fullExam);
+                setEditOpen(true);
+              }}
+              onDelete={handleDeleteExamIds}
+              deleting={deleting}
+              allExams={exams}
+            />
+          ))
+        )}
+      </div>
+
+      {/* Desktop Table Card (>= sm) */}
+      <div className="hidden sm:block bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl shadow-2xs overflow-hidden">
+        <div className="overflow-x-auto">
           <Table>
             <TableHeader>
-              <TableRow>
-                <TableHead className="w-10 h-12 pl-1 pr-2">
-                  <Checkbox
-                    checked={allCurrentSelected}
-                    onCheckedChange={toggleSelectAll}
-                    aria-label="Select all exams"
-                    className="rounded"
-                  />
-                </TableHead>
-                <TableHead className="w-8 h-12 text-center px-2">#</TableHead>
-                <TableHead className="h-12 pl-2 sm:pl-4">Exam Name</TableHead>
-                <TableHead className="hidden md:table-cell">Class</TableHead>
-                <TableHead className="hidden sm:table-cell">Type</TableHead>
-                <TableHead className="hidden lg:table-cell">Start Date</TableHead>
-                <TableHead className="hidden lg:table-cell">End Date</TableHead>
-                <TableHead className="hidden md:table-cell">Status</TableHead>
-                <TableHead className="w-16 sm:w-24 text-right">Actions</TableHead>
+              <TableRow className="bg-[#E6F4F1]/60 dark:bg-[#0D9488]/10 hover:bg-[#E6F4F1]/60 dark:hover:bg-[#0D9488]/10 border-b border-slate-200/70 dark:border-zinc-800">
+                <TableHead className="w-12 h-11 text-center px-2 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">#</TableHead>
+                <TableHead className="h-11 pl-4 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">Exam Name</TableHead>
+                <TableHead className="hidden md:table-cell text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">Class</TableHead>
+                <TableHead className="hidden sm:table-cell text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">Type</TableHead>
+                <TableHead className="hidden lg:table-cell text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">Start Date</TableHead>
+                <TableHead className="hidden lg:table-cell text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">End Date</TableHead>
+                <TableHead className="hidden md:table-cell text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">Status</TableHead>
+                <TableHead className="w-24 pr-4 text-right text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -184,8 +218,6 @@ export function ActiveExamsView({
                     key={exam.id}
                     exam={exam}
                     rowNumber={(currentPage - 1) * pageSize + idx + 1}
-                    isSelected={selectedExamIds.includes(exam.id)}
-                    onToggleSelect={toggleSelectRow}
                     onViewDetails={handleOpenViewResults}
                     onViewExamDetail={(detailExam) => {
                       if (onOpenExamDetail) {
@@ -207,9 +239,10 @@ export function ActiveExamsView({
             </TableBody>
           </Table>
         </div>
+      </div>
 
-        {/* Pagination Footer */}
-        <ActiveExamsPagination
+      {/* Pagination Footer (shared for Mobile Cards & Desktop Table) */}
+      <ActiveExamsPagination
           currentPage={currentPage}
           totalPages={totalPages}
           pageSize={pageSize}
@@ -220,7 +253,6 @@ export function ActiveExamsView({
             setCurrentPage(1);
           }}
         />
-      </div>
     </div>
   );
 }

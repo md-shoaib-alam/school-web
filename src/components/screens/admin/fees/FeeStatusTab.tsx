@@ -13,13 +13,12 @@ import { Input } from '@/components/ui/input';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
-import { UserCheck, Search, ChevronRight, DollarSign, CheckCircle2, Loader2 } from 'lucide-react';
+import { UserCheck, Search, ChevronRight, DollarSign, CheckCircle2, Loader2, ArrowLeftRight } from 'lucide-react';
 import { useQuery, useInfiniteQuery } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
 import { useFeeConcessions, useFeeReceipts } from '@/hooks/use-fees';
 import { feeStatusConfig, receiptStatusConfig, paymentMethodIcons, FeeTabHeader } from './config';
 import type { StudentOption, ClassOption, FeeItem, FeeReceipt, FeeConcession } from './types';
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { useEffect, useRef, useCallback } from 'react';
 import { useDebounce } from '@/hooks/use-debounce';
 
@@ -126,10 +125,11 @@ export function FeeStatusTab() {
             <Button
               variant="outline"
               size="sm"
-              className="h-9 px-3.5 rounded-full text-xs font-semibold border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs"
+              className="h-9 px-3.5 rounded-full text-xs font-semibold border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] hover:border-[#0D9488]/30 shadow-2xs gap-1.5 cursor-pointer"
               onClick={() => setSelectedStudent(null)}
             >
-              Change Student
+              <ArrowLeftRight className="size-3.5 text-[#0D9488]" />
+              <span>Change Student</span>
             </Button>
           ) : undefined
         }
@@ -153,7 +153,7 @@ export function FeeStatusTab() {
                 <Input placeholder="Search by name..." className="pl-9.5 h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs sm:text-sm shadow-2xs" value={studentSearch} onChange={e => setStudentSearch(e.target.value)} />
               </div>
             </div>
-            <ScrollArea className="flex-1 min-h-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800">
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain rounded-2xl border border-slate-200/80 dark:border-zinc-800">
               <div className="divide-y">
                 {!classFilter ? (
                   <div className="p-12 text-center text-muted-foreground flex flex-col items-center justify-center h-48 select-none">
@@ -209,69 +209,83 @@ export function FeeStatusTab() {
                   </>
                 )}
               </div>
-            </ScrollArea>
+            </div>
           </CardContent>
         </Card>
       ) : (
         <div className="flex-1 overflow-y-auto -mx-4 px-4 scrollbar-hide">
           <div className="space-y-4 pb-8">
             {/* Student Header */}
-            <Card className="hover:shadow-md transition-shadow">
-              <CardContent className="p-4 flex items-center gap-4">
-                <div className="size-14 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-xl font-bold shrink-0">
+            <Card className="py-0 gap-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs">
+              <CardContent className="p-3.5 sm:p-4 flex items-center gap-3 sm:gap-4">
+                <div className="size-11 sm:size-12 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center text-sm sm:text-base font-bold shrink-0">
                   {selectedStudent.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-lg font-semibold">{selectedStudent.name}</p>
-                  <p className="text-sm text-muted-foreground">{selectedStudent.className} • {selectedStudent.phone || 'No phone'}</p>
+                  <p className="text-sm sm:text-base font-semibold text-foreground truncate">{selectedStudent.name}</p>
+                  <p className="text-xs sm:text-sm text-muted-foreground truncate">{selectedStudent.className} • {selectedStudent.phone || 'No phone'}</p>
                 </div>
-                <Button variant="outline" size="sm" onClick={() => { setSelectedStudent(null); }}>Change Student</Button>
               </CardContent>
             </Card>
 
             {loading ? (
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">{[...Array(5)].map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-xl" />)}</div>
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-3">{[...Array(5)].map((_, i) => <Skeleton key={i} className="h-18 w-full rounded-2xl" />)}</div>
             ) : (
               <>
                 {/* Summary Cards */}
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
-                  <Card className="hover:shadow-md transition-shadow">
-                    <CardContent className="p-4 text-center">
-                      <p className="text-xs text-muted-foreground">Total Fees</p>
-                      <p className="text-xl font-bold">₹{totalFees.toLocaleString()}</p>
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-3">
+                  <Card className="py-0 gap-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs">
+                    <CardContent className="px-3.5 py-3 flex flex-col gap-1">
+                      <span className="text-[11px] font-medium text-muted-foreground flex items-center gap-1.5">
+                        <span className="size-1.5 rounded-full bg-slate-400 shrink-0" />
+                        Total Fees
+                      </span>
+                      <p className="text-base sm:text-lg font-bold text-foreground tabular-nums">₹{totalFees.toLocaleString()}</p>
                     </CardContent>
                   </Card>
-                  <Card className="hover:shadow-md transition-shadow">
-                    <CardContent className="p-4 text-center">
-                      <p className="text-xs text-muted-foreground">Paid</p>
-                      <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400">₹{totalPaid.toLocaleString()}</p>
+                  <Card className="py-0 gap-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs">
+                    <CardContent className="px-3.5 py-3 flex flex-col gap-1">
+                      <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                        <span className="size-1.5 rounded-full bg-emerald-500 shrink-0" />
+                        Paid
+                      </span>
+                      <p className="text-base sm:text-lg font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">₹{totalPaid.toLocaleString()}</p>
                     </CardContent>
                   </Card>
-                  <Card className="hover:shadow-md transition-shadow">
-                    <CardContent className="p-4 text-center">
-                      <p className="text-xs text-muted-foreground">Pending</p>
-                      <p className="text-xl font-bold text-amber-600 dark:text-amber-400">₹{totalPending.toLocaleString()}</p>
+                  <Card className="py-0 gap-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs">
+                    <CardContent className="px-3.5 py-3 flex flex-col gap-1">
+                      <span className="text-[11px] font-medium text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
+                        <span className="size-1.5 rounded-full bg-amber-500 shrink-0" />
+                        Pending
+                      </span>
+                      <p className="text-base sm:text-lg font-bold text-amber-600 dark:text-amber-400 tabular-nums">₹{totalPending.toLocaleString()}</p>
                     </CardContent>
                   </Card>
-                  <Card className="hover:shadow-md transition-shadow">
-                    <CardContent className="p-4 text-center">
-                      <p className="text-xs text-muted-foreground">Overdue</p>
-                      <p className="text-xl font-bold text-red-600 dark:text-red-400">₹{totalOverdue.toLocaleString()}</p>
+                  <Card className="py-0 gap-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs">
+                    <CardContent className="px-3.5 py-3 flex flex-col gap-1">
+                      <span className="text-[11px] font-medium text-rose-700 dark:text-rose-400 flex items-center gap-1.5">
+                        <span className="size-1.5 rounded-full bg-rose-500 shrink-0" />
+                        Overdue
+                      </span>
+                      <p className="text-base sm:text-lg font-bold text-rose-600 dark:text-rose-400 tabular-nums">₹{totalOverdue.toLocaleString()}</p>
                     </CardContent>
                   </Card>
-                  <Card className="hover:shadow-md transition-shadow col-span-2 sm:col-span-1">
-                    <CardContent className="p-4 text-center">
-                      <p className="text-xs text-muted-foreground">Concessions</p>
-                      <p className="text-xl font-bold text-violet-600 dark:text-violet-400">₹{totalConcessions.toLocaleString()}</p>
+                  <Card className="py-0 gap-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs col-span-2 sm:col-span-1">
+                    <CardContent className="px-3.5 py-3 flex flex-col gap-1">
+                      <span className="text-[11px] font-medium text-violet-700 dark:text-violet-400 flex items-center gap-1.5">
+                        <span className="size-1.5 rounded-full bg-violet-500 shrink-0" />
+                        Concessions
+                      </span>
+                      <p className="text-base sm:text-lg font-bold text-violet-600 dark:text-violet-400 tabular-nums">₹{totalConcessions.toLocaleString()}</p>
                     </CardContent>
                   </Card>
                 </div>
 
                 {/* Fee Breakdown */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">Fee Breakdown</CardTitle>
-                  <CardDescription>{fees.length} fee item(s)</CardDescription>
+              <Card className="py-0 gap-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs overflow-hidden">
+                <CardHeader className="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
+                  <CardTitle className="text-sm sm:text-base">Fee Breakdown</CardTitle>
+                  <CardDescription className="text-xs">{fees.length} fee item(s)</CardDescription>
                 </CardHeader>
                 <CardContent className="p-0">
                   {fees.length === 0 ? (

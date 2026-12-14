@@ -186,6 +186,13 @@
   --normal-text: #09090b;
 }
 
+[data-sonner-toaster][data-x-position="center"] {
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  width: min(92vw, 440px) !important;
+}
+
 .dark [data-sonner-toaster],
 [data-sonner-toaster][data-theme="dark"] {
   --normal-bg: rgba(23, 24, 28, 0.95);
@@ -194,6 +201,8 @@
 }
 
 [data-sonner-toast] {
+  left: 0 !important;
+  right: 0 !important;
   width: fit-content !important;
   min-width: 220px !important;
   max-width: min(92vw, 440px) !important;
@@ -304,6 +313,27 @@
   cursor: pointer !important;
   transition: all 0.15s ease !important;
   z-index: 10 !important;
+}
+
+/* Action Button (e.g. Undo) inside Toast Pill */
+[data-sonner-toast] [data-button] {
+  border-radius: 9999px !important;
+  background: #0D9488 !important;
+  color: #ffffff !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  padding: 4px 12px !important;
+  height: 26px !important;
+  line-height: 1 !important;
+  margin-left: 6px !important;
+  flex-shrink: 0 !important;
+  cursor: pointer !important;
+  border: none !important;
+  transition: background-color 0.15s ease !important;
+}
+
+[data-sonner-toast] [data-button]:hover {
+  background: #0F766E !important;
 }
 
 [data-sonner-toast] [data-close-button]:hover {

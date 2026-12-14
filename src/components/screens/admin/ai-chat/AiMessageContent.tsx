@@ -34,7 +34,8 @@ interface CardMetric {
 
 interface CardAction {
   label: string;
-  route: string;
+  route?: string;
+  prompt?: string;
 }
 
 interface CardConfirmAction {
@@ -206,7 +207,12 @@ function tryParseStructuredCard(content: string): StructuredCard | null {
           ? (parsed as any).actions
               .filter(
                 (a: any): a is CardAction =>
-                  Boolean(a && typeof a.label === "string" && typeof a.route === "string" && a.route.startsWith("/"))
+                  Boolean(
+                    a &&
+                      typeof a.label === "string" &&
+                      ((typeof a.route === "string" && a.route.startsWith("/")) ||
+                        (typeof a.prompt === "string" && a.prompt.trim().length > 0))
+                  )
               )
               .slice(0, 3)
           : undefined,
@@ -463,12 +469,14 @@ function CardTableView({
   summary,
   actions,
   onNavigate,
+  onQuickSend,
   onExportStatus,
 }: {
   table: CardTable;
   summary: string;
   actions?: CardAction[];
   onNavigate?: (route: string) => void;
+  onQuickSend?: (text: string) => void;
   onExportStatus?: ExportStatusCallback;
 }) {
   const [expanded, setExpanded] = useState(false);
@@ -520,17 +528,20 @@ function CardTableView({
               <span>Excel</span>
             </button>
           </div>
-          {actions && actions.length > 0 && onNavigate && (
+          {actions && actions.length > 0 && (onNavigate || onQuickSend) && (
             <div className="flex flex-wrap items-center gap-2">
               {actions.map((act, idx) => (
                 <button
-                  key={`${act.route}-${idx}`}
+                  key={`${act.route || act.prompt}-${idx}`}
                   type="button"
-                  onClick={() => onNavigate(act.route)}
+                  onClick={() => {
+                    if (act.prompt && onQuickSend) onQuickSend(act.prompt);
+                    else if (act.route && onNavigate) onNavigate(act.route);
+                  }}
                   className="inline-flex items-center gap-1 h-8 rounded-xl border border-brand/30 bg-brand/10 hover:bg-brand/15 px-3 text-xs font-semibold text-brand transition-colors cursor-pointer"
                 >
                   <span>{act.label}</span>
-                  <ArrowUpRight className="size-3.5" />
+                  {act.route ? <ArrowUpRight className="size-3.5" /> : null}
                 </button>
               ))}
             </div>
@@ -647,6 +658,7 @@ export function AiMessageContent({
             summary={card.summary}
             actions={showActions ? card.actions : undefined}
             onNavigate={onNavigate}
+            onQuickSend={onQuickSend}
             onExportStatus={onExportStatus}
           />
         )}
@@ -761,17 +773,20 @@ export function AiMessageContent({
           showActions &&
           card.actions &&
           card.actions.length > 0 &&
-          onNavigate && (
+          (onNavigate || onQuickSend) && (
           <div className="flex flex-wrap items-center gap-2 pt-0.5">
             {card.actions.map((act, idx) => (
               <button
-                key={`${act.route}-${idx}`}
+                key={`${act.route || act.prompt}-${idx}`}
                 type="button"
-                onClick={() => onNavigate(act.route)}
+                onClick={() => {
+                  if (act.prompt && onQuickSend) onQuickSend(act.prompt);
+                  else if (act.route && onNavigate) onNavigate(act.route);
+                }}
                 className="inline-flex items-center gap-1 rounded-xl border border-brand/30 bg-brand/10 hover:bg-brand/15 px-3 py-1.5 text-xs font-semibold text-brand transition-colors cursor-pointer"
               >
                 <span>{act.label}</span>
-                <ArrowUpRight className="size-3.5" />
+                {act.route ? <ArrowUpRight className="size-3.5" /> : null}
               </button>
             ))}
           </div>

@@ -465,11 +465,11 @@ export function EditExamDialog({
                         Total Marks
                       </Label>
                       <Input
-                        type="number"
-                        min="1"
-                        max="1000"
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
                         value={form.totalMarks}
-                        onChange={(e) => setForm({ ...form, totalMarks: e.target.value })}
+                        onChange={(e) => setForm({ ...form, totalMarks: e.target.value.replace(/\D/g, '') })}
                         className="h-10 text-sm rounded-xl bg-card  font-semibold"
                       />
                       <p className="text-[11px] text-muted-foreground">Maximum score attainable on this exam paper.</p>
@@ -481,11 +481,11 @@ export function EditExamDialog({
                         Passing Marks
                       </Label>
                       <Input
-                        type="number"
-                        min="0"
-                        max={form.totalMarks || '1000'}
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
                         value={form.passingMarks}
-                        onChange={(e) => setForm({ ...form, passingMarks: e.target.value })}
+                        onChange={(e) => setForm({ ...form, passingMarks: e.target.value.replace(/\D/g, '') })}
                         className="h-10 text-sm rounded-xl bg-card  font-semibold"
                       />
                       <p className="text-[11px] text-muted-foreground">Minimum score required to qualify as passed.</p>
@@ -587,17 +587,21 @@ export function EditExamDialog({
                           </TableCell>
                           <TableCell className="py-2 text-center">
                             <Input
-                              type="number"
+                              type="text"
+                              inputMode="numeric"
+                              pattern="[0-9]*"
                               value={row.totalMarks}
-                              onChange={(e) => updateSubjectField(row.id, 'totalMarks', e.target.value)}
+                              onChange={(e) => updateSubjectField(row.id, 'totalMarks', e.target.value.replace(/\D/g, ''))}
                               className="h-8 text-center text-xs font-semibold px-1 rounded-lg"
                             />
                           </TableCell>
                           <TableCell className="py-2 text-center">
                             <Input
-                              type="number"
+                              type="text"
+                              inputMode="numeric"
+                              pattern="[0-9]*"
                               value={row.passingMarks}
-                              onChange={(e) => updateSubjectField(row.id, 'passingMarks', e.target.value)}
+                              onChange={(e) => updateSubjectField(row.id, 'passingMarks', e.target.value.replace(/\D/g, ''))}
                               className="h-8 text-center text-xs font-semibold px-1 rounded-lg"
                             />
                           </TableCell>

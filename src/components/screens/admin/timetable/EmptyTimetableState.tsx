@@ -39,13 +39,19 @@ export function EmptyTimetableState({
     onManageClick?.();
   };
 
+  const noClassSelected = !selectedClass;
+  const firstClass = classes[0];
+  const firstClassLabel = firstClass
+    ? `${firstClass.name}${firstClass.section ? `-${firstClass.section}` : ""}`
+    : "";
+
   return (
     <div className="flex flex-col items-center justify-center py-12 sm:py-16 md:py-20 px-4 text-center animate-in fade-in-50 duration-300">
       {/* 3D Timetable Illustration */}
       <div className="relative mb-6 sm:mb-8 flex items-center justify-center">
         <img
           src="/assets/admin/timetable.avif"
-          alt="No timetable records"
+          alt={noClassSelected ? "Select a class" : "No timetable records"}
           className="w-44 h-44 sm:w-56 sm:h-56 md:w-64 md:h-64 object-contain drop-shadow-sm select-none pointer-events-none"
           loading="eager"
         />
@@ -53,24 +59,35 @@ export function EmptyTimetableState({
 
       {/* Main Heading */}
       <h3 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">
-        No timetable records found
+        {noClassSelected ? "Select a class to view timetable" : "No timetable records found"}
       </h3>
 
       {/* Description */}
       <p className="text-xs sm:text-sm text-muted-foreground max-w-lg mx-auto mt-2 sm:mt-2.5 leading-relaxed">
-        Create class timetables to organize subjects, teachers and time slots for
-        your classes. Use the &ldquo;Manage&rdquo; button above to get started.
+        {noClassSelected
+          ? "Choose a class from the \"Select Class\" menu above to view or manage its weekly timetable."
+          : "Create class timetables to organize subjects, teachers and time slots for your classes. Use the \"Manage\" button above to get started."}
       </p>
 
       {/* Primary Action Button */}
-      {canCreate && (
+      {noClassSelected && firstClass && onClassSelect ? (
         <Button
-          onClick={handleManage}
+          onClick={() => onClassSelect(firstClass.id)}
           className="mt-6 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-xl h-10 px-5 shadow-md shadow-emerald-600/20 hover:shadow-lg hover:shadow-emerald-600/35 transition-all duration-200 inline-flex items-center gap-2 cursor-pointer active:scale-95"
         >
-          <Plus className="size-4" />
-          <span>Manage Timetable</span>
+          <CalendarDays className="size-4" />
+          <span>View {firstClassLabel} Timetable</span>
         </Button>
+      ) : (
+        canCreate && (
+          <Button
+            onClick={handleManage}
+            className="mt-6 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-xl h-10 px-5 shadow-md shadow-emerald-600/20 hover:shadow-lg hover:shadow-emerald-600/35 transition-all duration-200 inline-flex items-center gap-2 cursor-pointer active:scale-95"
+          >
+            <Plus className="size-4" />
+            <span>Manage Timetable</span>
+          </Button>
+        )
       )}
 
       {/* Learn more helper link */}

@@ -39,6 +39,7 @@ export async function handleTabulationLedgerPreview({
   templateId = 'classic',
   examName,
   isDownload,
+  existingWindow,
 }: {
   classId: string;
   classNameStr: string;
@@ -47,6 +48,7 @@ export async function handleTabulationLedgerPreview({
   templateId?: string;
   examName?: string;
   isDownload?: boolean;
+  existingWindow?: Window | null;
 }) {
   const data = await compileTabularLedgerData({
     classId,
@@ -57,16 +59,38 @@ export async function handleTabulationLedgerPreview({
   });
 
   if (!data) {
+    existingWindow?.close();
     throw new Error("Failed to compile tabulation ledger data");
   }
 
-  const previewWindow = window.open("", "_blank");
+  let previewWindow: Window | null = existingWindow && !existingWindow.closed ? existingWindow : window.open("", "_blank");
   if (!previewWindow) {
-    toast.error("Popup blocked! Please allow popups to view the tabulation ledger preview.");
-    return;
+    // Fallback for strict mobile/webview popup blockers: render inside an in-app fullscreen overlay iframe
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.75);backdrop-filter:blur(4px);display:flex;flex-direction:column;';
+    const bar = document.createElement('div');
+    bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#0f172a;color:#fff;font-family:system-ui,sans-serif;font-size:13px;font-weight:600;';
+    bar.innerHTML = `<span>Tabulation Ledger - ${classNameStr}${classSection ? ` (${classSection})` : ''}</span>`;
+    const closeBtn = document.createElement('button');
+    closeBtn.textContent = 'Close';
+    closeBtn.style.cssText = 'background:#0D9488;color:#fff;border:none;border-radius:9999px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;';
+    closeBtn.onclick = () => overlay.remove();
+    bar.appendChild(closeBtn);
+    const iframe = document.createElement('iframe');
+    iframe.style.cssText = 'flex:1;width:100%;border:none;background:#f8fafc;';
+    overlay.appendChild(bar);
+    overlay.appendChild(iframe);
+    document.body.appendChild(overlay);
+    previewWindow = iframe.contentWindow;
+    if (!previewWindow) {
+      overlay.remove();
+      toast.error("Popup blocked! Please allow popups to view the tabulation ledger preview.");
+      throw new Error("Popup blocked");
+    }
   }
 
   // Build standard document structure with our custom viewer styling
+  previewWindow.document.open();
   previewWindow.document.write(`
     <!DOCTYPE html>
     <html lang="en">

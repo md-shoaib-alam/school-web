@@ -7,6 +7,7 @@ import { ArrowLeft } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { ClassRegisterList, type ClassItem } from "./ClassRegisterList";
 import { ClassRegisterView } from "./ClassRegisterView";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface AttendanceRegisterViewProps {
   basePath: string;
@@ -107,6 +108,75 @@ export function AttendanceRegisterView({
       ) || null
     );
   }, [registerData?.selectedClass, classes, classSlug]);
+
+  if (classSlug && isLoading && !selectedClass) {
+    return (
+      <div className="space-y-4">
+        {/* Header skeleton */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-9 w-20 rounded-full" />
+            <Skeleton className="hidden sm:block h-9 w-40 rounded-full" />
+          </div>
+          <Skeleton className="hidden sm:block h-9 w-32 rounded-full" />
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-9 w-28 sm:w-32 rounded-full" />
+            <Skeleton className="size-9 sm:hidden rounded-full" />
+            <Skeleton className="hidden sm:block h-8.5 w-20 rounded-full" />
+            <Skeleton className="hidden sm:block h-8.5 w-20 rounded-full" />
+          </div>
+        </div>
+
+        {/* Row 2: Register/Summary + Mobile Month / Desktop Meta */}
+        <div className="flex flex-nowrap sm:flex-wrap items-center justify-between gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            <Skeleton className="h-8 sm:h-8.5 w-20 sm:w-24 rounded-full" />
+            <Skeleton className="h-8 sm:h-8.5 w-20 sm:w-24 rounded-full" />
+          </div>
+          <Skeleton className="h-8 w-28 sm:hidden rounded-full shrink-0" />
+          <Skeleton className="hidden sm:block h-8.5 w-56 rounded-full" />
+        </div>
+
+        {/* Row 3: Desktop controls + Search */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="hidden sm:flex items-center gap-2">
+            <Skeleton className="h-8.5 w-44 rounded-full" />
+            <Skeleton className="h-8.5 w-36 rounded-full" />
+          </div>
+          <Skeleton className="h-8.5 w-full sm:w-64 md:w-72 rounded-full" />
+        </div>
+
+        {/* Table card skeleton */}
+        <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-950 overflow-hidden">
+          <div className="px-4 py-3 bg-[#e6f4f1]/60 dark:bg-zinc-900 border-b border-slate-200/80 dark:border-zinc-800 flex items-center gap-4">
+            <Skeleton className="h-4 w-6 rounded-full" />
+            <Skeleton className="h-4 w-32 rounded-full" />
+            <div className="flex-1 flex items-center gap-2 overflow-hidden">
+              {Array.from({ length: 12 }).map((_, i) => (
+                <Skeleton key={i} className="h-4 w-6 rounded-md shrink-0" />
+              ))}
+            </div>
+          </div>
+          <div className="divide-y divide-slate-100 dark:divide-zinc-800/60">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="px-4 py-3 flex items-center gap-4">
+                <Skeleton className="h-4 w-6 rounded-full shrink-0" />
+                <div className="flex items-center gap-2 w-36 sm:w-44 shrink-0">
+                  <Skeleton className="hidden sm:block size-7 rounded-full shrink-0" />
+                  <Skeleton className="h-3.5 w-24 sm:w-28 rounded-full" />
+                </div>
+                <div className="flex-1 flex items-center gap-2 overflow-hidden">
+                  {Array.from({ length: 12 }).map((_, j) => (
+                    <Skeleton key={j} className="size-6 rounded-md shrink-0" />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (classSlug && selectedClass) {
     return (

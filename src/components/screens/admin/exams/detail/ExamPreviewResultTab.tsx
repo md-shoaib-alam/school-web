@@ -172,14 +172,14 @@ export function ExamPreviewResultTab({ exam, onNavigatePublish }: ExamPreviewRes
   return (
     <div className="space-y-4">
       {/* Compact Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex h-8.5 items-center rounded-full border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-foreground shadow-2xs">
+      <div className="flex flex-nowrap sm:flex-wrap items-center justify-between gap-1.5 sm:gap-2.5">
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+          <span className="inline-flex h-8 sm:h-8.5 items-center rounded-full border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-2.5 sm:px-3.5 text-[11px] sm:text-xs font-semibold text-foreground shadow-2xs whitespace-nowrap shrink-0">
             {exam.className}
           </span>
 
           <Select value={selectedSection} onValueChange={setSelectedSection}>
-            <SelectTrigger className="w-36 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs font-medium h-8.5 px-3.5 shadow-2xs">
+            <SelectTrigger className="w-auto min-w-[96px] sm:w-36 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-[11px] sm:text-xs font-medium h-8 sm:h-8.5 px-2.5 sm:px-3.5 shadow-2xs">
               <SelectValue placeholder="All Sections" />
             </SelectTrigger>
             <SelectContent className="rounded-2xl p-1">
@@ -196,9 +196,11 @@ export function ExamPreviewResultTab({ exam, onNavigatePublish }: ExamPreviewRes
         <Button
           size="sm"
           onClick={onNavigatePublish}
-          className="h-8.5 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold gap-1.5 px-4 shadow-xs text-xs cursor-pointer"
+          className="h-8 sm:h-8.5 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold gap-1 sm:gap-1.5 px-3 sm:px-4 shadow-xs text-[11px] sm:text-xs cursor-pointer shrink-0 whitespace-nowrap"
         >
-          Proceed to Publish <ArrowRight className="size-3.5" />
+          <span className="sm:hidden">Publish</span>
+          <span className="hidden sm:inline">Proceed to Publish</span>
+          <ArrowRight className="size-3.5" />
         </Button>
       </div>
 

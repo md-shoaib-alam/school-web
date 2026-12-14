@@ -12,6 +12,7 @@ import type { StudentResultRow } from "../types";
 interface ResultsTableProps {
   loadingStudents: boolean;
   resultRows: StudentResultRow[];
+  maxMarks?: number;
   onUpdateMark: (studentId: string, marks: string) => void;
   onToggleAbsent?: (studentId: string) => void;
   onSave: () => void;
@@ -23,6 +24,7 @@ interface ResultsTableProps {
 export function ResultsTable({
   loadingStudents,
   resultRows,
+  maxMarks = 100,
   onUpdateMark,
   onToggleAbsent,
   onSave,
@@ -35,6 +37,16 @@ export function ResultsTable({
     resultRows.some(
       (r) => r.status !== 'absent' && (r.marksObtained == null || String(r.marksObtained).trim() === '')
     );
+
+  const handleMarksChange = (studentId: string, rawValue: string) => {
+    const digits = rawValue.replace(/\D/g, '');
+    if (digits === '') {
+      onUpdateMark(studentId, '');
+      return;
+    }
+    const clamped = Math.max(0, Math.min(maxMarks, Number(digits)));
+    onUpdateMark(studentId, String(clamped));
+  };
 
   return (
     <Card className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
@@ -74,55 +86,17 @@ export function ResultsTable({
             <p className="text-sm font-medium">No students found for this class</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader className="bg-slate-50/80 dark:bg-zinc-800/40">
-                <TableRow className="border-b border-slate-100 dark:border-zinc-800 hover:bg-transparent">
-                  <TableHead className="w-10 px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 hidden sm:table-cell">#</TableHead>
-                  <TableHead className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Student</TableHead>
-                  <TableHead className="hidden sm:table-cell w-24 px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Roll No</TableHead>
-                  <TableHead className="w-24 sm:w-28 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Marks</TableHead>
-                  <TableHead className="w-24 px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 text-center">Status</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {resultRows.map((row, idx) => (
-                  <TableRow key={row.studentId} className="border-b last:border-none border-slate-100 dark:border-zinc-800/80 hover:bg-slate-50/70 dark:hover:bg-zinc-800/30">
-                    <TableCell className="px-4 py-2.5 text-xs text-muted-foreground hidden sm:table-cell tabular-nums">{idx + 1}</TableCell>
-                    <TableCell className="px-4 py-2.5">
-                      <p className="font-semibold text-sm text-foreground">{row.studentName}</p>
-                      <p className="sm:hidden text-[11px] text-muted-foreground font-mono">{row.rollNumber}</p>
-                    </TableCell>
-                    <TableCell className="hidden sm:table-cell px-4 py-2.5 text-xs text-muted-foreground font-mono">
-                      {row.rollNumber}
-                    </TableCell>
-                    <TableCell className="px-3 py-2.5">
-                      <div className="flex items-center gap-1.5">
-                        <Input
-                          type="number"
-                          value={row.status === 'absent' ? '' : row.marksObtained}
-                          onChange={(e) => onUpdateMark(row.studentId, e.target.value)}
-                          placeholder={row.status === 'absent' ? 'AB' : '0'}
-                          disabled={row.status === 'absent'}
-                          className="h-8.5 w-16 sm:w-20 rounded-full text-center text-sm font-medium bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-700 tabular-nums disabled:opacity-50"
-                        />
-                        {onToggleAbsent && (
-                          <button
-                            type="button"
-                            onClick={() => onToggleAbsent(row.studentId)}
-                            title={row.status === 'absent' ? 'Mark present' : 'Mark absent'}
-                            className={`h-8 px-2.5 rounded-full text-[11px] font-bold border transition-colors shrink-0 cursor-pointer ${
-                              row.status === 'absent'
-                                ? 'bg-rose-600 text-white border-rose-600 hover:bg-rose-700'
-                                : 'bg-white dark:bg-zinc-900 text-slate-500 border-slate-200 dark:border-zinc-700 hover:border-rose-300 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30'
-                            }`}
-                          >
-                            AB
-                          </button>
-                        )}
-                      </div>
-                    </TableCell>
-                    <TableCell className="px-4 py-2.5 text-center">
+          <>
+            {/* Mobile Compact Rows (< sm) */}
+            <div className="sm:hidden divide-y divide-slate-100 dark:divide-zinc-800/80">
+              {resultRows.map((row) => (
+                <div key={row.studentId} className="p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-sm text-foreground truncate">{row.studentName}</p>
+                      <p className="text-[11px] text-muted-foreground font-mono">{row.rollNumber}</p>
+                    </div>
+                    <div className="shrink-0">
                       {row.status === 'pass' && (
                         <Badge className="rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800 px-2.5 py-0.5 text-[11px] font-semibold">
                           <CheckCircle2 className="size-3 mr-1" /> Pass
@@ -143,12 +117,116 @@ export function ResultsTable({
                           <AlertCircle className="size-3 mr-1" /> Pending
                         </Badge>
                       )}
-                    </TableCell>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <Input
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      value={row.status === 'absent' ? '' : row.marksObtained}
+                      onChange={(e) => handleMarksChange(row.studentId, e.target.value)}
+                      placeholder={row.status === 'absent' ? 'Absent' : `Marks (0–${maxMarks})`}
+                      disabled={row.status === 'absent'}
+                      className="h-9 flex-1 rounded-full px-3.5 text-sm font-medium bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-700 tabular-nums disabled:opacity-50"
+                    />
+                    {onToggleAbsent && (
+                      <button
+                        type="button"
+                        onClick={() => onToggleAbsent(row.studentId)}
+                        className={`h-9 px-3.5 rounded-full text-xs font-bold border transition-colors shrink-0 cursor-pointer ${
+                          row.status === 'absent'
+                            ? 'bg-rose-600 text-white border-rose-600 hover:bg-rose-700'
+                            : 'bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 border-slate-200 dark:border-zinc-700 hover:border-rose-300 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30'
+                        }`}
+                      >
+                        {row.status === 'absent' ? 'Absent' : 'Mark AB'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table (>= sm) */}
+            <div className="hidden sm:block overflow-x-auto">
+              <Table>
+                <TableHeader className="bg-[#E6F4F1]/60 dark:bg-[#0D9488]/10">
+                  <TableRow className="border-b border-slate-200/70 dark:border-zinc-800 hover:bg-transparent">
+                    <TableHead className="w-10 px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">#</TableHead>
+                    <TableHead className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">Student</TableHead>
+                    <TableHead className="w-24 px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">Roll No</TableHead>
+                    <TableHead className="w-36 px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">Marks</TableHead>
+                    <TableHead className="w-28 px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300 text-center">Status</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                </TableHeader>
+                <TableBody>
+                  {resultRows.map((row, idx) => (
+                    <TableRow key={row.studentId} className="border-b last:border-none border-slate-100 dark:border-zinc-800/80 hover:bg-slate-50/70 dark:hover:bg-zinc-800/30">
+                      <TableCell className="px-4 py-2.5 text-xs text-muted-foreground tabular-nums">{idx + 1}</TableCell>
+                      <TableCell className="px-4 py-2.5">
+                        <p className="font-semibold text-sm text-foreground">{row.studentName}</p>
+                      </TableCell>
+                      <TableCell className="px-4 py-2.5 text-xs text-muted-foreground font-mono">
+                        {row.rollNumber}
+                      </TableCell>
+                      <TableCell className="px-3 py-2.5">
+                        <div className="flex items-center gap-1.5">
+                          <Input
+                            type="text"
+                            inputMode="numeric"
+                            pattern="[0-9]*"
+                            value={row.status === 'absent' ? '' : row.marksObtained}
+                            onChange={(e) => handleMarksChange(row.studentId, e.target.value)}
+                            placeholder={row.status === 'absent' ? 'AB' : '0'}
+                            disabled={row.status === 'absent'}
+                            className="h-8.5 w-20 rounded-full text-center text-sm font-medium bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-700 tabular-nums disabled:opacity-50"
+                          />
+                          {onToggleAbsent && (
+                            <button
+                              type="button"
+                              onClick={() => onToggleAbsent(row.studentId)}
+                              title={row.status === 'absent' ? 'Mark present' : 'Mark absent'}
+                              className={`h-8 px-2.5 rounded-full text-[11px] font-bold border transition-colors shrink-0 cursor-pointer ${
+                                row.status === 'absent'
+                                  ? 'bg-rose-600 text-white border-rose-600 hover:bg-rose-700'
+                                  : 'bg-white dark:bg-zinc-900 text-slate-500 border-slate-200 dark:border-zinc-700 hover:border-rose-300 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30'
+                              }`}
+                            >
+                              AB
+                            </button>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell className="px-4 py-2.5 text-center">
+                        {row.status === 'pass' && (
+                          <Badge className="rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800 px-2.5 py-0.5 text-[11px] font-semibold">
+                            <CheckCircle2 className="size-3 mr-1" /> Pass
+                          </Badge>
+                        )}
+                        {row.status === 'fail' && (
+                          <Badge className="rounded-full bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800 px-2.5 py-0.5 text-[11px] font-semibold">
+                            <XCircle className="size-3 mr-1" /> Fail
+                          </Badge>
+                        )}
+                        {row.status === 'absent' && (
+                          <Badge className="rounded-full bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800 px-2.5 py-0.5 text-[11px] font-semibold">
+                            <XCircle className="size-3 mr-1" /> Absent
+                          </Badge>
+                        )}
+                        {row.status === 'pending' && (
+                          <Badge className="rounded-full bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800 px-2.5 py-0.5 text-[11px] font-semibold">
+                            <AlertCircle className="size-3 mr-1" /> Pending
+                          </Badge>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </>
         )}
       </CardContent>
     </Card>

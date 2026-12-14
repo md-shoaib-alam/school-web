@@ -115,7 +115,7 @@ export function EntityTrashDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-xl rounded-3xl p-5 sm:p-6 max-h-[85vh] flex flex-col gap-4">
+      <DialogContent className="sm:max-w-xl rounded-3xl p-5 sm:p-6 max-h-[85vh] flex flex-col gap-4">
         <DialogHeader className="text-left space-y-1">
           <DialogTitle className="flex items-center gap-2.5 text-base font-bold">
             <span className="grid size-8 shrink-0 place-items-center rounded-full bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">

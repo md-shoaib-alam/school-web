@@ -34,7 +34,7 @@ export function SubjectsTableView({
 }: SubjectsTableViewProps) {
   return (
     <Card className="rounded-2xl py-0 border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 px-5 py-3.5 border-b border-slate-100 dark:border-zinc-800">
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 px-4 py-3 sm:px-5 sm:py-3.5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
         <div>
           <CardTitle className="text-sm font-semibold">Subject List</CardTitle>
           <CardDescription className="text-xs">{filtered.length} subjects found</CardDescription>
@@ -44,10 +44,82 @@ export function SubjectsTableView({
         </span>
       </CardHeader>
       <CardContent className="p-0">
-        <div className="overflow-x-auto">
+        {/* Mobile Compact List (< sm) */}
+        <div className="sm:hidden divide-y divide-slate-100 dark:divide-zinc-800/80">
+          {filtered.map((subject) => {
+            const isAssigned = subject.teacherName && subject.teacherName !== "Not Assigned";
+            return (
+              <div key={subject.id} id={`subject-mobile-${subject.id}`} className="p-3.5 space-y-2">
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center shrink-0">
+                      <BookOpen className="size-4" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-semibold text-sm text-foreground truncate">{subject.name}</p>
+                      <p className="text-[11px] text-muted-foreground truncate">
+                        <span className="font-mono uppercase">{subject.code}</span>
+                        {" · "}
+                        <span>{subject.className}</span>
+                      </p>
+                    </div>
+                  </div>
+                  <div className="shrink-0 pt-0.5">
+                    {isAssigned ? (
+                      <Badge className="rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 border border-[#0D9488]/20 text-[10px] font-semibold px-2 py-0.5 shadow-none">
+                        Active
+                      </Badge>
+                    ) : (
+                      <Badge className="rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60 text-[10px] font-semibold px-2 py-0.5 shadow-none">
+                        Unassigned
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+
+                {(isAssigned || canEdit || canDelete) && (
+                  <div className="flex items-center justify-between gap-2 pl-10">
+                    <span className="text-[11px] text-muted-foreground truncate">
+                      {isAssigned ? subject.teacherName : "No teacher assigned"}
+                    </span>
+                    {(canEdit || canDelete) && (
+                      <div className="flex items-center gap-1 shrink-0">
+                        {canEdit && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Edit ${subject.name}`}
+                            className="size-8 rounded-full text-slate-400 hover:text-[#0D9488] hover:bg-[#E6F4F1]/70 dark:hover:bg-teal-950/50 cursor-pointer"
+                            onClick={() => onEdit(subject)}
+                          >
+                            <Pencil className="size-3.5" aria-hidden="true" />
+                          </Button>
+                        )}
+                        {canDelete && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Delete ${subject.name}`}
+                            className="size-8 rounded-full text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer"
+                            onClick={() => onDelete(subject)}
+                          >
+                            <Trash2 className="size-3.5" aria-hidden="true" />
+                          </Button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Desktop Table (>= sm) */}
+        <div className="hidden sm:block overflow-x-auto">
           <Table>
-            <TableHeader>
-              <TableRow className="border-slate-100 dark:border-zinc-800">
+            <TableHeader className="bg-[#E6F4F1]/60 dark:bg-[#0D9488]/10">
+              <TableRow className="border-slate-200/70 dark:border-zinc-800 hover:bg-transparent">
                 <TableHead className="px-3.5 sm:px-5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Subject Name</TableHead>
                 <TableHead className="hidden sm:table-cell text-[11px] font-semibold uppercase tracking-wider text-slate-500">Code</TableHead>
                 <TableHead className="hidden sm:table-cell text-[11px] font-semibold uppercase tracking-wider text-slate-500">Class</TableHead>

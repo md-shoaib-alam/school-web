@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ChevronRight, Pencil, FileText, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ProcessedExam } from '../active/ActiveExamTableRow';
@@ -62,6 +62,15 @@ export function ExamDetailView({
     passingMarks: 40,
   };
 
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  useEffect(() => {
+    const el = tabRefs.current[activeTab];
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+  }, [activeTab]);
+
   return (
     <div className="space-y-5 animate-in fade-in-50 duration-200">
       {/* Top Breadcrumb Pill Bar */}
@@ -86,6 +95,7 @@ export function ExamDetailView({
           </button>
           <ChevronRight className="size-3.5 shrink-0" />
           <button
+            ref={(el) => { tabRefs.current['overview'] = el; }}
             type="button"
             onClick={() => setActiveTab('overview')}
             className={`truncate max-w-[140px] cursor-pointer ${
@@ -106,14 +116,14 @@ export function ExamDetailView({
       </div>
 
       {/* Main Header Card */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-2xs">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="size-10 sm:size-11 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center border border-[#0D9488]/20 shrink-0">
-            <FileText className="size-5" />
+      <div className="flex items-center justify-between gap-2.5 sm:gap-3.5 bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-3.5 sm:p-5 shadow-2xs">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div className="size-9 sm:size-11 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center border border-[#0D9488]/20 shrink-0">
+            <FileText className="size-4 sm:size-5" />
           </div>
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-lg sm:text-xl font-bold text-foreground leading-tight truncate">{exam.name}</h1>
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <h1 className="text-base sm:text-xl font-bold text-foreground leading-tight truncate">{exam.name}</h1>
               {exam.isPublished ? (
                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#E6F4F1] text-[#0F766E] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] border border-[#0D9488]/20">
                   Published
@@ -157,10 +167,11 @@ export function ExamDetailView({
               cleanName: exam.name,
             } as any)
           }
-          className="h-8.5 rounded-full border-slate-200/90 dark:border-zinc-800 text-foreground font-medium gap-1.5 px-3.5 text-xs shadow-2xs hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] hover:border-[#0D9488]/30 self-start sm:self-auto shrink-0 cursor-pointer"
+          className="h-8 sm:h-8.5 rounded-full border-slate-200/90 dark:border-zinc-800 text-foreground font-medium gap-1.5 px-3 sm:px-3.5 text-xs shadow-2xs hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] hover:border-[#0D9488]/30 shrink-0 cursor-pointer"
         >
           <Pencil className="size-3.5 text-[#0D9488]" />
-          Edit Exam
+          <span className="sm:hidden">Edit</span>
+          <span className="hidden sm:inline">Edit Exam</span>
         </Button>
       </div>
 
@@ -168,6 +179,7 @@ export function ExamDetailView({
       <div className="flex items-center overflow-x-auto no-scrollbar">
         <div className="inline-flex items-center gap-1 p-1 rounded-full border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs">
           <button
+            ref={(el) => { tabRefs.current['overview'] = el; }}
             type="button"
             onClick={() => setActiveTab('overview')}
             className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
@@ -180,6 +192,7 @@ export function ExamDetailView({
           </button>
 
           <button
+            ref={(el) => { tabRefs.current['subjects'] = el; }}
             type="button"
             onClick={() => setActiveTab('subjects')}
             className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
@@ -199,6 +212,7 @@ export function ExamDetailView({
           </button>
 
           <button
+            ref={(el) => { tabRefs.current['preview'] = el; }}
             type="button"
             onClick={() => setActiveTab('preview')}
             className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
@@ -211,6 +225,7 @@ export function ExamDetailView({
           </button>
 
           <button
+            ref={(el) => { tabRefs.current['publish'] = el; }}
             type="button"
             onClick={() => setActiveTab('publish')}
             className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${

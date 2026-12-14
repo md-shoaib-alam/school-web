@@ -19,7 +19,7 @@ export function EventDetailDialog({
 }: EventDetailDialogProps) {
   return (
     <Dialog open={!!event} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[92%] sm:w-full max-w-[425px] sm:max-w-[450px] rounded-xl border bg-card shadow-2xl p-0 overflow-hidden mx-auto">
+      <DialogContent className="sm:max-w-[450px] rounded-xl border bg-card shadow-2xl p-0 overflow-hidden mx-auto">
         {event && (
           <>
             <div className="h-1.5" style={{ backgroundColor: event.color || EVENT_TYPE_COLORS[event.type] || "#3b82f6" }} />

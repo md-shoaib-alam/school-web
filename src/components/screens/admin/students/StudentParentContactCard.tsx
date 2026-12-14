@@ -100,14 +100,20 @@ export function StudentParentContactCard({
           <div className="col-span-2 sm:col-span-1 min-w-0">
             <p data-fade className="text-[11px] text-muted-foreground font-medium">Parent Email</p>
             <p data-travel="parentEmail" className="font-semibold text-foreground break-all mt-0.5">
-              {parentEmail || currentStudent.parentEmail || "—"}
+              {(() => {
+                const v = parentEmail || currentStudent.parentEmail || "";
+                return v && !/@(?:student|parent)\.school\.local$/i.test(v) ? v : "—";
+              })()}
             </p>
           </div>
 
           <div className="col-span-2 sm:col-span-1 min-w-0">
             <p data-fade className="text-[11px] text-muted-foreground font-medium">Student Email</p>
             <p data-travel="studentEmail" className="font-semibold text-foreground break-all mt-0.5">
-              {email || currentStudent.email || "—"}
+              {(() => {
+                const v = email || currentStudent.email || "";
+                return v && !/@(?:student|parent)\.school\.local$/i.test(v) ? v : "—";
+              })()}
             </p>
           </div>
 
@@ -171,10 +177,10 @@ export function StudentParentContactCard({
               <Label data-fade className="text-xs font-semibold text-foreground">Parent Email</Label>
               <Input
                 type="email"
-                value={parentEmail}
+                value={/@(?:student|parent)\.school\.local$/i.test(parentEmail) ? "" : parentEmail}
                 disabled
                 readOnly
-                placeholder="Managed in Parents"
+                placeholder="Not provided"
                 className="h-9 text-xs rounded-xl bg-muted opacity-70 cursor-not-allowed"
               />
             </div>
@@ -185,7 +191,7 @@ export function StudentParentContactCard({
               <Input
                 data-travel="studentEmail"
                 type="email"
-                value={email}
+                value={/@(?:student|parent)\.school\.local$/i.test(email) ? "" : email}
                 onChange={(e) => onEmailChange(e.target.value)}
                 placeholder="student@school.com"
                 className="h-9 text-xs rounded-xl bg-muted"

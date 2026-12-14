@@ -121,17 +121,21 @@ export function Step2Subjects({
                   </TableCell>
                   <TableCell className="text-center">
                     <Input
-                      type="number"
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
                       value={row.totalMarks}
-                      onChange={(e) => updateSubjectField(row.key, 'totalMarks', e.target.value)}
+                      onChange={(e) => updateSubjectField(row.key, 'totalMarks', e.target.value.replace(/\D/g, ''))}
                       className="h-9 w-18 mx-auto text-center font-medium rounded-lg"
                     />
                   </TableCell>
                   <TableCell className="text-center">
                     <Input
-                      type="number"
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
                       value={row.passingMarks}
-                      onChange={(e) => updateSubjectField(row.key, 'passingMarks', e.target.value)}
+                      onChange={(e) => updateSubjectField(row.key, 'passingMarks', e.target.value.replace(/\D/g, ''))}
                       className="h-9 w-18 mx-auto text-center font-medium rounded-lg"
                     />
                   </TableCell>
@@ -234,9 +238,11 @@ export function Step2Subjects({
                     </span>
                     <div className="relative">
                       <Input
-                        type="number"
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
                         value={row.totalMarks}
-                        onChange={(e) => updateSubjectField(row.key, 'totalMarks', e.target.value)}
+                        onChange={(e) => updateSubjectField(row.key, 'totalMarks', e.target.value.replace(/\D/g, ''))}
                         className="pl-8.5 h-10 text-xs font-semibold rounded-xl bg-card "
                       />
                     </div>
@@ -247,9 +253,11 @@ export function Step2Subjects({
                     </span>
                     <div className="relative">
                       <Input
-                        type="number"
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
                         value={row.passingMarks}
-                        onChange={(e) => updateSubjectField(row.key, 'passingMarks', e.target.value)}
+                        onChange={(e) => updateSubjectField(row.key, 'passingMarks', e.target.value.replace(/\D/g, ''))}
                         className="pl-8.5 h-10 text-xs font-semibold rounded-xl bg-card "
                       />
                     </div>

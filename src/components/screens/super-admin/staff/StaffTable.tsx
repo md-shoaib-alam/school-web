@@ -245,7 +245,7 @@ export function StaffTable({
               if (!open) setDeletingId(null);
             }}
           >
-            <AlertDialogContent className="rounded-2xl border-2 w-[calc(100%-2rem)] max-w-lg">
+            <AlertDialogContent className="rounded-2xl border-2 sm:max-w-lg">
               <AlertDialogHeader>
                 <AlertDialogTitle className="font-semibold text-xl">
                   Delete Staff Member
