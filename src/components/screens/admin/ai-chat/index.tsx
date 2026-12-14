@@ -105,7 +105,12 @@ export function AdminAiChat() {
 
   const connectHref = aiBasePath.replace(/\/ai$/, "/ai-connect");
 
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (window.innerWidth >= 1024) {
+      setOpen(true);
+    }
+  }, []);
   const [connectOpen, setConnectOpen] = useState(false);
   const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
   const [permissionsOpen, setPermissionsOpen] = useState(false);

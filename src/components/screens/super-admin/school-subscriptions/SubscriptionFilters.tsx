@@ -1,5 +1,5 @@
 ﻿import React from "react";
-import { Search, Layers, LayoutGrid, List } from "lucide-react";
+import { Search, Layers, LayoutGrid, List, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -26,29 +26,39 @@ export function SubscriptionFilters({
   onViewModeChange,
 }: SubscriptionFiltersProps) {
   return (
-    <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+    <div className="flex flex-col md:flex-row gap-2.5 items-stretch md:items-center min-w-0">
       {/* Search */}
-      <div className="relative flex-1">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+      <div className="relative flex-1 min-w-0">
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
         <Input
           placeholder="Search schools by name, domain, or plan..."
-          className="pl-9 h-9 text-xs rounded-xl border bg-card placeholder:text-muted-foreground"
+          className="pl-9 pr-8 h-9 text-xs rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 placeholder:text-muted-foreground shadow-2xs"
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
         />
+        {search && (
+          <button
+            type="button"
+            onClick={() => onSearchChange("")}
+            aria-label="Clear search"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+          >
+            <X className="size-3.5" />
+          </button>
+        )}
       </div>
 
       {/* Filter dropdowns */}
-      <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+      <div className="flex items-center gap-2 shrink-0 flex-wrap sm:flex-nowrap">
         {/* Status Filter */}
         <Select value={statusFilter} onValueChange={onStatusFilterChange}>
-          <SelectTrigger className="flex-1 sm:w-[130px] h-9 text-xs rounded-xl bg-card">
+          <SelectTrigger className="flex-1 sm:flex-none sm:w-[130px] h-9 text-xs rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 shadow-2xs px-3">
             <div className="flex items-center gap-1.5">
-              <span className="size-1.5 rounded-full bg-emerald-500" />
+              <span className="size-1.5 rounded-full bg-[#0D9488]" />
               <SelectValue placeholder="All Status" />
             </div>
           </SelectTrigger>
-          <SelectContent className="text-xs">
+          <SelectContent className="text-xs rounded-xl">
             <SelectItem value="all">All Status</SelectItem>
             <SelectItem value="active">Active</SelectItem>
             <SelectItem value="trial">Trial Mode</SelectItem>
@@ -58,13 +68,13 @@ export function SubscriptionFilters({
 
         {/* Plan Filter */}
         <Select value={planFilter} onValueChange={onPlanFilterChange}>
-          <SelectTrigger className="flex-1 sm:w-[130px] h-9 text-xs rounded-xl bg-card">
+          <SelectTrigger className="flex-1 sm:flex-none sm:w-[130px] h-9 text-xs rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 shadow-2xs px-3">
             <div className="flex items-center gap-1.5">
               <Layers className="size-3.5 text-muted-foreground" />
               <SelectValue placeholder="All Plans" />
             </div>
           </SelectTrigger>
-          <SelectContent className="text-xs">
+          <SelectContent className="text-xs rounded-xl">
             <SelectItem value="all">All Plans</SelectItem>
             <SelectItem value="basic">Basic</SelectItem>
             <SelectItem value="standard">Standard</SelectItem>
@@ -73,13 +83,13 @@ export function SubscriptionFilters({
         </Select>
 
         {/* View Mode Toggle (Desktop) */}
-        <div className="hidden sm:flex items-center bg-muted/60 dark:bg-slate-900 border border-border p-0.5 rounded-xl h-9 shrink-0 shadow-2xs">
+        <div className="hidden sm:flex items-center bg-slate-100/90 dark:bg-zinc-800/80 border border-slate-200/70 dark:border-zinc-700/70 p-0.5 rounded-full h-9 shrink-0">
           <Button
             variant="ghost"
             size="icon"
-            className={`size-7.5 rounded-lg transition-colors ${
+            className={`size-7.5 rounded-full transition-colors cursor-pointer ${
               viewMode === "grid"
-                ? "bg-background text-foreground shadow-xs font-semibold"
+                ? "bg-white dark:bg-zinc-900 text-[#0F766E] dark:text-[#2DD4BF] shadow-2xs font-semibold"
                 : "text-muted-foreground hover:text-foreground"
             }`}
             onClick={() => onViewModeChange("grid")}
@@ -90,9 +100,9 @@ export function SubscriptionFilters({
           <Button
             variant="ghost"
             size="icon"
-            className={`size-7.5 rounded-lg transition-colors ${
+            className={`size-7.5 rounded-full transition-colors cursor-pointer ${
               viewMode === "table"
-                ? "bg-background text-foreground shadow-xs font-semibold"
+                ? "bg-white dark:bg-zinc-900 text-[#0F766E] dark:text-[#2DD4BF] shadow-2xs font-semibold"
                 : "text-muted-foreground hover:text-foreground"
             }`}
             onClick={() => onViewModeChange("table")}

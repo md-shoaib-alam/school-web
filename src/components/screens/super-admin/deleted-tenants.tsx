@@ -22,7 +22,8 @@ import {
   Trash2, 
   Calendar,
   Clock,
-  Search
+  Search,
+  X
 } from "lucide-react";
 import { format, addDays, differenceInDays } from "date-fns";
 import { Input } from "@/components/ui/input";
@@ -178,26 +179,36 @@ export function SuperAdminDeletedTenants() {
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
           <Input
             placeholder="Search deleted schools..."
-            className="pl-9 h-9 bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 rounded-full shadow-2xs text-xs placeholder:text-muted-foreground w-full"
+            className="pl-9 pr-8 h-9 bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 rounded-full shadow-2xs text-xs placeholder:text-muted-foreground w-full"
             value={search}
             onChange={(e) => dispatch({ type: "SET_SEARCH", payload: e.target.value })}
           />
+          {search && (
+            <button
+              type="button"
+              onClick={() => dispatch({ type: "SET_SEARCH", payload: "" })}
+              aria-label="Clear search"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              <X className="size-3.5" />
+            </button>
+          )}
         </div>
       </div>
 
       {/* Main Content Card: Deletion Queue */}
       <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
         {/* Card Header */}
-        <div className="p-4 sm:p-5 flex items-center gap-3 border-b ">
-          <div className="size-9 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-100/80 dark:border-blue-900/40 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
-            <Trash2 className="size-4.5" />
+        <div className="px-4 py-3.5 sm:px-5 flex items-center gap-3 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
+          <div className="size-9 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+            <Trash2 className="size-4" />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-foreground">
+            <h3 className="text-sm font-bold text-foreground leading-tight">
               Deletion Queue
             </h3>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Schools deleted and in their 28-day retention window.
+            <p className="text-[11px] text-muted-foreground mt-0.5">
+              28-day retention window before permanent removal.
             </p>
           </div>
         </div>
@@ -304,66 +315,63 @@ export function SuperAdminDeletedTenants() {
         <div className="hidden sm:block overflow-x-auto">
           <Table>
             <TableHeader>
-              <TableRow className="bg-muted hover:bg-transparent border-b ">
-                <TableHead className="w-12 py-3.5 pl-5 text-xs font-semibold text-muted-foreground">
+              <TableRow className="bg-[#E6F4F1]/60 dark:bg-[#0D9488]/10 hover:bg-[#E6F4F1]/60 dark:hover:bg-[#0D9488]/10 border-b border-slate-200/70 dark:border-zinc-800">
+                <TableHead className="w-12 py-3 pl-5 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
                   #
                 </TableHead>
-                <TableHead className="py-3.5 px-4 text-xs font-semibold text-muted-foreground">
-                  School Details
+                <TableHead className="py-3 px-4 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
+                  School
                 </TableHead>
-                <TableHead className="py-3.5 px-4 text-xs font-semibold text-muted-foreground">
-                  Deletion Event
+                <TableHead className="py-3 px-4 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
+                  Deleted On
                 </TableHead>
-                <TableHead className="py-3.5 px-4 text-xs font-semibold text-muted-foreground">
-                  Retention Status
+                <TableHead className="py-3 px-4 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
+                  Retention
                 </TableHead>
-                <TableHead className="py-3.5 px-4 text-right pr-5 text-xs font-semibold text-muted-foreground">
-                  Reclamation Actions
+                <TableHead className="py-3 px-4 text-right pr-5 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
+                  Actions
                 </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading ? (
                 [...Array(5)].map((_, i) => (
-                  <TableRow key={i} className="border-b  last:border-none">
+                  <TableRow key={i} className="border-b border-slate-100 dark:border-zinc-800/80 last:border-none">
                     <TableCell className="pl-5 py-3.5">
-                      <Skeleton className="h-4 w-4 rounded-sm" />
+                      <Skeleton className="h-3.5 w-4 rounded-full" />
                     </TableCell>
                     <TableCell className="py-3.5 px-4">
                       <div className="flex items-center gap-3">
-                        <Skeleton className="size-9 rounded-xl shrink-0" />
-                        <div className="space-y-1">
-                          <Skeleton className="h-4 w-36 rounded-md" />
-                          <Skeleton className="h-3 w-20 rounded-md" />
+                        <Skeleton className="size-8 rounded-full shrink-0" />
+                        <div className="space-y-1.5">
+                          <Skeleton className="h-3.5 w-36 rounded-full" />
+                          <Skeleton className="h-3 w-20 rounded-full" />
                         </div>
                       </div>
                     </TableCell>
                     <TableCell className="py-3.5 px-4">
-                      <div className="space-y-1">
-                        <Skeleton className="h-3.5 w-24 rounded-md" />
-                        <Skeleton className="h-3 w-20 rounded-md" />
-                      </div>
+                      <Skeleton className="h-3.5 w-28 rounded-full" />
                     </TableCell>
                     <TableCell className="py-3.5 px-4">
-                      <Skeleton className="h-6 w-20 rounded-full" />
+                      <Skeleton className="h-6 w-24 rounded-full" />
                     </TableCell>
                     <TableCell className="py-3.5 px-4 pr-5 text-right">
                       <div className="flex items-center justify-end gap-2">
-                        <Skeleton className="h-8 w-20 rounded-lg" />
-                        <Skeleton className="h-8 w-28 rounded-lg" />
+                        <Skeleton className="h-8 w-20 rounded-full" />
+                        <Skeleton className="h-8 w-24 rounded-full" />
                       </div>
                     </TableCell>
                   </TableRow>
                 ))
               ) : tenants.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={5} className="h-40 text-center text-muted-foreground">
+                <TableRow className="hover:bg-transparent">
+                  <TableCell colSpan={5} className="h-44 text-center text-muted-foreground">
                     <div className="flex flex-col items-center justify-center gap-2">
-                      <div className="size-12 rounded-2xl bg-muted flex items-center justify-center text-muted-foreground">
-                        <Building2 className="size-6 opacity-40" />
+                      <div className="size-11 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center">
+                        <Building2 className="size-5" />
                       </div>
-                      <p className="font-semibold text-foreground text-sm">Bin is empty</p>
-                      <p className="text-xs text-muted-foreground">No schools are currently slated for disposal.</p>
+                      <p className="font-bold text-foreground text-sm">Bin is empty</p>
+                      <p className="text-xs text-muted-foreground">No deleted schools right now.</p>
                     </div>
                   </TableCell>
                 </TableRow>
@@ -377,25 +385,25 @@ export function SuperAdminDeletedTenants() {
                   return (
                     <TableRow
                       key={tenant.id}
-                      className="border-b  hover:bg-muted dark:hover:bg-slate-800/40 transition-colors"
+                      className="border-b border-slate-100 dark:border-zinc-800/80 last:border-none hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 transition-colors"
                     >
                       {/* # */}
-                      <TableCell className="w-12 py-3 pl-5 text-xs font-semibold text-muted-foreground">
+                      <TableCell className="w-12 py-3 pl-5 text-xs font-semibold text-muted-foreground tabular-nums">
                         {idx + 1}
                       </TableCell>
 
                       {/* School Details */}
                       <TableCell className="px-4 py-3">
                         <div className="flex items-center gap-2.5">
-                          <div className="size-7 rounded-lg bg-muted flex items-center justify-center text-muted-foreground border  shrink-0">
-                            <Building2 className="size-3.5" />
+                          <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+                            <Building2 className="size-4" />
                           </div>
                           <div>
-                            <div className="font-semibold text-xs text-foreground leading-tight">
+                            <div className="font-semibold text-xs sm:text-[13px] text-foreground leading-tight">
                               {tenant.name}
                             </div>
                             <div className="text-[11px] text-muted-foreground mt-0.5">
-                              Slug: {tenant.slug}
+                              /{tenant.slug}
                             </div>
                           </div>
                         </div>
@@ -407,7 +415,7 @@ export function SuperAdminDeletedTenants() {
                           <Calendar className="size-3.5 text-muted-foreground shrink-0" />
                           <span>
                             {tenant.deletedAt
-                              ? format(deletedDate, "MMM d, yyyy HH:mm")
+                              ? format(deletedDate, "MMM d, yyyy")
                               : "Unknown"}
                           </span>
                         </div>
@@ -417,17 +425,17 @@ export function SuperAdminDeletedTenants() {
                       <TableCell className="px-4 py-3">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span
-                            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
                               isUrgent
                                 ? "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800/50"
                                 : "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800/50"
                             }`}
                           >
                             <span className={`size-1.5 rounded-full shrink-0 ${isUrgent ? "bg-rose-500" : "bg-amber-500"}`} />
-                            {daysLeft} days left
+                            {daysLeft}d left
                           </span>
                           <span className="text-[11px] text-muted-foreground font-normal whitespace-nowrap">
-                            (Est. {format(estimatedExpiryDate, "MMM d, yyyy")})
+                            {format(estimatedExpiryDate, "MMM d, yyyy")}
                           </span>
                         </div>
                       </TableCell>
@@ -438,7 +446,7 @@ export function SuperAdminDeletedTenants() {
                           <Button
                             variant="outline"
                             size="sm"
-                            className="h-7.5 px-2.5 gap-1.5 border-emerald-300/80 hover:border-emerald-400 dark:border-emerald-700/80 bg-emerald-50/50 hover:bg-emerald-100/70 text-emerald-700 dark:text-emerald-300 dark:bg-emerald-950/30 text-xs font-medium rounded-lg shadow-2xs transition-colors"
+                            className="h-8 px-3 gap-1.5 border-[#0D9488]/30 bg-[#E6F4F1]/60 hover:bg-[#0D9488] hover:text-white text-[#0F766E] dark:text-[#2DD4BF] text-xs font-semibold rounded-full transition-colors cursor-pointer"
                             onClick={() => {
                               dispatch({ type: "SET_SELECTED_TENANT", payload: tenant });
                               dispatch({ type: "SET_RESTORE_DIALOG_OPEN", payload: true });

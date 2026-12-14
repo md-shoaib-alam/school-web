@@ -19,14 +19,14 @@ export function UserDetailSheetFooter({
   onSaveEdit,
 }: UserDetailSheetFooterProps) {
   return (
-    <div className="p-4 px-6 border-t  flex items-center justify-end gap-3 bg-card shrink-0">
+    <div className="px-5 py-3.5 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-end gap-2 bg-slate-50/50 dark:bg-zinc-900/50 shrink-0">
       {!isEditing ? (
         <>
           <Button
             type="button"
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="h-10 px-6 rounded-xl  bg-card hover:bg-muted text-foreground font-semibold text-xs sm:text-sm shadow-2xs cursor-pointer"
+            className="h-9 px-5 rounded-full bg-white dark:bg-zinc-900 hover:bg-slate-50 text-foreground font-semibold text-xs shadow-2xs cursor-pointer"
           >
             Close
           </Button>
@@ -34,7 +34,7 @@ export function UserDetailSheetFooter({
           <Button
             type="button"
             onClick={onStartEdit}
-            className="h-10 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm flex items-center gap-2 shadow-xs cursor-pointer"
+            className="h-9 px-5 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer"
           >
             <Edit2 className="size-3.5" />
             <span>Edit User</span>
@@ -47,7 +47,7 @@ export function UserDetailSheetFooter({
             variant="outline"
             onClick={onCancelEdit}
             disabled={isSaving}
-            className="h-10 px-6 rounded-xl  bg-card hover:bg-muted text-foreground font-semibold text-xs sm:text-sm shadow-2xs cursor-pointer"
+            className="h-9 px-5 rounded-full bg-white dark:bg-zinc-900 hover:bg-slate-50 text-foreground font-semibold text-xs shadow-2xs cursor-pointer"
           >
             Cancel
           </Button>
@@ -56,7 +56,7 @@ export function UserDetailSheetFooter({
             type="button"
             onClick={onSaveEdit}
             disabled={isSaving}
-            className="h-10 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm flex items-center gap-2 shadow-xs cursor-pointer"
+            className="h-9 px-5 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer"
           >
             {isSaving ? (
               <>

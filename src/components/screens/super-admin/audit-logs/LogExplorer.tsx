@@ -149,13 +149,21 @@ function CategoryBadge({ category, className }: { category: LogCategory; classNa
 
 function FieldList({ entries }: { entries: readonly (readonly [string, string])[] }) {
   return (
-    <dl className="space-y-1.5">
+    <dl className="rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 divide-y divide-slate-100 dark:divide-zinc-800/80 overflow-hidden shadow-2xs">
       {entries.map(([key, value], i) => (
-        <div key={`${key}-${i}`} className="flex gap-3 text-xs">
-          <dt className="w-[104px] shrink-0 truncate text-muted-foreground" title={key}>
+        <div
+          key={`${key}-${i}`}
+          className="flex items-start gap-3 px-3 py-2 text-[11.5px] hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 transition-colors"
+        >
+          <dt
+            className="w-[104px] shrink-0 truncate font-mono text-[11px] text-slate-500 dark:text-zinc-400"
+            title={key}
+          >
             {key}
           </dt>
-          <dd className="min-w-0 flex-1 break-words font-mono text-foreground">{value}</dd>
+          <dd className="min-w-0 flex-1 break-words font-mono text-foreground">
+            {value}
+          </dd>
         </div>
       ))}
     </dl>
@@ -743,70 +751,72 @@ export function LogExplorer({
           />
           <aside
             aria-label="Event details"
-            className="fixed inset-y-0 right-0 z-50 flex w-[min(100%,420px)] animate-in slide-in-from-right-4 flex-col border-l border-border bg-card duration-200 xl:static xl:z-auto xl:w-[400px] xl:animate-none xl:shrink-0 xl:shadow-none"
+            className="fixed inset-y-3 right-3 z-50 flex w-[min(calc(100%-1.5rem),420px)] animate-in slide-in-from-right-4 flex-col rounded-3xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-2xl overflow-hidden duration-200 xl:sticky xl:top-4 xl:z-auto xl:w-[400px] xl:max-h-[calc(100vh-5.5rem)] xl:animate-none xl:shrink-0 xl:rounded-3xl xl:border xl:shadow-lg"
           >
-            <div className="flex items-center gap-2 border-b border-border px-3 py-2.5">
+            <div className="flex items-center gap-2 border-b border-slate-100 dark:border-zinc-800 px-3.5 py-2.5 shrink-0">
               <CategoryBadge category={selected.category} />
-              <span className="truncate font-mono text-xs text-muted-foreground">
+              <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-muted-foreground">
                 {selected.time.full}
               </span>
-              <span className="ml-auto flex items-center gap-1">
+              <span className="ml-auto flex items-center gap-0.5 shrink-0">
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="size-7"
+                  className="size-7 rounded-full"
                   aria-label="Newer event"
                   disabled={index <= 0}
                   onClick={() => step(-1)}
                 >
-                  <ArrowUp />
+                  <ArrowUp className="size-3.5" />
                 </Button>
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="size-7"
+                  className="size-7 rounded-full"
                   aria-label="Older event"
                   disabled={index < 0 || index >= rows.length - 1}
                   onClick={() => step(1)}
                 >
-                  <ArrowDown />
+                  <ArrowDown className="size-3.5" />
                 </Button>
-                <span className="px-1 font-mono text-[11px] text-muted-foreground">
+                <span className="px-1.5 font-mono text-[11px] text-muted-foreground whitespace-nowrap shrink-0 tabular-nums">
                   {index < 0 ? "–" : index + 1} / {plural(rows.length)}
                 </span>
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="size-7"
+                  className="size-7 rounded-full"
                   aria-label="Close the event"
                   onClick={close}
                 >
-                  <X />
+                  <X className="size-3.5" />
                 </Button>
               </span>
             </div>
 
-            <div className="flex flex-wrap gap-1.5 border-b border-border px-3 py-2.5">
+            <div className="flex flex-wrap gap-1.5 border-b border-slate-100 dark:border-zinc-800 px-3.5 py-2.5 bg-white/60 dark:bg-zinc-900/60 shrink-0">
               {query && (
-                <Button size="sm" variant="outline" onClick={() => setQuery("")}>
-                  <Eraser />
-                  Clear query
+                <Button size="sm" variant="outline" className="h-7 rounded-full px-2.5 text-[11px] font-medium" onClick={() => setQuery("")}>
+                  <Eraser className="size-3" />
+                  Clear
                 </Button>
               )}
               <Button
                 size="sm"
                 variant="outline"
+                className="h-7 rounded-full px-2.5 text-[11px] font-medium"
                 onClick={() => setQuery(withTerm(query, "action", selected.action))}
               >
-                <ListFilter />
+                <ListFilter className="size-3" />
                 Same action
               </Button>
               <Button
                 size="sm"
                 variant="outline"
+                className="h-7 rounded-full px-2.5 text-[11px] font-medium"
                 onClick={() => setQuery(withTerm(query, "tenant", selected.slug))}
               >
-                <Building2 />
+                <Building2 className="size-3" />
                 Same school
               </Button>
               <CopyButton
@@ -814,34 +824,38 @@ export function LogExplorer({
                 label="Copy event"
                 toastSubject="Event"
                 variant="outline"
+                className="h-7 rounded-full px-2.5 text-[11px] font-medium"
                 onSuccess={() => announce("Copied the event")}
               />
             </div>
 
-            <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-3 py-3">
-              <section className="space-y-2">
-                <h3 className="text-xs font-medium text-muted-foreground">Event</h3>
-                <p className="text-sm">
-                  <span className="capitalize">{selected.actionText}</span>
+            <div
+              data-lenis-prevent
+              className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3.5 py-3.5 bg-slate-50/40 dark:bg-zinc-950/30"
+            >
+              <section className="space-y-1.5">
+                <h3 className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                  Message
+                </h3>
+                <div className="rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-2.5 font-mono text-xs text-foreground shadow-2xs">
+                  <span className="capitalize font-semibold">{selected.actionText}</span>
                   {selected.summary && (
-                    <span className="ml-2 font-mono text-xs text-muted-foreground">
+                    <span className="ml-2 text-muted-foreground">
                       · {selected.summary}
                     </span>
                   )}
-                </p>
+                </div>
+              </section>
+
+              <section className="space-y-1.5">
+                <h3 className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                  Fields
+                </h3>
                 <FieldList
                   entries={[
                     ["time", selected.time.full],
                     ["action", selected.action],
                     ["module", selected.module],
-                  ]}
-                />
-              </section>
-
-              <section className="space-y-2">
-                <h3 className="text-xs font-medium text-muted-foreground">Who and where</h3>
-                <FieldList
-                  entries={[
                     ["operator", selected.operator],
                     ["email", selected.email],
                     ["school", `${selected.tenant} (@${selected.slug})`],
@@ -850,10 +864,10 @@ export function LogExplorer({
                 />
               </section>
 
-              <section className="space-y-2">
-                <h3 className="text-xs font-medium text-muted-foreground">
-                  Payload{" "}
-                  <span className="font-mono text-[10px] opacity-70">
+              <section className="space-y-1.5">
+                <h3 className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                  <span>Attributes</span>
+                  <span className="inline-flex items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] px-1.5 py-0.2 font-mono text-[10px] font-semibold tabular-nums">
                     {selected.fields.length}
                   </span>
                 </h3>
@@ -862,7 +876,9 @@ export function LogExplorer({
                     entries={selected.fields.map((field) => [field.key, field.value])}
                   />
                 ) : (
-                  <p className="text-xs text-muted-foreground">This event carries no payload.</p>
+                  <p className="rounded-xl border border-dashed border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-3 text-xs text-muted-foreground text-center">
+                    No attributes recorded for this event.
+                  </p>
                 )}
               </section>
             </div>

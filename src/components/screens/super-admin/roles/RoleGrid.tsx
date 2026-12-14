@@ -17,7 +17,8 @@ import {
   Eye,
   ArrowUpDown,
   List,
-  LayoutGrid
+  LayoutGrid,
+  X
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -169,14 +170,24 @@ export function RoleGrid({ roles, onEdit, onDelete, onAssignUsers, isMobileTab =
         </div>
 
         {/* Search Input */}
-        <div className="relative w-full sm:w-52">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
+        <div className="relative w-full sm:w-56">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search roles..."
-            className="h-8.5 text-xs pl-8 rounded-xl bg-card border-border focus:bg-card placeholder:text-muted-foreground"
+            className="h-9 text-xs pl-9 pr-8 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 placeholder:text-muted-foreground shadow-2xs"
           />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch("")}
+              aria-label="Clear search"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              <X className="size-3.5" />
+            </button>
+          )}
         </div>
       </div>
 

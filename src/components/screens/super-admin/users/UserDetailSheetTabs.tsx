@@ -12,56 +12,33 @@ export function UserDetailSheetTabs({
   setActiveTab,
   relationsLabel,
 }: UserDetailSheetTabsProps) {
+  const tabs: { key: UserDetailTab; label: string; icon: React.ReactNode }[] = [
+    { key: "overview", label: "Overview", icon: <UserRound className="size-3.5" /> },
+    { key: "activity", label: "Activity", icon: <Clock3 className="size-3.5" /> },
+    { key: "relations", label: relationsLabel, icon: <Users2 className="size-3.5" /> },
+    { key: "settings", label: "Settings", icon: <Settings className="size-3.5" /> },
+  ];
+
   return (
-    <div className="flex items-center gap-2 px-6 pt-4 border-b  text-xs sm:text-sm font-medium shrink-0">
-      <button
-        type="button"
-        onClick={() => setActiveTab("overview")}
-        className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-all outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] ${
-          activeTab === "overview"
-            ? "bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 font-semibold"
-            : "text-foreground hover:text-foreground"
-        }`}
-      >
-        <UserRound className="size-4" />
-        <span>Overview</span>
-      </button>
-      <button
-        type="button"
-        onClick={() => setActiveTab("activity")}
-        className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-all outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] ${
-          activeTab === "activity"
-            ? "bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 font-semibold"
-            : "text-foreground hover:text-foreground"
-        }`}
-      >
-        <Clock3 className="size-4" />
-        <span>Activity</span>
-      </button>
-      <button
-        type="button"
-        onClick={() => setActiveTab("relations")}
-        className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-all outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] ${
-          activeTab === "relations"
-            ? "bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 font-semibold"
-            : "text-foreground hover:text-foreground"
-        }`}
-      >
-        <Users2 className="size-4" />
-        <span>{relationsLabel}</span>
-      </button>
-      <button
-        type="button"
-        onClick={() => setActiveTab("settings")}
-        className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-all outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] ${
-          activeTab === "settings"
-            ? "bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 font-semibold"
-            : "text-foreground hover:text-foreground"
-        }`}
-      >
-        <Settings className="size-4" />
-        <span>Settings</span>
-      </button>
+    <div className="flex items-center gap-1.5 px-5 py-2.5 border-b border-slate-100 dark:border-zinc-800 overflow-x-auto scrollbar-none shrink-0">
+      {tabs.map((tab) => {
+        const active = activeTab === tab.key;
+        return (
+          <button
+            key={tab.key}
+            type="button"
+            onClick={() => setActiveTab(tab.key)}
+            className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              active
+                ? "bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] font-semibold"
+                : "text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800/70 hover:text-foreground"
+            }`}
+          >
+            {tab.icon}
+            <span>{tab.label}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

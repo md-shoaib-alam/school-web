@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, Plus, ShieldCheck, LayoutGrid, List } from "lucide-react";
+import { Search, Plus, ShieldCheck, LayoutGrid, List, X } from "lucide-react";
 import { StaffViewMode } from "./types";
 
 interface StaffHeaderProps {
@@ -36,10 +36,20 @@ export function StaffHeader({
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
           <Input
             placeholder="Search staff..."
-            className="pl-9 h-9 text-xs rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 shadow-2xs"
+            className="pl-9 pr-8 h-9 text-xs rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 shadow-2xs"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
           />
+          {search && (
+            <button
+              type="button"
+              onClick={() => onSearchChange("")}
+              aria-label="Clear search"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              <X className="size-3.5" />
+            </button>
+          )}
         </div>
 
         {/* View Mode Toggle (Desktop) */}

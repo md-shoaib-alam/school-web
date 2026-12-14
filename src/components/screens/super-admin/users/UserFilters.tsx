@@ -19,7 +19,8 @@ import {
   CircleDot, 
   SlidersHorizontal,
   Download,
-  Plus
+  Plus,
+  X
 } from "lucide-react";
 import { ROLES, STATUS_OPTIONS, TenantInfo } from "./types";
 
@@ -97,176 +98,168 @@ export function UserFilters({
   };
 
   return (
-    <div className="space-y-4">
-      {/* Top Filter Controls */}
-      <div className="flex flex-col lg:flex-row gap-2.5 sm:gap-3 items-stretch lg:items-center">
-        {/* Row 1 on mobile: Search Input + Mobile Filters Button */}
-        <div className="flex items-center gap-2 flex-1 min-w-0">
-          <div className="relative flex-1 min-w-0">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
+    <div className="space-y-2.5">
+      {/* Compact Toolbar */}
+      <div className="flex flex-col lg:flex-row gap-2 items-stretch lg:items-center justify-between">
+        {/* Left: Search + Filters */}
+        <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center flex-1 min-w-0">
+          <div className="relative flex-1 min-w-[180px] sm:max-w-xs">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
             <Input
-              placeholder="Search users by name or email..."
-              className="pl-9 h-9 bg-card border  rounded-xl text-xs placeholder:text-muted-foreground shadow-2xs focus-visible:ring-1 focus-visible:ring-blue-500"
+              placeholder="Search users..."
+              className="pl-9 pr-8 h-9 bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 rounded-full text-xs placeholder:text-muted-foreground shadow-2xs"
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
             />
+            {search && (
+              <button
+                type="button"
+                onClick={() => onSearchChange("")}
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+              >
+                <X className="size-3.5" />
+              </button>
+            )}
           </div>
 
-          {/* Reset / Filters Button (mobile only) */}
-          <Button
-            variant="outline"
-            onClick={hasActiveFilters ? handleResetFilters : undefined}
-            className={`sm:hidden h-9 px-3 rounded-xl border-blue-200 dark:border-blue-900/60 bg-[#EFF6FF] hover:bg-blue-100/70 text-[#2563EB] dark:bg-blue-950/40 dark:text-blue-400 text-xs font-semibold gap-1.5 transition-colors shrink-0 shadow-2xs ${
-              hasActiveFilters ? "ring-1 ring-blue-400" : ""
-            }`}
-          >
-            <SlidersHorizontal className="size-3.5" />
-            <span>Filters</span>
-          </Button>
+          <div className="grid grid-cols-3 sm:flex sm:items-center gap-1.5 sm:gap-2">
+            {/* Role Filter */}
+            <Select value={roleFilter} onValueChange={onRoleFilterChange}>
+              <SelectTrigger className="h-9 w-full sm:w-[125px] rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-[11px] sm:text-xs font-medium shadow-2xs px-3 truncate">
+                <div className="flex items-center gap-1.5 truncate">
+                  <Users className="size-3.5 text-muted-foreground shrink-0 hidden sm:inline" />
+                  <SelectValue placeholder="All Roles" />
+                </div>
+              </SelectTrigger>
+              <SelectContent className="rounded-xl text-xs">
+                {ROLES.map((r) => (
+                  <SelectItem key={r.value} value={r.value} className="text-xs font-medium">
+                    {r.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            {/* Tenant/School Filter */}
+            <Popover open={open} onOpenChange={setOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  role="combobox"
+                  aria-expanded={open}
+                  className="h-9 w-full sm:w-[140px] rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-[11px] sm:text-xs font-medium justify-between shadow-2xs hover:bg-slate-50 px-3 truncate cursor-pointer"
+                >
+                  <div className="flex items-center gap-1.5 truncate">
+                    <Building2 className="size-3.5 text-muted-foreground shrink-0 hidden sm:inline" />
+                    <span className="truncate">
+                      {tenantFilter === "all" ? "All Schools" : (tenants.find(t => t.id === tenantFilter)?.name || "All Schools")}
+                    </span>
+                  </div>
+                  <ChevronDown className="ml-1 size-3 shrink-0 text-muted-foreground opacity-60" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-[calc(100vw-2rem)] sm:w-[280px] max-w-sm p-0 border bg-card shadow-xl rounded-2xl" align="start">
+                <div className="flex items-center border-b px-3">
+                  <Search className="mr-2 size-3.5 shrink-0 text-muted-foreground" />
+                  <Input
+                    placeholder="Search schools..."
+                    value={tenantSearch}
+                    onChange={(e) => onTenantSearchChange(e.target.value)}
+                    className="flex h-9 w-full bg-transparent py-2 text-xs outline-none border-none focus-visible:ring-0 focus-visible:ring-offset-0 placeholder:text-muted-foreground"
+                  />
+                </div>
+                <ScrollArea className="h-56 p-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onTenantFilterChange("all");
+                      setOpen(false);
+                      onTenantSearchChange("");
+                    }}
+                    className="flex items-center justify-between w-full text-left px-3 py-2 text-xs hover:bg-accent/80 rounded-lg transition-colors cursor-pointer"
+                  >
+                    <span className="font-semibold text-foreground">All Schools</span>
+                    {tenantFilter === "all" && <Check className="size-3.5 text-[#0D9488] shrink-0" />}
+                  </button>
+
+                  {filteredTenants.length === 0 ? (
+                    <div className="p-3 text-xs text-muted-foreground text-center">No schools found.</div>
+                  ) : (
+                    filteredTenants.map((t, index) => (
+                      <button
+                        key={t.id}
+                        ref={index === filteredTenants.length - 1 ? lastTenantElementRef : undefined}
+                        type="button"
+                        onClick={() => {
+                          onTenantFilterChange(t.id);
+                          setOpen(false);
+                        }}
+                        className="flex items-center justify-between w-full text-left px-3 py-2 text-xs hover:bg-accent/80 rounded-lg transition-colors cursor-pointer"
+                      >
+                        <span className="font-medium text-foreground truncate pr-2">{t.name}</span>
+                        {tenantFilter === t.id && <Check className="size-3.5 text-[#0D9488] shrink-0" />}
+                      </button>
+                    ))
+                  )}
+                </ScrollArea>
+              </PopoverContent>
+            </Popover>
+
+            {/* Status Filter */}
+            <Select value={statusFilter} onValueChange={onStatusFilterChange}>
+              <SelectTrigger className="h-9 w-full sm:w-[120px] rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-[11px] sm:text-xs font-medium shadow-2xs px-3 truncate">
+                <div className="flex items-center gap-1.5 truncate">
+                  <CircleDot className="size-3.5 text-muted-foreground shrink-0 hidden sm:inline" />
+                  <SelectValue placeholder="All Status" />
+                </div>
+              </SelectTrigger>
+              <SelectContent className="rounded-xl text-xs">
+                {STATUS_OPTIONS.map((s) => (
+                  <SelectItem key={s.value} value={s.value} className="text-xs font-medium">
+                    {s.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
-        {/* Row 2 on mobile: 3 Filter Selects in one row */}
-        <div className="grid grid-cols-3 sm:flex sm:items-center gap-1.5 sm:gap-2">
-          {/* Role Filter */}
-          <Select value={roleFilter} onValueChange={onRoleFilterChange}>
-            <SelectTrigger className="h-9 w-full sm:w-[135px] rounded-xl  bg-card text-[11px] sm:text-xs font-medium shadow-2xs px-2 sm:px-3 truncate">
-              <div className="flex items-center gap-1.5 truncate">
-                <Users className="size-3.5 text-muted-foreground shrink-0 hidden xs:inline sm:inline" />
-                <SelectValue placeholder="All Roles" />
-              </div>
-            </SelectTrigger>
-            <SelectContent className="rounded-xl border  text-xs">
-              {ROLES.map((r) => (
-                <SelectItem key={r.value} value={r.value} className="text-xs font-medium">
-                  {r.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+        {/* Right: Reset (only when active), Export, Add User */}
+        <div className="flex items-center justify-between lg:justify-end gap-2 shrink-0">
+          <p className="lg:hidden text-[11px] font-medium text-muted-foreground tabular-nums">
+            {totalCount === 0 ? "0" : `${startItem}–${endItem}`} of {totalCount.toLocaleString()}
+          </p>
 
-          {/* Tenant/School Filter */}
-          <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger asChild>
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            {hasActiveFilters && (
               <Button
                 variant="outline"
-                role="combobox"
-                aria-expanded={open}
-                className="h-9 w-full sm:w-[155px] rounded-xl  bg-card text-[11px] sm:text-xs font-medium justify-between shadow-2xs hover:bg-accent/80 px-2 sm:px-3 truncate"
+                onClick={handleResetFilters}
+                className="h-9 px-3 rounded-full border-[#0D9488]/30 bg-[#E6F4F1]/70 hover:bg-[#E6F4F1] text-[#0F766E] dark:bg-[#0D9488]/15 dark:text-[#2DD4BF] text-xs font-semibold gap-1.5 shadow-2xs cursor-pointer"
               >
-                <div className="flex items-center gap-1.5 truncate">
-                  <Building2 className="size-3.5 text-muted-foreground shrink-0 hidden xs:inline sm:inline" />
-                  <span className="truncate">
-                    {tenantFilter === "all" ? "All Schools" : (tenants.find(t => t.id === tenantFilter)?.name || "All Schools")}
-                  </span>
-                </div>
-                <ChevronDown className="ml-1 size-3 shrink-0 text-muted-foreground opacity-60" />
+                <SlidersHorizontal className="size-3.5" />
+                <span>Reset</span>
               </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-[calc(100vw-2rem)] sm:w-[280px] max-w-sm p-0 border  bg-card shadow-xl rounded-xl" align="start">
-              <div className="flex items-center border-b px-3 ">
-                <Search className="mr-2 size-3.5 shrink-0 text-muted-foreground" />
-                <Input
-                  placeholder="Search schools..."
-                  value={tenantSearch}
-                  onChange={(e) => onTenantSearchChange(e.target.value)}
-                  className="flex h-9 w-full bg-transparent py-2 text-xs outline-none border-none focus-visible:ring-0 focus-visible:ring-offset-0 placeholder:text-muted-foreground"
-                />
-              </div>
-              <ScrollArea className="h-56 p-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    onTenantFilterChange("all");
-                    setOpen(false);
-                    onTenantSearchChange("");
-                  }}
-                  className="flex items-center justify-between w-full text-left px-3 py-2 text-xs hover:bg-accent/80 rounded-lg transition-colors cursor-pointer"
-                >
-                  <span className="font-semibold text-foreground">All Schools</span>
-                  {tenantFilter === "all" && <Check className="size-3.5 text-blue-600 shrink-0" />}
-                </button>
+            )}
 
-                {filteredTenants.length === 0 ? (
-                  <div className="p-3 text-xs text-muted-foreground text-center">No schools found.</div>
-                ) : (
-                  filteredTenants.map((t, index) => (
-                    <button
-                      key={t.id}
-                      ref={index === filteredTenants.length - 1 ? lastTenantElementRef : undefined}
-                      type="button"
-                      onClick={() => {
-                        onTenantFilterChange(t.id);
-                        setOpen(false);
-                      }}
-                      className="flex items-center justify-between w-full text-left px-3 py-2 text-xs hover:bg-accent/80 rounded-lg transition-colors cursor-pointer"
-                    >
-                      <span className="font-medium text-foreground truncate pr-2">{t.name}</span>
-                      {tenantFilter === t.id && <Check className="size-3.5 text-blue-600 shrink-0" />}
-                    </button>
-                  ))
-                )}
-              </ScrollArea>
-            </PopoverContent>
-          </Popover>
+            <Button
+              variant="outline"
+              onClick={onExport}
+              className="h-9 px-3.5 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] text-foreground text-xs font-semibold gap-1.5 shadow-2xs transition-colors cursor-pointer"
+            >
+              <Download className="size-3.5 text-[#0D9488]" />
+              <span className="hidden xs:inline">Export</span>
+            </Button>
 
-          {/* Status Filter */}
-          <Select value={statusFilter} onValueChange={onStatusFilterChange}>
-            <SelectTrigger className="h-9 w-full sm:w-[130px] rounded-xl  bg-card text-[11px] sm:text-xs font-medium shadow-2xs px-2 sm:px-3 truncate">
-              <div className="flex items-center gap-1.5 truncate">
-                <CircleDot className="size-3.5 text-muted-foreground shrink-0 hidden xs:inline sm:inline" />
-                <SelectValue placeholder="All Status" />
-              </div>
-            </SelectTrigger>
-            <SelectContent className="rounded-xl border  text-xs">
-              {STATUS_OPTIONS.map((s) => (
-                <SelectItem key={s.value} value={s.value} className="text-xs font-medium">
-                  {s.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          {/* Reset / Filters Button (desktop only) */}
-          <Button
-            variant="outline"
-            onClick={hasActiveFilters ? handleResetFilters : undefined}
-            className={`hidden sm:inline-flex h-9 px-3.5 rounded-xl border-blue-200 dark:border-blue-900/60 bg-[#EFF6FF] hover:bg-blue-100/70 text-[#2563EB] dark:bg-blue-950/40 dark:text-blue-400 text-xs font-semibold gap-1.5 transition-colors shrink-0 shadow-2xs ${
-              hasActiveFilters ? "ring-1 ring-blue-400" : ""
-            }`}
-          >
-            <SlidersHorizontal className="size-3.5" />
-            <span>Filters</span>
-          </Button>
-        </div>
-      </div>
-
-      {/* Row 3 on mobile / Row 2 on desktop: Counter & Action Buttons */}
-      <div className="flex items-center justify-between gap-2 px-0.5 pt-0.5">
-        <p className="text-xs font-medium text-muted-foreground truncate">
-          <span className="hidden sm:inline">Showing </span>
-          <span className="font-semibold text-foreground">{totalCount === 0 ? "0" : `${startItem}–${endItem}`}</span> of <span className="font-semibold text-foreground">{totalCount.toLocaleString()}</span>
-          <span className="hidden sm:inline"> users</span>
-        </p>
-
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* Export Button */}
-          <Button
-            variant="outline"
-            onClick={onExport}
-            className="h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-xl  bg-card hover:bg-accent text-foreground text-xs font-semibold gap-1.5 shadow-2xs transition-colors"
-          >
-            <Download className="size-3.5 text-muted-foreground" />
-            <span>Export</span>
-          </Button>
-
-          {/* Add User Button */}
-          <Button
-            onClick={onAddUser}
-            className="h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold gap-1.5 shadow-xs transition-colors"
-          >
-            <Plus className="size-3.5" />
-            <span>Add User</span>
-          </Button>
+            <Button
+              onClick={onAddUser}
+              className="h-9 px-4 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold gap-1.5 shadow-xs transition-colors cursor-pointer"
+            >
+              <Plus className="size-3.5" />
+              <span>Add User</span>
+            </Button>
+          </div>
         </div>
       </div>
     </div>

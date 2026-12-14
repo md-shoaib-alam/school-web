@@ -55,8 +55,8 @@ export function UserBasicInfoSection({
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <UserRound className="size-4 text-blue-600" />
-          <h3 className="font-bold text-sm text-foreground">
+          <UserRound className="size-4 text-[#0D9488]" />
+          <h3 className="font-bold text-xs sm:text-sm text-foreground">
             Basic Information
           </h3>
         </div>
@@ -66,21 +66,21 @@ export function UserBasicInfoSection({
               variant="outline"
               size="sm"
               onClick={onStartEdit}
-              className="h-8 px-3 rounded-xl  text-foreground text-xs font-semibold gap-1.5 shadow-2xs hover:bg-accent cursor-pointer"
+              className="h-7.5 px-3 rounded-full text-foreground text-xs font-semibold gap-1.5 shadow-2xs hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] cursor-pointer"
             >
-              <Edit2 className="size-3.5" />
+              <Edit2 className="size-3" />
               <span>Edit</span>
             </Button>
           ) : (
-            <span className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/50 px-2.5 py-1 rounded-full border border-blue-200/80 dark:border-blue-800/60">
-              Editing Mode
+            <span className="text-[11px] font-semibold text-[#0F766E] dark:text-[#2DD4BF] bg-[#E6F4F1] dark:bg-[#0D9488]/20 px-2.5 py-0.5 rounded-full">
+              Editing
             </span>
           )}
         </div>
 
         {isEditing ? (
           /* Editable Form */
-          <div className="p-4 rounded-2xl bg-muted border border-blue-200/80 dark:border-blue-900/50 space-y-3.5 animate-in fade-in-50 duration-200">
+          <div className="p-4 rounded-2xl bg-slate-50/60 dark:bg-zinc-800/30 border border-[#0D9488]/30 space-y-3.5 animate-in fade-in-50 duration-200">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label className="text-xs font-semibold text-foreground">
@@ -150,13 +150,13 @@ export function UserBasicInfoSection({
               >
                 Cancel
               </Button>
-              <Button
-                type="button"
-                size="sm"
-                onClick={onSaveEdit}
-                disabled={isSaving}
-                className="h-8 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer shadow-xs"
-              >
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={onSaveEdit}
+                  disabled={isSaving}
+                  className="h-8 px-4 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold cursor-pointer shadow-xs"
+                >
                 {isSaving ? (
                   <>
                     <Loader2 className="size-3.5 mr-1.5 animate-spin" />
@@ -169,63 +169,45 @@ export function UserBasicInfoSection({
             </div>
           </div>
         ) : (
-          /* View Cards */
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {/* Full Name Card */}
-            <div className="p-3.5 rounded-2xl bg-muted border  flex items-center gap-3">
-              <div className="size-9 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-                <UserRound className="size-4" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[11px] font-medium text-muted-foreground">Full Name</p>
-                <p className="text-xs sm:text-sm font-bold text-foreground truncate mt-0.5">
-                  {name}
-                </p>
-              </div>
+          /* Compact Inspector Key-Value Card */
+          <dl className="rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 divide-y divide-slate-100 dark:divide-zinc-800/80 overflow-hidden shadow-2xs">
+            <div className="flex items-center gap-3 px-3.5 py-2.5 text-xs hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 transition-colors">
+              <dt className="w-[100px] shrink-0 font-mono text-[11px] text-slate-500 dark:text-zinc-400">
+                name
+              </dt>
+              <dd className="min-w-0 flex-1 font-mono text-xs font-medium text-foreground truncate">
+                {name}
+              </dd>
             </div>
 
-            {/* System Role Card */}
-            <div className="p-3.5 rounded-2xl bg-muted border  flex items-center gap-3">
-              <div className="size-9 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-                <UserRound className="size-4" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[11px] font-medium text-muted-foreground">System Role</p>
-                <p className="text-xs sm:text-sm font-bold text-foreground truncate mt-0.5">
-                  {roleConf.label}
-                </p>
-              </div>
+            <div className="flex items-center gap-3 px-3.5 py-2.5 text-xs hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 transition-colors">
+              <dt className="w-[100px] shrink-0 font-mono text-[11px] text-slate-500 dark:text-zinc-400">
+                role
+              </dt>
+              <dd className="min-w-0 flex-1 font-mono text-xs font-medium text-foreground truncate">
+                {roleConf.label}
+              </dd>
             </div>
 
-            {/* Email Address Card - FULL WIDTH (sm:col-span-2) so full email is always visible on desktop */}
-            <div className="col-span-1 sm:col-span-2 p-3.5 rounded-2xl bg-muted border  flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0 flex-1">
-                <div className="size-9 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-                  <Mail className="size-4" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-medium text-muted-foreground">Email Address</p>
-                  <p className="text-xs sm:text-sm font-bold text-foreground break-all select-all mt-0.5 leading-snug">
-                    {email}
-                  </p>
-                </div>
-              </div>
-              <CopyButton value={email} toastSubject="Email" size="lg" className="shrink-0" />
+            <div className="flex items-center gap-3 px-3.5 py-2.5 text-xs hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 transition-colors">
+              <dt className="w-[100px] shrink-0 font-mono text-[11px] text-slate-500 dark:text-zinc-400">
+                email
+              </dt>
+              <dd className="min-w-0 flex-1 font-mono text-xs text-foreground break-all select-all">
+                {email}
+              </dd>
+              <CopyButton value={email} toastSubject="Email" size="sm" className="shrink-0 size-7 rounded-full" />
             </div>
 
-            {/* Phone Number Card - FULL WIDTH (sm:col-span-2) */}
-            <div className="col-span-1 sm:col-span-2 p-3.5 rounded-2xl bg-muted border  flex items-center gap-3">
-              <div className="size-9 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-                <Phone className="size-4" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[11px] font-medium text-muted-foreground">Phone Number</p>
-                <p className="text-xs sm:text-sm font-bold text-foreground truncate mt-0.5">
-                  {phone || "Not provided"}
-                </p>
-              </div>
+            <div className="flex items-center gap-3 px-3.5 py-2.5 text-xs hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 transition-colors">
+              <dt className="w-[100px] shrink-0 font-mono text-[11px] text-slate-500 dark:text-zinc-400">
+                phone
+              </dt>
+              <dd className="min-w-0 flex-1 font-mono text-xs text-foreground truncate">
+                {phone || "—"}
+              </dd>
             </div>
-          </div>
+          </dl>
         )}
       </div>
   );
