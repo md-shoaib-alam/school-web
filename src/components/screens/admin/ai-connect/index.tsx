@@ -884,49 +884,57 @@ export function AdminAiConnect({
 
           {/* One-time Token Reveal */}
           {createdToken && (
-            <div className="rounded-2xl border border-teal-200 bg-teal-50/70 dark:border-teal-800 dark:bg-teal-950/40 p-4 space-y-2.5 min-w-0">
+            <div className="rounded-2xl border border-[#0D9488]/25 bg-[#E6F4F1]/60 dark:border-teal-800 dark:bg-teal-950/40 p-3.5 sm:p-4 space-y-2.5 min-w-0">
               <div className="flex items-center justify-between gap-2 min-w-0">
-                <p className="text-xs font-semibold text-teal-800 dark:text-teal-200 min-w-0">
+                <p className="text-xs font-semibold text-[#0F766E] dark:text-teal-200 min-w-0">
                   Copy this key now — it won&apos;t be shown again
                 </p>
-                <span className="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-700 dark:bg-teal-900 dark:text-teal-300 shrink-0">
+                <span className="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#0D9488]/15 text-[#0F766E] dark:bg-teal-900 dark:text-teal-300 shrink-0">
                   Read-only
                 </span>
               </div>
-              <div className="flex items-center gap-2 min-w-0">
-                <code className="flex-1 min-w-0 text-xs font-mono bg-white dark:bg-zinc-950 px-3.5 py-2 rounded-full border border-teal-200/80 dark:border-teal-800 truncate text-slate-800 dark:text-zinc-200">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
+                <code className="flex-1 min-w-0 text-[11px] sm:text-xs font-mono bg-white dark:bg-zinc-950 px-3 py-2 sm:px-3.5 rounded-xl sm:rounded-full border border-[#0D9488]/20 dark:border-teal-800 break-all sm:break-normal sm:truncate text-slate-800 dark:text-zinc-200 leading-relaxed sm:leading-normal">
                   {createdToken}
                 </code>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => handleCopyToken(createdToken)}
-                  className="h-8 rounded-full border-teal-200 dark:border-teal-800 shrink-0 cursor-pointer"
-                >
-                  {copiedToken ? (
-                    <Check className="size-3.5 text-teal-600" />
-                  ) : (
-                    <Copy className="size-3.5" />
-                  )}
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={testingKey}
-                  onClick={() => handleTestKey(createdToken)}
-                  className="h-8 rounded-full border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-300 text-[11px] font-semibold shrink-0 cursor-pointer"
-                >
-                  {testingKey ? <Loader2 className="size-3.5 animate-spin" /> : "Test key"}
-                </Button>
+                <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 shrink-0">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleCopyToken(createdToken)}
+                    className="w-full sm:w-auto justify-center h-8 rounded-full border-[#0D9488]/25 dark:border-teal-800 bg-white dark:bg-zinc-900 text-[#0F766E] dark:text-teal-300 text-[11px] font-semibold shrink-0 cursor-pointer"
+                  >
+                    {copiedToken ? (
+                      <>
+                        <Check className="size-3.5 sm:mr-0 mr-1.5 text-[#0D9488]" />
+                        <span className="sm:hidden">Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="size-3.5 sm:mr-0 mr-1.5" />
+                        <span className="sm:hidden">Copy key</span>
+                      </>
+                    )}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={testingKey}
+                    onClick={() => handleTestKey(createdToken)}
+                    className="w-full sm:w-auto justify-center h-8 rounded-full border-[#0D9488]/25 dark:border-teal-800 bg-white dark:bg-zinc-900 text-[#0F766E] dark:text-teal-300 text-[11px] font-semibold shrink-0 cursor-pointer"
+                  >
+                    {testingKey ? <Loader2 className="size-3.5 animate-spin" /> : "Test key"}
+                  </Button>
+                </div>
               </div>
               {testKeyResult && (
                 <p
                   className={`text-[11px] font-medium ${
                     testKeyResult.startsWith("Error:")
                       ? "text-rose-600 dark:text-rose-400"
-                      : "text-teal-700 dark:text-teal-300"
+                      : "text-[#0F766E] dark:text-teal-300"
                   }`}
                 >
                   {testKeyResult}
@@ -1017,8 +1025,8 @@ export function AdminAiConnect({
 
         {/* Revoke Key Confirmation */}
         <AlertDialog open={Boolean(revokeTarget)} onOpenChange={(open) => !open && setRevokeTarget(null)}>
-          <AlertDialogContent className="rounded-3xl p-6 max-w-sm">
-            <AlertDialogHeader>
+          <AlertDialogContent className="w-[calc(100%-2rem)] max-w-sm rounded-2xl p-5 gap-4">
+            <AlertDialogHeader className="text-left space-y-1.5">
               <AlertDialogTitle className="text-base font-bold">
                 Revoke MCP key?
               </AlertDialogTitle>
@@ -1028,9 +1036,9 @@ export function AdminAiConnect({
                 (<span className="font-mono">{revokeTarget?.keyPrefix}••••</span>). Any AI assistant using this key will lose access. This cannot be undone.
               </AlertDialogDescription>
             </AlertDialogHeader>
-            <AlertDialogFooter className="gap-2">
+            <AlertDialogFooter className="grid grid-cols-2 sm:flex sm:flex-row sm:justify-end gap-2">
               <AlertDialogCancel
-                className="h-9 rounded-full px-4 text-xs font-semibold cursor-pointer"
+                className="w-full sm:w-auto h-9 rounded-full px-4 text-xs font-semibold cursor-pointer m-0"
                 disabled={Boolean(revokingId)}
               >
                 Cancel
@@ -1044,7 +1052,7 @@ export function AdminAiConnect({
                   setRevokeTarget(null);
                 }}
                 disabled={Boolean(revokingId)}
-                className="h-9 rounded-full px-4 text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer"
+                className="w-full sm:w-auto h-9 rounded-full px-4 text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer"
               >
                 {revokingId ? "Revoking..." : "Revoke key"}
               </AlertDialogAction>
