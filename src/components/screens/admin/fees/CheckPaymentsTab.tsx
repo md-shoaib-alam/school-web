@@ -644,10 +644,11 @@ export function CheckPaymentsTab() {
                   const cfg = paymentMethodConfig[p.paymentMethod] || paymentMethodConfig.cash;
                   const stCfg = receiptStatusConfig[p.status] || receiptStatusConfig.completed;
                   return (
-                    <div
+                    <button
                       key={p.id}
+                      type="button"
                       onClick={() => dispatch({ type: 'OPEN_VIEW', payload: p })}
-                      className="p-3.5 space-y-2 hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 transition-colors cursor-pointer"
+                      className="w-full text-left p-3.5 space-y-2 hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 active:bg-slate-100/80 transition-colors cursor-pointer block"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2.5 min-w-0">
@@ -670,7 +671,7 @@ export function CheckPaymentsTab() {
                           <span className="text-[10.5px] text-muted-foreground ml-1.5">{p.paidDate}</span>
                         </div>
                       </div>
-                    </div>
+                    </button>
                   );
                 })}
               </div>
@@ -736,77 +737,81 @@ export function CheckPaymentsTab() {
 
       {/* View Payment Detail Dialog */}
       <Dialog open={viewDialogOpen} onOpenChange={(open) => !open && dispatch({ type: 'CLOSE_VIEW' })}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <CircleDollarSign className="size-5 text-emerald-600" />
+        <DialogContent className="sm:max-w-md rounded-3xl p-5 sm:p-6 gap-4 max-h-[88dvh] overflow-y-auto">
+          <DialogHeader className="text-left space-y-1">
+            <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
+              <span className="grid size-7 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+                <CircleDollarSign className="size-4" />
+              </span>
               Payment Details
             </DialogTitle>
-            <DialogDescription>{selectedPayment?.receiptNumber}</DialogDescription>
+            <DialogDescription className="text-xs font-mono">
+              {selectedPayment?.receiptNumber}
+            </DialogDescription>
           </DialogHeader>
           {selectedPayment && (
-            <div className="space-y-4">
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-muted/50">
-                <div className="size-12 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-sm font-bold">
+            <div className="space-y-3.5">
+              <div className="flex items-center gap-3 p-3 rounded-2xl bg-[#E6F4F1]/60 dark:bg-teal-950/30 border border-[#0D9488]/15">
+                <div className="size-10 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center text-xs font-bold shrink-0">
                   {selectedPayment.studentName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
                 </div>
-                <div>
-                  <p className="font-semibold">{selectedPayment.studentName}</p>
+                <div className="min-w-0">
+                  <p className="font-semibold text-sm text-foreground truncate">{selectedPayment.studentName}</p>
                 </div>
               </div>
 
-              <div className="space-y-2 p-4 rounded-xl border bg-muted/30">
-                <div className="flex justify-between text-sm">
+              <div className="space-y-2 p-3.5 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-800/40">
+                <div className="flex justify-between text-xs sm:text-sm">
                   <span className="text-muted-foreground">Original Amount</span>
-                  <span className="font-medium">₹{selectedPayment.totalAmount.toLocaleString()}</span>
+                  <span className="font-medium tabular-nums">₹{selectedPayment.totalAmount.toLocaleString()}</span>
                 </div>
                 {selectedPayment.concessionTotal > 0 && (
-                  <div className="flex justify-between text-sm">
+                  <div className="flex justify-between text-xs sm:text-sm">
                     <span className="text-muted-foreground">Concession</span>
-                    <span className="font-medium text-amber-600 dark:text-amber-400">-₹{selectedPayment.concessionTotal.toLocaleString()}</span>
+                    <span className="font-medium text-amber-600 dark:text-amber-400 tabular-nums">-₹{selectedPayment.concessionTotal.toLocaleString()}</span>
                   </div>
                 )}
-                <div className="border-t pt-2 flex justify-between text-base font-bold">
+                <div className="border-t border-slate-200/70 dark:border-zinc-700/70 pt-2 flex justify-between text-sm sm:text-base font-bold">
                   <span>Amount Paid</span>
-                  <span className="text-emerald-600 dark:text-emerald-400">₹{selectedPayment.paidAmount.toLocaleString()}</span>
+                  <span className="text-[#0D9488] dark:text-teal-300 tabular-nums">₹{selectedPayment.paidAmount.toLocaleString()}</span>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="p-3 rounded-lg border bg-muted/20">
-                  <p className="text-xs text-muted-foreground mb-1">Payment Method</p>
-                  <div className="flex items-center gap-1.5 capitalize text-sm font-medium">
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="p-3 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-card">
+                  <p className="text-[11px] text-muted-foreground mb-1">Payment Method</p>
+                  <div className="flex items-center gap-1.5 capitalize text-xs sm:text-sm font-semibold">
                     {(paymentMethodConfig[selectedPayment.paymentMethod] || paymentMethodConfig.cash).icon}
                     {selectedPayment.paymentMethod}
                   </div>
                 </div>
-                <div className="p-3 rounded-lg border bg-muted/20">
-                  <p className="text-xs text-muted-foreground mb-1">Payment Date</p>
-                  <p className="text-sm font-medium">{selectedPayment.paidDate}</p>
+                <div className="p-3 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-card">
+                  <p className="text-[11px] text-muted-foreground mb-1">Payment Date</p>
+                  <p className="text-xs sm:text-sm font-semibold tabular-nums">{selectedPayment.paidDate}</p>
                 </div>
-                <div className="p-3 rounded-lg border bg-muted/20">
-                  <p className="text-xs text-muted-foreground mb-1">Status</p>
-                  <Badge variant="outline" className={`${(receiptStatusConfig[selectedPayment.status] || receiptStatusConfig.completed).bg} border-0 capitalize`}>{selectedPayment.status}</Badge>
+                <div className="p-3 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-card">
+                  <p className="text-[11px] text-muted-foreground mb-1">Status</p>
+                  <Badge variant="outline" className={`${(receiptStatusConfig[selectedPayment.status] || receiptStatusConfig.completed).bg} rounded-full border-0 capitalize text-[11px] font-semibold`}>{selectedPayment.status}</Badge>
                 </div>
-                <div className="p-3 rounded-lg border bg-muted/20">
-                  <p className="text-xs text-muted-foreground mb-1">Fee Items</p>
-                  <p className="text-sm font-medium">{selectedPayment.feeItems?.length || 0} item(s)</p>
+                <div className="p-3 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-card">
+                  <p className="text-[11px] text-muted-foreground mb-1">Fee Items</p>
+                  <p className="text-xs sm:text-sm font-semibold tabular-nums">{selectedPayment.feeItems?.length || 0} item(s)</p>
                 </div>
               </div>
 
               {selectedPayment.feeItems && selectedPayment.feeItems.length > 0 && (
-                <div>
-                  <p className="text-sm font-medium mb-2">Fee Items</p>
-                  <div className="divide-y rounded-lg border overflow-hidden">
+                <div className="space-y-1.5">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Fee Items</p>
+                  <div className="divide-y divide-slate-100 dark:divide-zinc-800 rounded-2xl border border-slate-200/80 dark:border-zinc-800 overflow-hidden bg-card">
                     {selectedPayment.feeItems.map((item, idx) => (
-                      <div key={idx} className="flex items-center justify-between px-3 py-2 hover:bg-muted/50 text-sm">
-                        <div className="flex items-center gap-2">
-                          <span className="size-5 rounded bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-[10px] font-bold">{idx + 1}</span>
-                          <span className="font-medium">{item.feeCategoryName || item.type}</span>
+                      <div key={idx} className="flex items-center justify-between px-3 py-2.5 text-xs sm:text-sm">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="size-5 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center text-[10px] font-bold shrink-0">{idx + 1}</span>
+                          <span className="font-medium truncate">{item.feeCategoryName || item.type}</span>
                         </div>
-                        <div className="text-right">
-                          <span className="font-semibold text-emerald-600 dark:text-emerald-400">₹{item.paidAmount.toLocaleString()}</span>
-                          {item.concession > 0 && <span className="text-xs text-amber-500 ml-1">(-₹{item.concession.toLocaleString()})</span>}
+                        <div className="text-right shrink-0 ml-2">
+                          <span className="font-bold text-[#0D9488] dark:text-teal-300 tabular-nums">₹{item.paidAmount.toLocaleString()}</span>
+                          {item.concession > 0 && <span className="text-[11px] text-amber-500 ml-1 tabular-nums">(-₹{item.concession.toLocaleString()})</span>}
                         </div>
                       </div>
                     ))}
@@ -815,11 +820,19 @@ export function CheckPaymentsTab() {
               )}
 
               {selectedPayment.remarks && (
-                <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
-                  <p className="text-xs text-amber-700 dark:text-amber-400 font-medium mb-1">Remarks</p>
-                  <p className="text-sm text-amber-800 dark:text-amber-300">{selectedPayment.remarks}</p>
+                <div className="p-3 rounded-2xl bg-amber-50/70 dark:bg-amber-900/20 border border-amber-200/70 dark:border-amber-800">
+                  <p className="text-[11px] text-amber-700 dark:text-amber-400 font-semibold mb-0.5">Remarks</p>
+                  <p className="text-xs text-amber-800 dark:text-amber-300">{selectedPayment.remarks}</p>
                 </div>
               )}
+
+              <Button
+                type="button"
+                onClick={() => dispatch({ type: 'CLOSE_VIEW' })}
+                className="w-full h-9.5 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold cursor-pointer"
+              >
+                Close
+              </Button>
             </div>
           )}
         </DialogContent>
