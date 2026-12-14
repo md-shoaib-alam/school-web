@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import AIChatShowcase, { ClaudeMark, GrokMark, ChatGPTMark } from "./AIChatShowcase";
-import { apiFetch } from "@/lib/api";
+import { API_BASE, apiFetch } from "@/lib/api";
 import { env } from "@/lib/env";
 import { useAppStore } from "@/store/use-app-store";
 import { Button } from "@/components/ui/button";
@@ -455,7 +455,7 @@ export function AdminAiConnect({
     setTestingKey(true);
     setTestKeyResult(null);
     try {
-      const res = await fetch("/api/proxy/ai-connect/mcp", {
+      const res = await fetch(`${API_BASE}/ai-connect/mcp`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -1045,21 +1045,63 @@ export function AdminAiConnect({
   return (
     <div className="space-y-4 max-w-[1400px] mx-auto pb-12 animate-in fade-in duration-200">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="flex items-center gap-2.5">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white font-[family-name:var(--font-lexend)]">
-            AI Connect
-          </h1>
-          <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold tracking-wide bg-teal-50 text-teal-700 dark:bg-teal-950/50 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800">
-            MCP
-          </span>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-4">
+        <div className="flex items-center justify-between gap-2">
+          <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
+            <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
+              <Radio className="size-3.5" />
+            </span>
+            <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
+              AI Connect
+            </h1>
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide bg-[#E6F4F1] text-[#0F766E] dark:bg-teal-950/50 dark:text-teal-300">
+              MCP
+            </span>
+          </div>
+
+          <div className="flex sm:hidden items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setCreatedToken(null);
+                setTestKeyResult(null);
+                setKeysModalOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] px-3 text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer"
+            >
+              <KeyRound className="size-3.5" />
+              <span>Keys</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => openPermissionsPage(undefined, false)}
+              title="Permissions & Settings"
+              aria-label="Permissions & Settings"
+              className="inline-flex items-center justify-center size-9 rounded-full border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 shadow-2xs hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] transition-colors cursor-pointer"
+            >
+              <ShieldCheck className="size-4 text-[#0D9488] dark:text-teal-400" />
+            </button>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+        <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
+          <button
+            type="button"
+            onClick={() => {
+              setCreatedToken(null);
+              setTestKeyResult(null);
+              setKeysModalOpen(true);
+            }}
+            className="hidden sm:inline-flex items-center gap-1.5 h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] px-3.5 text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer"
+          >
+            <KeyRound className="size-3.5" />
+            <span>Manage keys</span>
+          </button>
+
           <button
             type="button"
             onClick={() => openPermissionsPage(undefined, false)}
-            className="inline-flex items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-xs hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-2xs hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] hover:border-[#0D9488]/30 transition-colors cursor-pointer"
           >
             <ShieldCheck className="size-3.5 text-[#0D9488] dark:text-teal-400" />
             <span>Permissions</span>
@@ -1069,15 +1111,15 @@ export function AdminAiConnect({
           <div
             role="group"
             aria-label="Time range"
-            className="inline-flex gap-[3px] rounded-[11px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-[4px] shadow-xs"
+            className="inline-flex w-full sm:w-auto justify-between sm:justify-start gap-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-1 shadow-2xs"
           >
           {(["7", "30", "90"] as const).map((range) => (
             <button
               key={range}
               onClick={() => setTimeRange(range)}
-              className={`rounded-lg transition-colors text-[12.5px] font-semibold px-[12px] py-[6px] ${
+              className={`flex-1 sm:flex-initial rounded-full transition-colors text-xs font-semibold px-3 py-1 cursor-pointer ${
                 timeRange === range
-                  ? "bg-[#0D9488] text-white shadow-xs"
+                  ? "bg-[#0D9488] text-white shadow-2xs"
                   : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               }`}
               style={
@@ -1094,21 +1136,21 @@ export function AdminAiConnect({
       </div>
 
       {/* Hero Section */}
-      <div className="relative overflow-hidden rounded-[20px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-[24px_26px] mb-4 shadow-xs">
-        <div className="relative grid gap-8 items-center grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.18fr)]">
+      <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-6 mb-4 shadow-2xs">
+        <div className="relative grid gap-6 lg:gap-8 items-center grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.18fr)]">
           {/* Left Hero Content */}
-          <div className="space-y-4 max-w-xl">
-            <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-[#0D9488] dark:text-teal-400 uppercase">
+          <div className="space-y-3.5 sm:space-y-4 max-w-xl">
+            <div className="flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-wider text-[#0D9488] dark:text-teal-400 uppercase">
               <span className="size-2 rounded-full bg-[#0D9488] animate-pulse" />
               AI CONNECT · LIVE
             </div>
 
             <div>
-              <h2 className="font-[family-name:var(--font-lexend)] font-semibold tracking-tight text-[32px] leading-[36px] text-[#0F172A] dark:text-white">
+              <h2 className="font-[family-name:var(--font-lexend)] font-semibold tracking-tight text-2xl sm:text-[32px] sm:leading-[36px] text-[#0F172A] dark:text-white">
                 Your office can just{" "}
                 <span className="text-[#0D9488] dark:text-teal-400">ask.</span>
               </h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed mt-3">
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed mt-2 sm:mt-3">
                 Connect Claude or ChatGPT and get instant answers from your own school data —{" "}
                 <strong className="font-semibold text-slate-800 dark:text-slate-100">
                   read-only
@@ -1118,16 +1160,16 @@ export function AdminAiConnect({
             </div>
 
             {/* Feature Tags */}
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50/60 dark:bg-teal-950/40 text-slate-700 dark:text-slate-300 border border-teal-200/70 dark:border-teal-800/70 text-xs font-medium">
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+              <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-teal-50/60 dark:bg-teal-950/40 text-slate-700 dark:text-slate-300 border border-teal-200/70 dark:border-teal-800/70 text-[11px] sm:text-xs font-medium">
                 <ShieldCheck className="size-3.5 text-[#0D9488]" />
                 Scoped access
               </div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50/60 dark:bg-teal-950/40 text-slate-700 dark:text-slate-300 border border-teal-200/70 dark:border-teal-800/70 text-xs font-medium">
+              <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-teal-50/60 dark:bg-teal-950/40 text-slate-700 dark:text-slate-300 border border-teal-200/70 dark:border-teal-800/70 text-[11px] sm:text-xs font-medium">
                 <span className="font-bold text-xs text-[#0D9488]">₹</span>
-                ₹ can be masked
+                Amounts can be masked
               </div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50/60 dark:bg-teal-950/40 text-slate-700 dark:text-slate-300 border border-teal-200/70 dark:border-teal-800/70 text-xs font-medium">
+              <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-teal-50/60 dark:bg-teal-950/40 text-slate-700 dark:text-slate-300 border border-teal-200/70 dark:border-teal-800/70 text-[11px] sm:text-xs font-medium">
                 <RotateCcw className="size-3.5 text-[#0D9488]" />
                 Revoke anytime
               </div>
@@ -1169,14 +1211,14 @@ export function AdminAiConnect({
           </div>
 
           {/* Right Hero Showcase Component */}
-          <div className="w-full flex justify-end">
+          <div className="hidden sm:flex w-full justify-end">
             <AIChatShowcase height={346} />
           </div>
         </div>
       </div>
 
       {/* 4 KPI Metrics Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mb-4">
         {/* Metric 1: Connected AIs */}
         <div className="rounded-[16px] border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-[18px] shadow-xs space-y-3">
           <div className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400">
