@@ -1263,7 +1263,7 @@ export function AdminAiConnect({
       </div>
 
       {/* 4 KPI Metrics Row (horizontal scroll on mobile, 2/4-col grid on sm/lg) */}
-      <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 -mx-4 px-4 pb-1 no-scrollbar sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-4 sm:overflow-visible mb-4">
+      <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-1 no-scrollbar sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-4 sm:overflow-visible mb-4">
         {/* Metric 1: Connected AIs */}
         <div className="min-w-[215px] snap-start shrink-0 sm:min-w-0 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-[18px] shadow-2xs space-y-2.5 sm:space-y-3">
           <div className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400 whitespace-nowrap">
