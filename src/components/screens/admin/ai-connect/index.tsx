@@ -1727,10 +1727,10 @@ export function AdminAiConnect({
 
       {/* Call History Dialog */}
       <Dialog open={logsModalOpen} onOpenChange={setLogsModalOpen}>
-        <DialogContent className="sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>AI Connect Call History</DialogTitle>
-            <DialogDescription>
+        <DialogContent className="w-[calc(100%-1.5rem)] max-w-2xl rounded-2xl p-4 sm:p-6">
+          <DialogHeader className="text-left">
+            <DialogTitle className="text-base sm:text-lg">AI Connect Call History</DialogTitle>
+            <DialogDescription className="text-xs sm:text-sm">
               Read-only audit log of every MCP request in the last {timeRange} days.
             </DialogDescription>
           </DialogHeader>
@@ -1739,11 +1739,12 @@ export function AdminAiConnect({
             {(["all", "success", "blocked"] as const).map((st) => (
               <button
                 key={st}
+                type="button"
                 onClick={() => setLogStatusFilter(st)}
-                className={`px-3 py-1 rounded-full text-xs font-semibold capitalize border transition-colors ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold capitalize border transition-colors cursor-pointer ${
                   logStatusFilter === st
-                    ? "bg-teal-600 text-white border-teal-600"
-                    : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700"
+                    ? "bg-[#0D9488] text-white border-[#0D9488]"
+                    : "bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 border-slate-200 dark:border-zinc-700 hover:border-slate-300 dark:hover:border-zinc-600"
                 }`}
               >
                 {st}
@@ -1751,7 +1752,7 @@ export function AdminAiConnect({
             ))}
           </div>
 
-          <div className="max-h-96 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+          <div className="max-h-[60vh] sm:max-h-96 overflow-y-auto divide-y divide-slate-100 dark:divide-zinc-800 -mx-1 px-1">
             {loadingAllLogs ? (
               <div className="py-8 text-center text-xs text-slate-400">Loading call history...</div>
             ) : (allLogsData?.logs ?? []).length === 0 ? (
@@ -1760,22 +1761,45 @@ export function AdminAiConnect({
               </div>
             ) : (
               (allLogsData?.logs ?? []).map((log) => (
-                <div key={log.id} className="py-3 flex items-center justify-between gap-3 text-xs">
-                  <div className="flex items-center gap-2.5 min-w-0">
+                <div
+                  key={log.id}
+                  className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 text-xs"
+                >
+                  <div className="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
                     <ProviderBadge provider={log.provider} size={15} />
-                    <div className="min-w-0">
-                      <div className="font-semibold text-slate-800 dark:text-slate-200 truncate">
-                        {providerShortName(log.provider)} · {log.keyLabel} —{" "}
-                        <span className="font-mono text-slate-500">{log.method}</span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2 sm:block">
+                        <div className="font-semibold text-slate-800 dark:text-zinc-200 truncate">
+                          {providerShortName(log.provider)} · {log.keyLabel}
+                          <span className="hidden sm:inline font-mono font-normal text-slate-500 dark:text-zinc-400">
+                            {" "}
+                            — {log.method}
+                          </span>
+                        </div>
+                        <span
+                          className={`sm:hidden px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
+                            log.status === "blocked"
+                              ? "bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300"
+                              : "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
+                          }`}
+                        >
+                          {log.status === "blocked" ? "Blocked" : "Success"}
+                        </span>
+                      </div>
+                      <div className="sm:hidden flex items-center justify-between gap-2 mt-1 text-[11px] text-slate-500 dark:text-zinc-400">
+                        <span className="font-mono truncate">{log.method}</span>
+                        <span className="shrink-0 font-mono text-slate-400 dark:text-zinc-500">
+                          {(log.durationMs / 1000).toFixed(2)}s · {formatRelativeTime(log.createdAt)}
+                        </span>
                       </div>
                       {log.blockReason && (
-                        <div className="text-[11px] text-amber-600 dark:text-amber-400 truncate">
+                        <div className="text-[11px] text-amber-600 dark:text-amber-400 mt-0.5 truncate">
                           {log.blockReason}
                         </div>
                       )}
                     </div>
                   </div>
-                  <div className="flex items-center gap-3 shrink-0">
+                  <div className="hidden sm:flex items-center gap-3 shrink-0">
                     <span className="text-slate-400 font-mono text-[11px]">
                       {(log.durationMs / 1000).toFixed(2)}s
                     </span>
@@ -1783,7 +1807,7 @@ export function AdminAiConnect({
                       className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                         log.status === "blocked"
                           ? "bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300"
-                          : "bg-teal-50 text-teal-700 dark:bg-teal-950/50 dark:text-teal-300"
+                          : "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
                       }`}
                     >
                       {log.status === "blocked" ? "Blocked" : "Success"}
