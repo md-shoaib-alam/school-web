@@ -82,7 +82,7 @@ export function AddAccountDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!busy) onOpenChange(next); }}>
-      <DialogContent className="sm:max-w-md rounded-3xl border bg-card p-5 shadow-xl sm:p-6">
+      <DialogContent className="w-[calc(100%-2rem)] sm:w-full sm:max-w-md rounded-3xl border bg-card p-5 shadow-xl sm:p-6">
         <DialogHeader className="text-left">
           <div className="flex items-center gap-3">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300 border border-[#0D9488]/20">
