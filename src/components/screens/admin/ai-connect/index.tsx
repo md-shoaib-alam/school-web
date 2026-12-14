@@ -1322,8 +1322,8 @@ export function AdminAiConnect({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
         {/* Left Column (2 cols): Activity Chart + What your AI asks about */}
         <div className="lg:col-span-2 space-y-4">
-          {/* Activity Over Time Card */}
-          <div className="rounded-2xl overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-2xs">
+          {/* Activity Over Time Card (Desktop/Tablet) */}
+          <div className="hidden sm:block rounded-2xl overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xs">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
               <div className="flex items-center gap-3 min-w-0">
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-600 dark:bg-teal-950/50 dark:text-teal-400">
@@ -1419,7 +1419,7 @@ export function AdminAiConnect({
           </div>
 
           {/* What your AI asks about */}
-          <div className="rounded-[16px] overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
+          <div className={`${topicMix.length === 0 ? "hidden sm:block" : ""} rounded-2xl overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-2xs`}>
             <div className="flex items-center gap-3">
               <span className="flex size-9 items-center justify-center rounded-xl bg-purple-50 text-purple-600 dark:bg-purple-950/50 dark:text-purple-400">
                 <Search className="size-4.5" />
@@ -1557,7 +1557,7 @@ export function AdminAiConnect({
           </div>
 
           {/* Guardrails Held Card */}
-          <div className="rounded-[16px] overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
+          <div className={`${guardrails.blockedCount === 0 ? "hidden sm:block" : ""} rounded-2xl overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-2xs`}>
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
                 <span className="flex size-9 items-center justify-center rounded-xl bg-teal-50 text-teal-600 dark:bg-teal-950/50 dark:text-teal-400">
