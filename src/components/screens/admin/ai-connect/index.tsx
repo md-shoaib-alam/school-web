@@ -779,8 +779,8 @@ export function AdminAiConnect({
         </div>
 
         {/* Endpoint & Description Card */}
-        <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-5 shadow-2xs space-y-3.5">
-          <div className="flex items-start gap-3">
+        <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-5 shadow-2xs space-y-3 sm:space-y-3.5">
+          <div className="flex items-center sm:items-start gap-3">
             <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
               <KeyRound className="size-4" />
             </span>
@@ -788,7 +788,7 @@ export function AdminAiConnect({
               <h2 className="text-base font-bold tracking-tight text-foreground font-[family-name:var(--font-lexend)]">
                 Manage AI Connect Keys
               </h2>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="hidden sm:block text-xs text-muted-foreground mt-0.5">
                 Create read-only MCP keys for your team&apos;s AI assistants. Every request is scoped and logged.
               </p>
             </div>
