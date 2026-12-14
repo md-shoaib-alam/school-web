@@ -281,9 +281,10 @@ export function SuperAdminAnalytics() {
               </span>
               Live Latency Breakdown
             </CardTitle>
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 text-[10px] font-semibold">
-                Uncached Live Probe
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="inline-flex items-center rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap">
+                <span className="sm:hidden">Live Probe</span>
+                <span className="hidden sm:inline">Uncached Live Probe</span>
               </span>
               {breakdown?.bottleneck?.label && (
                 <span className="hidden sm:inline-flex items-center rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 px-2 py-0.5 text-[10px] font-mono font-semibold">
@@ -306,7 +307,7 @@ export function SuperAdminAnalytics() {
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-foreground">{layer.label}</p>
-                      <p className="text-[11px] text-muted-foreground truncate">{layer.detail}</p>
+                      <p className="text-[11px] text-muted-foreground break-words leading-snug">{layer.detail}</p>
                     </div>
                     <span className={`font-mono text-xs font-bold tabular-nums shrink-0 ${msTone}`}>
                       {layer.ms}ms
