@@ -6,7 +6,6 @@ import {
 } from './utils';
 import { getCookie } from '@/lib/cookies';
 import { API_BASE, api, logoutWithElysia } from '@/lib/api';
-import { env } from '@/lib/env';
 import {
   addAccount,
   clearVault,
@@ -330,13 +329,8 @@ export const useAppStore = create<AppState>((set, get) => ({
           }
         }
 
-        // Bug fix: use the Next.js rewrite proxy (/api/proxy/...) in the browser
-        // so the request stays same-origin and avoids CORS preflight failures.
-        // Only fall back to the raw API URL in SSR (window undefined).
         const logoProxyPath = `/tenants/logo-proxy?url=${encodeURIComponent(logo)}`;
-        const proxyUrl = typeof window !== 'undefined'
-          ? `/api/proxy${logoProxyPath}`
-          : `${env.NEXT_PUBLIC_API_URL}${logoProxyPath}`;
+        const proxyUrl = `${API_BASE}${logoProxyPath}`;
         const response = await fetch(proxyUrl);
         const blob = await response.blob();
         const reader = new FileReader();

@@ -15,7 +15,17 @@ import {
   updateAccountTokens,
 } from '@/store/app-store/accounts';
 
-const API_BASE = typeof window !== 'undefined' ? '/api/proxy' : env.NEXT_PUBLIC_API_URL;
+const IS_LOCAL_API = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(env.NEXT_PUBLIC_API_URL);
+
+/**
+ * Call the backend directly (e.g. https://api.startintern.in) in production or when
+ * targeting a remote API to avoid the extra Next.js/Netlify proxy hop.
+ * Only use `/api/proxy` in local dev against localhost so LAN mobile testing still works.
+ */
+const API_BASE =
+  typeof window !== 'undefined' && process.env.NODE_ENV !== 'production' && IS_LOCAL_API
+    ? '/api/proxy'
+    : env.NEXT_PUBLIC_API_URL;
 
 function getToken(): string | null {
   if (typeof window === 'undefined') return null;
@@ -315,13 +325,20 @@ async function request<T>(
   // ── Other errors ──
   if (!res.ok) {
     const errorBody = await res.json().catch(() => ({ error: res.statusText }));
-    const error = new Error(errorBody?.error || errorBody?.message || `API Error ${res.status}`);
+    const error = new Error(extractApiErrorMessage(errorBody, res.status));
     (error as any).status = res.status;
     (error as any).body = errorBody;
     throw error;
   }
 
   return res.json();
+}
+
+function extractApiErrorMessage(body: any, status: number): string {
+  if (typeof body?.error === 'string' && body.error) return body.error;
+  if (typeof body?.error?.message === 'string' && body.error.message) return body.error.message;
+  if (typeof body?.message === 'string' && body.message) return body.message;
+  return `API Error ${status}`;
 }
 
 // ── Public API ──
@@ -366,7 +383,7 @@ export const api = {
     });
     if (!res.ok) {
       const errorBody = await res.json().catch(() => ({ error: res.statusText }));
-      const error = new Error(errorBody?.error || errorBody?.message || `API Error ${res.status}`);
+      const error = new Error(extractApiErrorMessage(errorBody, res.status));
       (error as any).status = res.status;
       (error as any).body = errorBody;
       throw error;
@@ -388,7 +405,7 @@ export async function loginWithElysia(email: string, password: string) {
   });
   if (!res.ok) {
     const body = await res.json().catch(() => ({ error: res.statusText }));
-    const error = new Error(body?.error || body?.message || `API Error ${res.status}`);
+    const error = new Error(extractApiErrorMessage(body, res.status));
     (error as any).status = res.status;
     throw error;
   }

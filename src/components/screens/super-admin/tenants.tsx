@@ -257,25 +257,26 @@ export function SuperAdminTenants() {
     <div className="space-y-4 sm:space-y-5">
       {/* Compact Pill Header */}
       <div className="flex items-center justify-between gap-2">
-        <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
-          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+        <div className="inline-flex h-9 min-w-0 items-center gap-1.5 sm:gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-2.5 sm:px-3.5 shadow-2xs">
+          <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
             <Building2 className="size-3.5" />
           </span>
-          <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
+          <h1 className="text-[12.5px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 truncate">
             School Management
           </h1>
-          <span className="inline-flex items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] px-2 py-0.5 text-[10.5px] font-semibold tabular-nums leading-none">
+          <span className="inline-flex shrink-0 items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] px-2 py-0.5 text-[10.5px] font-semibold tabular-nums leading-none">
             {stats.total}
           </span>
         </div>
 
         {canCreate && (
           <Button
-            className="bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold h-9 px-4 rounded-full gap-1.5 shadow-xs transition-all shrink-0 cursor-pointer"
+            className="bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold h-9 px-3 sm:px-4 rounded-full gap-1.5 shadow-xs transition-all shrink-0 cursor-pointer"
             onClick={handleOpenAddDialog}
           >
             <Plus className="size-3.5 stroke-[2.5]" />
-            <span>Add School</span>
+            <span className="sm:hidden">Add</span>
+            <span className="hidden sm:inline">Add School</span>
           </Button>
         )}
       </div>

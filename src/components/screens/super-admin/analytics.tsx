@@ -1,6 +1,6 @@
 "use client";
 
-import { apiFetch } from "@/lib/api";
+import { API_BASE, apiFetch } from "@/lib/api";
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
   Activity,
@@ -159,10 +159,11 @@ export function SuperAdminAnalytics() {
     { label: "Node Version", value: server?.nodeVersion || "N/A", sub: null, icon: <Code className="size-4" />, color: "text-amber-600" },
   ];
 
+  const isProxied = API_BASE === "/api/proxy";
   const latencyLayers = [
     {
-      label: "Browser ↔ Next.js Proxy",
-      detail: "Client network + Next.js /api/proxy hop",
+      label: isProxied ? "Browser ↔ Next.js Proxy" : "Browser ↔ API Network",
+      detail: isProxied ? "Client network + Next.js /api/proxy hop" : "Direct HTTPS round-trip to API server",
       ms: proxyNetworkMs,
       color: "bg-sky-500",
     },
@@ -281,9 +282,10 @@ export function SuperAdminAnalytics() {
               </span>
               Live Latency Breakdown
             </CardTitle>
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 text-[10px] font-semibold">
-                Uncached Live Probe
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="inline-flex items-center rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap">
+                <span className="sm:hidden">Live Probe</span>
+                <span className="hidden sm:inline">Uncached Live Probe</span>
               </span>
               {breakdown?.bottleneck?.label && (
                 <span className="hidden sm:inline-flex items-center rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 px-2 py-0.5 text-[10px] font-mono font-semibold">
@@ -306,7 +308,7 @@ export function SuperAdminAnalytics() {
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-foreground">{layer.label}</p>
-                      <p className="text-[11px] text-muted-foreground truncate">{layer.detail}</p>
+                      <p className="text-[11px] text-muted-foreground break-words leading-snug">{layer.detail}</p>
                     </div>
                     <span className={`font-mono text-xs font-bold tabular-nums shrink-0 ${msTone}`}>
                       {layer.ms}ms
@@ -390,10 +392,10 @@ export function SuperAdminAnalytics() {
                 icon: <Server className="size-4" />,
               },
               {
-                label: "Next.js Proxy",
+                label: isProxied ? "Next.js Proxy" : "API Network",
                 status: clientLatencyMs > 0 ? "connected" : "unknown",
                 latency: `${proxyNetworkMs}ms`,
-                sub: "Browser ↔ /api/proxy hop",
+                sub: isProxied ? "Browser ↔ /api/proxy hop" : "Direct Browser ↔ API RTT",
                 icon: <Globe className="size-4" />,
               },
               {

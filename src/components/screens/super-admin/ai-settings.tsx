@@ -315,22 +315,22 @@ export function SuperAdminAiSettings() {
               return (
                 <div
                   key={p.provider}
-                  className="rounded-2xl border border-border bg-card p-5 space-y-4 shadow-2xs"
+                  className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-3.5 sm:space-y-4 shadow-2xs min-w-0"
                 >
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <div className="flex items-center gap-2">
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="text-sm font-semibold text-foreground">
                           {p.label}
                         </h3>
                         {p.hasKey && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
-                            <CheckCircle2 className="size-3" />
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
+                            <CheckCircle2 className="size-3 shrink-0" />
                             Key saved ({p.maskedKey})
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-muted-foreground mt-0.5">
+                      <p className="text-[11px] text-muted-foreground mt-0.5 truncate">
                         Default model: {p.defaultModel}
                       </p>
                     </div>
@@ -374,7 +374,7 @@ export function SuperAdminAiSettings() {
                             ? `Saved (${p.maskedKey}) — enter new key to replace`
                             : p.placeholder
                         }
-                        className="h-9 rounded-xl text-xs"
+                        className="h-9.5 rounded-full px-3.5 text-xs"
                       />
                     </div>
 
@@ -411,7 +411,7 @@ export function SuperAdminAiSettings() {
                           }))
                         }
                       >
-                        <SelectTrigger className="w-full h-9 rounded-xl text-xs">
+                        <SelectTrigger className="w-full h-9.5 rounded-full px-3.5 text-xs">
                           <SelectValue placeholder={p.defaultModel} />
                         </SelectTrigger>
                         <SelectContent>
@@ -453,7 +453,7 @@ export function SuperAdminAiSettings() {
                       )}
                     </div>
 
-                    <div className="flex items-center justify-end gap-2 pt-1">
+                    <div className={`pt-1 ${p.hasKey ? "grid grid-cols-2 sm:flex sm:justify-end gap-2" : "flex justify-end"}`}>
                       {p.hasKey && (
                         <Button
                           type="button"
@@ -461,7 +461,7 @@ export function SuperAdminAiSettings() {
                           variant="outline"
                           disabled={deletingProvider === p.provider || savingProvider === p.provider}
                           onClick={() => setConfirmDeleteProvider(p)}
-                          className="rounded-xl border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive gap-1.5 cursor-pointer"
+                          className="h-9 rounded-full border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive gap-1.5 text-xs font-semibold cursor-pointer"
                         >
                           {deletingProvider === p.provider ? (
                             <Loader2 className="size-3.5 animate-spin" />
@@ -476,14 +476,14 @@ export function SuperAdminAiSettings() {
                         size="sm"
                         disabled={savingProvider === p.provider || deletingProvider === p.provider}
                         onClick={() => handleSaveProvider(p)}
-                        className="rounded-xl bg-brand hover:bg-brand/90 text-brand-foreground gap-1.5 cursor-pointer"
+                        className={`h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white gap-1.5 text-xs font-semibold cursor-pointer ${!p.hasKey ? "w-full sm:w-auto px-4" : "px-3.5"}`}
                       >
                         {savingProvider === p.provider ? (
                           <Loader2 className="size-3.5 animate-spin" />
                         ) : (
                           <Save className="size-3.5" />
                         )}
-                        Save {p.label}
+                        <span className="truncate">Save {p.label}</span>
                       </Button>
                     </div>
                   </div>
@@ -512,7 +512,99 @@ export function SuperAdminAiSettings() {
               Loading school quotas...
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+              {/* Mobile Rows (< sm) */}
+              <div className="sm:hidden divide-y divide-border/60">
+                {schools.map((s) => {
+                  const draft = quotaDrafts[s.tenantId];
+                  const limitStr = draft?.monthlyTokenLimit ?? String(s.monthlyTokenLimit);
+                  const isEnabled = draft?.isEnabled ?? s.isEnabled;
+                  const limitNum = Number(limitStr) || 0;
+                  const pct =
+                    limitNum > 0
+                      ? Math.min(100, Math.round((s.tokensUsed / limitNum) * 100))
+                      : 0;
+
+                  return (
+                    <div key={s.tenantId} className="p-4 space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="font-semibold text-sm text-foreground truncate">{s.name}</div>
+                          <div className="text-[11px] text-muted-foreground truncate">{s.slug}</div>
+                        </div>
+                        <Switch
+                          checked={isEnabled}
+                          onCheckedChange={(checked) =>
+                            setQuotaDrafts((prev) => ({
+                              ...prev,
+                              [s.tenantId]: {
+                                monthlyTokenLimit: limitStr,
+                                isEnabled: checked,
+                              },
+                            }))
+                          }
+                        />
+                      </div>
+
+                      <div>
+                        <div className="flex items-center justify-between text-[11px] mb-1">
+                          <span className="font-medium text-foreground tabular-nums">
+                            {s.tokensUsed.toLocaleString()} tokens
+                          </span>
+                          <span className="text-muted-foreground tabular-nums">
+                            {s.requestCount} reqs ({pct}%)
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all ${
+                              pct >= 90 ? "bg-rose-500" : "bg-[#0D9488]"
+                            }`}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <Input
+                          type="text"
+                          inputMode="numeric"
+                          pattern="[0-9]*"
+                          value={limitStr}
+                          onChange={(e) =>
+                            setQuotaDrafts((prev) => ({
+                              ...prev,
+                              [s.tenantId]: {
+                                monthlyTokenLimit: e.target.value.replace(/\D/g, ""),
+                                isEnabled,
+                              },
+                            }))
+                          }
+                          placeholder="Monthly token limit"
+                          className="h-9 flex-1 rounded-full px-3.5 text-xs tabular-nums"
+                        />
+                        <Button
+                          type="button"
+                          size="sm"
+                          disabled={savingQuota === s.tenantId}
+                          onClick={() => handleSaveQuota(s)}
+                          className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-4 gap-1.5 text-xs font-semibold shrink-0 cursor-pointer"
+                        >
+                          {savingQuota === s.tenantId ? (
+                            <Loader2 className="size-3.5 animate-spin" />
+                          ) : (
+                            <Save className="size-3.5" />
+                          )}
+                          Save
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table (>= sm) */}
+              <div className="hidden sm:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-border bg-muted/40 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -565,20 +657,20 @@ export function SuperAdminAiSettings() {
                         </td>
                         <td className="px-4 py-3.5 w-[180px]">
                           <Input
-                            type="number"
-                            min={0}
-                            step={10000}
+                            type="text"
+                            inputMode="numeric"
+                            pattern="[0-9]*"
                             value={limitStr}
                             onChange={(e) =>
                               setQuotaDrafts((prev) => ({
                                 ...prev,
                                 [s.tenantId]: {
-                                  monthlyTokenLimit: e.target.value,
+                                  monthlyTokenLimit: e.target.value.replace(/\D/g, ""),
                                   isEnabled,
                                 },
                               }))
                             }
-                            className="h-8 rounded-lg text-xs"
+                            className="h-8 rounded-full px-3 text-xs tabular-nums"
                           />
                         </td>
                         <td className="px-4 py-3.5 text-center">
@@ -618,6 +710,7 @@ export function SuperAdminAiSettings() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </div>
       </div>

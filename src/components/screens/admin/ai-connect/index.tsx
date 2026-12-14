@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import AIChatShowcase, { ClaudeMark, GrokMark, ChatGPTMark } from "./AIChatShowcase";
-import { apiFetch } from "@/lib/api";
+import { API_BASE, apiFetch } from "@/lib/api";
 import { env } from "@/lib/env";
 import { useAppStore } from "@/store/use-app-store";
 import { Button } from "@/components/ui/button";
@@ -455,7 +455,7 @@ export function AdminAiConnect({
     setTestingKey(true);
     setTestKeyResult(null);
     try {
-      const res = await fetch("/api/proxy/ai-connect/mcp", {
+      const res = await fetch(`${API_BASE}/ai-connect/mcp`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -771,16 +771,16 @@ export function AdminAiConnect({
             <span>Manage AI Connect Keys</span>
           </div>
 
-          <div className="justify-self-end">
-            <span className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[11px] font-semibold bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 border border-[#0D9488]/20">
+          <div className="justify-self-end shrink-0">
+            <span className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[11px] font-semibold bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 border border-[#0D9488]/20 whitespace-nowrap">
               {activeFallbackKeys.length} active
             </span>
           </div>
         </div>
 
         {/* Endpoint & Description Card */}
-        <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-5 shadow-2xs space-y-3.5">
-          <div className="flex items-start gap-3">
+        <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-5 shadow-2xs space-y-3 sm:space-y-3.5">
+          <div className="flex items-center sm:items-start gap-3">
             <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
               <KeyRound className="size-4" />
             </span>
@@ -788,25 +788,38 @@ export function AdminAiConnect({
               <h2 className="text-base font-bold tracking-tight text-foreground font-[family-name:var(--font-lexend)]">
                 Manage AI Connect Keys
               </h2>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="hidden sm:block text-xs text-muted-foreground mt-0.5">
                 Create read-only MCP keys for your team&apos;s AI assistants. Every request is scoped and logged.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-2 rounded-full border border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-950/60 pl-4 pr-1.5 py-1.5 min-w-0">
-            <div className="min-w-0 flex-1 flex items-center gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500 shrink-0">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl sm:rounded-full border border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-950/60 p-3 sm:pl-4 sm:pr-1.5 sm:py-1.5 min-w-0">
+            <div className="flex items-center justify-between sm:hidden">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                 MCP URL
               </span>
-              <code className="text-xs font-mono text-slate-700 dark:text-zinc-300 truncate min-w-0">
+              <button
+                type="button"
+                onClick={() => handleCopyToken(mcpEndpointUrl)}
+                className="inline-flex items-center gap-1.5 h-7 rounded-full px-3 text-[11px] font-semibold text-[#0D9488] dark:text-teal-300 bg-[#E6F4F1] dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/50 transition-colors shrink-0 cursor-pointer"
+              >
+                <Copy className="size-3" />
+                Copy
+              </button>
+            </div>
+            <div className="min-w-0 flex-1 flex items-center gap-2">
+              <span className="hidden sm:inline text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500 shrink-0">
+                MCP URL
+              </span>
+              <code className="text-[11px] sm:text-xs font-mono text-slate-700 dark:text-zinc-300 break-all sm:break-normal sm:truncate min-w-0 leading-relaxed sm:leading-normal">
                 {mcpEndpointUrl}
               </code>
             </div>
             <button
               type="button"
               onClick={() => handleCopyToken(mcpEndpointUrl)}
-              className="inline-flex items-center gap-1.5 h-7 rounded-full px-3 text-[11px] font-semibold text-[#0D9488] dark:text-teal-300 bg-[#E6F4F1] dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/50 transition-colors shrink-0 cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 h-7 rounded-full px-3 text-[11px] font-semibold text-[#0D9488] dark:text-teal-300 bg-[#E6F4F1] dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/50 transition-colors shrink-0 cursor-pointer"
             >
               <Copy className="size-3" />
               Copy
@@ -821,7 +834,7 @@ export function AdminAiConnect({
               <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Assistant
               </label>
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+              <div className="grid grid-cols-5 gap-1.5 sm:gap-2.5">
                 {PROVIDER_OPTIONS.map((opt) => {
                   const active = newProvider === opt.id;
                   return (
@@ -829,7 +842,7 @@ export function AdminAiConnect({
                       key={opt.id}
                       type="button"
                       onClick={() => setNewProvider(opt.id)}
-                      className={`flex flex-col items-center justify-center gap-1.5 rounded-2xl border py-3 px-2 text-xs font-semibold transition-all cursor-pointer ${
+                      className={`flex flex-col items-center justify-center gap-1 sm:gap-1.5 rounded-xl sm:rounded-2xl border py-2 px-1 sm:py-3 sm:px-2 text-[10px] sm:text-xs font-semibold transition-all cursor-pointer ${
                         active
                           ? "border-[#0D9488] bg-[#E6F4F1]/70 text-[#0D9488] dark:bg-teal-950/50 dark:text-teal-200 shadow-2xs ring-1 ring-[#0D9488]/30"
                           : "border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:border-slate-300 dark:hover:border-zinc-700"
@@ -851,7 +864,7 @@ export function AdminAiConnect({
                 value={newLabel}
                 onChange={(e) => setNewLabel(e.target.value)}
                 placeholder="Key label (e.g. Office Mac, Principal Claude)"
-                className="flex-1 min-w-0 h-10 rounded-full border border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 text-xs text-foreground placeholder:text-slate-400 focus:outline-none focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/15 transition-all"
+                className="w-full sm:flex-1 min-w-0 h-10 shrink-0 rounded-full border border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 text-xs text-foreground placeholder:text-slate-400 focus:outline-none focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/15 transition-all"
               />
               <button
                 type="submit"
@@ -871,49 +884,57 @@ export function AdminAiConnect({
 
           {/* One-time Token Reveal */}
           {createdToken && (
-            <div className="rounded-2xl border border-teal-200 bg-teal-50/70 dark:border-teal-800 dark:bg-teal-950/40 p-4 space-y-2.5 min-w-0">
+            <div className="rounded-2xl border border-[#0D9488]/25 bg-[#E6F4F1]/60 dark:border-teal-800 dark:bg-teal-950/40 p-3.5 sm:p-4 space-y-2.5 min-w-0">
               <div className="flex items-center justify-between gap-2 min-w-0">
-                <p className="text-xs font-semibold text-teal-800 dark:text-teal-200 min-w-0">
+                <p className="text-xs font-semibold text-[#0F766E] dark:text-teal-200 min-w-0">
                   Copy this key now — it won&apos;t be shown again
                 </p>
-                <span className="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-700 dark:bg-teal-900 dark:text-teal-300 shrink-0">
+                <span className="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#0D9488]/15 text-[#0F766E] dark:bg-teal-900 dark:text-teal-300 shrink-0">
                   Read-only
                 </span>
               </div>
-              <div className="flex items-center gap-2 min-w-0">
-                <code className="flex-1 min-w-0 text-xs font-mono bg-white dark:bg-zinc-950 px-3.5 py-2 rounded-full border border-teal-200/80 dark:border-teal-800 truncate text-slate-800 dark:text-zinc-200">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
+                <code className="flex-1 min-w-0 text-[11px] sm:text-xs font-mono bg-white dark:bg-zinc-950 px-3 py-2 sm:px-3.5 rounded-xl sm:rounded-full border border-[#0D9488]/20 dark:border-teal-800 break-all sm:break-normal sm:truncate text-slate-800 dark:text-zinc-200 leading-relaxed sm:leading-normal">
                   {createdToken}
                 </code>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => handleCopyToken(createdToken)}
-                  className="h-8 rounded-full border-teal-200 dark:border-teal-800 shrink-0 cursor-pointer"
-                >
-                  {copiedToken ? (
-                    <Check className="size-3.5 text-teal-600" />
-                  ) : (
-                    <Copy className="size-3.5" />
-                  )}
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={testingKey}
-                  onClick={() => handleTestKey(createdToken)}
-                  className="h-8 rounded-full border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-300 text-[11px] font-semibold shrink-0 cursor-pointer"
-                >
-                  {testingKey ? <Loader2 className="size-3.5 animate-spin" /> : "Test key"}
-                </Button>
+                <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 shrink-0">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleCopyToken(createdToken)}
+                    className="w-full sm:w-auto justify-center h-8 rounded-full border-[#0D9488]/25 dark:border-teal-800 bg-white dark:bg-zinc-900 text-[#0F766E] dark:text-teal-300 text-[11px] font-semibold shrink-0 cursor-pointer"
+                  >
+                    {copiedToken ? (
+                      <>
+                        <Check className="size-3.5 sm:mr-0 mr-1.5 text-[#0D9488]" />
+                        <span className="sm:hidden">Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="size-3.5 sm:mr-0 mr-1.5" />
+                        <span className="sm:hidden">Copy key</span>
+                      </>
+                    )}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={testingKey}
+                    onClick={() => handleTestKey(createdToken)}
+                    className="w-full sm:w-auto justify-center h-8 rounded-full border-[#0D9488]/25 dark:border-teal-800 bg-white dark:bg-zinc-900 text-[#0F766E] dark:text-teal-300 text-[11px] font-semibold shrink-0 cursor-pointer"
+                  >
+                    {testingKey ? <Loader2 className="size-3.5 animate-spin" /> : "Test key"}
+                  </Button>
+                </div>
               </div>
               {testKeyResult && (
                 <p
                   className={`text-[11px] font-medium ${
                     testKeyResult.startsWith("Error:")
                       ? "text-rose-600 dark:text-rose-400"
-                      : "text-teal-700 dark:text-teal-300"
+                      : "text-[#0F766E] dark:text-teal-300"
                   }`}
                 >
                   {testKeyResult}
@@ -944,21 +965,21 @@ export function AdminAiConnect({
               </p>
             </div>
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {connectedKeys.map((k) => (
                 <div
                   key={k.id}
-                  className="flex items-center justify-between gap-3 p-3 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-800/40 text-xs"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 p-3 sm:p-3.5 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/80 text-xs"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <ProviderBadge provider={k.provider} size={18} />
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 min-w-0">
                         <span className="font-semibold text-foreground truncate">
                           {k.label}
                         </span>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
                             k.status === "active"
                               ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
                               : "bg-slate-100 text-slate-500 dark:bg-zinc-800 dark:text-zinc-400"
@@ -967,19 +988,19 @@ export function AdminAiConnect({
                           {k.status === "active" ? "Active" : "Revoked"}
                         </span>
                       </div>
-                      <div className="text-[11px] text-muted-foreground font-mono mt-0.5">
+                      <div className="text-[11px] text-muted-foreground font-mono mt-0.5 truncate">
                         {k.keyPrefix}•••• · {k.callCount} call{k.callCount === 1 ? "" : "s"}
                       </div>
                     </div>
                   </div>
                   {k.status === "active" && (
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-1.5 shrink-0 pt-2.5 border-t border-slate-200/70 dark:border-zinc-800/80 sm:border-t-0 sm:pt-0">
                       <Button
                         type="button"
                         size="sm"
                         variant="outline"
                         onClick={() => openPermissionsPage(k.id, true)}
-                        className="h-8 px-3 rounded-full text-[11px] font-semibold border-slate-200/90 dark:border-zinc-700 text-foreground hover:border-[#0D9488]/40 cursor-pointer"
+                        className="w-full sm:w-auto justify-center h-8 px-3 rounded-full text-[11px] font-semibold border-slate-200/90 dark:border-zinc-700 text-foreground hover:border-[#0D9488]/40 cursor-pointer"
                       >
                         <ShieldCheck className="size-3.5 mr-1 text-[#0D9488] dark:text-teal-400" />
                         Permissions
@@ -990,7 +1011,7 @@ export function AdminAiConnect({
                         variant="outline"
                         disabled={revokingId === k.id}
                         onClick={() => setRevokeTarget(k)}
-                        className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 border-rose-200/70 dark:border-rose-900/60 h-8 px-3 rounded-full text-[11px] font-semibold shrink-0 cursor-pointer"
+                        className="w-full sm:w-auto justify-center text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 border-rose-200/70 dark:border-rose-900/60 h-8 px-3 rounded-full text-[11px] font-semibold shrink-0 cursor-pointer"
                       >
                         {revokingId === k.id ? "Revoking..." : "Revoke"}
                       </Button>
@@ -1004,8 +1025,8 @@ export function AdminAiConnect({
 
         {/* Revoke Key Confirmation */}
         <AlertDialog open={Boolean(revokeTarget)} onOpenChange={(open) => !open && setRevokeTarget(null)}>
-          <AlertDialogContent className="rounded-3xl p-6 max-w-sm">
-            <AlertDialogHeader>
+          <AlertDialogContent className="w-[calc(100%-2rem)] max-w-sm rounded-2xl p-5 gap-4">
+            <AlertDialogHeader className="text-left space-y-1.5">
               <AlertDialogTitle className="text-base font-bold">
                 Revoke MCP key?
               </AlertDialogTitle>
@@ -1015,9 +1036,9 @@ export function AdminAiConnect({
                 (<span className="font-mono">{revokeTarget?.keyPrefix}••••</span>). Any AI assistant using this key will lose access. This cannot be undone.
               </AlertDialogDescription>
             </AlertDialogHeader>
-            <AlertDialogFooter className="gap-2">
+            <AlertDialogFooter className="grid grid-cols-2 sm:flex sm:flex-row sm:justify-end gap-2">
               <AlertDialogCancel
-                className="h-9 rounded-full px-4 text-xs font-semibold cursor-pointer"
+                className="w-full sm:w-auto h-9 rounded-full px-4 text-xs font-semibold cursor-pointer m-0"
                 disabled={Boolean(revokingId)}
               >
                 Cancel
@@ -1031,7 +1052,7 @@ export function AdminAiConnect({
                   setRevokeTarget(null);
                 }}
                 disabled={Boolean(revokingId)}
-                className="h-9 rounded-full px-4 text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer"
+                className="w-full sm:w-auto h-9 rounded-full px-4 text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer"
               >
                 {revokingId ? "Revoking..." : "Revoke key"}
               </AlertDialogAction>
@@ -1044,71 +1065,138 @@ export function AdminAiConnect({
 
   return (
     <div className="space-y-4 max-w-[1400px] mx-auto pb-12 animate-in fade-in duration-200">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="flex items-center gap-2.5">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white font-[family-name:var(--font-lexend)]">
+      {/* Sticky Top Header (stays pinned for the full page scroll on mobile & desktop) */}
+      <div className="sticky -top-4 lg:-top-6 z-20 -mx-4 px-4 lg:-mx-6 lg:px-6 -mt-2.5 lg:-mt-4 py-1.5 bg-background/95 backdrop-blur-md flex items-center justify-between gap-2 sm:gap-4">
+        <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs shrink-0">
+          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
+            <Radio className="size-3.5" />
+          </span>
+          <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
             AI Connect
           </h1>
-          <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold tracking-wide bg-teal-50 text-teal-700 dark:bg-teal-950/50 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800">
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide bg-[#E6F4F1] text-[#0F766E] dark:bg-teal-950/50 dark:text-teal-300">
             MCP
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+        {/* Mobile Quick Actions */}
+        <div className="flex sm:hidden items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              setCreatedToken(null);
+              setTestKeyResult(null);
+              setKeysModalOpen(true);
+            }}
+            className="inline-flex items-center gap-1.5 h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] px-3 text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer"
+          >
+            <KeyRound className="size-3.5" />
+            <span>Keys</span>
+          </button>
           <button
             type="button"
             onClick={() => openPermissionsPage(undefined, false)}
-            className="inline-flex items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-xs hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            title="Permissions & Settings"
+            aria-label="Permissions & Settings"
+            className="inline-flex items-center justify-center size-9 rounded-full border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 shadow-2xs hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] transition-colors cursor-pointer"
+          >
+            <ShieldCheck className="size-4 text-[#0D9488] dark:text-teal-400" />
+          </button>
+        </div>
+
+        {/* Desktop Actions + Time Filter */}
+        <div className="hidden sm:flex items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setCreatedToken(null);
+              setTestKeyResult(null);
+              setKeysModalOpen(true);
+            }}
+            className="inline-flex items-center gap-1.5 h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] px-3.5 text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer"
+          >
+            <KeyRound className="size-3.5" />
+            <span>Manage keys</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => openPermissionsPage(undefined, false)}
+            className="inline-flex items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-2xs hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] hover:border-[#0D9488]/30 transition-colors cursor-pointer"
           >
             <ShieldCheck className="size-3.5 text-[#0D9488] dark:text-teal-400" />
             <span>Permissions</span>
           </button>
 
-          {/* Time filter pill selector */}
           <div
             role="group"
             aria-label="Time range"
-            className="inline-flex gap-[3px] rounded-[11px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-[4px] shadow-xs"
+            className="inline-flex gap-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-1 shadow-2xs"
           >
-          {(["7", "30", "90"] as const).map((range) => (
-            <button
-              key={range}
-              onClick={() => setTimeRange(range)}
-              className={`rounded-lg transition-colors text-[12.5px] font-semibold px-[12px] py-[6px] ${
-                timeRange === range
-                  ? "bg-[#0D9488] text-white shadow-xs"
-                  : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-              }`}
-              style={
-                timeRange === range
-                  ? { background: "var(--action-primary, #0D9488)", color: "var(--action-on-primary, #FFFFFF)" }
-                  : undefined
-              }
-            >
-              {range} days
-            </button>
-          ))}
+            {(["7", "30", "90"] as const).map((range) => (
+              <button
+                key={range}
+                onClick={() => setTimeRange(range)}
+                className={`rounded-full transition-colors text-xs font-semibold px-3 py-1 cursor-pointer ${
+                  timeRange === range
+                    ? "bg-[#0D9488] text-white shadow-2xs"
+                    : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                }`}
+                style={
+                  timeRange === range
+                    ? { background: "var(--action-primary, #0D9488)", color: "var(--action-on-primary, #FFFFFF)" }
+                    : undefined
+                }
+              >
+                {range} days
+              </button>
+            ))}
           </div>
         </div>
       </div>
 
+      {/* Mobile Time Filter Row */}
+      <div
+        role="group"
+        aria-label="Time range"
+        className="flex sm:hidden w-full justify-between gap-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-1 shadow-2xs"
+      >
+        {(["7", "30", "90"] as const).map((range) => (
+          <button
+            key={range}
+            onClick={() => setTimeRange(range)}
+            className={`flex-1 rounded-full transition-colors text-xs font-semibold px-3 py-1 cursor-pointer ${
+              timeRange === range
+                ? "bg-[#0D9488] text-white shadow-2xs"
+                : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+            }`}
+            style={
+              timeRange === range
+                ? { background: "var(--action-primary, #0D9488)", color: "var(--action-on-primary, #FFFFFF)" }
+                : undefined
+            }
+          >
+            {range} days
+          </button>
+        ))}
+      </div>
+
       {/* Hero Section */}
-      <div className="relative overflow-hidden rounded-[20px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-[24px_26px] mb-4 shadow-xs">
-        <div className="relative grid gap-8 items-center grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.18fr)]">
+      <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-6 mb-4 shadow-2xs">
+        <div className="relative grid gap-4 sm:gap-6 lg:gap-8 items-center grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.18fr)]">
           {/* Left Hero Content */}
-          <div className="space-y-4 max-w-xl">
-            <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-[#0D9488] dark:text-teal-400 uppercase">
+          <div className="space-y-2.5 sm:space-y-4 max-w-xl">
+            <div className="flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-wider text-[#0D9488] dark:text-teal-400 uppercase">
               <span className="size-2 rounded-full bg-[#0D9488] animate-pulse" />
               AI CONNECT · LIVE
             </div>
 
             <div>
-              <h2 className="font-[family-name:var(--font-lexend)] font-semibold tracking-tight text-[32px] leading-[36px] text-[#0F172A] dark:text-white">
+              <h2 className="font-[family-name:var(--font-lexend)] font-semibold tracking-tight text-xl sm:text-[32px] sm:leading-[36px] text-[#0F172A] dark:text-white">
                 Your office can just{" "}
                 <span className="text-[#0D9488] dark:text-teal-400">ask.</span>
               </h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed mt-3">
+              <p className="hidden sm:block text-sm text-slate-500 dark:text-slate-400 leading-relaxed mt-3">
                 Connect Claude or ChatGPT and get instant answers from your own school data —{" "}
                 <strong className="font-semibold text-slate-800 dark:text-slate-100">
                   read-only
@@ -1117,15 +1205,15 @@ export function AdminAiConnect({
               </p>
             </div>
 
-            {/* Feature Tags */}
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            {/* Feature Tags (Desktop) */}
+            <div className="hidden sm:flex flex-wrap items-center gap-2 pt-0.5">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50/60 dark:bg-teal-950/40 text-slate-700 dark:text-slate-300 border border-teal-200/70 dark:border-teal-800/70 text-xs font-medium">
                 <ShieldCheck className="size-3.5 text-[#0D9488]" />
                 Scoped access
               </div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50/60 dark:bg-teal-950/40 text-slate-700 dark:text-slate-300 border border-teal-200/70 dark:border-teal-800/70 text-xs font-medium">
                 <span className="font-bold text-xs text-[#0D9488]">₹</span>
-                ₹ can be masked
+                Amounts can be masked
               </div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50/60 dark:bg-teal-950/40 text-slate-700 dark:text-slate-300 border border-teal-200/70 dark:border-teal-800/70 text-xs font-medium">
                 <RotateCcw className="size-3.5 text-[#0D9488]" />
@@ -1134,16 +1222,15 @@ export function AdminAiConnect({
             </div>
 
             {/* Status Line */}
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-              {kpis.connectedAis} assistant{kpis.connectedAis === 1 ? "" : "s"} connected ·{" "}
-              {kpis.answeredCount} answered ·{" "}
+            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium">
+              {kpis.connectedAis} connected · {kpis.answeredCount} answered ·{" "}
               <span className="text-[#0D9488] dark:text-teal-400 font-bold">
-                {kpis.mutationsCount} ever changed
+                {kpis.mutationsCount} changed
               </span>
             </p>
 
             {/* Brand Logos Row */}
-            <div className="flex items-center gap-2.5 pt-1">
+            <div className="flex items-center gap-2 sm:gap-2.5 pt-0.5">
               <div className="size-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 shadow-xs flex items-center justify-center text-slate-900 dark:text-white">
                 <ChatGPTMark size={18} fill="currentColor" />
               </div>
@@ -1169,24 +1256,24 @@ export function AdminAiConnect({
           </div>
 
           {/* Right Hero Showcase Component */}
-          <div className="w-full flex justify-end">
+          <div className="hidden sm:flex w-full justify-end">
             <AIChatShowcase height={346} />
           </div>
         </div>
       </div>
 
-      {/* 4 KPI Metrics Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+      {/* 4 KPI Metrics Row (horizontal scroll on mobile, 2/4-col grid on sm/lg) */}
+      <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-1 no-scrollbar sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-4 sm:overflow-visible mb-4">
         {/* Metric 1: Connected AIs */}
-        <div className="rounded-[16px] border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-[18px] shadow-xs space-y-3">
-          <div className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400">
-            <span className="flex size-6 items-center justify-center rounded-md bg-teal-50 text-teal-600 dark:bg-teal-950/50 dark:text-teal-400">
+        <div className="min-w-[215px] snap-start shrink-0 sm:min-w-0 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-[18px] shadow-2xs space-y-2.5 sm:space-y-3">
+          <div className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400 whitespace-nowrap">
+            <span className="flex size-6 items-center justify-center rounded-md bg-teal-50 text-teal-600 dark:bg-teal-950/50 dark:text-teal-400 shrink-0">
               <Radio className="size-3.5" />
             </span>
             Connected AIs
           </div>
           <div>
-            <div className="text-[28px] font-bold text-slate-900 dark:text-white font-[family-name:var(--font-lexend)]">
+            <div className="text-2xl sm:text-[28px] font-bold text-slate-900 dark:text-white font-[family-name:var(--font-lexend)] tabular-nums">
               {isLoading ? "—" : kpis.connectedAis}
             </div>
             <div className="text-xs text-slate-400 dark:text-slate-500 mt-1 truncate">
@@ -1196,52 +1283,52 @@ export function AdminAiConnect({
         </div>
 
         {/* Metric 2: Questions - [timeRange] days */}
-        <div className="rounded-[16px] border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-[18px] shadow-xs space-y-3">
-          <div className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400">
-            <span className="flex size-6 items-center justify-center rounded-md bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400">
+        <div className="min-w-[215px] snap-start shrink-0 sm:min-w-0 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-[18px] shadow-2xs space-y-2.5 sm:space-y-3">
+          <div className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400 whitespace-nowrap">
+            <span className="flex size-6 items-center justify-center rounded-md bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400 shrink-0">
               <MessageSquare className="size-3.5" />
             </span>
             Questions · {timeRange} days
           </div>
           <div>
-            <div className="text-[28px] font-bold text-slate-900 dark:text-white font-[family-name:var(--font-lexend)]">
+            <div className="text-2xl sm:text-[28px] font-bold text-slate-900 dark:text-white font-[family-name:var(--font-lexend)] tabular-nums">
               {isLoading ? "—" : kpis.questionsCount}
             </div>
-            <div className="text-xs text-slate-400 dark:text-slate-500 mt-1">{questionsDeltaText}</div>
+            <div className="text-xs text-slate-400 dark:text-slate-500 mt-1 truncate">{questionsDeltaText}</div>
           </div>
         </div>
 
         {/* Metric 3: Answered cleanly */}
-        <div className="rounded-[16px] border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-[18px] shadow-xs space-y-3">
-          <div className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400">
-            <span className="flex size-6 items-center justify-center rounded-md bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400">
+        <div className="min-w-[215px] snap-start shrink-0 sm:min-w-0 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-[18px] shadow-2xs space-y-2.5 sm:space-y-3">
+          <div className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400 whitespace-nowrap">
+            <span className="flex size-6 items-center justify-center rounded-md bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400 shrink-0">
               <ShieldCheck className="size-3.5" />
             </span>
             Answered cleanly
           </div>
           <div>
-            <div className="text-[28px] font-bold text-slate-900 dark:text-white font-[family-name:var(--font-lexend)]">
+            <div className="text-2xl sm:text-[28px] font-bold text-slate-900 dark:text-white font-[family-name:var(--font-lexend)] tabular-nums">
               {isLoading ? "—" : kpis.cleanRatePct !== null ? `${kpis.cleanRatePct}%` : "—"}
             </div>
-            <div className="text-xs text-slate-400 dark:text-slate-500 mt-1">
+            <div className="text-xs text-slate-400 dark:text-slate-500 mt-1 truncate">
               {kpis.answeredCount} of {kpis.questionsCount} · {kpis.blockedCount} blocked
             </div>
           </div>
         </div>
 
         {/* Metric 4: Avg response */}
-        <div className="rounded-[16px] border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-[18px] shadow-xs space-y-3">
-          <div className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400">
-            <span className="flex size-6 items-center justify-center rounded-md bg-purple-50 text-purple-600 dark:bg-purple-950/50 dark:text-purple-400">
+        <div className="min-w-[215px] snap-start shrink-0 sm:min-w-0 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-[18px] shadow-2xs space-y-2.5 sm:space-y-3">
+          <div className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400 whitespace-nowrap">
+            <span className="flex size-6 items-center justify-center rounded-md bg-purple-50 text-purple-600 dark:bg-purple-950/50 dark:text-purple-400 shrink-0">
               <Zap className="size-3.5" />
             </span>
             Avg response
           </div>
           <div>
-            <div className="text-[28px] font-bold text-slate-900 dark:text-white font-[family-name:var(--font-lexend)]">
+            <div className="text-2xl sm:text-[28px] font-bold text-slate-900 dark:text-white font-[family-name:var(--font-lexend)] tabular-nums">
               {isLoading ? "—" : `${(kpis.avgResponseMs / 1000).toFixed(2)}s`}
             </div>
-            <div className="text-xs text-slate-400 dark:text-slate-500 mt-1">
+            <div className="text-xs text-slate-400 dark:text-slate-500 mt-1 truncate">
               {kpis.questionsCount === 0
                 ? "No calls yet"
                 : kpis.avgResponseMs < 1000
@@ -1256,14 +1343,14 @@ export function AdminAiConnect({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
         {/* Left Column (2 cols): Activity Chart + What your AI asks about */}
         <div className="lg:col-span-2 space-y-4">
-          {/* Activity Over Time Card */}
-          <div className="rounded-[16px] overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-3">
-                <span className="flex size-9 items-center justify-center rounded-xl bg-teal-50 text-teal-600 dark:bg-teal-950/50 dark:text-teal-400">
+          {/* Activity Over Time Card (Desktop/Tablet) */}
+          <div className="hidden sm:block rounded-2xl overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xs">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-600 dark:bg-teal-950/50 dark:text-teal-400">
                   <Activity className="size-4.5" />
                 </span>
-                <div>
+                <div className="min-w-0">
                   <h3 className="text-sm font-bold text-slate-900 dark:text-white font-[family-name:var(--font-lexend)]">
                     Activity over time
                   </h3>
@@ -1274,7 +1361,7 @@ export function AdminAiConnect({
               </div>
 
               {/* Chart Legend */}
-              <div className="flex items-center gap-4 text-xs font-medium text-slate-600 dark:text-slate-400">
+              <div className="flex items-center gap-4 text-xs font-medium text-slate-600 dark:text-slate-400 pl-12 sm:pl-0 shrink-0">
                 <span className="flex items-center gap-1.5">
                   <span className="size-2 rounded-full bg-teal-600" />
                   Answered
@@ -1353,7 +1440,7 @@ export function AdminAiConnect({
           </div>
 
           {/* What your AI asks about */}
-          <div className="rounded-[16px] overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
+          <div className={`${topicMix.length === 0 ? "hidden sm:block" : ""} rounded-2xl overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-2xs`}>
             <div className="flex items-center gap-3">
               <span className="flex size-9 items-center justify-center rounded-xl bg-purple-50 text-purple-600 dark:bg-purple-950/50 dark:text-purple-400">
                 <Search className="size-4.5" />
@@ -1407,13 +1494,13 @@ export function AdminAiConnect({
         {/* Right Column (1 col): Connected AIs + Guardrails held */}
         <div className="space-y-4">
           {/* Connected AIs Card */}
-          <div className="rounded-[16px] overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-3">
-                <span className="flex size-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400">
+          <div className="rounded-[16px] overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-xs">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400">
                   <KeyRound className="size-4.5" />
                 </span>
-                <div>
+                <div className="min-w-0">
                   <h3 className="text-sm font-bold text-slate-900 dark:text-white font-[family-name:var(--font-lexend)]">
                     Connected AIs
                   </h3>
@@ -1429,14 +1516,14 @@ export function AdminAiConnect({
                   setTestKeyResult(null);
                   setKeysModalOpen(true);
                 }}
-                className="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:text-teal-700 hover:underline"
+                className="hidden sm:inline-flex text-xs font-semibold text-teal-600 dark:text-teal-400 hover:text-teal-700 hover:underline shrink-0 cursor-pointer"
               >
                 Manage keys
               </button>
             </div>
 
             {/* AI Connected List */}
-            <div className="mt-5 space-y-3">
+            <div className="mt-4 sm:mt-5 space-y-2.5 sm:space-y-3">
               {connectedKeys.length === 0 ? (
                 <div className="p-4 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-center space-y-2">
                   <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -1457,12 +1544,12 @@ export function AdminAiConnect({
                 connectedKeys.slice(0, 4).map((k) => (
                   <div
                     key={k.id}
-                    className="p-3.5 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-800/40 flex items-center justify-between gap-2"
+                    className="p-3 sm:p-3.5 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-800/40 flex items-center justify-between gap-2.5"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                       <ProviderBadge provider={k.provider} size={18} />
-                      <div className="min-w-0">
-                        <h4 className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                      <div className="min-w-0 flex-1">
+                        <h4 className="text-xs font-semibold text-slate-900 dark:text-white leading-snug break-words">
                           {k.providerLabel}
                         </h4>
                         <p className="text-[11px] text-slate-400 dark:text-slate-500 truncate">
@@ -1491,7 +1578,7 @@ export function AdminAiConnect({
           </div>
 
           {/* Guardrails Held Card */}
-          <div className="rounded-[16px] overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
+          <div className={`${guardrails.blockedCount === 0 ? "hidden sm:block" : ""} rounded-2xl overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-2xs`}>
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
                 <span className="flex size-9 items-center justify-center rounded-xl bg-teal-50 text-teal-600 dark:bg-teal-950/50 dark:text-teal-400">
@@ -1540,21 +1627,21 @@ export function AdminAiConnect({
       </div>
 
       {/* Live Call Feed Section */}
-      <div className="rounded-[16px] overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 mb-4 shadow-xs">
-        <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wider bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400 border border-rose-200/60 dark:border-rose-900">
+      <div className="rounded-2xl overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 mb-4 shadow-2xs">
+        <div className="flex items-center justify-between gap-2 pb-3.5 sm:pb-4 border-b border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wider bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400 border border-rose-200/60 dark:border-rose-900 shrink-0 whitespace-nowrap">
               <span className="size-1.5 rounded-full bg-rose-500 animate-pulse" />
               LIVE
             </span>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white font-[family-name:var(--font-lexend)]">
+            <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-[family-name:var(--font-lexend)] leading-snug">
               See exactly what each AI reads
             </h3>
           </div>
 
           <button
             onClick={() => setLogsModalOpen(true)}
-            className="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:text-teal-700 flex items-center gap-1 hover:underline"
+            className="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:text-teal-700 flex items-center gap-1 hover:underline shrink-0 whitespace-nowrap cursor-pointer"
           >
             View all
             <ChevronRight className="size-3.5" />
@@ -1577,14 +1664,20 @@ export function AdminAiConnect({
                   key={call.id}
                   className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/50 dark:hover:bg-slate-800/30 px-2 rounded-lg transition-colors"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0">
                     <ProviderBadge provider={call.provider} size={16} />
-                    <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
-                      {providerShortName(call.provider)} · {call.keyLabel} · {call.userName} —{" "}
-                      <span className="text-slate-600 dark:text-slate-400 font-mono text-[11px]">
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-semibold text-slate-800 dark:text-slate-200 leading-snug sm:truncate">
+                        {providerShortName(call.provider)} · {call.keyLabel} · {call.userName}
+                        <span className="hidden sm:inline text-slate-600 dark:text-slate-400 font-mono text-[11px] font-normal">
+                          {" "}
+                          — {call.method}
+                        </span>
+                      </div>
+                      <div className="sm:hidden text-slate-500 dark:text-slate-400 font-mono text-[11px] mt-0.5 truncate">
                         {call.method}
-                      </span>
-                    </span>
+                      </div>
+                    </div>
                   </div>
 
                   <div className="flex items-center gap-4 sm:gap-6 text-xs shrink-0 self-end sm:self-auto">
@@ -1648,10 +1741,10 @@ export function AdminAiConnect({
 
       {/* Call History Dialog */}
       <Dialog open={logsModalOpen} onOpenChange={setLogsModalOpen}>
-        <DialogContent className="sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>AI Connect Call History</DialogTitle>
-            <DialogDescription>
+        <DialogContent className="w-[calc(100%-1.5rem)] max-w-2xl rounded-2xl p-4 sm:p-6">
+          <DialogHeader className="text-left">
+            <DialogTitle className="text-base sm:text-lg">AI Connect Call History</DialogTitle>
+            <DialogDescription className="text-xs sm:text-sm">
               Read-only audit log of every MCP request in the last {timeRange} days.
             </DialogDescription>
           </DialogHeader>
@@ -1660,11 +1753,12 @@ export function AdminAiConnect({
             {(["all", "success", "blocked"] as const).map((st) => (
               <button
                 key={st}
+                type="button"
                 onClick={() => setLogStatusFilter(st)}
-                className={`px-3 py-1 rounded-full text-xs font-semibold capitalize border transition-colors ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold capitalize border transition-colors cursor-pointer ${
                   logStatusFilter === st
-                    ? "bg-teal-600 text-white border-teal-600"
-                    : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700"
+                    ? "bg-[#0D9488] text-white border-[#0D9488]"
+                    : "bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 border-slate-200 dark:border-zinc-700 hover:border-slate-300 dark:hover:border-zinc-600"
                 }`}
               >
                 {st}
@@ -1672,7 +1766,7 @@ export function AdminAiConnect({
             ))}
           </div>
 
-          <div className="max-h-96 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+          <div className="max-h-[60vh] sm:max-h-96 overflow-y-auto divide-y divide-slate-100 dark:divide-zinc-800 -mx-1 px-1">
             {loadingAllLogs ? (
               <div className="py-8 text-center text-xs text-slate-400">Loading call history...</div>
             ) : (allLogsData?.logs ?? []).length === 0 ? (
@@ -1681,22 +1775,45 @@ export function AdminAiConnect({
               </div>
             ) : (
               (allLogsData?.logs ?? []).map((log) => (
-                <div key={log.id} className="py-3 flex items-center justify-between gap-3 text-xs">
-                  <div className="flex items-center gap-2.5 min-w-0">
+                <div
+                  key={log.id}
+                  className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 text-xs"
+                >
+                  <div className="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
                     <ProviderBadge provider={log.provider} size={15} />
-                    <div className="min-w-0">
-                      <div className="font-semibold text-slate-800 dark:text-slate-200 truncate">
-                        {providerShortName(log.provider)} · {log.keyLabel} —{" "}
-                        <span className="font-mono text-slate-500">{log.method}</span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2 sm:block">
+                        <div className="font-semibold text-slate-800 dark:text-zinc-200 truncate">
+                          {providerShortName(log.provider)} · {log.keyLabel}
+                          <span className="hidden sm:inline font-mono font-normal text-slate-500 dark:text-zinc-400">
+                            {" "}
+                            — {log.method}
+                          </span>
+                        </div>
+                        <span
+                          className={`sm:hidden px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
+                            log.status === "blocked"
+                              ? "bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300"
+                              : "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
+                          }`}
+                        >
+                          {log.status === "blocked" ? "Blocked" : "Success"}
+                        </span>
+                      </div>
+                      <div className="sm:hidden flex items-center justify-between gap-2 mt-1 text-[11px] text-slate-500 dark:text-zinc-400">
+                        <span className="font-mono truncate">{log.method}</span>
+                        <span className="shrink-0 font-mono text-slate-400 dark:text-zinc-500">
+                          {(log.durationMs / 1000).toFixed(2)}s · {formatRelativeTime(log.createdAt)}
+                        </span>
                       </div>
                       {log.blockReason && (
-                        <div className="text-[11px] text-amber-600 dark:text-amber-400 truncate">
+                        <div className="text-[11px] text-amber-600 dark:text-amber-400 mt-0.5 truncate">
                           {log.blockReason}
                         </div>
                       )}
                     </div>
                   </div>
-                  <div className="flex items-center gap-3 shrink-0">
+                  <div className="hidden sm:flex items-center gap-3 shrink-0">
                     <span className="text-slate-400 font-mono text-[11px]">
                       {(log.durationMs / 1000).toFixed(2)}s
                     </span>
@@ -1704,7 +1821,7 @@ export function AdminAiConnect({
                       className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                         log.status === "blocked"
                           ? "bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300"
-                          : "bg-teal-50 text-teal-700 dark:bg-teal-950/50 dark:text-teal-300"
+                          : "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
                       }`}
                     >
                       {log.status === "blocked" ? "Blocked" : "Success"}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef, type TouchEvent } from "react";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { useAppStore } from "@/store/use-app-store";
 import { cn } from "@/lib/utils";
@@ -10,7 +10,8 @@ import { ChangePasswordModal } from "@/components/modals/change-password-modal";
 import { Sidebar } from "./sidebar";
 import { Header } from "./header";
 import { navItems } from "./nav-config";
-import { useIsFetching } from "@tanstack/react-query";
+import { useIsFetching, useQueryClient } from "@tanstack/react-query";
+import { RotateCw } from "lucide-react";
 import { getCookie } from "@/lib/cookies";
 import { NotificationProvider } from "@/components/providers/notification-provider";
 import { PlatformNoticeBar } from "./platform-notice-bar";
@@ -305,9 +306,78 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   } = useAppStore();
 
   const pathname = usePathname();
-  const { push } = useRouter();
+  const { push, refresh } = useRouter();
+  const queryClient = useQueryClient();
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
+
+  // Pull-to-refresh across all modules inside the scrollable <main> container
+  const mainRef = useRef<HTMLElement>(null);
+  const touchStartYRef = useRef(0);
+  const touchStartXRef = useRef(0);
+  const canPullRef = useRef(false);
+  const [pullDistance, setPullDistance] = useState(0);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const handleMainTouchStart = useCallback((e: TouchEvent<HTMLElement>) => {
+    const mainEl = mainRef.current;
+    if (!mainEl || isRefreshing || sidebarOpen || e.touches.length !== 1) {
+      canPullRef.current = false;
+      return;
+    }
+    if (mainEl.scrollTop > 0) {
+      canPullRef.current = false;
+      return;
+    }
+    // Do not hijack pull if an inner scrollable container is scrolled down
+    let node = e.target as HTMLElement | null;
+    while (node && node !== mainEl) {
+      if (node.scrollTop > 0) {
+        canPullRef.current = false;
+        return;
+      }
+      node = node.parentElement;
+    }
+    touchStartYRef.current = e.touches[0].clientY;
+    touchStartXRef.current = e.touches[0].clientX;
+    canPullRef.current = true;
+  }, [isRefreshing, sidebarOpen]);
+
+  const handleMainTouchMove = useCallback((e: TouchEvent<HTMLElement>) => {
+    if (!canPullRef.current || isRefreshing || e.touches.length !== 1) return;
+    const dy = e.touches[0].clientY - touchStartYRef.current;
+    const dx = Math.abs(e.touches[0].clientX - touchStartXRef.current);
+    if (dx > Math.abs(dy) && dy < 20) {
+      canPullRef.current = false;
+      setPullDistance(0);
+      return;
+    }
+    if (dy > 8 && (mainRef.current?.scrollTop ?? 0) <= 0) {
+      setPullDistance(Math.min(76, (dy - 8) * 0.45));
+    } else if (dy <= 0) {
+      setPullDistance(0);
+    }
+  }, [isRefreshing]);
+
+  const handleMainTouchEnd = useCallback(() => {
+    if (!canPullRef.current) return;
+    canPullRef.current = false;
+    if (pullDistance >= 52 && !isRefreshing) {
+      setIsRefreshing(true);
+      setPullDistance(44);
+      Promise.allSettled([
+        queryClient.invalidateQueries(),
+        Promise.resolve(refresh()),
+      ]).finally(() => {
+        setTimeout(() => {
+          setIsRefreshing(false);
+          setPullDistance(0);
+        }, 450);
+      });
+    } else {
+      setPullDistance(0);
+    }
+  }, [pullDistance, isRefreshing, queryClient, refresh]);
 
   // Sync tenant context from slug
   const { data: resolvedTenant } = useTenantResolution(slug as string);
@@ -442,7 +512,26 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               />
 
               {/* Page Content */}
-              <main data-lenis-scroll-container className="flex-1 overflow-y-auto p-4 lg:p-6 overscroll-contain">
+              <main
+                ref={mainRef}
+                data-lenis-scroll-container
+                onTouchStart={handleMainTouchStart}
+                onTouchMove={handleMainTouchMove}
+                onTouchEnd={handleMainTouchEnd}
+                onTouchCancel={handleMainTouchEnd}
+                className="flex-1 overflow-y-auto p-4 lg:p-6 overscroll-contain"
+              >
+                {(pullDistance > 0 || isRefreshing) && (
+                  <div
+                    className="pointer-events-none flex justify-center overflow-hidden transition-all duration-150"
+                    style={{ height: `${pullDistance}px`, marginTop: pullDistance > 0 ? "-8px" : undefined }}
+                  >
+                    <div className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#0D9488]/25 bg-white/95 dark:bg-zinc-900/95 px-3 text-[11px] font-semibold text-[#0F766E] dark:text-teal-300 shadow-sm self-center">
+                      <RotateCw className={cn("size-3.5 text-[#0D9488]", isRefreshing && "animate-spin")} />
+                      <span>{isRefreshing ? "Refreshing..." : pullDistance >= 52 ? "Release to refresh" : "Pull to refresh"}</span>
+                    </div>
+                  </div>
+                )}
                 {isExpired && !isExemptFromLock ? (
                   <SubscriptionExpiredScreen 
                     tenantName={resolvedTenant?.name || currentTenantName || "School"} 

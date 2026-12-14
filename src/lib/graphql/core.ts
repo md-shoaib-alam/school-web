@@ -1,8 +1,6 @@
-import { env } from '../env';
 import { triggerGlobalRefresh } from '../query-client';
-import { getValidTokenOrRefresh } from '../api';
-const API_BASE = env.NEXT_PUBLIC_API_URL;
-const GRAPHQL_ENDPOINT = typeof window !== 'undefined' ? '/graphql-proxy' : `${API_BASE}/graphql`;
+import { API_BASE, getValidTokenOrRefresh } from '../api';
+const GRAPHQL_ENDPOINT = API_BASE === '/api/proxy' ? '/graphql-proxy' : `${API_BASE}/graphql`;
 
 function getStoredToken(): string | null {
   if (typeof window === 'undefined') return null;
