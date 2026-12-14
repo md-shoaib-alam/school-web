@@ -1045,8 +1045,8 @@ export function AdminAiConnect({
   return (
     <div className="space-y-4 max-w-[1400px] mx-auto pb-12 animate-in fade-in duration-200">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-4">
-        <div className="flex items-center justify-between gap-2">
+      <div className="space-y-2.5 sm:space-y-0 sm:flex sm:items-center sm:justify-between sm:gap-4 sm:sticky sm:-top-4 lg:sm:-top-6 sm:z-20 sm:-mx-4 sm:px-4 lg:sm:-mx-6 lg:sm:px-6 sm:-mt-2.5 lg:sm:-mt-4 sm:py-1.5 sm:bg-background/95 sm:backdrop-blur-md">
+        <div className="sticky -top-4 z-20 -mx-4 px-4 -mt-2.5 py-1.5 bg-background/95 backdrop-blur-md sm:static sm:mx-0 sm:px-0 sm:mt-0 sm:py-0 sm:bg-transparent sm:backdrop-blur-none flex items-center justify-between gap-2">
           <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
             <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
               <Radio className="size-3.5" />
