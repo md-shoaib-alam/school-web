@@ -1217,18 +1217,18 @@ export function AdminAiConnect({
         </div>
       </div>
 
-      {/* 4 KPI Metrics Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mb-4">
+      {/* 4 KPI Metrics Row (horizontal scroll on mobile, 2/4-col grid on sm/lg) */}
+      <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 -mx-4 px-4 pb-1 no-scrollbar sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-4 sm:overflow-visible mb-4">
         {/* Metric 1: Connected AIs */}
-        <div className="rounded-[16px] border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-[18px] shadow-xs space-y-3">
-          <div className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400">
-            <span className="flex size-6 items-center justify-center rounded-md bg-teal-50 text-teal-600 dark:bg-teal-950/50 dark:text-teal-400">
+        <div className="min-w-[215px] snap-start shrink-0 sm:min-w-0 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-[18px] shadow-2xs space-y-2.5 sm:space-y-3">
+          <div className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400 whitespace-nowrap">
+            <span className="flex size-6 items-center justify-center rounded-md bg-teal-50 text-teal-600 dark:bg-teal-950/50 dark:text-teal-400 shrink-0">
               <Radio className="size-3.5" />
             </span>
             Connected AIs
           </div>
           <div>
-            <div className="text-[28px] font-bold text-slate-900 dark:text-white font-[family-name:var(--font-lexend)]">
+            <div className="text-2xl sm:text-[28px] font-bold text-slate-900 dark:text-white font-[family-name:var(--font-lexend)] tabular-nums">
               {isLoading ? "—" : kpis.connectedAis}
             </div>
             <div className="text-xs text-slate-400 dark:text-slate-500 mt-1 truncate">
@@ -1238,52 +1238,52 @@ export function AdminAiConnect({
         </div>
 
         {/* Metric 2: Questions - [timeRange] days */}
-        <div className="rounded-[16px] border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-[18px] shadow-xs space-y-3">
-          <div className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400">
-            <span className="flex size-6 items-center justify-center rounded-md bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400">
+        <div className="min-w-[215px] snap-start shrink-0 sm:min-w-0 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-[18px] shadow-2xs space-y-2.5 sm:space-y-3">
+          <div className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400 whitespace-nowrap">
+            <span className="flex size-6 items-center justify-center rounded-md bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400 shrink-0">
               <MessageSquare className="size-3.5" />
             </span>
             Questions · {timeRange} days
           </div>
           <div>
-            <div className="text-[28px] font-bold text-slate-900 dark:text-white font-[family-name:var(--font-lexend)]">
+            <div className="text-2xl sm:text-[28px] font-bold text-slate-900 dark:text-white font-[family-name:var(--font-lexend)] tabular-nums">
               {isLoading ? "—" : kpis.questionsCount}
             </div>
-            <div className="text-xs text-slate-400 dark:text-slate-500 mt-1">{questionsDeltaText}</div>
+            <div className="text-xs text-slate-400 dark:text-slate-500 mt-1 truncate">{questionsDeltaText}</div>
           </div>
         </div>
 
         {/* Metric 3: Answered cleanly */}
-        <div className="rounded-[16px] border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-[18px] shadow-xs space-y-3">
-          <div className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400">
-            <span className="flex size-6 items-center justify-center rounded-md bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400">
+        <div className="min-w-[215px] snap-start shrink-0 sm:min-w-0 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-[18px] shadow-2xs space-y-2.5 sm:space-y-3">
+          <div className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400 whitespace-nowrap">
+            <span className="flex size-6 items-center justify-center rounded-md bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400 shrink-0">
               <ShieldCheck className="size-3.5" />
             </span>
             Answered cleanly
           </div>
           <div>
-            <div className="text-[28px] font-bold text-slate-900 dark:text-white font-[family-name:var(--font-lexend)]">
+            <div className="text-2xl sm:text-[28px] font-bold text-slate-900 dark:text-white font-[family-name:var(--font-lexend)] tabular-nums">
               {isLoading ? "—" : kpis.cleanRatePct !== null ? `${kpis.cleanRatePct}%` : "—"}
             </div>
-            <div className="text-xs text-slate-400 dark:text-slate-500 mt-1">
+            <div className="text-xs text-slate-400 dark:text-slate-500 mt-1 truncate">
               {kpis.answeredCount} of {kpis.questionsCount} · {kpis.blockedCount} blocked
             </div>
           </div>
         </div>
 
         {/* Metric 4: Avg response */}
-        <div className="rounded-[16px] border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-[18px] shadow-xs space-y-3">
-          <div className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400">
-            <span className="flex size-6 items-center justify-center rounded-md bg-purple-50 text-purple-600 dark:bg-purple-950/50 dark:text-purple-400">
+        <div className="min-w-[215px] snap-start shrink-0 sm:min-w-0 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-[18px] shadow-2xs space-y-2.5 sm:space-y-3">
+          <div className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400 whitespace-nowrap">
+            <span className="flex size-6 items-center justify-center rounded-md bg-purple-50 text-purple-600 dark:bg-purple-950/50 dark:text-purple-400 shrink-0">
               <Zap className="size-3.5" />
             </span>
             Avg response
           </div>
           <div>
-            <div className="text-[28px] font-bold text-slate-900 dark:text-white font-[family-name:var(--font-lexend)]">
+            <div className="text-2xl sm:text-[28px] font-bold text-slate-900 dark:text-white font-[family-name:var(--font-lexend)] tabular-nums">
               {isLoading ? "—" : `${(kpis.avgResponseMs / 1000).toFixed(2)}s`}
             </div>
-            <div className="text-xs text-slate-400 dark:text-slate-500 mt-1">
+            <div className="text-xs text-slate-400 dark:text-slate-500 mt-1 truncate">
               {kpis.questionsCount === 0
                 ? "No calls yet"
                 : kpis.avgResponseMs < 1000
@@ -1299,13 +1299,13 @@ export function AdminAiConnect({
         {/* Left Column (2 cols): Activity Chart + What your AI asks about */}
         <div className="lg:col-span-2 space-y-4">
           {/* Activity Over Time Card */}
-          <div className="rounded-[16px] overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-3">
-                <span className="flex size-9 items-center justify-center rounded-xl bg-teal-50 text-teal-600 dark:bg-teal-950/50 dark:text-teal-400">
+          <div className="rounded-2xl overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-2xs">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-600 dark:bg-teal-950/50 dark:text-teal-400">
                   <Activity className="size-4.5" />
                 </span>
-                <div>
+                <div className="min-w-0">
                   <h3 className="text-sm font-bold text-slate-900 dark:text-white font-[family-name:var(--font-lexend)]">
                     Activity over time
                   </h3>
@@ -1316,7 +1316,7 @@ export function AdminAiConnect({
               </div>
 
               {/* Chart Legend */}
-              <div className="flex items-center gap-4 text-xs font-medium text-slate-600 dark:text-slate-400">
+              <div className="flex items-center gap-4 text-xs font-medium text-slate-600 dark:text-slate-400 pl-12 sm:pl-0 shrink-0">
                 <span className="flex items-center gap-1.5">
                   <span className="size-2 rounded-full bg-teal-600" />
                   Answered
@@ -1582,21 +1582,21 @@ export function AdminAiConnect({
       </div>
 
       {/* Live Call Feed Section */}
-      <div className="rounded-[16px] overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 mb-4 shadow-xs">
-        <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wider bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400 border border-rose-200/60 dark:border-rose-900">
+      <div className="rounded-2xl overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 mb-4 shadow-2xs">
+        <div className="flex items-center justify-between gap-2 pb-3.5 sm:pb-4 border-b border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wider bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400 border border-rose-200/60 dark:border-rose-900 shrink-0 whitespace-nowrap">
               <span className="size-1.5 rounded-full bg-rose-500 animate-pulse" />
               LIVE
             </span>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white font-[family-name:var(--font-lexend)]">
+            <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-[family-name:var(--font-lexend)] truncate">
               See exactly what each AI reads
             </h3>
           </div>
 
           <button
             onClick={() => setLogsModalOpen(true)}
-            className="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:text-teal-700 flex items-center gap-1 hover:underline"
+            className="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:text-teal-700 flex items-center gap-1 hover:underline shrink-0 whitespace-nowrap cursor-pointer"
           >
             View all
             <ChevronRight className="size-3.5" />
