@@ -1136,21 +1136,21 @@ export function AdminAiConnect({
       </div>
 
       {/* Hero Section */}
-      <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-6 mb-4 shadow-2xs">
-        <div className="relative grid gap-6 lg:gap-8 items-center grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.18fr)]">
+      <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 sm:p-6 mb-4 shadow-2xs">
+        <div className="relative grid gap-4 sm:gap-6 lg:gap-8 items-center grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.18fr)]">
           {/* Left Hero Content */}
-          <div className="space-y-3.5 sm:space-y-4 max-w-xl">
+          <div className="space-y-2.5 sm:space-y-4 max-w-xl">
             <div className="flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-wider text-[#0D9488] dark:text-teal-400 uppercase">
               <span className="size-2 rounded-full bg-[#0D9488] animate-pulse" />
               AI CONNECT · LIVE
             </div>
 
             <div>
-              <h2 className="font-[family-name:var(--font-lexend)] font-semibold tracking-tight text-2xl sm:text-[32px] sm:leading-[36px] text-[#0F172A] dark:text-white">
+              <h2 className="font-[family-name:var(--font-lexend)] font-semibold tracking-tight text-xl sm:text-[32px] sm:leading-[36px] text-[#0F172A] dark:text-white">
                 Your office can just{" "}
                 <span className="text-[#0D9488] dark:text-teal-400">ask.</span>
               </h2>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed mt-2 sm:mt-3">
+              <p className="hidden sm:block text-sm text-slate-500 dark:text-slate-400 leading-relaxed mt-3">
                 Connect Claude or ChatGPT and get instant answers from your own school data —{" "}
                 <strong className="font-semibold text-slate-800 dark:text-slate-100">
                   read-only
@@ -1159,33 +1159,32 @@ export function AdminAiConnect({
               </p>
             </div>
 
-            {/* Feature Tags */}
-            <div className="flex flex-wrap items-center gap-2 pt-0.5">
-              <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-teal-50/60 dark:bg-teal-950/40 text-slate-700 dark:text-slate-300 border border-teal-200/70 dark:border-teal-800/70 text-[11px] sm:text-xs font-medium">
+            {/* Feature Tags (Desktop) */}
+            <div className="hidden sm:flex flex-wrap items-center gap-2 pt-0.5">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50/60 dark:bg-teal-950/40 text-slate-700 dark:text-slate-300 border border-teal-200/70 dark:border-teal-800/70 text-xs font-medium">
                 <ShieldCheck className="size-3.5 text-[#0D9488]" />
                 Scoped access
               </div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-teal-50/60 dark:bg-teal-950/40 text-slate-700 dark:text-slate-300 border border-teal-200/70 dark:border-teal-800/70 text-[11px] sm:text-xs font-medium">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50/60 dark:bg-teal-950/40 text-slate-700 dark:text-slate-300 border border-teal-200/70 dark:border-teal-800/70 text-xs font-medium">
                 <span className="font-bold text-xs text-[#0D9488]">₹</span>
                 Amounts can be masked
               </div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-teal-50/60 dark:bg-teal-950/40 text-slate-700 dark:text-slate-300 border border-teal-200/70 dark:border-teal-800/70 text-[11px] sm:text-xs font-medium">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50/60 dark:bg-teal-950/40 text-slate-700 dark:text-slate-300 border border-teal-200/70 dark:border-teal-800/70 text-xs font-medium">
                 <RotateCcw className="size-3.5 text-[#0D9488]" />
                 Revoke anytime
               </div>
             </div>
 
             {/* Status Line */}
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-              {kpis.connectedAis} assistant{kpis.connectedAis === 1 ? "" : "s"} connected ·{" "}
-              {kpis.answeredCount} answered ·{" "}
+            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium">
+              {kpis.connectedAis} connected · {kpis.answeredCount} answered ·{" "}
               <span className="text-[#0D9488] dark:text-teal-400 font-bold">
-                {kpis.mutationsCount} ever changed
+                {kpis.mutationsCount} changed
               </span>
             </p>
 
             {/* Brand Logos Row */}
-            <div className="flex items-center gap-2.5 pt-1">
+            <div className="flex items-center gap-2 sm:gap-2.5 pt-0.5">
               <div className="size-9 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 shadow-xs flex items-center justify-center text-slate-900 dark:text-white">
                 <ChatGPTMark size={18} fill="currentColor" />
               </div>
