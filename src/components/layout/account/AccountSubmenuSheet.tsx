@@ -61,12 +61,12 @@ export function AccountSubmenuSheet({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-0.5">
+        <div className="space-y-0.5 min-w-0 overflow-hidden">
           {isAccounts
             ? accounts.map((account) => {
                 const isActive = account.user.id === activeId;
                 return (
-                  <div key={account.user.id} className={cn(rowClass, isActive && "bg-accent/60")}>
+                  <div key={account.user.id} className={cn(rowClass, "w-full min-w-0 overflow-hidden", isActive && "bg-accent/60")}>
                     <button type="button" className="flex min-w-0 flex-1 items-center gap-2.5 text-left" onClick={() => onPickAccount(account)}>
                       <Avatar className="size-7 shrink-0">
                         <AvatarImage src={account.user.avatar} alt={account.user.name} className="object-cover" />
