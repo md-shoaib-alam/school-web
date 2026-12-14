@@ -771,8 +771,8 @@ export function AdminAiConnect({
             <span>Manage AI Connect Keys</span>
           </div>
 
-          <div className="justify-self-end">
-            <span className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[11px] font-semibold bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 border border-[#0D9488]/20">
+          <div className="justify-self-end shrink-0">
+            <span className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[11px] font-semibold bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 border border-[#0D9488]/20 whitespace-nowrap">
               {activeFallbackKeys.length} active
             </span>
           </div>
@@ -821,7 +821,7 @@ export function AdminAiConnect({
               <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Assistant
               </label>
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+              <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 sm:gap-2.5">
                 {PROVIDER_OPTIONS.map((opt) => {
                   const active = newProvider === opt.id;
                   return (
@@ -829,7 +829,7 @@ export function AdminAiConnect({
                       key={opt.id}
                       type="button"
                       onClick={() => setNewProvider(opt.id)}
-                      className={`flex flex-col items-center justify-center gap-1.5 rounded-2xl border py-3 px-2 text-xs font-semibold transition-all cursor-pointer ${
+                      className={`flex flex-col items-center justify-center gap-1.5 rounded-2xl border py-2.5 px-1.5 sm:py-3 sm:px-2 text-xs font-semibold transition-all cursor-pointer ${
                         active
                           ? "border-[#0D9488] bg-[#E6F4F1]/70 text-[#0D9488] dark:bg-teal-950/50 dark:text-teal-200 shadow-2xs ring-1 ring-[#0D9488]/30"
                           : "border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:border-slate-300 dark:hover:border-zinc-700"
@@ -851,7 +851,7 @@ export function AdminAiConnect({
                 value={newLabel}
                 onChange={(e) => setNewLabel(e.target.value)}
                 placeholder="Key label (e.g. Office Mac, Principal Claude)"
-                className="flex-1 min-w-0 h-10 rounded-full border border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 text-xs text-foreground placeholder:text-slate-400 focus:outline-none focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/15 transition-all"
+                className="w-full sm:flex-1 min-w-0 h-10 shrink-0 rounded-full border border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 text-xs text-foreground placeholder:text-slate-400 focus:outline-none focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/15 transition-all"
               />
               <button
                 type="submit"
@@ -948,17 +948,17 @@ export function AdminAiConnect({
               {connectedKeys.map((k) => (
                 <div
                   key={k.id}
-                  className="flex items-center justify-between gap-3 p-3 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-800/40 text-xs"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 p-3 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-800/40 text-xs"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <ProviderBadge provider={k.provider} size={18} />
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 min-w-0">
                         <span className="font-semibold text-foreground truncate">
                           {k.label}
                         </span>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
                             k.status === "active"
                               ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
                               : "bg-slate-100 text-slate-500 dark:bg-zinc-800 dark:text-zinc-400"
@@ -967,13 +967,13 @@ export function AdminAiConnect({
                           {k.status === "active" ? "Active" : "Revoked"}
                         </span>
                       </div>
-                      <div className="text-[11px] text-muted-foreground font-mono mt-0.5">
+                      <div className="text-[11px] text-muted-foreground font-mono mt-0.5 truncate">
                         {k.keyPrefix}•••• · {k.callCount} call{k.callCount === 1 ? "" : "s"}
                       </div>
                     </div>
                   </div>
                   {k.status === "active" && (
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex items-center gap-1.5 shrink-0 pl-10 sm:pl-0">
                       <Button
                         type="button"
                         size="sm"
