@@ -62,34 +62,35 @@ export function ConfigurationCard({
   setSelectedTemplate,
 }: ConfigurationCardProps) {
   return (
-    <Card className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-card shadow-xs">
-      <CardHeader className="p-4 sm:p-5 pb-3">
-        <CardTitle className="text-base font-semibold flex items-center gap-2.5">
-          <div className="size-7 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-400 flex items-center justify-center text-xs font-bold shrink-0">2</div>
+    <Card className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
+      <CardHeader className="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
+        <CardTitle className="text-sm sm:text-[15px] font-bold flex items-center gap-2.5">
+          <div className="size-7 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center text-xs font-bold shrink-0">2</div>
           Configure Admit Card
         </CardTitle>
       </CardHeader>
-      <CardContent className="p-4 sm:p-5 pt-0 space-y-4">
+      <CardContent className="p-4 sm:p-5 space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Template Selector */}
         <div className="space-y-1.5">
           <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">Print Template</label>
           <Select value={selectedTemplate} onValueChange={setSelectedTemplate}>
-            <SelectTrigger className="w-full h-10 rounded-full px-4 text-xs sm:text-sm font-medium bg-background border-slate-200 dark:border-slate-800">
+            <SelectTrigger className="w-full h-9.5 rounded-full px-4 text-xs sm:text-sm font-medium bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 shadow-2xs">
               <div className="flex items-center gap-2">
                 <Layout className="size-3.5 text-[#0D9488]" />
                 <SelectValue placeholder="Select Template" />
               </div>
             </SelectTrigger>
-            <SelectContent className="rounded-2xl">
-              <SelectItem value="classic_quad" className="text-xs sm:text-sm font-medium rounded-lg">Classic Quad (4 per A4)</SelectItem>
-              <SelectItem value="premium_modern" className="text-xs sm:text-sm font-medium rounded-lg">Premium Modern (4 per A4)</SelectItem>
-              <SelectItem value="compact_dual" className="text-xs sm:text-sm font-medium rounded-lg">Detailed Dual (2 per A4)</SelectItem>
-              <SelectItem value="minimal_ticket" className="text-xs sm:text-sm font-medium rounded-lg">Minimalist Ticket (4 per A4)</SelectItem>
+            <SelectContent className="rounded-2xl p-1">
+              <SelectItem value="classic_quad" className="text-xs sm:text-sm font-medium rounded-xl">Classic Quad (4 per A4)</SelectItem>
+              <SelectItem value="premium_modern" className="text-xs sm:text-sm font-medium rounded-xl">Premium Modern (4 per A4)</SelectItem>
+              <SelectItem value="compact_dual" className="text-xs sm:text-sm font-medium rounded-xl">Detailed Dual (2 per A4)</SelectItem>
+              <SelectItem value="minimal_ticket" className="text-xs sm:text-sm font-medium rounded-xl">Minimalist Ticket (4 per A4)</SelectItem>
             </SelectContent>
           </Select>
         </div>
         {/* Exam Cycle Filter */}
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">Exam Cycle</label>
           <div className="flex flex-wrap gap-2">
             {availableExamTypes.map((typeKey: string) => {
@@ -129,20 +130,21 @@ export function ConfigurationCard({
             })}
           </div>
         </div>
+        </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-3 gap-2 sm:gap-3">
-          <div className="rounded-xl border border-slate-200/70 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 p-2.5 sm:p-3 text-center sm:text-left">
-            <p className="text-[10px] font-semibold uppercase text-muted-foreground tracking-wider">Students</p>
-            <p className="text-lg sm:text-xl font-bold mt-0.5">{totalStudents}</p>
+        <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
+          <div className="rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-800/40 px-3 py-2.5 sm:px-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
+            <span className="text-[10.5px] font-semibold uppercase text-muted-foreground tracking-wider">Students</span>
+            <span className="text-base sm:text-lg font-bold text-foreground tabular-nums">{totalStudents}</span>
           </div>
-          <div className="rounded-xl border border-slate-200/70 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 p-2.5 sm:p-3 text-center sm:text-left">
-            <p className="text-[10px] font-semibold uppercase text-muted-foreground tracking-wider">Exams</p>
-            <p className="text-lg sm:text-xl font-bold mt-0.5">{totalExams}</p>
+          <div className="rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-800/40 px-3 py-2.5 sm:px-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
+            <span className="text-[10.5px] font-semibold uppercase text-muted-foreground tracking-wider">Exams</span>
+            <span className="text-base sm:text-lg font-bold text-foreground tabular-nums">{totalExams}</span>
           </div>
-          <div className="rounded-xl border border-[#0D9488]/20 bg-[#E6F4F1]/50 dark:bg-teal-950/20 p-2.5 sm:p-3 text-center sm:text-left">
-            <p className="text-[10px] font-semibold uppercase text-[#0D9488] tracking-wider">Selected</p>
-            <p className="text-lg sm:text-xl font-bold text-[#0D9488] mt-0.5">{selectedStudentIds.size}</p>
+          <div className="rounded-xl border border-[#0D9488]/25 bg-[#E6F4F1]/60 dark:bg-[#0D9488]/15 px-3 py-2.5 sm:px-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
+            <span className="text-[10.5px] font-semibold uppercase text-[#0F766E] dark:text-[#2DD4BF] tracking-wider">Selected</span>
+            <span className="text-base sm:text-lg font-bold text-[#0D9488] dark:text-[#2DD4BF] tabular-nums">{selectedStudentIds.size}</span>
           </div>
         </div>
 

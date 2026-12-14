@@ -1,7 +1,6 @@
 "use client";
 
 import { useReducer } from "react";
-import Image from "next/image";
 import { 
   useTenants, 
   useRestoreTenant, 
@@ -160,59 +159,34 @@ export function SuperAdminDeletedTenants() {
   };
 
   return (
-    <div className="space-y-5">
-      {/* Hero Banner - Recycle Bin */}
-      <div className="relative overflow-hidden rounded-2xl border border-sky-100 dark:border-sky-950/40 bg-gradient-to-r from-sky-50/80 via-blue-50/50 to-sky-100/70 dark:from-sky-950/30 dark:via-blue-950/20 dark:to-sky-900/30 px-4 sm:px-6 py-4 sm:py-5 shadow-xs">
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="flex-1 min-w-0">
-            <h2 className="text-lg font-bold tracking-tight text-foreground leading-tight">
-              Recycle Bin
-            </h2>
+    <div className="space-y-4 sm:space-y-5">
+      {/* Compact Pill Header & Search */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs self-start">
+          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+            <Trash2 className="size-3.5" />
+          </span>
+          <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
+            Deleted Schools
+          </h1>
+          <span className="inline-flex items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] px-2 py-0.5 text-[10.5px] font-semibold tabular-nums leading-none">
+            {tenants.length}
+          </span>
+        </div>
 
-            {/* Description — desktop only (inside card) */}
-            <p className="hidden sm:block mt-0.5 text-xs text-muted-foreground leading-snug">
-              Schools slated for disposal. Data is fully retrievable for 28 days following deletion.
-            </p>
-
-            {/* Search — desktop only (inside card) */}
-            <div className="hidden sm:flex relative mt-3 max-w-sm">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
-              <Input
-                placeholder="Search deleted schools..."
-                className="pl-9 h-9 bg-white/95  rounded-xl shadow-2xs text-xs placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-blue-500 w-full"
-                value={search}
-                onChange={(e) => dispatch({ type: "SET_SEARCH", payload: e.target.value })}
-              />
-            </div>
-          </div>
-
-          {/* Right Side image — all sizes */}
-          <div className="relative h-[68px] sm:h-20 md:h-24 aspect-[4/3] shrink-0 overflow-hidden">
-            <Image
-              src="/assets/super-admin/deltedtop.avif"
-              alt="Recycle Bin"
-              fill
-              priority
-              className="object-contain scale-110"
-              sizes="(max-width: 640px) 90px, (max-width: 768px) 140px, 160px"
-            />
-          </div>
+        <div className="relative w-full sm:w-64">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
+          <Input
+            placeholder="Search deleted schools..."
+            className="pl-9 h-9 bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 rounded-full shadow-2xs text-xs placeholder:text-muted-foreground w-full"
+            value={search}
+            onChange={(e) => dispatch({ type: "SET_SEARCH", payload: e.target.value })}
+          />
         </div>
       </div>
 
-      {/* Search bar — mobile only, below hero */}
-      <div className="relative sm:hidden">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
-        <Input
-          placeholder="Search deleted schools..."
-          className="pl-9 h-9 w-full bg-card  rounded-xl shadow-xs text-xs placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-blue-500"
-          value={search}
-          onChange={(e) => dispatch({ type: "SET_SEARCH", payload: e.target.value })}
-        />
-      </div>
-
       {/* Main Content Card: Deletion Queue */}
-      <div className="rounded-2xl border  bg-card shadow-2xs overflow-hidden">
+      <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
         {/* Card Header */}
         <div className="p-4 sm:p-5 flex items-center gap-3 border-b ">
           <div className="size-9 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-100/80 dark:border-blue-900/40 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">

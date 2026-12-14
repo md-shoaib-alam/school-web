@@ -52,89 +52,124 @@ export function PaymentSummaryCards() {
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-      {/* Total Collected - Always full width on mobile/tablet, 1/4 on desktop */}
-      <Card className="lg:col-span-1 relative overflow-hidden rounded-xl border  bg-linear-to-br from-white to-emerald-50/10 dark:from-zinc-950 dark:to-emerald-950/5 p-5 flex flex-col justify-between shadow-xs hover:shadow-md hover:border-emerald-500/30 dark:hover:border-emerald-500/20 transition-all duration-300 group">
-        <div className="absolute top-0 right-0 w-20 h-20 bg-emerald-500/5 dark:bg-emerald-500/10 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform duration-300" />
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] text-foreground font-bold uppercase tracking-wider block">Total Collected ({currentMonthName})</span>
-            <div className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400">
-              <Receipt className="size-4" />
-            </div>
+    <>
+      {/* Mobile Compact Horizontal Scroll Row */}
+      <div className="sm:hidden flex items-stretch gap-2.5 overflow-x-auto no-scrollbar pb-0.5">
+        <div className="shrink-0 min-w-[155px] rounded-2xl border border-[#0D9488]/25 bg-white dark:bg-zinc-900 p-3 shadow-2xs flex flex-col justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="size-7 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center shrink-0">
+              <Receipt className="size-3.5" />
+            </span>
+            <span className="text-[11px] font-medium text-muted-foreground truncate">Total ({currentMonthName})</span>
           </div>
-          <span className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 block tracking-tight">
-            ₹{thisMonthTotal.toLocaleString()}
-          </span>
+          <p className="text-lg font-bold text-[#0D9488] dark:text-teal-300 tabular-nums">₹{thisMonthTotal.toLocaleString()}</p>
         </div>
-        <div className="text-[10px] text-muted-foreground mt-4 flex items-center gap-1.5 font-medium border-t pt-2 ">
-          <span className="inline-block size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-          {thisMonthCount} receipts issued
-        </div>
-      </Card>
 
-      {/* Payment Methods Row - Scrollable on mobile, Grid on desktop */}
-      <div className="lg:col-span-3 flex overflow-x-auto gap-4 pb-4 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:pb-0 scrollbar-hide">
-        {/* Cash */}
-        <Card className="min-w-[240px] sm:min-w-0 relative overflow-hidden rounded-xl border  bg-linear-to-br from-white to-amber-50/10 dark:from-zinc-950 dark:to-amber-950/5 p-5 flex flex-col justify-between shadow-xs hover:shadow-md hover:border-amber-500/30 dark:hover:border-amber-500/20 transition-all duration-300 group">
-          <div className="absolute top-0 right-0 w-20 h-20 bg-amber-500/5 dark:bg-amber-500/10 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform duration-300" />
+        <div className="shrink-0 min-w-[135px] rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3 shadow-2xs flex flex-col justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="size-7 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+              <Wallet className="size-3.5" />
+            </span>
+            <span className="text-[11px] font-medium text-muted-foreground">Cash</span>
+          </div>
+          <p className="text-lg font-bold text-foreground tabular-nums">₹{(methodBreakdown.cash?.amount || 0).toLocaleString()}</p>
+        </div>
+
+        <div className="shrink-0 min-w-[135px] rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3 shadow-2xs flex flex-col justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="size-7 rounded-full bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+              <CreditCard className="size-3.5" />
+            </span>
+            <span className="text-[11px] font-medium text-muted-foreground">Online</span>
+          </div>
+          <p className="text-lg font-bold text-foreground tabular-nums">₹{(methodBreakdown.online?.amount || 0).toLocaleString()}</p>
+        </div>
+
+        <div className="shrink-0 min-w-[135px] rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3 shadow-2xs flex flex-col justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="size-7 rounded-full bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+              <Coins className="size-3.5" />
+            </span>
+            <span className="text-[11px] font-medium text-muted-foreground">Cheque</span>
+          </div>
+          <p className="text-lg font-bold text-foreground tabular-nums">₹{(methodBreakdown.cheque?.amount || 0).toLocaleString()}</p>
+        </div>
+      </div>
+
+      {/* Desktop Grid */}
+      <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <Card className="relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-linear-to-br from-white to-teal-50/20 dark:from-zinc-950 dark:to-teal-950/10 p-5 flex flex-col justify-between shadow-2xs hover:shadow-sm hover:border-[#0D9488]/30 transition-all duration-300 group">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] text-foreground font-bold uppercase tracking-wider block">Total Collected ({currentMonthName})</span>
+              <div className="p-2 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
+                <Receipt className="size-4" />
+              </div>
+            </div>
+            <span className="text-2xl font-extrabold text-[#0D9488] dark:text-teal-300 block tracking-tight tabular-nums">
+              ₹{thisMonthTotal.toLocaleString()}
+            </span>
+          </div>
+          <div className="text-[10px] text-muted-foreground mt-4 flex items-center gap-1.5 font-medium border-t pt-2">
+            <span className="inline-block size-1.5 rounded-full bg-[#0D9488] animate-pulse" />
+            {thisMonthCount} receipts issued
+          </div>
+        </Card>
+
+        <Card className="relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-5 flex flex-col justify-between shadow-2xs hover:shadow-sm transition-all duration-300">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-[11px] text-foreground font-bold uppercase tracking-wider block">Cash Payments</span>
-              <div className="p-2 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400">
+              <div className="p-2 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400">
                 <Wallet className="size-4" />
               </div>
             </div>
-            <span className="text-2xl font-extrabold text-foreground block tracking-tight">
+            <span className="text-2xl font-extrabold text-foreground block tracking-tight tabular-nums">
               ₹{(methodBreakdown.cash?.amount || 0).toLocaleString()}
             </span>
           </div>
-          <div className="text-[10px] text-muted-foreground mt-4 flex items-center gap-1.5 font-medium border-t pt-2 ">
+          <div className="text-[10px] text-muted-foreground mt-4 flex items-center gap-1.5 font-medium border-t pt-2">
             <span className="inline-block size-1.5 rounded-full bg-amber-500" />
             {methodBreakdown.cash?.count || 0} transactions
           </div>
         </Card>
 
-        {/* Online */}
-        <Card className="min-w-[240px] sm:min-w-0 relative overflow-hidden rounded-xl border  bg-linear-to-br from-white to-indigo-50/10 dark:from-zinc-950 dark:to-indigo-950/5 p-5 flex flex-col justify-between shadow-xs hover:shadow-md hover:border-indigo-500/30 dark:hover:border-indigo-500/20 transition-all duration-300 group">
-          <div className="absolute top-0 right-0 w-20 h-20 bg-indigo-500/5 dark:bg-indigo-500/10 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform duration-300" />
+        <Card className="relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-5 flex flex-col justify-between shadow-2xs hover:shadow-sm transition-all duration-300">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-[11px] text-foreground font-bold uppercase tracking-wider block">Online Payments</span>
-              <div className="p-2 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400">
+              <div className="p-2 rounded-full bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400">
                 <CreditCard className="size-4" />
               </div>
             </div>
-            <span className="text-2xl font-extrabold text-foreground block tracking-tight">
+            <span className="text-2xl font-extrabold text-foreground block tracking-tight tabular-nums">
               ₹{(methodBreakdown.online?.amount || 0).toLocaleString()}
             </span>
           </div>
-          <div className="text-[10px] text-muted-foreground mt-4 flex items-center gap-1.5 font-medium border-t pt-2 ">
+          <div className="text-[10px] text-muted-foreground mt-4 flex items-center gap-1.5 font-medium border-t pt-2">
             <span className="inline-block size-1.5 rounded-full bg-indigo-500" />
             {methodBreakdown.online?.count || 0} transactions
           </div>
         </Card>
 
-        {/* Cheque */}
-        <Card className="min-w-[240px] sm:min-w-0 relative overflow-hidden rounded-xl border  bg-linear-to-br from-white to-rose-50/10 dark:from-zinc-950 dark:to-rose-950/5 p-5 flex flex-col justify-between shadow-xs hover:shadow-md hover:border-rose-500/30 dark:hover:border-rose-500/20 transition-all duration-300 group">
-          <div className="absolute top-0 right-0 w-20 h-20 bg-rose-500/5 dark:bg-rose-500/10 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform duration-300" />
+        <Card className="relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-5 flex flex-col justify-between shadow-2xs hover:shadow-sm transition-all duration-300">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-[11px] text-foreground font-bold uppercase tracking-wider block">Cheque Payments</span>
-              <div className="p-2 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400">
+              <div className="p-2 rounded-full bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400">
                 <Coins className="size-4" />
               </div>
             </div>
-            <span className="text-2xl font-extrabold text-foreground block tracking-tight">
+            <span className="text-2xl font-extrabold text-foreground block tracking-tight tabular-nums">
               ₹{(methodBreakdown.cheque?.amount || 0).toLocaleString()}
             </span>
           </div>
-          <div className="text-[10px] text-muted-foreground mt-4 flex items-center gap-1.5 font-medium border-t pt-2 ">
+          <div className="text-[10px] text-muted-foreground mt-4 flex items-center gap-1.5 font-medium border-t pt-2">
             <span className="inline-block size-1.5 rounded-full bg-rose-500" />
             {methodBreakdown.cheque?.count || 0} transactions
           </div>
         </Card>
       </div>
-    </div>
+    </>
   );
 }

@@ -71,14 +71,15 @@ export function SendNotificationScreen() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-4">
-        <div className="size-12 rounded-2xl bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center">
-          <BellRing className="size-6 text-indigo-600 dark:text-indigo-400" />
-        </div>
-        <div>
-          <h2 className="text-3xl font-semibold tracking-tight">FCM Test Bench</h2>
-          <p className="text-muted-foreground mt-1">Send test push notifications to a specific device registration token.</p>
+    <div className="space-y-4 sm:space-y-5">
+      <div className="flex items-center justify-between gap-3">
+        <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
+          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+            <BellRing className="size-3.5" />
+          </span>
+          <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
+            Send Push Notification
+          </h1>
         </div>
       </div>
 

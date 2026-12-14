@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic';
 
 import { Metadata } from 'next';
 import TenantScreenDispatcherClient from '../../tenant-screen-dispatcher';
+import { SEO_CONFIG } from '@/lib/seo/config';
 
 type Props = {
   params: Promise<{ slug: string; screen: string; detail: string; rest: string[] }>;
@@ -13,23 +14,13 @@ const titleCase = (value: string) =>
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
 
-const YEAR_SHAPED = /^20\d{2}-\d{2,4}$/;
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug, screen, detail, rest } = await params;
-  const isYear = YEAR_SHAPED.test(screen);
-  const actualScreen = isYear ? detail : screen;
-  const tail = isYear ? rest : [detail, ...rest];
-
+  const { slug } = await params;
   const displaySlug = titleCase(slug);
-  const displayScreen = titleCase(actualScreen);
-  const displayDetail = tail.length > 0 ? decodeURIComponent(tail[tail.length - 1]!) : '';
 
   return {
-    title: displayDetail
-      ? `${displayDetail} - ${displayScreen} | ${displaySlug} | SchoolSaaS`
-      : `${displayScreen} | ${displaySlug} | SchoolSaaS`,
-    description: `Manage ${displayScreen} for ${displaySlug}.`,
+    title: displaySlug ? `${displaySlug} | ${SEO_CONFIG.brandName}` : SEO_CONFIG.brandName,
+    description: `Access your portal for ${displaySlug}. Manage students, attendance, exams, and more on ${SEO_CONFIG.brandName}.`,
   };
 }
 

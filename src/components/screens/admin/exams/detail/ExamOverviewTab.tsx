@@ -35,7 +35,7 @@ export function ExamOverviewTab({ exam, onNavigateTab }: ExamOverviewTabProps) {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Class */}
         <div className="bg-card border border-border/70 rounded-2xl p-4 flex items-center gap-3.5 shadow-sm">
-          <div className="size-11 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center border border-amber-200/60 dark:border-amber-800/60 shrink-0">
+          <div className="size-11 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center border border-[#0D9488]/20 shrink-0">
             <GraduationCap className="size-5" />
           </div>
           <div className="min-w-0">
@@ -46,7 +46,7 @@ export function ExamOverviewTab({ exam, onNavigateTab }: ExamOverviewTabProps) {
 
         {/* Type */}
         <div className="bg-card border border-border/70 rounded-2xl p-4 flex items-center gap-3.5 shadow-sm">
-          <div className="size-11 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-200/60 dark:border-blue-800/60 shrink-0">
+          <div className="size-11 rounded-xl bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center border border-[#0D9488]/20 shrink-0">
             <FileText className="size-5" />
           </div>
           <div className="min-w-0">
@@ -59,7 +59,7 @@ export function ExamOverviewTab({ exam, onNavigateTab }: ExamOverviewTabProps) {
 
         {/* Start Date */}
         <div className="bg-card border border-border/70 rounded-2xl p-4 flex items-center gap-3.5 shadow-sm">
-          <div className="size-11 rounded-xl bg-pink-50 dark:bg-pink-950/40 text-pink-600 dark:text-pink-400 flex items-center justify-center border border-pink-200/60 dark:border-pink-800/60 shrink-0">
+          <div className="size-11 rounded-xl bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center border border-[#0D9488]/20 shrink-0">
             <Calendar className="size-5" />
           </div>
           <div className="min-w-0">
@@ -70,7 +70,7 @@ export function ExamOverviewTab({ exam, onNavigateTab }: ExamOverviewTabProps) {
 
         {/* End Date */}
         <div className="bg-card border border-border/70 rounded-2xl p-4 flex items-center gap-3.5 shadow-sm">
-          <div className="size-11 rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 flex items-center justify-center border border-sky-200/60 dark:border-sky-800/60 shrink-0">
+          <div className="size-11 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center border border-[#0D9488]/20 shrink-0">
             <Calendar className="size-5" />
           </div>
           <div className="min-w-0">
@@ -151,14 +151,14 @@ export function ExamOverviewTab({ exam, onNavigateTab }: ExamOverviewTabProps) {
           <div className="flex items-center gap-2">
             <button
               onClick={() => onNavigateTab('subjects')}
-              className="text-xs font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 flex items-center gap-1 hover:underline"
+              className="text-xs font-semibold text-[#0D9488] hover:text-[#0F766E] dark:text-[#2DD4BF] flex items-center gap-1 hover:underline"
             >
               Manage Subjects <ArrowRight className="size-3.5" />
             </button>
             <span className="text-muted-foreground/60 text-xs">·</span>
             <button
               onClick={() => onNavigateTab('preview')}
-              className="text-xs font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 flex items-center gap-1 hover:underline"
+              className="text-xs font-semibold text-[#0D9488] hover:text-[#0F766E] dark:text-[#2DD4BF] flex items-center gap-1 hover:underline"
             >
               Preview Result <ArrowRight className="size-3.5" />
             </button>

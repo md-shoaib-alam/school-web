@@ -248,15 +248,14 @@ export function SuperAdminReports() {
   const activeSelectedColumns = selectedColumns[reportType];
 
   return (
-    <div className="space-y-6">
-      {/* Page Title Header */}
-      <div className="flex flex-col gap-1.5 text-left">
-        <h1 className="text-2xl font-semibold text-foreground tracking-tight">
-          Reports & Exports
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Generate system-wide metrics and build highly customized operational reports
-        </p>
+    <div className="space-y-4 sm:space-y-5">
+      {/* Compact Pill Header */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
+          <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
+            Reports &amp; Exports
+          </h1>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">

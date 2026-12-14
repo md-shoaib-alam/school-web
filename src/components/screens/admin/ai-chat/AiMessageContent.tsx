@@ -62,6 +62,25 @@ interface StructuredCard {
   restoreAction?: CardRestoreAction;
 }
 
+function safeParseCardJson(raw: string): Record<string, any> | null {
+  try {
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === "object") return parsed as Record<string, any>;
+  } catch {
+    try {
+      const cleaned = raw
+        .replace(/[\u0000-\u001F]+/g, " ")
+        .replace(/,\s*([}\]])/g, "$1")
+        .replace(/\}\s*\}\s*,\s*"actions"/g, '},"actions"');
+      const parsed = JSON.parse(cleaned);
+      if (parsed && typeof parsed === "object") return parsed as Record<string, any>;
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
 function tryParseStructuredCard(content: string): StructuredCard | null {
   let trimmed = content.trim();
   if (trimmed.startsWith("```")) {
@@ -85,78 +104,140 @@ function tryParseStructuredCard(content: string): StructuredCard | null {
   }
 
   for (const candidate of candidates) {
-    try {
-      const parsed = JSON.parse(candidate) as Partial<StructuredCard>;
-      const rawSummary =
-        typeof parsed.summary === "string"
-          ? parsed.summary
-          : typeof (parsed as any).message === "string"
-            ? (parsed as any).message
+    const parsed = safeParseCardJson(candidate) as Partial<StructuredCard> | null;
+    if (!parsed) continue;
+    const rawSummary =
+      typeof parsed.summary === "string"
+        ? parsed.summary
+        : typeof (parsed as any).message === "string"
+          ? (parsed as any).message
+          : typeof (parsed as any).error === "string"
+            ? (parsed as any).error
             : typeof (parsed as any).reply === "string"
               ? (parsed as any).reply
               : typeof (parsed as any).text === "string"
                 ? (parsed as any).text
                 : "";
-      if (rawSummary.trim()) {
-        const m = (parsed as any).metric;
-        return {
-          tool: typeof parsed.tool === "string" ? parsed.tool : undefined,
-          access: typeof parsed.access === "string" ? parsed.access : undefined,
-          summary: rawSummary.trim(),
-          metric:
-            m && typeof m.value === "string"
-              ? {
-                  label: typeof m.label === "string" ? m.label : undefined,
-                  value: m.value,
-                  subtext: typeof m.subtext === "string" ? m.subtext : undefined,
-                  tone: m.tone,
-                }
-              : undefined,
-          rows: Array.isArray(parsed.rows)
-            ? parsed.rows.filter(
-                (r): r is CardRow => Boolean(r && typeof r.label === "string")
-              )
-            : undefined,
-          table:
-            parsed.table &&
-            Array.isArray(parsed.table.columns) &&
-            Array.isArray(parsed.table.rows)
-              ? {
-                  columns: parsed.table.columns.map(String),
-                  rows: parsed.table.rows.map((r) => (Array.isArray(r) ? r.map(String) : [])),
-                }
-              : undefined,
-          actions: Array.isArray((parsed as any).actions)
-            ? (parsed as any).actions
-                .filter(
-                  (a: any): a is CardAction =>
-                    Boolean(a && typeof a.label === "string" && typeof a.route === "string" && a.route.startsWith("/"))
-                )
-                .slice(0, 3)
-            : undefined,
-          restoreAction:
-            (parsed as any).restoreAction && typeof (parsed as any).restoreAction.logId === "string"
-              ? {
-                  logId: String((parsed as any).restoreAction.logId),
-                  label: String((parsed as any).restoreAction.label || "Restore"),
-                }
-              : undefined,
-          confirmAction:
-            (parsed as any).confirmAction &&
-            typeof (parsed as any).confirmAction.confirmPrompt === "string" &&
-            typeof (parsed as any).confirmAction.cancelPrompt === "string"
-              ? {
-                  confirmLabel: String((parsed as any).confirmAction.confirmLabel || "Confirm"),
-                  cancelLabel: String((parsed as any).confirmAction.cancelLabel || "Cancel"),
-                  confirmPrompt: String((parsed as any).confirmAction.confirmPrompt),
-                  cancelPrompt: String((parsed as any).confirmAction.cancelPrompt),
-                  tone: (parsed as any).confirmAction.tone === "danger" ? "danger" : "default",
-                }
-              : undefined,
-        };
+    const hasStructuredData =
+      Boolean(parsed.rows && Array.isArray(parsed.rows) && parsed.rows.length > 0) ||
+      Boolean(parsed.table && Array.isArray(parsed.table.columns) && Array.isArray(parsed.table.rows)) ||
+      Boolean((parsed as any).metric && typeof (parsed as any).metric.value === "string") ||
+      Boolean((parsed as any).confirmAction) ||
+      Boolean((parsed as any).restoreAction);
+
+    // Auto-convert any array of objects (e.g. { students: [...] }) into a UI table if no table was provided
+    let autoTable: { columns: string[]; rows: string[][] } | undefined;
+    if (!parsed.table) {
+      const arrayEntry = Object.entries(parsed).find(
+        ([k, v]) => k !== "actions" && k !== "rows" && Array.isArray(v) && v.length > 0 && typeof v[0] === "object" && v[0] !== null
+      );
+      if (arrayEntry) {
+        const items = arrayEntry[1] as Record<string, any>[];
+        const cols = Array.from(new Set(items.flatMap((it) => Object.keys(it || {})))).slice(0, 8);
+        if (cols.length > 0) {
+          autoTable = {
+            columns: cols.map((c) => c.replace(/([A-Z])/g, " $1").replace(/[_-]+/g, " ").replace(/^\w/, (ch) => ch.toUpperCase()).trim()),
+            rows: items.map((it) => cols.map((c) => (it?.[c] === null || it?.[c] === undefined ? "—" : typeof it[c] === "object" ? JSON.stringify(it[c]) : String(it[c])))),
+          };
+        }
       }
-    } catch {
-      // try next candidate
+    }
+
+    const isErrorPayload = typeof (parsed as any).error === "string";
+    const genericRows: CardRow[] | undefined =
+      !hasStructuredData && !autoTable
+        ? Object.entries(parsed)
+            .filter(([k, v]) => {
+              if (["actions", "tool", "access", "summary", "message", "error", "reply", "text"].includes(k)) return false;
+              return v !== null && v !== undefined;
+            })
+            .flatMap(([k, v], idx): CardRow[] => {
+              const label = k.replace(/([A-Z])/g, " $1").replace(/[_-]+/g, " ").replace(/^\w/, (c) => c.toUpperCase()).trim();
+              if (Array.isArray(v)) {
+                return [{ label, value: v.map((x) => (typeof x === "object" ? Object.values(x || {}).join(" · ") : String(x))).join(", "), tone: isErrorPayload ? "rose" : idx === 0 ? "emerald" : "muted" }];
+              }
+              if (typeof v === "object") {
+                return Object.entries(v as Record<string, any>)
+                  .filter(([, subVal]) => subVal !== null && subVal !== undefined && typeof subVal !== "object")
+                  .map(([subK, subVal], subIdx) => ({
+                    label: `${label} · ${subK.replace(/([A-Z])/g, " $1").replace(/[_-]+/g, " ").replace(/^\w/, (c) => c.toUpperCase()).trim()}`,
+                    value: String(subVal),
+                    tone: (isErrorPayload ? "rose" : idx === 0 && subIdx === 0 ? "emerald" : "muted") as CardRow["tone"],
+                  }));
+              }
+              return [{ label, value: String(v), tone: (isErrorPayload ? "rose" : idx === 0 ? "emerald" : "muted") as CardRow["tone"] }];
+            })
+        : undefined;
+
+    if (rawSummary.trim() || hasStructuredData || autoTable || (genericRows && genericRows.length > 0)) {
+      const m = (parsed as any).metric;
+      return {
+        tool: typeof parsed.tool === "string" ? parsed.tool : undefined,
+        access: typeof parsed.access === "string" ? parsed.access : undefined,
+        summary: rawSummary.trim() || (isErrorPayload ? "Something went wrong:" : "Details:"),
+        metric:
+          m && typeof m.value === "string"
+            ? {
+                label: typeof m.label === "string" ? m.label : undefined,
+                value: m.value,
+                subtext: typeof m.subtext === "string" ? m.subtext : undefined,
+                tone: m.tone,
+              }
+            : undefined,
+        rows:
+          genericRows && genericRows.length > 0
+            ? genericRows
+            : Array.isArray(parsed.rows)
+              ? parsed.rows.filter(
+                  (r): r is CardRow => Boolean(r && typeof r.label === "string")
+                )
+              : undefined,
+        table:
+          autoTable ||
+          (parsed.table &&
+          Array.isArray(parsed.table.columns) &&
+          Array.isArray(parsed.table.rows)
+            ? {
+                columns: parsed.table.columns.map(String),
+                rows: parsed.table.rows.map((r) => (Array.isArray(r) ? r.map(String) : [])),
+              }
+            : undefined),
+        actions: Array.isArray((parsed as any).actions)
+          ? (parsed as any).actions
+              .filter(
+                (a: any): a is CardAction =>
+                  Boolean(a && typeof a.label === "string" && typeof a.route === "string" && a.route.startsWith("/"))
+              )
+              .slice(0, 3)
+          : undefined,
+        restoreAction:
+          (parsed as any).restoreAction && typeof (parsed as any).restoreAction.logId === "string"
+            ? {
+                logId: String((parsed as any).restoreAction.logId),
+                label: String((parsed as any).restoreAction.label || "Restore"),
+              }
+            : undefined,
+        confirmAction:
+          (parsed as any).confirmAction &&
+          typeof (parsed as any).confirmAction.confirmPrompt === "string" &&
+          typeof (parsed as any).confirmAction.cancelPrompt === "string"
+            ? {
+                confirmLabel: String((parsed as any).confirmAction.confirmLabel || "Confirm"),
+                cancelLabel: String((parsed as any).confirmAction.cancelLabel || "Cancel"),
+                confirmPrompt: String((parsed as any).confirmAction.confirmPrompt),
+                cancelPrompt: String((parsed as any).confirmAction.cancelPrompt),
+                tone: (parsed as any).confirmAction.tone === "danger" ? "danger" : "default",
+              }
+            : undefined,
+      };
+    }
+  }
+
+  // Last-resort fallback: if it's malformed/truncated card JSON, still extract summary so raw JSON never leaks
+  if (trimmed.startsWith("{")) {
+    const m = trimmed.match(/"(?:summary|message|error|reply|text)"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+    if (m && m[1]?.trim()) {
+      return { summary: m[1].replace(/\\"/g, '"').replace(/\\n/g, " ").trim() };
     }
   }
   return null;
@@ -518,6 +599,7 @@ interface AiMessageContentProps {
   onNavigate?: (route: string) => void;
   onQuickSend?: (text: string) => void;
   onExportStatus?: ExportStatusCallback;
+  confirmDisabled?: boolean;
 }
 
 export function AiMessageContent({
@@ -526,8 +608,10 @@ export function AiMessageContent({
   onNavigate,
   onQuickSend,
   onExportStatus,
+  confirmDisabled = false,
 }: AiMessageContentProps) {
   const [confirmHandled, setConfirmHandled] = useState(false);
+  const isConfirmDisabled = confirmHandled || confirmDisabled;
   const [restoring, setRestoring] = useState(false);
   const [restored, setRestored] = useState(false);
   const card = tryParseStructuredCard(content);
@@ -598,8 +682,9 @@ export function AiMessageContent({
           <div className="flex flex-wrap items-center gap-2 pt-0.5">
             <button
               type="button"
-              disabled={confirmHandled}
+              disabled={isConfirmDisabled}
               onClick={() => {
+                if (isConfirmDisabled) return;
                 setConfirmHandled(true);
                 onQuickSend(card.confirmAction!.confirmPrompt);
               }}
@@ -613,8 +698,9 @@ export function AiMessageContent({
             </button>
             <button
               type="button"
-              disabled={confirmHandled}
+              disabled={isConfirmDisabled}
               onClick={() => {
+                if (isConfirmDisabled) return;
                 setConfirmHandled(true);
                 onQuickSend(card.confirmAction!.cancelPrompt);
               }}

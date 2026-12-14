@@ -1,6 +1,5 @@
 import { useState } from "react";
-import Image from "next/image";
-import { Globe, Users, ChevronDown, ChevronUp, BarChart3 } from "lucide-react";
+import { Users, ChevronDown, ChevronUp, BarChart3 } from "lucide-react";
 import { STAT_CARDS } from "./types";
 
 interface UserHeaderProps {
@@ -21,64 +20,19 @@ export function UserHeader({ totalCount, roleCountsMap }: UserHeaderProps) {
 
   return (
     <div className="space-y-4">
-      {/* Hero Banner with allusers.png illustration */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-blue-50/90 via-indigo-50/50 to-blue-50/30 dark:from-slate-900 dark:via-blue-950/30 dark:to-slate-900 border border-blue-100/90 dark:border-blue-900/40 px-4 sm:px-6 py-3 sm:py-3.5 shadow-2xs">
-        {/* Ambient glow effects */}
-        <div className="absolute top-0 right-1/4 w-80 h-48 bg-blue-400/15 dark:bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-6 right-10 w-48 h-36 bg-indigo-300/15 dark:bg-indigo-500/10 rounded-full blur-2xl pointer-events-none" />
-
-        {/* Content */}
-        <div className="relative z-10 flex items-center justify-between gap-3 sm:gap-4">
-          {/* Left Copy */}
-          <div className="max-w-md min-w-0">
-            <div className="inline-flex items-center gap-1 sm:gap-1.5 px-2 py-0.5 rounded-full bg-blue-100/80 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-[10px] font-bold uppercase tracking-wider border border-blue-200/60 dark:border-blue-800/40 shadow-2xs">
-              <Users className="size-3 text-blue-600 dark:text-blue-400" />
-              <span>User Directory</span>
-            </div>
-
-            <h3 className="text-base sm:text-lg md:text-xl font-bold text-foreground tracking-tight leading-tight mt-1 sm:mt-1.5">
-              All Users. Multi-School Access.
-            </h3>
-
-            <p className="hidden sm:block text-xs text-muted-foreground mt-0.5 leading-snug font-normal">
-              Search, inspect, and manage accounts, roles, and schools across your platform.
-            </p>
-          </div>
-
-          {/* Right 3D Illustration */}
-          <div className="relative flex items-center justify-end shrink-0 pr-0.5 sm:pr-2">
-            <div className="relative h-14 sm:h-20 md:h-22 aspect-[16/9] overflow-hidden select-none">
-              <Image
-                src="/assets/super-admin/allusers.avif"
-                alt="All Users"
-                fill
-                priority
-                className="object-contain scale-125 drop-shadow-md"
-                sizes="(max-width: 640px) 110px, (max-width: 768px) 160px, 200px"
-              />
-            </div>
-          </div>
+      {/* Compact Pill Header */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
+          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+            <Users className="size-3.5" />
+          </span>
+          <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
+            All Users
+          </h1>
+          <span className="inline-flex items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] px-2 py-0.5 text-[10.5px] font-semibold tabular-nums leading-none">
+            {totalCount.toLocaleString()}
+          </span>
         </div>
-      </div>
-
-      {/* Top Title & Cross-Tenant View Header */}
-      <div className="hidden sm:flex items-center justify-between gap-3">
-        <div>
-          <h2 className="text-base sm:text-lg font-semibold text-foreground tracking-tight">
-            User Management
-          </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Manage and monitor all users across all tenant schools
-          </p>
-        </div>
-
-        <button
-          type="button"
-          className="inline-flex items-center gap-1.5 border border-border bg-card hover:bg-muted/50 text-foreground rounded-lg px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs font-medium shadow-2xs transition-colors shrink-0 cursor-default"
-        >
-          <Globe className="size-3.5 text-muted-foreground" />
-          <span>Cross-Tenant View</span>
-        </button>
       </div>
 
       {/* Mobile Toggle Button for Stats Cards */}

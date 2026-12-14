@@ -13,6 +13,8 @@ import { TransportDialogs } from './transport/TransportDialogs';
 import { RouteDetailsView } from './transport/RouteDetailsView';
 import { useParams } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Bus } from 'lucide-react';
+import { FeeTabHeader } from './config';
 
 type State = {
   activeTab: 'routes' | 'assignments';
@@ -266,10 +268,38 @@ export function TransportFeeTab() {
         )
       ) : (
         <>
-          <div className="flex gap-2 p-1 bg-muted rounded-lg w-fit">
-            <Button variant={activeTab === 'routes' ? 'default' : 'ghost'} size="sm" onClick={() => dispatch({ type: 'SET_ACTIVE_TAB', payload: 'routes' })} className="h-8">Routes & Vehicles</Button>
-            <Button variant={activeTab === 'assignments' ? 'default' : 'ghost'} size="sm" onClick={() => dispatch({ type: 'SET_ACTIVE_TAB', payload: 'assignments' })} className="h-8">Student Assignments</Button>
-          </div>
+          <FeeTabHeader
+            icon={<Bus className="size-3.5" />}
+            title="Transport Fee"
+            right={
+              <div className="inline-flex items-center gap-0.5 p-1 bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-full shadow-2xs">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => dispatch({ type: 'SET_ACTIVE_TAB', payload: 'routes' })}
+                  className={`h-7 px-3 rounded-full text-xs font-semibold transition-colors ${
+                    activeTab === 'routes'
+                      ? 'bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  Routes
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => dispatch({ type: 'SET_ACTIVE_TAB', payload: 'assignments' })}
+                  className={`h-7 px-3 rounded-full text-xs font-semibold transition-colors ${
+                    activeTab === 'assignments'
+                      ? 'bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  Students
+                </Button>
+              </div>
+            }
+          />
 
           {activeTab === 'routes' ? (
             <RoutesAndVehiclesView 

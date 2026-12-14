@@ -2,11 +2,8 @@
 
 import { useState, useMemo, useRef, useCallback, useEffect } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
 import {
   Dialog,
   DialogContent,
@@ -14,7 +11,8 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { Loader2, Search, UserMinus, UserPlus, Users, X, ChevronDown } from "lucide-react";
+import { Loader2, Search, UserMinus, UserPlus, Users, X, ChevronDown, Shield } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { RoleRecord, UserRecord } from "./types";
 
 interface AssignRoleDialogProps {
@@ -71,104 +69,127 @@ export function AssignRoleDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[95vw] max-w-lg max-h-[85vh] p-0 overflow-hidden flex flex-col rounded-2xl border-none bg-card shadow-2xl">
-        <DialogHeader className="p-6 pb-2 shrink-0">
-          <DialogTitle className="flex items-center gap-2 text-lg font-bold">
-            <UserPlus className="size-5 text-blue-600" />
-            Manage Staff: {activeRole?.name}
-          </DialogTitle>
-          <DialogDescription className="sr-only">
-            Assign or remove this role from teachers and staff members
-          </DialogDescription>
+      <DialogContent className="w-[95vw] max-w-lg max-h-[86vh] p-0 gap-0 overflow-hidden flex flex-col rounded-3xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xl">
+        {/* Header */}
+        <DialogHeader className="px-5 py-4 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50 shrink-0 text-left">
+          <div className="flex items-center gap-3 pr-6">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+              <Users className="size-4.5" />
+            </span>
+            <div className="min-w-0">
+              <DialogTitle className="text-[15px] font-bold tracking-tight text-slate-900 dark:text-zinc-50 leading-tight">
+                Manage Staff
+              </DialogTitle>
+              <DialogDescription className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                {activeRole && (
+                  <span
+                    className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold text-white"
+                    style={{ backgroundColor: activeRole.color || "#0D9488" }}
+                  >
+                    <Shield className="size-2.5" />
+                    {activeRole.name}
+                  </span>
+                )}
+              </DialogDescription>
+            </div>
+          </div>
         </DialogHeader>
 
         {loading ? (
-          <div className="flex-1 flex items-center justify-center py-12">
-            <Loader2 className="size-6 animate-spin text-emerald-500" />
+          <div className="flex-1 flex flex-col items-center justify-center py-14 gap-2">
+            <Loader2 className="size-6 animate-spin text-[#0D9488]" />
+            <p className="text-xs text-muted-foreground">Loading staff...</p>
           </div>
         ) : (
           <>
-            <div className="flex-1 overflow-y-auto px-6 py-2 space-y-5 scrollbar-thin">
-              {/* Assigned Users */}
-              <div className="space-y-2">
+            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+              {/* Assigned Staff Section */}
+              <div className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/40 dark:bg-zinc-800/20 overflow-hidden">
                 <button
                   type="button"
-                  onClick={() => setIsAssignedExpanded(!isAssignedExpanded)}
-                  className="w-full flex items-center justify-between text-xs sm:text-sm font-bold text-foreground hover:text-foreground transition-colors py-1.5 px-1 hover: rounded-lg cursor-pointer"
+                  onClick={() => setIsAssignedExpanded((v) => !v)}
+                  className="w-full flex items-center justify-between px-3.5 py-2.5 text-left hover:bg-slate-100/70 dark:hover:bg-zinc-800/50 transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-2">
-                    <Users className="size-4 text-emerald-500 shrink-0" />
-                    <span>Assigned Staff ({assignedUsers.length})</span>
+                    <span className="text-xs font-bold text-foreground">Assigned Staff</span>
+                    <span className="inline-flex items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] px-2 py-0.5 text-[10.5px] font-semibold tabular-nums">
+                      {assignedUsers.length}
+                    </span>
                   </div>
-                  <ChevronDown 
-                    className={`size-4 text-muted-foreground transition-transform duration-200 ${
-                      isAssignedExpanded ? "rotate-180" : ""
-                    }`} 
+                  <ChevronDown
+                    className={cn(
+                      "size-4 text-muted-foreground transition-transform duration-200",
+                      isAssignedExpanded && "rotate-180"
+                    )}
                   />
                 </button>
 
                 {isAssignedExpanded && (
-                  assignedUsers.length === 0 ? (
-                    <p className="text-xs sm:text-sm text-muted-foreground py-6 text-center bg-muted border border-dashed rounded-xl">
-                      No staff assigned yet. Add from the list below.
-                    </p>
-                  ) : (
-                    <div className="space-y-2 max-h-[200px] overflow-y-auto pr-1">
-                      {assignedUsers.map((user) => (
-                        <div
-                          key={user.id}
-                          className="flex items-center gap-3 p-3 rounded-xl border bg-emerald-500/5 dark:bg-emerald-950/10 border-emerald-500/10 dark:border-emerald-800/30"
-                        >
-                          <Avatar className="size-8.5 shrink-0">
-                            <AvatarFallback
-                              className="text-white text-xs font-bold"
-                              style={{ backgroundColor: activeRole?.color }}
-                            >
-                              {getInitial(user.name)}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-sm font-semibold text-foreground truncate">
-                              {user.name}
-                            </p>
-                            <p className="text-[11px] text-muted-foreground truncate">
-                              {user.email}
-                            </p>
-                          </div>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="size-7 shrink-0 rounded-lg hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/30"
-                            onClick={() => onAssignChange(user.id, null)}
-                            disabled={assigningLoading === user.id}
+                  <div className="px-3 pb-3 pt-1">
+                    {assignedUsers.length === 0 ? (
+                      <p className="text-xs text-muted-foreground py-5 text-center rounded-xl border border-dashed border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900">
+                        No staff assigned yet.
+                      </p>
+                    ) : (
+                      <div className="space-y-1.5 max-h-[180px] overflow-y-auto pr-0.5">
+                        {assignedUsers.map((user) => (
+                          <div
+                            key={user.id}
+                            className="flex items-center gap-2.5 px-3 py-2 rounded-xl border border-[#0D9488]/20 bg-[#E6F4F1]/50 dark:bg-[#0D9488]/10"
                           >
-                            {assigningLoading === user.id ? (
-                              <Loader2 className="size-3.5 animate-spin" />
-                            ) : (
-                              <UserMinus className="size-3.5" />
-                            )}
-                          </Button>
-                        </div>
-                      ))}
-                    </div>
-                  )
+                            <Avatar className="size-8 shrink-0">
+                              <AvatarFallback
+                                className="text-white text-xs font-bold"
+                                style={{ backgroundColor: activeRole?.color || "#0D9488" }}
+                              >
+                                {getInitial(user.name)}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-xs sm:text-[13px] font-semibold text-foreground truncate leading-tight">
+                                {user.name}
+                              </p>
+                              <p className="text-[11px] text-muted-foreground truncate">
+                                {user.email}
+                              </p>
+                            </div>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              title="Remove from role"
+                              className="size-7.5 shrink-0 rounded-full text-slate-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/30 cursor-pointer"
+                              onClick={() => onAssignChange(user.id, null)}
+                              disabled={assigningLoading === user.id}
+                            >
+                              {assigningLoading === user.id ? (
+                                <Loader2 className="size-3.5 animate-spin" />
+                              ) : (
+                                <UserMinus className="size-3.5" />
+                              )}
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
 
-              <Separator />
+              {/* Available to Assign Section */}
+              <div className="space-y-2.5">
+                <div className="flex items-center gap-2 px-0.5">
+                  <span className="text-xs font-bold text-foreground">Available to Assign</span>
+                  <span className="inline-flex items-center rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 px-2 py-0.5 text-[10.5px] font-semibold tabular-nums">
+                    {filteredAvailable.length}
+                  </span>
+                </div>
 
-              {/* Available Users */}
-              <div>
-                <h4 className="text-xs sm:text-sm font-bold  mb-2.5 flex items-center gap-2">
-                  <UserPlus className="size-4 text-blue-500 shrink-0" />
-                  <span>Available to Assign ({filteredAvailable.length})</span>
-                </h4>
-                {/* Search */}
-                <div className="relative mb-3">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+                {/* Pill Search */}
+                <div className="relative">
+                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
                   <Input
                     placeholder="Search teachers & staff..."
-                    className="pl-9 h-9.5 text-xs sm:text-sm rounded-xl"
+                    className="pl-9 pr-9 h-9 text-xs sm:text-sm rounded-full bg-slate-50/70 dark:bg-zinc-800/40 border-slate-200/90 dark:border-zinc-700"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                   />
@@ -176,66 +197,70 @@ export function AssignRoleDialog({
                     <button
                       type="button"
                       onClick={() => setSearchQuery("")}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover: dark:hover:text-muted-foreground"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
                     >
                       <X className="size-3.5" />
                     </button>
                   )}
                 </div>
 
-                <ScrollArea className="max-h-[200px] overflow-y-auto pr-1">
+                {/* Available List */}
+                <div className="space-y-1 max-h-[240px] overflow-y-auto pr-0.5">
                   {filteredAvailable.length === 0 ? (
-                    <p className="text-xs sm:text-sm text-muted-foreground py-6 text-center">
+                    <p className="text-xs text-muted-foreground py-6 text-center rounded-2xl border border-dashed border-slate-200 dark:border-zinc-800">
                       {searchQuery
-                        ? "No users found matching your search."
-                        : "All users already have a role assigned."}
+                        ? "No staff found matching your search."
+                        : "All staff already have a role assigned."}
                     </p>
                   ) : (
-                    <div className="space-y-1.5 pb-2">
+                    <>
                       {displayedAvailable.map((user, idx) => {
                         const isLast = idx === displayedAvailable.length - 1;
                         return (
                           <div
                             key={user.id}
                             ref={isLast ? lastElementRef : undefined}
-                            className="flex items-center gap-3 p-2 rounded-xl hover:bg-accent/40 transition-colors border border-transparent hover: dark:hover:"
+                            className="flex items-center gap-2.5 px-3 py-2 rounded-2xl hover:bg-slate-50 dark:hover:bg-zinc-800/50 transition-colors border border-transparent hover:border-slate-200/70 dark:hover:border-zinc-700/70"
                           >
-                            <Avatar className="size-7.5 shrink-0">
-                              <AvatarFallback className="bg-muted  text-xs font-bold">
+                            <Avatar className="size-8 shrink-0">
+                              <AvatarFallback className="bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-xs font-bold">
                                 {getInitial(user.name)}
                               </AvatarFallback>
                             </Avatar>
                             <div className="flex-1 min-w-0">
-                              <p className="text-xs sm:text-sm  font-medium truncate">
+                              <p className="text-xs sm:text-[13px] font-semibold text-foreground truncate leading-tight">
                                 {user.name}
                               </p>
-                              <p className="text-[10px] text-muted-foreground truncate">
+                              <p className="text-[11px] text-muted-foreground truncate">
                                 {user.email}
                               </p>
                             </div>
                             {user.customRole && (
-                              <Badge
-                                variant="outline"
-                                className="text-[9px] shrink-0 hidden sm:inline-flex uppercase tracking-wider font-semibold"
+                              <span
+                                className="text-[10px] shrink-0 hidden sm:inline-flex rounded-full border px-2 py-0.5 font-semibold"
                                 style={{
-                                  borderColor: user.customRole.color + "40",
+                                  borderColor: user.customRole.color + "45",
                                   color: user.customRole.color,
+                                  backgroundColor: user.customRole.color + "12",
                                 }}
                               >
                                 {user.customRole.name}
-                              </Badge>
+                              </span>
                             )}
                             <Button
                               variant="ghost"
-                              size="icon"
-                              className="size-7 shrink-0 rounded-lg hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-900/30"
+                              size="sm"
+                              className="h-7.5 shrink-0 rounded-full px-2.5 text-[11px] font-semibold bg-[#E6F4F1] text-[#0F766E] hover:bg-[#0D9488] hover:text-white dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] dark:hover:bg-[#0D9488] dark:hover:text-white gap-1 transition-colors cursor-pointer"
                               onClick={() => onAssignChange(user.id, activeRole!.id)}
                               disabled={assigningLoading === user.id}
                             >
                               {assigningLoading === user.id ? (
-                                <Loader2 className="size-3.5 animate-spin" />
+                                <Loader2 className="size-3 animate-spin" />
                               ) : (
-                                <UserPlus className="size-3.5" />
+                                <>
+                                  <UserPlus className="size-3" />
+                                  <span>Add</span>
+                                </>
                               )}
                             </Button>
                           </div>
@@ -243,19 +268,20 @@ export function AssignRoleDialog({
                       })}
                       {visibleCount < filteredAvailable.length && (
                         <div className="flex justify-center py-2">
-                          <Loader2 className="size-4 animate-spin text-muted-foreground" />
+                          <Loader2 className="size-4 animate-spin text-[#0D9488]" />
                         </div>
                       )}
-                    </div>
+                    </>
                   )}
-                </ScrollArea>
+                </div>
               </div>
             </div>
-            {/* Footer Done action */}
-            <div className="p-4 bg-secondary/15 border-t shrink-0 flex justify-end">
+
+            {/* Footer */}
+            <div className="px-5 py-3.5 border-t border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50 shrink-0 flex justify-end">
               <Button
                 onClick={() => onOpenChange(false)}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-md shadow-emerald-600/10 px-6"
+                className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold px-6 shadow-xs cursor-pointer"
               >
                 Done
               </Button>

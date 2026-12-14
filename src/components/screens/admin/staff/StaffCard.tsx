@@ -8,7 +8,6 @@ import { Pencil, Trash2, Phone, Mail } from "lucide-react";
 import { StaffMember } from "./types";
 import { getInitials, roleBadgeStyle, avatarStyle } from "./utils";
 import { cn } from "@/lib/utils"
-import { CopyButton } from "@/components/ui/copy-button";
 
 interface StaffCardProps {
   member: StaffMember;
@@ -24,45 +23,42 @@ export function StaffCard({ member, onEdit, onDelete, onView, canEdit, canDelete
 
   return (
     <Card 
-      className="group shadow-sm hover:shadow-md transition-all duration-300 border  bg-card overflow-hidden cursor-pointer rounded-2xl"
+      className="group shadow-2xs hover:shadow-md transition-all duration-300 border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden cursor-pointer rounded-2xl py-0 gap-0"
       onClick={() => onView(member)}
     >
-      <CardContent className="p-5">
-        <div className="flex items-start justify-between mb-4">
+      <CardContent className="p-4 sm:p-5">
+        <div className="flex items-center justify-between gap-2 mb-3.5">
           <div className="flex items-center gap-3 min-w-0">
             <Avatar 
-              className="size-12 border-2 shadow-sm transition-transform duration-300 group-hover:scale-105 shrink-0" 
+              className="size-11 border-2 shadow-xs transition-transform duration-300 group-hover:scale-105 shrink-0" 
               style={{ borderColor: roleColor }}
             >
               <AvatarFallback style={avatarStyle(roleColor)}>
                 {getInitials(member.name)}
               </AvatarFallback>
             </Avatar>
-            <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-foreground truncate leading-tight pr-1">
+            <div className="flex-1 min-w-0 flex items-center gap-2">
+              <h3 className="font-semibold text-base text-foreground truncate leading-tight">
                 {member.name}
               </h3>
-              <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                <Badge
-                  variant="outline"
-                  className={cn(
-                    "px-1.5 py-0 h-4 text-[9px] font-bold uppercase tracking-tight shrink-0",
-                    member.isActive ? "text-emerald-600 bg-emerald-50/50 border-emerald-100 dark:bg-emerald-950/20 dark:border-emerald-900/30" : "text-muted-foreground bg-muted "
-                  )}
-                >
-                  {member.isActive ? "Active" : "Offline"}
-                </Badge>
-              </div>
+              <span
+                className={cn(
+                  "size-2 rounded-full shrink-0",
+                  member.isActive ? "bg-emerald-500" : "bg-slate-400 dark:bg-zinc-500"
+                )}
+                title={member.isActive ? "Active" : "Offline"}
+              />
             </div>
           </div>
           
-          <div className="flex items-center gap-0.5 shrink-0 ml-1" onClick={(e) => e.stopPropagation()}>
+          <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
             {canEdit && (
               <Button 
                 size="icon" 
                 variant="ghost" 
-                className="size-8 rounded-lg text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
+                className="size-8 rounded-full text-muted-foreground hover:text-[#0D9488] hover:bg-[#E6F4F1] dark:hover:bg-[#0D9488]/15"
                 onClick={() => onEdit(member)}
+                title="Edit Staff"
               >
                 <Pencil className="size-3.5" />
               </Button>
@@ -71,8 +67,9 @@ export function StaffCard({ member, onEdit, onDelete, onView, canEdit, canDelete
               <Button 
                 size="icon" 
                 variant="ghost" 
-                className="size-8 rounded-lg text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20"
+                className="size-8 rounded-full text-muted-foreground hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
                 onClick={() => onDelete(member)}
+                title="Move to Trash"
               >
                 <Trash2 className="size-3.5" />
               </Button>
@@ -80,39 +77,33 @@ export function StaffCard({ member, onEdit, onDelete, onView, canEdit, canDelete
           </div>
         </div>
 
-        <div className="space-y-3 pt-3 border-t ">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs  min-w-0">
-              <Mail className="size-3.5 text-muted-foreground shrink-0" />
-              <span className="truncate">{member.email}</span>
-            </div>
-            <CopyButton
-              value={member.email}
-              toastSubject="Email"
-              size="sm"
-              onClick={(e) => e.stopPropagation()}
-              className="opacity-0 group-hover:opacity-100"
-            />
-          </div>
-          
-          <div className="flex items-center gap-2 text-xs ">
-            <Phone className="size-3.5 text-muted-foreground shrink-0" />
-            <span className={cn(!member.phone && "text-muted-foreground italic")}>
-              {member.phone || "No contact"}
-            </span>
+        <div className="space-y-2.5 pt-3 border-t border-slate-100 dark:border-zinc-800/80">
+          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+            {member.phone && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-zinc-800 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-300">
+                <Phone className="size-3 shrink-0 text-[#0D9488]" />
+                <span>{member.phone}</span>
+              </span>
+            )}
+            {member.email && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-zinc-800 px-2.5 py-1 text-xs font-medium text-slate-600 dark:text-zinc-300 max-w-full min-w-0">
+                <Mail className="size-3 shrink-0 text-[#0D9488]" />
+                <span className="truncate">{member.email}</span>
+              </span>
+            )}
           </div>
 
           <div className="flex items-center gap-2 text-xs">
             {member.customRole ? (
               <Badge
                 variant="outline"
-                className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider"
+                className="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider"
                 style={roleBadgeStyle(member.customRole.color)}
               >
                 {member.customRole.name}
               </Badge>
             ) : (
-              <Badge variant="secondary" className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-muted text-muted-foreground border ">
+              <Badge variant="secondary" className="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-zinc-800 text-muted-foreground border-0">
                 No Role
               </Badge>
             )}

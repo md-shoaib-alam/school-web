@@ -49,14 +49,14 @@ export function TeacherCard({
 
   return (
     <Card
-      className="h-full rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-2xs hover:border-slate-300/90 dark:hover:border-zinc-700 hover:shadow-md transition-all cursor-pointer"
+      className="h-full rounded-2xl py-0 gap-0 border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs hover:border-slate-300/90 dark:hover:border-zinc-700 hover:shadow-md transition-all cursor-pointer"
       onClick={() => onView(teacher)}
     >
-      <CardContent className="flex flex-col gap-4 p-4 sm:p-5">
+      <CardContent className="flex flex-col gap-3.5 p-4 sm:p-5">
         {/* Header */}
         <div className="flex items-center gap-3">
-          <Avatar className="size-10 shrink-0">
-            <AvatarFallback className="rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-xs font-bold text-[#0D9488] dark:text-teal-300 border-0">
+          <Avatar className="size-10 shrink-0 border border-[#0D9488]/15">
+            <AvatarFallback className="rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-xs font-bold text-[#0D9488] dark:text-[#2DD4BF] border-0">
               {initials}
             </AvatarFallback>
           </Avatar>
@@ -64,10 +64,6 @@ export function TeacherCard({
             <h3 className="text-base font-semibold text-foreground truncate">
               {teacher.name}
             </h3>
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground min-w-0">
-              <Mail className="size-3 shrink-0" aria-hidden="true" />
-              <span className="truncate">{teacher.email}</span>
-            </div>
           </div>
 
           {/* Action buttons */}
@@ -76,10 +72,10 @@ export function TeacherCard({
               <button
                 type="button"
                 aria-label={`Edit ${teacher.name}`}
-                className="flex size-9 sm:size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-slate-100 hover:text-foreground dark:hover:bg-zinc-800 cursor-pointer"
+                className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-[#E6F4F1] hover:text-[#0D9488] dark:hover:bg-[#0D9488]/15 cursor-pointer"
                 onClick={() => onEdit(teacher)}
               >
-                <Pencil className="size-4" aria-hidden="true" />
+                <Pencil className="size-3.5" aria-hidden="true" />
               </button>
             )}
               {canDelete && (
@@ -92,30 +88,29 @@ export function TeacherCard({
                   <AlertDialogTrigger asChild>
                     <button
                       type="button"
-                      aria-label={`Delete ${teacher.name}`}
-                      className="flex size-9 sm:size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50 cursor-pointer"
+                      aria-label={`Move ${teacher.name} to Trash`}
+                      className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 cursor-pointer"
                       onClick={() => setDeletingId(teacher.id)}
                     >
-                      <Trash2 className="size-4" aria-hidden="true" />
+                      <Trash2 className="size-3.5" aria-hidden="true" />
                     </button>
                   </AlertDialogTrigger>
-                  <AlertDialogContent>
+                  <AlertDialogContent className="rounded-3xl">
                     <AlertDialogHeader>
-                      <AlertDialogTitle>Delete Teacher</AlertDialogTitle>
+                      <AlertDialogTitle>Move Teacher to Trash</AlertDialogTitle>
                       <AlertDialogDescription>
-                        Are you sure you want to delete <strong>{teacher.name}</strong>? This action
-                        cannot be undone.
+                        This will move <strong>{teacher.name}</strong> to Trash. They can be restored within 30 days before permanent deletion.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                      <AlertDialogCancel onClick={() => setDeletingId(null)}>
+                      <AlertDialogCancel className="rounded-full" onClick={() => setDeletingId(null)}>
                         Cancel
                       </AlertDialogCancel>
                       <AlertDialogAction
-                        className="bg-red-600 hover:bg-red-700 text-white"
+                        className="rounded-full bg-red-600 hover:bg-red-700 text-white"
                         onClick={() => onDelete(teacher.id)}
                       >
-                        Delete
+                        Move to Trash
                       </AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
@@ -124,18 +119,26 @@ export function TeacherCard({
           </div>
         </div>
 
-        {/* Phone */}
-        {teacher.phone && (
-          <div className="flex items-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">
-              <Phone className="size-3 shrink-0" aria-hidden="true" />
-              <span>{teacher.phone}</span>
-            </span>
+        {/* Phone & Email */}
+        {(teacher.phone || teacher.email) && (
+          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+            {teacher.phone && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-zinc-800 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-300">
+                <Phone className="size-3 shrink-0 text-[#0D9488]" aria-hidden="true" />
+                <span>{teacher.phone}</span>
+              </span>
+            )}
+            {teacher.email && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-zinc-800 px-2.5 py-1 text-xs font-medium text-slate-600 dark:text-zinc-300 max-w-full min-w-0">
+                <Mail className="size-3 shrink-0 text-[#0D9488]" aria-hidden="true" />
+                <span className="truncate">{teacher.email}</span>
+              </span>
+            )}
           </div>
         )}
 
         {/* Experience & Qualification */}
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 border-t border-border pt-3">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 border-t border-slate-100 dark:border-zinc-800/80 pt-3">
           <div className="min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground mb-1">Experience</p>
             <p className="text-sm font-semibold text-foreground break-words">

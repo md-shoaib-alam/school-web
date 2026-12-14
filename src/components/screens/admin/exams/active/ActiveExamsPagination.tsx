@@ -85,10 +85,10 @@ function PaginationPages({
             key={page}
             variant={isCurrent ? 'default' : 'outline'}
             size="icon"
-            className={`size-8 text-xs font-semibold rounded-lg transition-colors ${
+            className={`size-8 text-xs font-semibold rounded-full transition-colors cursor-pointer ${
               isCurrent
-                ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs'
-                : 'bg-card  text-foreground hover:bg-muted'
+                ? 'bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-xs'
+                : 'bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-700 text-foreground hover:bg-muted'
             }`}
             onClick={() => onPageChange(page)}
           >
@@ -108,78 +108,66 @@ export function ActiveExamsPagination({
   onPageChange,
   onPageSizeChange,
 }: ActiveExamsPaginationProps) {
-  if (totalItems === 0) return null;
+  if (totalItems === 0 || totalPages <= 1) return null;
 
   const startItem = (currentPage - 1) * pageSize + 1;
   const endItem = Math.min(currentPage * pageSize, totalItems);
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between px-4 sm:px-6 py-3 border-t border-border/60 gap-3 bg-card">
+    <div className="flex flex-col sm:flex-row items-center justify-between px-4 sm:px-5 py-3 border-t border-slate-100 dark:border-zinc-800 gap-3 bg-white dark:bg-zinc-900">
       <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-        <p className="text-xs sm:text-sm text-muted-foreground">
+        <p className="text-xs text-muted-foreground tabular-nums">
           Showing{' '}
-          <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+          <span className="font-semibold text-[#0D9488] dark:text-[#2DD4BF]">
             {startItem}
           </span>
-          {' to '}
-          <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+          –
+          <span className="font-semibold text-[#0D9488] dark:text-[#2DD4BF]">
             {endItem}
-          </span>
-          {' of '}
-          <span className="font-semibold text-foreground">{totalItems}</span> entries
+          </span>{' '}
+          of <span className="font-semibold text-foreground">{totalItems}</span>
         </p>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs text-muted-foreground whitespace-nowrap">Rows per page:</span>
           <Select
             value={String(pageSize)}
             onValueChange={(val) => onPageSizeChange(Number(val))}
           >
-            <SelectTrigger className="h-8 w-[72px] bg-transparent  text-xs rounded-lg">
+            <SelectTrigger className="h-8 w-[72px] bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-700 text-xs rounded-full px-3">
               <SelectValue placeholder={String(pageSize)} />
             </SelectTrigger>
-            <SelectContent className="rounded-xl">
-              <SelectItem value="10" className="text-xs">10</SelectItem>
-              <SelectItem value="15" className="text-xs">15</SelectItem>
-              <SelectItem value="25" className="text-xs">25</SelectItem>
-              <SelectItem value="50" className="text-xs">50</SelectItem>
-              <SelectItem value="100" className="text-xs">100</SelectItem>
+            <SelectContent className="rounded-2xl p-1">
+              <SelectItem value="10" className="rounded-xl text-xs">10</SelectItem>
+              <SelectItem value="15" className="rounded-xl text-xs">15</SelectItem>
+              <SelectItem value="25" className="rounded-xl text-xs">25</SelectItem>
+              <SelectItem value="50" className="rounded-xl text-xs">50</SelectItem>
+              <SelectItem value="100" className="rounded-xl text-xs">100</SelectItem>
             </SelectContent>
           </Select>
         </div>
       </div>
 
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1.5">
         <Button
           variant="outline"
           size="icon"
-          className="size-8 rounded-lg  bg-card"
+          className="size-8 rounded-full border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 cursor-pointer"
           disabled={currentPage <= 1}
           onClick={() => onPageChange(currentPage - 1)}
         >
           <ChevronLeft className="size-4" />
         </Button>
 
-        {totalPages > 1 ? (
-          <PaginationPages
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={onPageChange}
-          />
-        ) : (
-          <Button
-            variant="default"
-            size="icon"
-            className="size-8 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
-          >
-            1
-          </Button>
-        )}
+        <PaginationPages
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={onPageChange}
+        />
 
         <Button
           variant="outline"
           size="icon"
-          className="size-8 rounded-lg  bg-card"
+          className="size-8 rounded-full border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 cursor-pointer"
           disabled={currentPage >= totalPages}
           onClick={() => onPageChange(currentPage + 1)}
         >

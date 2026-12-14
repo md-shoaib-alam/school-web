@@ -171,24 +171,19 @@ export function ExpensesScreen() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="size-12 rounded-2xl bg-rose-100 dark:bg-rose-900/30 flex items-center justify-center">
-            <Wallet className="size-6 text-rose-600 dark:text-rose-400" />
-          </div>
-          <div>
-            <h2 className="text-3xl font-semibold tracking-tight text-foreground">
-              Expenses
-            </h2>
-            <p className="text-muted-foreground mt-1">
-              Manage school expenditures and categories.
-            </p>
-          </div>
+      <div className="flex items-center justify-between gap-2 sm:gap-3">
+        <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs min-w-0">
+          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+            <Wallet className="size-3.5" />
+          </span>
+          <h2 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap truncate">
+            Expenses
+          </h2>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <CategoryDialog
             open={isCategoryDialogOpen}
             onOpenChange={(open) => dispatch({ type: "SET_CATEGORY_DIALOG", open })}
@@ -198,10 +193,11 @@ export function ExpensesScreen() {
 
           <Button
             onClick={() => handleOpenExpense()}
-            className="bg-rose-600 hover:bg-rose-700 text-white shadow-lg shadow-rose-500/20"
+            className="h-9 px-3.5 sm:px-4 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold shadow-2xs gap-1.5"
           >
-            <Plus className="size-4 mr-2" />
-            Add Expense
+            <Plus className="size-3.5 sm:size-4" />
+            <span className="sm:hidden">Add</span>
+            <span className="hidden sm:inline">Add Expense</span>
           </Button>
         </div>
       </div>

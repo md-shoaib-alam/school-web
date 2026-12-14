@@ -9,7 +9,7 @@ import { Toaster } from "sonner";
 import { SmoothScrollProvider } from "@/components/providers/smooth-scroll-provider";
 import { isLowPerformanceDevice } from "@/lib/perf";
 import { useTheme } from "next-themes";
-import { DocumentGlyph, SuccessGlyph, ErrorGlyph, WarningGlyph, LoadingGlyph, CloseIcon } from "@/components/ui/toast-glyphs";
+import { CheckCircle2, AlertCircle, AlertTriangle, Info, Loader2, X } from "lucide-react";
 
 function ToasterProvider() {
   const { resolvedTheme } = useTheme();
@@ -17,19 +17,21 @@ function ToasterProvider() {
     <Toaster 
       closeButton
       expand={true}
-      visibleToasts={4}
-      gap={10}
+      visibleToasts={3}
+      gap={8}
+      offset={{ top: 16 }}
+      mobileOffset={{ top: 16 }}
       position="top-center" 
       duration={3500} 
       swipeDirections={["left", "right"]}
       theme={(resolvedTheme as "light" | "dark" | "system") || "system"}
       icons={{
-        success: <SuccessGlyph />,
-        error: <ErrorGlyph />,
-        warning: <WarningGlyph />,
-        info: <DocumentGlyph />,
-        loading: <LoadingGlyph />,
-        close: <CloseIcon />,
+        success: <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400" />,
+        error: <AlertCircle className="size-4 text-rose-600 dark:text-rose-400" />,
+        warning: <AlertTriangle className="size-4 text-amber-600 dark:text-amber-400" />,
+        info: <Info className="size-4 text-[#0D9488] dark:text-teal-400" />,
+        loading: <Loader2 className="size-4 animate-spin text-[#0D9488] dark:text-teal-400" />,
+        close: <X className="size-3.5" />,
       }}
     />
   );

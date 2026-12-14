@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Trash2, RotateCcw, Loader2, ShieldCheck } from "lucide-react";
+import { Trash2, RotateCcw, Loader2 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,6 +23,7 @@ interface TrashItem {
   admissionNo?: string;
   className?: string;
   deletedAt: string;
+  permanentDeleteAt?: string;
   status: string;
 }
 
@@ -38,6 +39,24 @@ interface EntityTrashDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onRestored?: () => void;
+}
+
+function formatTrashSubtitle(item: TrashItem): string | null {
+  const rawParts = item.subtitle
+    ? item.subtitle.split("·").map((s) => s.trim())
+    : [
+        item.rollNumber ? `Roll ${item.rollNumber}` : "",
+        item.className || "",
+        item.admissionNo ? `Adm ${item.admissionNo}` : "",
+      ];
+
+  const clean = rawParts.filter(
+    (part) =>
+      part &&
+      !/\bN\/A\b/i.test(part) &&
+      !/^General$/i.test(part)
+  );
+  return clean.length > 0 ? clean.join(" · ") : null;
 }
 
 export function EntityTrashDialog({
@@ -84,9 +103,7 @@ export function EntityTrashDialog({
         const err = await res.json().catch(() => ({}));
         throw new Error(err?.error || `Failed to restore ${meta.singular}`);
       }
-      toast.success(`${meta.singular.charAt(0).toUpperCase()}${meta.singular.slice(1)} restored`, {
-        description: `${item.name} is active again.`,
-      });
+      toast.success(`Restored ${item.name}`);
       setItems((prev) => prev.filter((x) => x.logId !== item.logId));
       onRestored?.();
     } catch (err: any) {
@@ -107,38 +124,43 @@ export function EntityTrashDialog({
             {meta.title}
           </DialogTitle>
           <DialogDescription className="text-xs pl-10.5">
-            Restore deleted {meta.plural} back to active.
+            Restorable for 30 days.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex-1 min-h-[160px] overflow-y-auto rounded-2xl border border-slate-200/80 dark:border-zinc-800 divide-y divide-slate-100 dark:divide-zinc-800">
+        <div className="overflow-y-auto max-h-[55vh] rounded-2xl border border-slate-200/80 dark:border-zinc-800 divide-y divide-slate-100 dark:divide-zinc-800">
           {loading ? (
-            <div className="flex items-center justify-center gap-2 py-12 text-xs text-muted-foreground">
+            <div className="flex items-center justify-center gap-2 py-10 text-xs text-muted-foreground">
               <Loader2 className="size-4 animate-spin" />
-              Loading trash...
+              Loading...
             </div>
           ) : items.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 text-center px-4">
-              <div className="grid size-10 place-items-center rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-400 mb-2.5">
+            <div className="flex flex-col items-center justify-center py-10 text-center px-4">
+              <div className="grid size-10 place-items-center rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-400 mb-2">
                 <Trash2 className="size-4" />
               </div>
               <p className="text-sm font-semibold text-foreground">Trash is empty</p>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Deleted {meta.plural} appear here for recovery.
-              </p>
             </div>
           ) : (
-            items.map((item) => (
+            items.map((item) => {
+              const subtitle = formatTrashSubtitle(item);
+              return (
               <div
                 key={item.logId}
                 className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-muted/30 transition-colors"
               >
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-foreground truncate">{item.name}</p>
-                  <p className="text-[11px] text-muted-foreground tabular-nums truncate">
-                    {item.subtitle ||
-                      `Roll ${item.rollNumber || "N/A"} · ${item.className || "N/A"} · Adm ${item.admissionNo || "N/A"}`}
-                  </p>
+                  {subtitle && (
+                    <p className="text-[11px] text-muted-foreground tabular-nums truncate mt-0.5">
+                      {subtitle}
+                    </p>
+                  )}
+                  {item.permanentDeleteAt && (
+                    <p className="text-[10.5px] text-rose-500/90 dark:text-rose-400 mt-0.5 tabular-nums">
+                      Expires {new Date(item.permanentDeleteAt).toLocaleDateString()}
+                    </p>
+                  )}
                 </div>
                 <Button
                   type="button"
@@ -156,7 +178,8 @@ export function EntityTrashDialog({
                   Restore
                 </Button>
               </div>
-            ))
+              );
+            })
           )}
         </div>
       </DialogContent>

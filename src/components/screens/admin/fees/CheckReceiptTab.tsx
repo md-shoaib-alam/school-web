@@ -23,6 +23,7 @@ import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
 import { useFeeReceipts } from '@/hooks/use-fees';
+import { FeeTabHeader } from './config';
 import { receiptStatusConfig, paymentMethodIcons } from './config';
 import type { FeeReceipt, StudentOption } from './types';
 import { format } from 'date-fns';
@@ -228,85 +229,93 @@ export function CheckReceiptTab({ canEdit, canDelete }: CheckReceiptTabProps) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
+      <FeeTabHeader
+        icon={<Receipt className="size-3.5" />}
+        title="Check Receipt"
+        right={
+          <span className="inline-flex items-center h-8 px-3 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-semibold text-slate-600 dark:text-zinc-300 shadow-2xs tabular-nums">
+            {totalItems} receipts
+          </span>
+        }
+      />
+
       {/* Filters */}
-      <div className="flex flex-col lg:flex-row gap-3 items-start lg:items-center">
-        <div className="relative w-full lg:max-w-xs">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+      <div className="grid grid-cols-2 lg:flex lg:flex-row gap-2 sm:gap-2.5 items-center">
+        <div className="col-span-2 relative w-full lg:max-w-xs">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
           <Input 
             placeholder="Search receipt # or student..." 
-            className="pl-9 h-9" 
+            className="pl-9.5 h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs shadow-2xs" 
             value={search} 
             onChange={e => dispatch({ type: 'SET_SEARCH', payload: e.target.value })} 
           />
         </div>
-        <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
-          <Select value={classFilter} onValueChange={(v) => dispatch({ type: 'SET_CLASS_FILTER', payload: v })}>
-            <SelectTrigger className="w-full sm:w-44 h-9"><SelectValue placeholder="Select Class" /></SelectTrigger>
-            <SelectContent>
-              {classes.map(c => <SelectItem key={c.id} value={c.id}>{c.name}-{c.section}</SelectItem>)}
-            </SelectContent>
-          </Select>
-          <Select 
-            value={studentFilter} 
-            onValueChange={(v) => dispatch({ type: 'SET_STUDENT_FILTER', payload: v })}
-            disabled={!classFilter}
-          >
-            <SelectTrigger className="w-full sm:w-44 h-9"><SelectValue placeholder="Select Student" /></SelectTrigger>
-            <SelectContent>
-              {filteredStudents.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="flex flex-row gap-2 w-full lg:w-auto">
-          <Popover open={isFromCalendarOpen} onOpenChange={setIsFromCalendarOpen}>
-            <PopoverTrigger asChild>
-              <Button variant="outline" className="flex-1 lg:w-36 justify-start text-left font-normal bg-card  h-9 px-3">
-                <CalendarIcon className="mr-2 h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                <span className="text-xs truncate">{fromDate ? format(new Date(fromDate), "PP") : "From"}</span>
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0" align="start">
-              <Calendar
-                mode="single"
-                selected={fromDate ? new Date(fromDate) : undefined}
-                onSelect={(date) => {
-                  dispatch({ type: 'SET_FROM_DATE', payload: date ? format(date, "yyyy-MM-dd") : '' });
-                  setIsFromCalendarOpen(false);
-                }}
-                disabled={(date) => toDate ? date > new Date(toDate) : false}
-                initialFocus
-              />
-            </PopoverContent>
-          </Popover>
-          <Popover open={isToCalendarOpen} onOpenChange={setIsToCalendarOpen}>
-            <PopoverTrigger asChild>
-              <Button variant="outline" className="flex-1 lg:w-36 justify-start text-left font-normal bg-card  h-9 px-3">
-                <CalendarIcon className="mr-2 h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                <span className="text-xs truncate">{toDate ? format(new Date(toDate), "PP") : "To"}</span>
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0" align="start">
-              <Calendar
-                mode="single"
-                selected={toDate ? new Date(toDate) : undefined}
-                onSelect={(date) => {
-                  dispatch({ type: 'SET_TO_DATE', payload: date ? format(date, "yyyy-MM-dd") : '' });
-                  setIsToCalendarOpen(false);
-                }}
-                disabled={(date) => fromDate ? date < new Date(fromDate) : false}
-                initialFocus
-              />
-            </PopoverContent>
-          </Popover>
-        </div>
+        <Select value={classFilter} onValueChange={(v) => dispatch({ type: 'SET_CLASS_FILTER', payload: v })}>
+          <SelectTrigger className="w-full lg:w-44 h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 px-3.5 text-xs font-medium shadow-2xs"><SelectValue placeholder="Select Class" /></SelectTrigger>
+          <SelectContent className="rounded-2xl">
+            {classes.map(c => <SelectItem key={c.id} value={c.id} className="rounded-xl text-xs">{c.name}-{c.section}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Select 
+          value={studentFilter} 
+          onValueChange={(v) => dispatch({ type: 'SET_STUDENT_FILTER', payload: v })}
+          disabled={!classFilter}
+        >
+          <SelectTrigger className="w-full lg:w-44 h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 px-3.5 text-xs font-medium shadow-2xs"><SelectValue placeholder="Select Student" /></SelectTrigger>
+          <SelectContent className="rounded-2xl">
+            {filteredStudents.map(s => <SelectItem key={s.id} value={s.id} className="rounded-xl text-xs">{s.name}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Popover open={isFromCalendarOpen} onOpenChange={setIsFromCalendarOpen}>
+          <PopoverTrigger asChild>
+            <Button variant="outline" className="w-full lg:w-36 justify-start text-left font-normal bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 h-9 rounded-full px-3.5 shadow-2xs">
+              <CalendarIcon className="mr-2 h-3.5 w-3.5 text-[#0D9488] shrink-0" />
+              <span className="text-xs truncate">{fromDate ? format(new Date(fromDate), "PP") : "From"}</span>
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-auto p-0 rounded-2xl" align="start">
+            <Calendar
+              mode="single"
+              selected={fromDate ? new Date(fromDate) : undefined}
+              onSelect={(date) => {
+                dispatch({ type: 'SET_FROM_DATE', payload: date ? format(date, "yyyy-MM-dd") : '' });
+                setIsFromCalendarOpen(false);
+              }}
+              disabled={(date) => toDate ? date > new Date(toDate) : false}
+              initialFocus
+            />
+          </PopoverContent>
+        </Popover>
+        <Popover open={isToCalendarOpen} onOpenChange={setIsToCalendarOpen}>
+          <PopoverTrigger asChild>
+            <Button variant="outline" className="w-full lg:w-36 justify-start text-left font-normal bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 h-9 rounded-full px-3.5 shadow-2xs">
+              <CalendarIcon className="mr-2 h-3.5 w-3.5 text-[#0D9488] shrink-0" />
+              <span className="text-xs truncate">{toDate ? format(new Date(toDate), "PP") : "To"}</span>
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-auto p-0 rounded-2xl" align="start">
+            <Calendar
+              mode="single"
+              selected={toDate ? new Date(toDate) : undefined}
+              onSelect={(date) => {
+                dispatch({ type: 'SET_TO_DATE', payload: date ? format(date, "yyyy-MM-dd") : '' });
+                setIsToCalendarOpen(false);
+              }}
+              disabled={(date) => fromDate ? date < new Date(fromDate) : false}
+              initialFocus
+            />
+          </PopoverContent>
+        </Popover>
       </div>
 
       {/* Table */}
-      <Card className="border-none shadow-sm overflow-hidden">
-        <CardHeader className="px-6 py-4">
-          <CardTitle className="text-base font-semibold">Transaction History</CardTitle>
-          <CardDescription>Found {totalItems} receipts</CardDescription>
+      <Card className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs overflow-hidden py-0 gap-0">
+        <CardHeader className="px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-zinc-800 flex flex-row items-center justify-between space-y-0">
+          <CardTitle className="text-sm sm:text-base font-semibold">Transaction History</CardTitle>
+          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
+            {totalItems} receipts
+          </span>
         </CardHeader>
         <CardContent className="p-0">
           {loading ? (
@@ -317,17 +326,62 @@ export function CheckReceiptTab({ canEdit, canDelete }: CheckReceiptTabProps) {
             </div>
           ) : (
             <>
-              <div className="overflow-x-auto scrollbar-thin scrollbar-thumb-zinc-200 dark:scrollbar-thumb-zinc-800 scrollbar-track-transparent scroll-smooth">
+              {/* Mobile 1-per-row Card Grid */}
+              <div className="sm:hidden p-2.5 bg-slate-50/40 dark:bg-zinc-950/30">
+                {receipts.length === 0 ? (
+                  <div className="text-center py-12 text-muted-foreground">
+                    <Receipt className="size-10 mx-auto mb-2 opacity-30" />
+                    <p className="text-sm">No receipts found</p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 gap-2.5">
+                    {receipts.map(r => {
+                      const statusCfg = receiptStatusConfig[r.status] || receiptStatusConfig.completed;
+                      return (
+                        <div key={r.id} className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5 space-y-2.5 shadow-2xs">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="font-semibold text-sm text-foreground truncate">{r.studentName}</p>
+                              <p className="font-mono text-[11px] font-semibold text-[#0D9488] mt-0.5">{formatReceiptNumber(r.receiptNumber)}</p>
+                            </div>
+                            <Badge variant="outline" className={`${statusCfg.bg} rounded-full border-0 capitalize text-[10px] font-semibold px-2.5 shrink-0`}>
+                              {r.status}
+                            </Badge>
+                          </div>
+                          <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100 dark:border-zinc-800/80">
+                            <div className="min-w-0">
+                              <p className="text-sm font-bold text-foreground tabular-nums">₹{r.paidAmount.toLocaleString()}</p>
+                              <p className="text-[11px] text-muted-foreground capitalize">{r.paymentMethod} · {r.paidDate}</p>
+                            </div>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-8 rounded-full border-[#0D9488]/30 bg-[#E6F4F1]/60 text-[#0D9488] hover:bg-[#E6F4F1] gap-1.5 px-3 text-xs font-semibold shrink-0"
+                              onClick={() => dispatch({ type: 'SET_VIEW_RECEIPT', payload: r })}
+                            >
+                              <Printer className="size-3.5" />
+                              <span>Print</span>
+                            </Button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden sm:block overflow-x-auto scrollbar-thin scrollbar-thumb-zinc-200 dark:scrollbar-thumb-zinc-800 scrollbar-track-transparent scroll-smooth">
                 <Table>
-                  <TableHeader>
-                    <TableRow className="bg-muted/50">
-                      <TableHead className="hidden sm:table-cell w-[120px] pl-6 h-12">Receipt #</TableHead>
-                      <TableHead className="h-12 pl-6 sm:pl-4">Student</TableHead>
-                      <TableHead className="hidden sm:table-cell h-12">Amount</TableHead>
-                      <TableHead className="hidden md:table-cell h-12">Method</TableHead>
-                      <TableHead className="hidden md:table-cell h-12">Date</TableHead>
-                      <TableHead className="h-12">Status</TableHead>
-                      <TableHead className="w-24 text-center h-12">Actions</TableHead>
+                  <TableHeader className="bg-slate-50/80 dark:bg-zinc-800/40">
+                    <TableRow>
+                      <TableHead className="w-[120px] pl-5 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Receipt #</TableHead>
+                      <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Student</TableHead>
+                      <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Amount</TableHead>
+                      <TableHead className="hidden md:table-cell text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Method</TableHead>
+                      <TableHead className="hidden md:table-cell text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Date</TableHead>
+                      <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Status</TableHead>
+                      <TableHead className="w-24 text-center text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -340,27 +394,27 @@ export function CheckReceiptTab({ canEdit, canDelete }: CheckReceiptTabProps) {
                     ) : receipts.map(r => {
                       const statusCfg = receiptStatusConfig[r.status] || receiptStatusConfig.completed;
                       return (
-                        <TableRow key={r.id} className="hover:bg-emerald-50/50 dark:hover:bg-emerald-900/10 transition-colors">
-                          <TableCell className="hidden sm:table-cell pl-6 py-4">
-                            <span className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400" title={r.receiptNumber}>
+                        <TableRow key={r.id} className="hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 transition-colors">
+                          <TableCell className="pl-5 py-3.5">
+                            <span className="font-mono text-xs font-semibold text-[#0D9488] dark:text-teal-300" title={r.receiptNumber}>
                               {formatReceiptNumber(r.receiptNumber)}
                             </span>
                           </TableCell>
-                          <TableCell className="font-medium text-sm py-4 pl-6 sm:pl-4">{r.studentName}</TableCell>
-                          <TableCell className="hidden sm:table-cell font-semibold py-4">₹{r.paidAmount.toLocaleString()}</TableCell>
-                          <TableCell className="hidden md:table-cell py-4">
+                          <TableCell className="font-medium text-sm py-3.5">{r.studentName}</TableCell>
+                          <TableCell className="font-semibold py-3.5 tabular-nums">₹{r.paidAmount.toLocaleString()}</TableCell>
+                          <TableCell className="hidden md:table-cell py-3.5">
                             <div className="flex items-center gap-1.5 text-muted-foreground">
                               {paymentMethodIcons[r.paymentMethod] || <Banknote className="size-4" />}
                               <span className="text-xs capitalize">{r.paymentMethod}</span>
                             </div>
                           </TableCell>
-                          <TableCell className="hidden md:table-cell text-xs text-muted-foreground py-4">{r.paidDate}</TableCell>
-                          <TableCell className="py-4"><Badge variant="outline" className={`${statusCfg.bg} border-0 capitalize text-[10px] px-2 h-5`}>{r.status}</Badge></TableCell>
-                          <TableCell className="text-center py-4">
+                          <TableCell className="hidden md:table-cell text-xs text-muted-foreground py-3.5">{r.paidDate}</TableCell>
+                          <TableCell className="py-3.5"><Badge variant="outline" className={`${statusCfg.bg} rounded-full border-0 capitalize text-[10px] px-2.5`}>{r.status}</Badge></TableCell>
+                          <TableCell className="text-center py-3.5">
                             <Button 
                               variant="outline" 
                               size="sm" 
-                              className="h-8 text-xs text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 bg-emerald-50/30 border-emerald-100 dark:border-emerald-900/50 gap-2 px-3 font-semibold transition-all" 
+                              className="h-8 rounded-full text-xs text-[#0D9488] hover:bg-[#E6F4F1] bg-[#E6F4F1]/50 border-[#0D9488]/30 gap-1.5 px-3 font-semibold transition-all" 
                               onClick={() => dispatch({ type: 'SET_VIEW_RECEIPT', payload: r })}
                             >
                               <Printer className="size-3.5" />

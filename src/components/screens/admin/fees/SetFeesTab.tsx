@@ -18,6 +18,7 @@ import { EditFeeStructureDialog } from './structures/EditFeeStructureDialog';
 import { AssignFeesDialog } from './structures/AssignFeesDialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
+import { FeeTabHeader } from './config';
 
 interface SetFeesTabProps {
   canCreate: boolean;
@@ -316,65 +317,72 @@ export function SetFeesTab({ canCreate, canEdit, canDelete }: SetFeesTabProps) {
 
   return (
     <div className="space-y-4">
+      <FeeTabHeader
+        icon={<Layers className="size-3.5" />}
+        title="Set Fees"
+        right={
+          canCreate ? (
+            <Button className="h-9 px-3.5 sm:px-4 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold shadow-2xs gap-1.5" onClick={() => dispatch({ type: 'SET_ADD_OPEN', payload: true })}>
+              <Plus className="size-3.5" />
+              <span className="sm:hidden">Add</span>
+              <span className="hidden sm:inline">Add Structure</span>
+            </Button>
+          ) : undefined
+        }
+      />
+
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="hover:shadow-md transition-shadow">
-          <CardContent className="p-4 flex items-center gap-4">
-            <div className="size-12 rounded-xl flex items-center justify-center bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400">
-              <Tag className="size-5" />
+      <div className="flex items-stretch gap-2.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0 sm:grid sm:grid-cols-3 sm:gap-3.5">
+        <Card className="shrink-0 min-w-[150px] sm:min-w-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs py-0 gap-0">
+          <CardContent className="p-3.5 sm:p-4 flex items-center gap-3">
+            <div className="size-9 sm:size-11 rounded-full flex items-center justify-center bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+              <Tag className="size-4 sm:size-5" />
             </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Total Categories</p>
-              <p className="text-2xl font-bold">{categories.length}</p>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="hover:shadow-md transition-shadow">
-          <CardContent className="p-4 flex items-center gap-4">
-            <div className="size-12 rounded-xl flex items-center justify-center bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">
-              <Layers className="size-5" />
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Total Structures</p>
-              <p className="text-2xl font-bold">{filtered.length}</p>
+            <div className="min-w-0">
+              <p className="text-[11px] sm:text-xs text-muted-foreground truncate">Total Categories</p>
+              <p className="text-lg sm:text-2xl font-bold tabular-nums">{categories.length}</p>
             </div>
           </CardContent>
         </Card>
-        <Card className="hover:shadow-md transition-shadow">
-          <CardContent className="p-4 flex items-center gap-4">
-            <div className="size-12 rounded-xl flex items-center justify-center bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400">
-              <CircleDollarSign className="size-5" />
+        <Card className="shrink-0 min-w-[150px] sm:min-w-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs py-0 gap-0">
+          <CardContent className="p-3.5 sm:p-4 flex items-center gap-3">
+            <div className="size-9 sm:size-11 rounded-full flex items-center justify-center bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 shrink-0">
+              <Layers className="size-4 sm:size-5" />
             </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Revenue Expected</p>
-              <p className="text-2xl font-bold">₹{totalRevenue.toLocaleString()}</p>
+            <div className="min-w-0">
+              <p className="text-[11px] sm:text-xs text-muted-foreground truncate">Total Structures</p>
+              <p className="text-lg sm:text-2xl font-bold tabular-nums">{filtered.length}</p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="shrink-0 min-w-[165px] sm:min-w-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs py-0 gap-0">
+          <CardContent className="p-3.5 sm:p-4 flex items-center gap-3">
+            <div className="size-9 sm:size-11 rounded-full flex items-center justify-center bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 shrink-0">
+              <CircleDollarSign className="size-4 sm:size-5" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[11px] sm:text-xs text-muted-foreground truncate">Revenue Expected</p>
+              <p className="text-lg sm:text-2xl font-bold tabular-nums">₹{totalRevenue.toLocaleString()}</p>
             </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Filters + Add */}
-      <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+      {/* Filters */}
+      <div className="grid grid-cols-2 sm:flex sm:flex-row gap-2 sm:gap-2.5 items-center">
         <Select value={yearFilter} onValueChange={(v) => dispatch({ type: 'SET_YEAR_FILTER', payload: v })}>
-          <SelectTrigger className="w-full sm:w-44"><SelectValue placeholder="Academic Year" /></SelectTrigger>
-          <SelectContent>
-            {filterYears.map(y => <SelectItem key={y} value={y}>{y === 'all' ? 'All Years' : y}</SelectItem>)}
+          <SelectTrigger className="w-full sm:w-44 h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 px-3.5 text-xs font-medium shadow-2xs"><SelectValue placeholder="Academic Year" /></SelectTrigger>
+          <SelectContent className="rounded-2xl">
+            {filterYears.map(y => <SelectItem key={y} value={y} className="rounded-xl text-xs">{y === 'all' ? 'All Years' : y}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={catFilter} onValueChange={(v) => dispatch({ type: 'SET_CAT_FILTER', payload: v })}>
-          <SelectTrigger className="w-full sm:w-44"><SelectValue placeholder="Category" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Categories</SelectItem>
-            {categories.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+          <SelectTrigger className="w-full sm:w-44 h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 px-3.5 text-xs font-medium shadow-2xs"><SelectValue placeholder="Category" /></SelectTrigger>
+          <SelectContent className="rounded-2xl">
+            <SelectItem value="all" className="rounded-xl text-xs">All Categories</SelectItem>
+            {categories.map(c => <SelectItem key={c.id} value={c.id} className="rounded-xl text-xs">{c.name}</SelectItem>)}
           </SelectContent>
         </Select>
-        <div className="sm:ml-auto">
-          {canCreate && (
-            <Button className="bg-emerald-600 hover:bg-emerald-700 text-white" onClick={() => dispatch({ type: 'SET_ADD_OPEN', payload: true })}>
-              <Plus className="size-4 mr-2" />Add Structure
-            </Button>
-          )}
-        </div>
       </div>
 
       <FeeStructuresTable 

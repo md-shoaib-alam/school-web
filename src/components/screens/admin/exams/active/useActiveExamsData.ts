@@ -11,6 +11,14 @@ interface UseActiveExamsDataProps {
   pageSize: number;
 }
 
+export function slugifyExamName(name: string): string {
+  return name
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 export function extractBaseExamName(rawName: string, subjectName?: string): string {
   if (!rawName) return '';
   let name = rawName.trim();
@@ -30,19 +38,11 @@ export function extractBaseExamName(rawName: string, subjectName?: string): stri
   return name;
 }
 
-export function useActiveExamsData({
-  exams,
-  activeTab,
-  searchQuery,
-  currentPage,
-  pageSize,
-}: UseActiveExamsDataProps) {
-  // Group multiple subject exams of same exam name & class into clean top-level exam cycles
-  const processedExams = useMemo(() => {
-    const groupedMap = new Map<string, ProcessedExam>();
-    const todayStr = new Date().toISOString().split('T')[0];
+export function groupExamsIntoProcessed(exams: ExamRecord[]): ProcessedExam[] {
+  const groupedMap = new Map<string, ProcessedExam>();
+  const todayStr = new Date().toISOString().split('T')[0];
 
-    exams.forEach((exam) => {
+  exams.forEach((exam) => {
       const baseName = extractBaseExamName(exam.cleanExamName || exam.name, exam.subjectName);
 
       let cleanClass = exam.className || 'Class 10';
@@ -183,10 +183,20 @@ export function useActiveExamsData({
       } else {
         item.status = 'draft';
       }
-    });
+  });
 
-    return Array.from(groupedMap.values());
-  }, [exams]);
+  return Array.from(groupedMap.values());
+}
+
+export function useActiveExamsData({
+  exams,
+  activeTab,
+  searchQuery,
+  currentPage,
+  pageSize,
+}: UseActiveExamsDataProps) {
+  // Group multiple subject exams of same exam name & class into clean top-level exam cycles
+  const processedExams = useMemo(() => groupExamsIntoProcessed(exams), [exams]);
 
   const filteredExams = useMemo(() => {
     let result = processedExams;

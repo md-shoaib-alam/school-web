@@ -2,36 +2,23 @@ export const dynamic = 'force-dynamic';
 
 import { Metadata } from 'next';
 import TenantScreenDispatcherClient from './tenant-screen-dispatcher';
+import { SEO_CONFIG } from '@/lib/seo/config';
 
 type Props = {
   params: Promise<{ slug: string; screen: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug, screen } = await params;
-  
-  // Format slug for title (e.g. school-20 -> School 20)
+  const { slug } = await params;
+
   const displaySlug = slug
     .split('-')
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
 
-  // Format screen name for title (e.g. results-entry -> Results Entry)
-  const displayScreen = screen
-    .split('-')
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
-
-  if (screen === 'ai' || screen === 'ai-connect' || screen === 'ai-permissions') {
-    return {
-      title: `${displaySlug} | SchoolSaaS`,
-      description: `AI Assistant for ${displaySlug} on SchoolSaaS.`,
-    };
-  }
-
   return {
-    title: `${displayScreen} | ${displaySlug} | SchoolSaaS`,
-    description: `Manage ${displayScreen} for ${displaySlug}. Access all your school management tools on SchoolSaaS.`,
+    title: displaySlug ? `${displaySlug} | ${SEO_CONFIG.brandName}` : SEO_CONFIG.brandName,
+    description: `Access your portal for ${displaySlug}. Manage students, attendance, exams, and more on ${SEO_CONFIG.brandName}.`,
   };
 }
 

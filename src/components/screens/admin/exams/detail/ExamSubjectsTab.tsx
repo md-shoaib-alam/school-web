@@ -31,19 +31,19 @@ function getSubjectIcon(name: string) {
   const lower = (name || '').toLowerCase();
   if (lower.includes('math')) {
     return {
-      bg: 'bg-purple-600 text-white shadow-purple-500/20',
+      bg: 'bg-[#E6F4F1] text-[#0D9488] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]',
       icon: <Calculator className="size-4" />,
     };
   }
   if (lower.includes('sci')) {
     return {
-      bg: 'bg-blue-500 text-white shadow-blue-500/20',
+      bg: 'bg-[#E6F4F1] text-[#0D9488] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]',
       icon: <FlaskConical className="size-4" />,
     };
   }
   if (lower.includes('eng')) {
     return {
-      bg: 'bg-emerald-600 text-white shadow-emerald-500/20',
+      bg: 'bg-[#E6F4F1] text-[#0D9488] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]',
       icon: <BookOpen className="size-4" />,
     };
   }
@@ -55,18 +55,18 @@ function getSubjectIcon(name: string) {
   }
   if (lower.includes('hin') || lower.includes('urdu') || lower.includes('sans')) {
     return {
-      bg: 'bg-rose-500 text-white shadow-rose-500/20',
+      bg: 'bg-[#E6F4F1] text-[#0D9488] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]',
       icon: <Languages className="size-4" />,
     };
   }
   if (lower.includes('comp') || lower.includes('it') || lower.includes('tech') || lower.includes('code')) {
     return {
-      bg: 'bg-sky-500 text-white shadow-sky-500/20',
+      bg: 'bg-[#E6F4F1] text-[#0D9488] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]',
       icon: <Laptop className="size-4" />,
     };
   }
   return {
-    bg: 'bg-indigo-600 text-white shadow-indigo-500/20',
+    bg: 'bg-[#E6F4F1] text-[#0D9488] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]',
     icon: <GraduationCap className="size-4" />,
   };
 }
@@ -103,67 +103,121 @@ export function ExamSubjectsTab({ exam, onEnterMarks, onViewResults }: ExamSubje
 
   return (
     <div className="space-y-4">
-      {/* Title Header with Enter Marks button (Image 2) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card border border-border/70 rounded-2xl p-4 sm:p-5 shadow-sm">
-        <div className="flex items-center gap-3.5">
-          <div className="size-11 sm:size-12 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-600/20 shrink-0">
-            <ClipboardList className="size-6" />
-          </div>
-          <div>
-            <h2 className="text-lg sm:text-xl font-bold text-foreground leading-tight">
-              {exam.name} &gt; Subjects
-            </h2>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-              {isMultiSection
-                ? `${distinctSubjects.length} distinct subject${distinctSubjects.length !== 1 ? 's' : ''} · ${availableSections.length} sections · ${allSubjects.length} papers total`
-                : 'Manage subjects and view mark entry status.'}
-            </p>
-          </div>
-        </div>
+      {/* Compact Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <span className="inline-flex h-8.5 items-center rounded-full border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-medium text-muted-foreground shadow-2xs">
+          {isMultiSection
+            ? `${distinctSubjects.length} subjects · ${availableSections.length} sections · ${allSubjects.length} papers`
+            : `${subjects.length} subject${subjects.length !== 1 ? 's' : ''}`}
+        </span>
 
         <div className="flex items-center gap-2">
-          {/* Section filter dropdown — only shown for multi-section exams */}
           {isMultiSection && availableSections.length > 1 && (
             <Select value={selectedSection} onValueChange={setSelectedSection}>
-              <SelectTrigger className="w-36 rounded-xl bg-muted border-border/80 text-xs font-semibold h-9">
+              <SelectTrigger className="w-36 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs font-medium h-8.5 px-3.5 shadow-2xs">
                 <SelectValue placeholder="All Sections" />
               </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Sections</SelectItem>
+              <SelectContent className="rounded-2xl p-1">
+                <SelectItem value="all" className="rounded-xl text-xs">All Sections</SelectItem>
                 {availableSections.map((sec) => (
-                  <SelectItem key={sec} value={sec}>Section {sec}</SelectItem>
+                  <SelectItem key={sec} value={sec} className="rounded-xl text-xs">Section {sec}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
           )}
           <Button
+            size="sm"
             onClick={handleGlobalEnterMarks}
-            variant="outline"
-            className="border-blue-300 dark:border-blue-700 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded-xl font-semibold gap-2 shadow-sm text-sm"
+            className="h-8.5 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold gap-1.5 px-4 shadow-xs text-xs cursor-pointer"
           >
-            <Pencil className="size-4 text-blue-600 dark:text-blue-400" />
+            <Pencil className="size-3.5" />
             Enter Marks
           </Button>
         </div>
       </div>
 
-      {/* Main Subjects Table Card (Image 2) */}
-      <div className="bg-card border border-border/70 rounded-2xl shadow-sm overflow-hidden">
+      {/* Mobile Card List (< sm) */}
+      <div className="sm:hidden space-y-2.5">
+        {subjects.length === 0 ? (
+          <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-8 text-center text-sm text-muted-foreground">
+            No subjects configured for this examination.
+          </div>
+        ) : (
+          subjects.map((sub, idx) => {
+            const iconStyle = getSubjectIcon(sub.subjectName);
+            const isCompleted = sub.status === 'completed';
+
+            return (
+              <div
+                key={sub.id || idx}
+                className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5 shadow-2xs space-y-2.5"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className={`size-9 rounded-full ${iconStyle.bg} flex items-center justify-center shrink-0`}>
+                      {iconStyle.icon}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="font-semibold text-sm text-foreground truncate">{sub.subjectName}</span>
+                        {sub.fullExam?.classSection && (
+                          <span className="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-[#E6F4F1] text-[#0F766E] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]">
+                            Sec {sub.fullExam.classSection}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-muted-foreground truncate mt-0.5">
+                        {sub.teacherName || 'Assigned Teacher'} · {sub.marksEnteredCount ?? 0}/{sub.totalStudents ?? 0} marks
+                      </p>
+                    </div>
+                  </div>
+                  {isCompleted ? (
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 shrink-0">
+                      Completed
+                    </span>
+                  ) : sub.status === 'in_progress' ? (
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 shrink-0">
+                      In Progress
+                    </span>
+                  ) : (
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 shrink-0">
+                      Not Started
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex justify-end pt-2 border-t border-slate-100 dark:border-zinc-800/80">
+                  <button
+                    type="button"
+                    onClick={() => (isCompleted ? onViewResults(sub.fullExam) : onEnterMarks(sub.fullExam))}
+                    className="inline-flex items-center justify-center px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#E6F4F1] hover:bg-[#D1EDE7] text-[#0F766E] dark:bg-[#0D9488]/20 dark:hover:bg-[#0D9488]/30 dark:text-[#2DD4BF] transition-colors cursor-pointer"
+                  >
+                    {isCompleted ? 'View Results' : 'Enter Marks'}
+                  </button>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Desktop Subjects Table (>= sm) */}
+      <div className="hidden sm:block bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl shadow-2xs overflow-hidden">
         <div className="overflow-x-auto">
           <Table>
-            <TableHeader className="bg-muted">
-              <TableRow className="border-b border-border/70">
-                <TableHead className="w-12 text-center font-bold text-muted-foreground text-xs py-3.5">#</TableHead>
-                <TableHead className="font-semibold text-xs sm:text-sm text-foreground py-3.5 pl-3">Subject</TableHead>
-                <TableHead className="font-semibold text-xs sm:text-sm text-foreground py-3.5">Teacher</TableHead>
-                <TableHead className="font-semibold text-xs sm:text-sm text-foreground py-3.5 text-center">
-                  Total Students
+            <TableHeader className="bg-slate-50/80 dark:bg-zinc-800/40">
+              <TableRow className="border-b border-slate-100 dark:border-zinc-800 hover:bg-transparent">
+                <TableHead className="w-12 text-center font-semibold text-slate-500 dark:text-zinc-400 uppercase text-[11px] tracking-wider py-3.5">#</TableHead>
+                <TableHead className="font-semibold text-[11px] uppercase tracking-wider text-slate-500 dark:text-zinc-400 py-3.5 pl-3">Subject</TableHead>
+                <TableHead className="font-semibold text-[11px] uppercase tracking-wider text-slate-500 dark:text-zinc-400 py-3.5">Teacher</TableHead>
+                <TableHead className="font-semibold text-[11px] uppercase tracking-wider text-slate-500 dark:text-zinc-400 py-3.5 text-center">
+                  Students
                 </TableHead>
-                <TableHead className="font-semibold text-xs sm:text-sm text-foreground py-3.5 text-center">
+                <TableHead className="font-semibold text-[11px] uppercase tracking-wider text-slate-500 dark:text-zinc-400 py-3.5 text-center">
                   Marks Entered
                 </TableHead>
-                <TableHead className="font-semibold text-xs sm:text-sm text-foreground py-3.5 text-center">Status</TableHead>
-                <TableHead className="font-semibold text-xs sm:text-sm text-foreground py-3.5 text-right pr-6">
+                <TableHead className="font-semibold text-[11px] uppercase tracking-wider text-slate-500 dark:text-zinc-400 py-3.5 text-center">Status</TableHead>
+                <TableHead className="font-semibold text-[11px] uppercase tracking-wider text-slate-500 dark:text-zinc-400 py-3.5 text-right pr-6">
                   Actions
                 </TableHead>
               </TableRow>
@@ -183,18 +237,18 @@ export function ExamSubjectsTab({ exam, onEnterMarks, onViewResults }: ExamSubje
                   return (
                     <TableRow
                       key={sub.id || idx}
-                      className="border-b last:border-none border-border/60 hover:bg-blue-50/30 dark:hover:bg-blue-950/10 transition-colors"
+                      className="border-b last:border-none border-slate-100 dark:border-zinc-800/80 hover:bg-slate-50/80 dark:hover:bg-zinc-800/40 transition-colors"
                     >
                       {/* # Index */}
-                      <TableCell className="text-center font-bold text-foreground/50 text-xs py-4">
+                      <TableCell className="text-center font-medium text-muted-foreground text-xs py-3.5">
                         {idx + 1}
                       </TableCell>
 
-                      {/* Subject with colorful icon box (Image 2) */}
-                      <TableCell className="py-4 pl-3">
+                      {/* Subject */}
+                      <TableCell className="py-3.5 pl-3">
                         <div className="flex items-center gap-3">
                           <div
-                            className={`size-8 sm:size-9 rounded-lg ${iconStyle.bg} flex items-center justify-center shrink-0 shadow-sm`}
+                            className={`size-8 rounded-full ${iconStyle.bg} flex items-center justify-center shrink-0`}
                           >
                             {iconStyle.icon}
                           </div>
@@ -203,7 +257,7 @@ export function ExamSubjectsTab({ exam, onEnterMarks, onViewResults }: ExamSubje
                               {sub.subjectName}
                             </span>
                             {sub.fullExam?.classSection && (
-                              <span className="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/60">
+                              <span className="px-2.5 py-0.5 text-[11px] font-medium rounded-full bg-[#E6F4F1] text-[#0F766E] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]">
                                 Section {sub.fullExam.classSection}
                               </span>
                             )}
@@ -212,50 +266,52 @@ export function ExamSubjectsTab({ exam, onEnterMarks, onViewResults }: ExamSubje
                       </TableCell>
 
                       {/* Teacher */}
-                      <TableCell className="py-4 text-sm font-medium text-foreground">
+                      <TableCell className="py-3.5 text-sm font-medium text-slate-700 dark:text-zinc-300">
                         {sub.teacherName || 'Assigned Teacher'}
                       </TableCell>
 
                       {/* Total Students */}
-                      <TableCell className="py-4 text-center text-sm font-medium text-foreground tabular-nums">
+                      <TableCell className="py-3.5 text-center text-sm font-medium text-foreground tabular-nums">
                         {sub.totalStudents ?? 0}
                       </TableCell>
 
                       {/* Marks Entered */}
-                      <TableCell className="py-4 text-center text-sm font-semibold text-foreground tabular-nums">
+                      <TableCell className="py-3.5 text-center text-sm font-semibold text-foreground tabular-nums">
                         {sub.marksEnteredCount ?? 0} / {sub.totalStudents ?? 0}
                       </TableCell>
 
-                      {/* Status badge (Image 2) */}
-                      <TableCell className="py-4 text-center">
+                      {/* Status badge */}
+                      <TableCell className="py-3.5 text-center">
                         {isCompleted ? (
-                          <span className="inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800">
+                          <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800">
                             Completed
                           </span>
                         ) : sub.status === 'in_progress' ? (
-                          <span className="inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800">
+                          <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800">
                             In Progress
                           </span>
                         ) : (
-                          <span className="inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-semibold bg-muted text-foreground border ">
+                          <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300">
                             Not Started
                           </span>
                         )}
                       </TableCell>
 
-                      {/* Actions (View / Enter Marks button in light blue) */}
-                      <TableCell className="py-4 text-right pr-6">
+                      {/* Actions */}
+                      <TableCell className="py-3.5 text-right pr-6">
                         {isCompleted ? (
                           <button
+                            type="button"
                             onClick={() => onViewResults(sub.fullExam)}
-                            className="inline-flex items-center justify-center px-4 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:hover:bg-blue-900/60 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/60 transition-colors shadow-2xs"
+                            className="inline-flex items-center justify-center px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#E6F4F1] hover:bg-[#D1EDE7] text-[#0F766E] dark:bg-[#0D9488]/20 dark:hover:bg-[#0D9488]/30 dark:text-[#2DD4BF] transition-colors cursor-pointer"
                           >
                             View
                           </button>
                         ) : (
                           <button
+                            type="button"
                             onClick={() => onEnterMarks(sub.fullExam)}
-                            className="inline-flex items-center justify-center px-4 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:hover:bg-blue-900/60 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/60 transition-colors shadow-2xs"
+                            className="inline-flex items-center justify-center px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#E6F4F1] hover:bg-[#D1EDE7] text-[#0F766E] dark:bg-[#0D9488]/20 dark:hover:bg-[#0D9488]/30 dark:text-[#2DD4BF] transition-colors cursor-pointer"
                           >
                             Enter Marks
                           </button>

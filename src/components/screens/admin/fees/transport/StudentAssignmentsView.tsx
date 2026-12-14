@@ -57,27 +57,26 @@ export function StudentAssignmentsView({
   );
  
    return (
-     <Card>
-       <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
+     <Card className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs overflow-hidden py-0 gap-0">
+       <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-5 border-b border-slate-100 dark:border-zinc-800">
         <div>
-          <CardTitle className="text-base flex items-center gap-2">
-            <ShieldCheck className="size-4 text-emerald-600 dark:text-emerald-400" />
+          <CardTitle className="text-sm sm:text-base flex items-center gap-2">
+            <ShieldCheck className="size-4 text-[#0D9488]" />
             Student Transport List
           </CardTitle>
-          <CardDescription>Students subscribed to transport services</CardDescription>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           <Select 
             value={selectedRouteId || "all"} 
             onValueChange={(val) => onRouteFilterChange(val === "all" ? null : val)}
           >
-            <SelectTrigger className="h-8 w-[180px] text-xs bg-background">
+            <SelectTrigger className="flex-1 sm:w-[170px] h-9 rounded-full px-3.5 text-xs bg-background">
               <SelectValue placeholder="Filter by Route" />
             </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Routes</SelectItem>
+            <SelectContent className="rounded-2xl">
+              <SelectItem value="all" className="rounded-xl text-xs">All Routes</SelectItem>
               {routes.map((r) => (
-                <SelectItem key={r.id} value={r.id}>
+                <SelectItem key={r.id} value={r.id} className="rounded-xl text-xs">
                   {r.name}
                 </SelectItem>
               ))}
@@ -88,7 +87,7 @@ export function StudentAssignmentsView({
             <Button
               variant="ghost"
               size="icon"
-              className="size-8 text-muted-foreground hover:text-foreground"
+              className="size-9 rounded-full text-muted-foreground hover:text-foreground shrink-0"
               onClick={() => onRouteFilterChange(null)}
               title="Clear Filter"
             >
@@ -96,42 +95,73 @@ export function StudentAssignmentsView({
             </Button>
           )}
 
-          <Button size="sm" className="h-8 gap-1 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-700 dark:hover:bg-emerald-600" onClick={onAssignClick}>
+          <Button size="sm" className="h-9 px-3.5 rounded-full gap-1.5 bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold shrink-0" onClick={onAssignClick}>
             <UserPlus className="size-3.5" />
-            Assign Student
+            <span>Assign</span>
           </Button>
         </div>
       </CardHeader>
        <CardContent className="p-0">
          {loadingAssignments ? (
-           <div className="p-6 space-y-2">{[...Array(5)].map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}</div>
+           <div className="p-4 sm:p-6 space-y-2">{[...Array(5)].map((_, i) => <Skeleton key={i} className="h-12 w-full rounded-xl" />)}</div>
          ) : (
            <>
-             <div className="overflow-x-auto">
+             {/* Mobile 1-per-row Card Grid */}
+             <div className="sm:hidden p-2.5 bg-slate-50/40 dark:bg-zinc-950/30">
+               {paginatedAssignments.length === 0 ? (
+                 <div className="text-center py-12 text-xs text-muted-foreground">No students assigned to transport</div>
+               ) : (
+                 <div className="grid grid-cols-1 gap-2.5">
+                   {paginatedAssignments.map((a: any) => (
+                     <div key={a.id} className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5 space-y-2.5 shadow-2xs">
+                       <div className="flex items-start justify-between gap-2">
+                         <div className="min-w-0">
+                           <p className="font-semibold text-sm text-foreground truncate">{a.student?.user?.name || a.studentName || 'Unknown Student'}</p>
+                           <p className="text-xs text-muted-foreground mt-0.5">{a.student?.class?.name}-{a.student?.class?.section || 'N/A'}</p>
+                         </div>
+                         <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300 shrink-0">
+                           {a.route?.name || 'Unknown Route'}
+                         </span>
+                       </div>
+                       <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100 dark:border-zinc-800/80">
+                         <span className="text-[11px] text-muted-foreground">Start: {a.startDate}</span>
+                         <div className="flex items-center gap-1.5">
+                           <Button variant="outline" size="sm" className="h-7 px-3 rounded-full text-xs text-[#0D9488] border-[#0D9488]/30" onClick={() => onEditAssignment(a)}>Edit</Button>
+                           <Button variant="outline" size="sm" className="h-7 px-3 rounded-full text-xs text-red-600 border-red-200" onClick={() => onDelete(a.id)} disabled={isDeleting}>Remove</Button>
+                         </div>
+                       </div>
+                     </div>
+                   ))}
+                 </div>
+               )}
+             </div>
+
+             {/* Desktop Table */}
+             <div className="hidden sm:block overflow-x-auto">
                <Table>
-                 <TableHeader>
+                 <TableHeader className="bg-slate-50/80 dark:bg-zinc-800/40">
                    <TableRow>
-                     <TableHead className="pl-6 h-12">Student</TableHead>
-                     <TableHead className="h-12">Class</TableHead>
-                     <TableHead className="h-12">Route</TableHead>
-                     <TableHead className="h-12">Start Date</TableHead>
-                     <TableHead className="text-right h-12 pr-6">Actions</TableHead>
+                     <TableHead className="pl-5 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Student</TableHead>
+                     <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Class</TableHead>
+                     <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Route</TableHead>
+                     <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Start Date</TableHead>
+                     <TableHead className="text-right pr-5 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Actions</TableHead>
                    </TableRow>
                  </TableHeader>
                  <TableBody>
                    {paginatedAssignments.length === 0 ? (
                      <TableRow><TableCell colSpan={5} className="text-center py-12 text-muted-foreground">No students assigned to transport</TableCell></TableRow>
                    ) : paginatedAssignments.map((a: any) => (
-                     <TableRow key={a.id}>
-                       <TableCell className="pl-6 py-4 font-medium text-sm">{a.student?.user?.name || a.studentName || 'Unknown Student'}</TableCell>
-                       <TableCell className="py-4 text-xs text-muted-foreground">{a.student?.class?.name}-{a.student?.class?.section || 'N/A'}</TableCell>
-                       <TableCell className="py-4 text-sm">{a.route?.name || 'Unknown Route'}</TableCell>
-                       <TableCell className="py-4 text-xs">{a.startDate}</TableCell>
-                       <TableCell className="py-4 text-right pr-6 flex items-center justify-end gap-2">
+                     <TableRow key={a.id} className="hover:bg-slate-50/70 dark:hover:bg-zinc-800/30">
+                       <TableCell className="pl-5 py-3.5 font-medium text-sm">{a.student?.user?.name || a.studentName || 'Unknown Student'}</TableCell>
+                       <TableCell className="py-3.5 text-xs text-muted-foreground">{a.student?.class?.name}-{a.student?.class?.section || 'N/A'}</TableCell>
+                       <TableCell className="py-3.5 text-sm">{a.route?.name || 'Unknown Route'}</TableCell>
+                       <TableCell className="py-3.5 text-xs">{a.startDate}</TableCell>
+                       <TableCell className="py-3.5 text-right pr-5 flex items-center justify-end gap-1.5">
                          <Button
                            variant="outline"
                            size="sm"
-                           className=" hover: text-foreground hover:text-foreground hover:bg-accent h-8 font-medium"
+                           className="rounded-full h-7 px-3 text-xs text-[#0D9488] border-[#0D9488]/30 hover:bg-[#E6F4F1]/60"
                            onClick={() => onEditAssignment(a)}
                          >
                            Edit
@@ -142,13 +172,13 @@ export function StudentAssignmentsView({
                              <Button 
                                variant="outline" 
                                size="sm" 
-                               className="border-red-200 hover:border-red-300 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/20 h-8 font-medium"
+                               className="rounded-full border-red-200 hover:border-red-300 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/20 h-7 px-3 text-xs font-medium"
                                disabled={isDeleting}
                              >
                                {isDeleting && deletingId === a.id ? 'Removing...' : 'Remove'}
                              </Button>
                            </AlertDialogTrigger>
-                           <AlertDialogContent>
+                           <AlertDialogContent className="rounded-3xl">
                              <AlertDialogHeader>
                                <AlertDialogTitle>Remove Assignment</AlertDialogTitle>
                                <AlertDialogDescription>
@@ -156,7 +186,7 @@ export function StudentAssignmentsView({
                                </AlertDialogDescription>
                              </AlertDialogHeader>
                              <AlertDialogFooter>
-                               <AlertDialogCancel>Cancel</AlertDialogCancel>
+                               <AlertDialogCancel className="rounded-full">Cancel</AlertDialogCancel>
                                <AlertDialogAction 
                                  onClick={() => onDelete(a.id)}
                                  className="bg-red-600 hover:bg-red-700 text-white"

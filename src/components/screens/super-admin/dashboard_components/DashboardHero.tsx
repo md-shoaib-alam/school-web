@@ -21,39 +21,15 @@ interface DashboardHeroProps {
 export function DashboardHero({ loading, data, onNavigate }: DashboardHeroProps) {
   return (
     <div className="space-y-5">
-      {/* Top Banner with Styled Content & Right-corner School Illustration */}
-      <div className="relative overflow-hidden rounded-2xl border border-blue-100/90 dark:border-blue-900/40 bg-gradient-to-r from-blue-50/90 via-sky-50/50 to-indigo-50/80 dark:from-blue-950/40 dark:via-indigo-950/20 dark:to-sky-950/20 p-5 sm:px-8 shadow-xs flex items-center justify-between min-h-[105px] md:h-28">
-        {/* Soft decorative background glows */}
-        <div className="absolute -top-12 -right-12 size-72 bg-blue-400/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-10 left-1/3 size-56 bg-indigo-400/10 rounded-full blur-2xl pointer-events-none" />
-
-        {/* Left: Heading & Subtitle */}
-        <div className="z-10 max-w-[58%] sm:max-w-md shrink-0">
-          <p className="text-[10px] sm:text-[11px] font-bold tracking-wider text-blue-600 dark:text-blue-400 uppercase mb-0.5">
-            WELCOME BACK, ADMIN
-          </p>
-          <h1 className="text-base sm:text-2xl font-bold tracking-tight text-[#0F172A] leading-tight">
+      {/* Compact Pill Header */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
+          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+            <Building2 className="size-3.5" />
+          </span>
+          <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
             Platform Dashboard
           </h1>
-          <p className="hidden sm:block text-xs sm:text-sm text-muted-foreground mt-1 font-normal">
-            Overview of schools, users, revenue, and active subscriptions.
-          </p>
-        </div>
-
-        {/* Right Corner: 4:3 School Graphic centered vertically on mobile, bottom-anchored on desktop */}
-        <div className="absolute right-2 sm:right-6 md:right-8 top-1/2 -translate-y-1/2 sm:top-auto sm:translate-y-0 sm:bottom-0 h-[70px] sm:h-[95px] md:h-[115px] aspect-[4/3] flex items-center sm:items-end justify-end pointer-events-none select-none">
-          {/* Light Mode Image (4:3 ratio) */}
-          <img
-            src="/assets/super-admin/topdahsbordlight.avif"
-            alt="School Illustration"
-            className="h-full w-full object-contain object-center sm:object-bottom dark:hidden drop-shadow-xs"
-          />
-          {/* Dark Mode Image (4:3 ratio) */}
-          <img
-            src="/assets/super-admin/topdahsborddark.avif"
-            alt="School Illustration Dark"
-            className="h-full w-full object-contain object-center sm:object-bottom hidden dark:block drop-shadow-xs"
-          />
         </div>
       </div>
 

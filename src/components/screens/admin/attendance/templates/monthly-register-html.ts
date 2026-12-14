@@ -62,6 +62,39 @@ export function buildMonthlyRegisterHtml(data: MonthlyRegisterReportData): strin
     })
     .join('');
 
+  // Build "Present each day" footer cells
+  let presentEachDayTdsHtml = '';
+  let totalPresentAll = 0;
+  let totalAbsentAll = 0;
+  let sumPct = 0;
+  for (const r of rows) {
+    totalPresentAll += r.presentCount;
+    totalAbsentAll += r.absentCount;
+    sumPct += r.percentage;
+  }
+  const avgPctAll = rows.length > 0 ? sumPct / rows.length : 0;
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const isSun = isSunday[d - 1];
+    let hasAnyMark = false;
+    let presentCount = 0;
+    let allWeekOff = rows.length > 0;
+    for (const r of rows) {
+      const val = r.days[d] || '—';
+      if (val !== '•' && val !== '·') allWeekOff = false;
+      if (val === 'P' || val === 'A' || val === 'L' || val === 'H' || val === 'LV') {
+        hasAnyMark = true;
+      }
+      if (val === 'P' || val === 'H') {
+        presentCount++;
+      }
+    }
+    const sunClass = isSun ? 'is-sunday' : '';
+    const displayVal = isSun || allWeekOff || !hasAnyMark ? '—' : String(presentCount);
+    const valColor = isSun || allWeekOff || !hasAnyMark ? 'color: #94A3B8; font-weight: 500;' : 'color: #0F172A; font-weight: 700;';
+    presentEachDayTdsHtml += `<td class="text-center font-mono ${sunClass}" style="${valColor}">${displayVal}</td>`;
+  }
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -299,6 +332,17 @@ export function buildMonthlyRegisterHtml(data: MonthlyRegisterReportData): strin
     .font-semibold { font-weight: 600; }
     .font-bold { font-weight: 700; }
 
+    tfoot tr td {
+      background: #ECFDF5;
+      border-top: 1.5px solid #00875A;
+      border-bottom: 2px solid #00875A;
+      border-left: 1px solid #D1FAE5;
+      border-right: 1px solid #D1FAE5;
+      padding: 4px 2px;
+      font-size: 8px;
+      vertical-align: middle;
+    }
+
     /* Signatures & Footer */
     .signature-section {
       margin-top: 26px;
@@ -423,6 +467,16 @@ export function buildMonthlyRegisterHtml(data: MonthlyRegisterReportData): strin
     <tbody>
       ${rowsHtml}
     </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="4" class="text-left font-bold" style="color: #0F766E; padding-left: 6px;">Present each day</td>
+        ${presentEachDayTdsHtml}
+        <td class="text-center font-mono font-semibold" style="color: #0F766E;">${stats.workingDays}</td>
+        <td class="text-center font-mono font-bold" style="color: #00875A;">${totalPresentAll}</td>
+        <td class="text-center font-mono font-bold" style="color: #DC2626;">${totalAbsentAll}</td>
+        <td class="text-center font-mono font-bold" style="color: #00875A;">${avgPctAll.toFixed(1)}%</td>
+      </tr>
+    </tfoot>
   </table>
 
   <!-- Signatures -->

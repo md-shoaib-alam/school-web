@@ -459,8 +459,8 @@ export function AdminStaff() {
       ) : (
         <div className="space-y-3 sm:space-y-5">
           {/* Mobile Sticky Search Bar (Sticks to top header for entire page) */}
-          <div className="sticky -top-4 z-20 -mx-4 px-4 py-2 bg-background border-b border-border/40 sm:hidden">
-            <div className="flex items-center gap-2">
+          <div className="sticky -top-4 z-20 -mx-4 px-2 py-1.5 bg-background border-b border-border/40 sm:hidden">
+            <div className="flex items-center gap-1.5">
               <SearchInput
                 id="search_staff_mobile"
                 value={search}

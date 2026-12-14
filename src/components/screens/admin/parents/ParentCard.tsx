@@ -56,8 +56,8 @@ function ChildRow({
   onUnlink: () => void;
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-[14px] bg-muted py-2.5 pl-3 pr-2.5">
-      <span className="flex size-[38px] flex-none items-center justify-center rounded-full bg-violet-100 dark:bg-violet-950 text-xs font-bold text-violet-600 dark:text-violet-400">
+    <div className="flex items-center gap-3 rounded-2xl border border-slate-200/70 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 py-2.5 pl-3 pr-2.5">
+      <span className="flex size-9 flex-none items-center justify-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-xs font-bold text-[#0D9488] dark:text-teal-300">
         {initials(child.name, "S")}
       </span>
       <div className="min-w-0 flex-1">
@@ -74,9 +74,9 @@ function ChildRow({
           e.stopPropagation();
           onUnlink();
         }}
-        className="flex size-[34px] flex-none items-center justify-center rounded-[9px] text-muted-foreground transition-colors hover:bg-background hover:text-foreground disabled:opacity-50"
+        className="flex size-8 flex-none items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50 disabled:opacity-50"
       >
-        <Unlink className="size-[18px]" aria-hidden />
+        <Unlink className="size-4" aria-hidden />
       </button>
     </div>
   );
@@ -93,10 +93,10 @@ export function ParentCard({
 }: ParentCardProps) {
   return (
     <Card
-      className="h-full rounded-3xl border border-border bg-card shadow-sm cursor-pointer"
+      className="h-full rounded-3xl border border-border bg-card shadow-sm cursor-pointer py-0 gap-0"
       onClick={() => onView(parent)}
     >
-      <CardContent className="flex flex-col gap-[18px] p-[22px]">
+      <CardContent className="flex flex-col gap-3.5 p-4 sm:p-5">
         {/* Header */}
         <div className="flex items-center gap-3.5">
           <Avatar className="size-[54px] shrink-0 border border-border">
@@ -109,10 +109,6 @@ export function ParentCard({
             <h3 className="truncate text-base font-semibold tracking-[-0.01em] text-foreground">
               {parent.name}
             </h3>
-            <p className="mt-1 flex items-center gap-[7px] text-xs text-muted-foreground">
-              <Mail className="size-[15px] flex-none" aria-hidden />
-              <span className="truncate">{parent.email}</span>
-            </p>
           </div>
           <div className="flex flex-none gap-0.5" onClick={(e) => e.stopPropagation()}>
             <button
@@ -136,10 +132,9 @@ export function ParentCard({
               </AlertDialogTrigger>
               <AlertDialogContent onClick={(e) => e.stopPropagation()}>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Delete Parent</AlertDialogTitle>
+                  <AlertDialogTitle>Move Parent to Trash</AlertDialogTitle>
                   <AlertDialogDescription>
-                    Are you sure you want to delete {parent.name}? Their
-                    children will be unlinked but not deleted.
+                    Move {parent.name} to Trash? Their children will remain in their classes and you can restore them anytime from Trash.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -156,30 +151,36 @@ export function ParentCard({
           </div>
         </div>
 
-        {/* Occupation / phone pills */}
-        {(parent.occupation || parent.phone) && (
-          <div className="flex flex-wrap gap-2">
+        {/* Occupation / phone / email pills */}
+        {(parent.occupation || parent.phone || parent.email) && (
+          <div className="flex flex-wrap gap-1.5 min-w-0">
             {parent.occupation && (
-              <span className="inline-flex items-center gap-2 self-start rounded-full border border-border bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">
-                <Briefcase className="size-[15px]" aria-hidden />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">
+                <Briefcase className="size-3.5 shrink-0" aria-hidden />
                 {parent.occupation}
               </span>
             )}
             {parent.phone && (
-              <span className="inline-flex items-center gap-2 self-start rounded-full border border-border bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">
-                <Phone className="size-[15px]" aria-hidden />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">
+                <Phone className="size-3.5 shrink-0" aria-hidden />
                 {parent.phone}
+              </span>
+            )}
+            {parent.email && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-muted-foreground max-w-full min-w-0">
+                <Mail className="size-3.5 shrink-0" aria-hidden />
+                <span className="truncate">{parent.email}</span>
               </span>
             )}
           </div>
         )}
 
-        <div className="-mx-[22px] h-px bg-border" />
+        <div className="-mx-4 sm:-mx-5 h-px bg-border" />
 
         {/* Children header + Link Child */}
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-            Children <b className="font-bold text-emerald-600 dark:text-emerald-400">{parent.children.length}</b>
+            Children <b className="font-bold text-[#0D9488] dark:text-teal-300">{parent.children.length}</b>
           </span>
           <button
             type="button"
@@ -187,7 +188,7 @@ export function ParentCard({
               e.stopPropagation();
               onLinkOpen(parent);
             }}
-            className="flex h-[34px] items-center gap-[7px] rounded-[10px] border border-emerald-500/30 bg-emerald-500/10 px-3 text-sm font-semibold text-emerald-600 dark:text-emerald-400 transition-colors hover:bg-emerald-500/20"
+            className="flex h-8 items-center gap-1.5 rounded-full border border-[#0D9488]/30 bg-[#E6F4F1]/70 dark:bg-teal-950/60 px-3 text-xs font-semibold text-[#0D9488] dark:text-teal-300 transition-colors hover:bg-[#E6F4F1]"
           >
             <Link2 className="size-[15px]" aria-hidden />
             Link Child

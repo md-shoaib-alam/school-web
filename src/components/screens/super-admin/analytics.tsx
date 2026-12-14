@@ -154,16 +154,26 @@ export function SuperAdminAnalytics() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-5">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold text-foreground">System Performance & Health</h1>
-          <p className="text-sm text-muted-foreground">Comprehensive real-time infrastructure and service monitoring</p>
+      <div className="flex items-center justify-between gap-3">
+        <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
+          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+            <Activity className="size-3.5" />
+          </span>
+          <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
+            System Performance
+          </h1>
         </div>
-        <Button variant="outline" className="gap-2" onClick={fetchHealth} disabled={loading}>
-          <RefreshCw className={loading ? "size-4 animate-spin" : "size-4"} />
-          Sync Health Data
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-9 px-3.5 rounded-full text-xs font-semibold gap-1.5 border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] shadow-2xs cursor-pointer"
+          onClick={fetchHealth}
+          disabled={loading}
+        >
+          <RefreshCw className={loading ? "size-3.5 animate-spin" : "size-3.5"} />
+          <span className="hidden xs:inline">Sync</span>
         </Button>
       </div>
 

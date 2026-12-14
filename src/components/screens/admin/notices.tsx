@@ -132,25 +132,34 @@ export function AdminNotices() {
         onPriorityFilterChange={setPriorityFilter}
         canCreate={canCreate}
         onAddClick={() => { setForm({ ...emptyForm }); setCreateOpen(true); }}
+        totalCount={notices.length}
       />
 
       {/* Notice Cards */}
       {loading ? (
-        <div className="space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
           {[...Array(4)].map((_, i) => (
-            <Card key={`notice-skel-${i}`}><CardContent className="p-6"><Skeleton className="h-5 w-48 mb-3" /><Skeleton className="h-4 w-full mb-2" /><Skeleton className="h-4 w-3/4" /></CardContent></Card>
+            <Card key={`notice-skel-${i}`} className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800">
+              <CardContent className="p-5 space-y-2.5">
+                <Skeleton className="h-5 w-32 rounded-full" />
+                <Skeleton className="h-5 w-3/4 rounded-lg" />
+                <Skeleton className="h-4 w-full rounded-lg" />
+                <Skeleton className="h-4 w-2/3 rounded-lg" />
+              </CardContent>
+            </Card>
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <Card>
-          <CardContent className="py-16 text-center text-muted-foreground">
-            <Megaphone className="size-12 mx-auto mb-3 opacity-30" />
-            <p className="font-medium">No notices found</p>
-            <p className="text-sm">Create your first notice to get started</p>
+        <Card className="py-0 gap-0 rounded-2xl border border-dashed border-slate-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 shadow-none">
+          <CardContent className="py-14 text-center text-muted-foreground">
+            <div className="size-12 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center mx-auto mb-3">
+              <Megaphone className="size-5" />
+            </div>
+            <p className="text-sm font-semibold text-foreground">No notices found</p>
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
           {filtered.map((notice) => (
             <NoticeCard 
               key={notice.id}
@@ -164,12 +173,6 @@ export function AdminNotices() {
             />
           ))}
         </div>
-      )}
-
-      {!loading && filtered.length > 0 && (
-        <p className="text-sm text-muted-foreground text-center">
-          Showing {filtered.length} of {notices.length} notices
-        </p>
       )}
 
       <NoticeDialogs 

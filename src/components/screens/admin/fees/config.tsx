@@ -1,6 +1,30 @@
 import { CheckCircle2, Clock, AlertTriangle, Banknote, FileText, Building2, Smartphone, CreditCard, Sparkles } from "lucide-react";
 import { ReactNode } from "react";
 
+export function FeeTabHeader({
+  icon,
+  title,
+  right,
+}: {
+  icon: ReactNode;
+  title: string;
+  right?: ReactNode;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-2 sm:gap-3">
+      <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs min-w-0">
+        <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+          {icon}
+        </span>
+        <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap truncate">
+          {title}
+        </h1>
+      </div>
+      {right && <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">{right}</div>}
+    </div>
+  );
+}
+
 export const feeStatusConfig: Record<string, { bg: string; icon: ReactNode }> = {
   paid: {
     bg: 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800',

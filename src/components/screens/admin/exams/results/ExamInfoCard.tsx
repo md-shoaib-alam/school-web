@@ -20,46 +20,52 @@ export function ExamInfoCard({
   getStatusBadge,
 }: ExamInfoCardProps) {
   return (
-    <Card className="border-blue-100 dark:border-blue-900/30 bg-blue-50/30 dark:bg-blue-950/10">
-      <CardContent className="p-5">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="space-y-1">
-            <h3 className="text-lg font-semibold flex items-center gap-2">
-              <FileText className="size-5 text-blue-600" />
-              {selectedExam.name}
-            </h3>
-            <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-              <span className="flex items-center gap-1">
-                <BookOpen className="size-3.5" />
-                {selectedExam.subjectName}
-              </span>
-              <span className="flex items-center gap-1">
-                <Users className="size-3.5" />
-                {selectedExam.className} - {selectedExam.classSection}
-              </span>
-              <span className="flex items-center gap-1">
-                <CalendarDays className="size-3.5" />
-                {formatDate(selectedExam.date)}
-              </span>
-              {selectedExam.startTime && (
-                <span className="flex items-center gap-1">
-                  <Clock className="size-3.5" />
-                  {formatTime(selectedExam.startTime)} – {formatTime(selectedExam.endTime)}
+    <Card className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
+      <CardContent className="p-0">
+        <div className="p-4 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex items-start sm:items-center gap-3 min-w-0">
+            <div className="size-10 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+              <FileText className="size-4.5" />
+            </div>
+            <div className="min-w-0 space-y-1">
+              <h3 className="text-base font-bold text-foreground truncate leading-tight">
+                {selectedExam.name}
+              </h3>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                <span className="inline-flex items-center gap-1">
+                  <BookOpen className="size-3.5 text-[#0D9488]" />
+                  {selectedExam.subjectName}
                 </span>
-              )}
+                <span className="inline-flex items-center gap-1">
+                  <Users className="size-3.5 text-[#0D9488]" />
+                  {selectedExam.className} - {selectedExam.classSection}
+                </span>
+                <span className="inline-flex items-center gap-1 tabular-nums">
+                  <CalendarDays className="size-3.5 text-[#0D9488]" />
+                  {formatDate(selectedExam.date)}
+                </span>
+                {selectedExam.startTime && (
+                  <span className="inline-flex items-center gap-1 tabular-nums">
+                    <Clock className="size-3.5 text-[#0D9488]" />
+                    {formatTime(selectedExam.startTime)} – {formatTime(selectedExam.endTime)}
+                  </span>
+                )}
+              </div>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+
+          <div className="flex items-center gap-1.5 shrink-0 pl-13 sm:pl-0">
             {getExamTypeBadge(selectedExam.examType)}
             {getStatusBadge(selectedExam.status)}
           </div>
         </div>
-        <div className="flex items-center gap-4 mt-3 pt-3 border-t text-sm">
-          <span className="font-medium">
-            Total Marks: <span className="text-blue-600">{selectedExam.totalMarks}</span>
+
+        <div className="flex flex-wrap items-center gap-2 px-4 py-2.5 sm:px-5 border-t border-slate-100 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-800/30 text-xs">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-700 px-3 py-0.5 font-medium text-muted-foreground">
+            Total Marks <strong className="text-foreground tabular-nums">{selectedExam.totalMarks}</strong>
           </span>
-          <span className="font-medium">
-            Passing Marks: <span className="text-emerald-600">{selectedExam.passingMarks}</span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 border border-[#0D9488]/20 px-3 py-0.5 font-medium text-[#0F766E] dark:text-[#2DD4BF]">
+            Passing <strong className="tabular-nums">{selectedExam.passingMarks}</strong>
           </span>
         </div>
       </CardContent>

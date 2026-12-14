@@ -19,18 +19,34 @@ import {
 import { ProcessedExam } from '../active/ActiveExamTableRow';
 import { apiFetch } from '@/lib/api';
 import { toast } from 'sonner';
+import { loadExamDefaultSettings } from '../ExamSettingsDialog';
 
 interface ExamPublishResultTabProps {
   exam: ProcessedExam;
   onSuccessPublished: () => void;
 }
 
+function getDefaultScheduleValue(): string {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  d.setHours(9, 0, 0, 0);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 export function ExamPublishResultTab({ exam, onSuccessPublished }: ExamPublishResultTabProps) {
-  const [publishToStudents, setPublishToStudents] = useState(true);
-  const [publishToParents, setPublishToParents] = useState(true);
+  const defaults = loadExamDefaultSettings();
+  const [publishToStudents, setPublishToStudents] = useState(defaults.publishToStudents);
+  const [publishToParents, setPublishToParents] = useState(defaults.publishToParents);
+  const existingPublishedAt = (exam.subjects?.[0]?.fullExam as any)?.publishedAt ?? null;
+  const existingExpiresAt = (exam.subjects?.[0]?.fullExam as any)?.publishExpiresAt ?? null;
   const [publishTiming, setPublishTiming] = useState<'now' | 'schedule'>('now');
+  const [scheduledDateTime, setScheduledDateTime] = useState<string>(getDefaultScheduleValue);
+  const [expiryDays, setExpiryDays] = useState<number | null>(defaults.expiryDays);
   const [publishing, setPublishing] = useState(false);
   const [isPublishedState, setIsPublishedState] = useState(exam.isPublished);
+  const [publishedAt, setPublishedAt] = useState<string | null>(existingPublishedAt);
+  const [expiresAt, setExpiresAt] = useState<string | null>(existingExpiresAt);
 
   // Distinct subjects (e.g. 5 subjects) for display
   const distinctSubjects = exam.distinctSubjects || [];
@@ -59,10 +75,23 @@ export function ExamPublishResultTab({ exam, onSuccessPublished }: ExamPublishRe
   const entriesPercentage =
     totalEntriesExpected > 0 ? Math.round((actualEntries / totalEntriesExpected) * 100) : 0;
 
+  const isFuturePublished = Boolean(publishedAt && new Date(publishedAt).getTime() > Date.now());
+
   const handlePublishSubmit = async () => {
     if (!allCompleted && !isPublishedState) {
       toast.error('All subjects must be marked as completed before publishing.');
       return;
+    }
+
+    if (publishTiming === 'schedule') {
+      if (!scheduledDateTime) {
+        toast.error('Please select a date and time to schedule publishing.');
+        return;
+      }
+      if (new Date(scheduledDateTime).getTime() <= Date.now()) {
+        toast.error('Scheduled date & time must be in the future.');
+        return;
+      }
     }
 
     setPublishing(true);
@@ -76,11 +105,25 @@ export function ExamPublishResultTab({ exam, onSuccessPublished }: ExamPublishRe
           examName: exam.name,
           publishToStudents,
           publishToParents,
+          expiryDays,
+          scheduledAt:
+            publishTiming === 'schedule' && scheduledDateTime
+              ? new Date(scheduledDateTime).toISOString()
+              : null,
         }),
       });
 
       if (res.ok) {
-        toast.success(`Results for "${exam.name}" have been published to students and parents!`);
+        const data = await res.json().catch(() => ({}));
+        setPublishedAt(data?.publishedAt ?? null);
+        setExpiresAt(data?.publishExpiresAt ?? null);
+        toast.success(
+          data?.isScheduled
+            ? `Scheduled for ${new Date(data.publishedAt).toLocaleString()}`
+            : data?.publishExpiresAt
+              ? `Published until ${new Date(data.publishExpiresAt).toLocaleDateString()}`
+              : `Results for "${exam.name}" published!`
+        );
         setIsPublishedState(true);
         onSuccessPublished();
       } else {
@@ -99,7 +142,7 @@ export function ExamPublishResultTab({ exam, onSuccessPublished }: ExamPublishRe
       {/* Title Header with Publish button (Image 4) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card border border-border/70 rounded-2xl p-4 sm:p-5 shadow-sm">
         <div className="flex items-center gap-3.5">
-          <div className="size-11 sm:size-12 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-600/20 shrink-0">
+          <div className="size-11 sm:size-12 rounded-xl bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center border border-[#0D9488]/20 shrink-0">
             <FileCheck2 className="size-6" />
           </div>
           <div>
@@ -114,17 +157,27 @@ export function ExamPublishResultTab({ exam, onSuccessPublished }: ExamPublishRe
           <Button
             onClick={handlePublishSubmit}
             disabled={publishing || (!allCompleted && !isPublishedState)}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl gap-2 shadow-sm px-5 py-2.5 disabled:opacity-60"
+            className="bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold rounded-full gap-2 shadow-sm px-5 py-2.5 disabled:opacity-60 cursor-pointer"
           >
             {publishing ? (
               <>
                 <Loader2 className="size-4 animate-spin" />
-                Publishing...
+                {publishTiming === 'schedule' ? 'Scheduling...' : 'Publishing...'}
+              </>
+            ) : isPublishedState && isFuturePublished ? (
+              <>
+                <Calendar className="size-4 text-white" />
+                Scheduled
               </>
             ) : isPublishedState ? (
               <>
                 <CheckCircle2 className="size-4 text-white" />
                 Results Published
+              </>
+            ) : publishTiming === 'schedule' ? (
+              <>
+                <Calendar className="size-4 text-white" />
+                Schedule Publish
               </>
             ) : (
               <>
@@ -142,7 +195,7 @@ export function ExamPublishResultTab({ exam, onSuccessPublished }: ExamPublishRe
           className={`p-4 rounded-xl border flex items-center gap-3 text-sm ${
             allCompleted
               ? 'bg-emerald-50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300'
-              : 'bg-blue-50/80 dark:bg-blue-950/20 border-blue-200 dark:border-blue-800/60 text-blue-800 dark:text-blue-300'
+              : 'bg-[#E6F4F1]/80 dark:bg-[#0D9488]/15 border-[#0D9488]/25 dark:border-[#0D9488]/40 text-[#0F766E] dark:text-[#2DD4BF]'
           }`}
         >
           <Info className="size-5 shrink-0" />
@@ -184,6 +237,31 @@ export function ExamPublishResultTab({ exam, onSuccessPublished }: ExamPublishRe
             </div>
           </div>
 
+          {/* Visibility Duration */}
+          <div className="space-y-2.5 pt-2 border-t border-border/60">
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Visibility Duration</p>
+            <div className="flex flex-wrap gap-2">
+              {[
+                { label: '7 Days', value: 7 as number | null },
+                { label: '30 Days', value: 30 as number | null },
+                { label: 'Never expire', value: null as number | null },
+              ].map((opt) => (
+                <button
+                  key={opt.label}
+                  type="button"
+                  onClick={() => setExpiryDays(opt.value)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                    expiryDays === opt.value
+                      ? 'bg-[#E6F4F1] text-[#0F766E] border-[#0D9488]/40 dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]'
+                      : 'bg-background text-muted-foreground border-border hover:bg-muted/60'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {/* Publish Date */}
           <div className="space-y-3 pt-2 border-t border-border/60">
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Publish Date</p>
@@ -194,7 +272,7 @@ export function ExamPublishResultTab({ exam, onSuccessPublished }: ExamPublishRe
                   name="publishTiming"
                   checked={publishTiming === 'now'}
                   onChange={() => setPublishTiming('now')}
-                  className="size-4 text-emerald-600 focus:ring-emerald-500"
+                  className="size-4 accent-[#0D9488]"
                 />
                 <span>Publish Now</span>
               </label>
@@ -205,10 +283,25 @@ export function ExamPublishResultTab({ exam, onSuccessPublished }: ExamPublishRe
                   name="publishTiming"
                   checked={publishTiming === 'schedule'}
                   onChange={() => setPublishTiming('schedule')}
-                  className="size-4 text-emerald-600 focus:ring-emerald-500"
+                  className="size-4 accent-[#0D9488]"
                 />
                 <span>Schedule for Later</span>
               </label>
+
+              {publishTiming === 'schedule' && (
+                <div className="pt-1 pl-6.5 space-y-1.5">
+                  <input
+                    type="datetime-local"
+                    value={scheduledDateTime}
+                    onChange={(e) => setScheduledDateTime(e.target.value)}
+                    min={new Date().toISOString().slice(0, 16)}
+                    className="h-9.5 w-full max-w-xs rounded-full border border-slate-200 dark:border-zinc-700 bg-background px-3.5 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-[#0D9488]/40 focus:border-[#0D9488]"
+                  />
+                  <p className="text-[11px] text-muted-foreground">
+                    Automatically becomes visible to students &amp; parents at this time.
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         </Card>
@@ -267,6 +360,32 @@ export function ExamPublishResultTab({ exam, onSuccessPublished }: ExamPublishRe
                 </span>
               </span>
             </div>
+
+            {/* Scheduled / Published On */}
+            {isPublishedState && publishedAt && (
+              <div className="flex items-center justify-between pt-3">
+                <div className="flex items-center gap-2.5 text-muted-foreground">
+                  <Calendar className="size-4 text-muted-foreground" />
+                  <span>{isFuturePublished ? 'Scheduled For' : 'Published On'}</span>
+                </div>
+                <span className="font-semibold text-foreground tabular-nums text-xs">
+                  {new Date(publishedAt).toLocaleString()}
+                </span>
+              </div>
+            )}
+
+            {/* Visible Until */}
+            {isPublishedState && (
+              <div className="flex items-center justify-between pt-3">
+                <div className="flex items-center gap-2.5 text-muted-foreground">
+                  <Calendar className="size-4 text-muted-foreground" />
+                  <span>Visible Until</span>
+                </div>
+                <span className="font-semibold text-foreground tabular-nums text-xs">
+                  {expiresAt ? new Date(expiresAt).toLocaleDateString() : 'Never expires'}
+                </span>
+              </div>
+            )}
 
             {/* Status */}
             <div className="flex items-center justify-between pt-3">

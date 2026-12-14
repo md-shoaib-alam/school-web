@@ -1,7 +1,18 @@
 "use client";
 
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { useState } from "react";
+import { useParams } from "next/navigation";
+import Link from "next/link";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import {
   Table,
   TableBody,
@@ -10,101 +21,267 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { GraduationCap } from "lucide-react";
+import { GraduationCap, Eye, ExternalLink, Mail, Calendar, School, Hash, MessageSquare } from "lucide-react";
 import { PromotionRecord } from "./types";
 import { statusConfig } from "./utils";
 
 interface GraduationsTableProps {
   graduations: PromotionRecord[];
+  totalCount?: number;
 }
 
 const formatDate = (dateStr: string) => {
   try {
     return new Date(dateStr).toLocaleDateString();
-  } catch (e) {
+  } catch {
     return dateStr;
   }
 };
 
-export function GraduationsTable({ graduations }: GraduationsTableProps) {
+export function GraduationsTable({ graduations, totalCount }: GraduationsTableProps) {
+  const { slug } = useParams<{ slug: string }>();
+  const [selected, setSelected] = useState<PromotionRecord | null>(null);
+  const badgeCount = totalCount ?? graduations.length;
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Graduation History</CardTitle>
-        <CardDescription>
-          {graduations.length} record{graduations.length !== 1 ? "s" : ""} found
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="p-0">
-        {graduations.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-            <GraduationCap className="size-10 mb-2 opacity-30" />
-            <p className="text-sm">No graduation records found</p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Student</TableHead>
-                  <TableHead className="hidden sm:table-cell">Roll No.</TableHead>
-                  <TableHead>Class</TableHead>
-                  <TableHead className="hidden md:table-cell">Academic Year</TableHead>
-                  <TableHead className="w-28 text-center">Status</TableHead>
-                  <TableHead className="hidden lg:table-cell">Graduated On</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+    <>
+      <Card className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
+        <CardHeader className="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50 flex flex-row items-center justify-between gap-2">
+          <CardTitle className="text-sm sm:text-[15px] font-bold">Graduation History</CardTitle>
+          <span className="inline-flex items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] px-2.5 py-0.5 text-xs font-semibold tabular-nums">
+            {badgeCount}
+          </span>
+        </CardHeader>
+        <CardContent className="p-0">
+          {graduations.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
+              <GraduationCap className="size-9 mb-2 opacity-30" />
+              <p className="text-sm font-medium">No graduation records yet</p>
+            </div>
+          ) : (
+            <>
+              {/* Mobile Card List (< sm) */}
+              <div className="sm:hidden divide-y divide-slate-100 dark:divide-zinc-800/80">
                 {graduations.map((grad) => (
-                  <TableRow
+                  <div
                     key={grad.id}
-                    className="hover:bg-muted/50 transition-colors"
+                    onClick={() => setSelected(grad)}
+                    className="p-3.5 flex items-center justify-between gap-2.5 cursor-pointer active:bg-slate-50 dark:active:bg-zinc-800/40"
                   >
-                    <TableCell>
-                      <div className="flex items-center gap-3">
-                        <div className="size-8 rounded-full bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-400 flex items-center justify-center text-xs font-semibold shrink-0">
-                          {grad.studentName
-                            .split(" ")
-                            .map((n) => n[0])
-                            .join("")
-                            .slice(0, 2)
-                            .toUpperCase()}
-                        </div>
-                        <span className="font-medium text-sm">
-                          {grad.studentName}
-                        </span>
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="size-9 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center text-xs font-bold shrink-0">
+                        {grad.studentName
+                          .split(" ")
+                          .map((n) => n[0])
+                          .join("")
+                          .slice(0, 2)
+                          .toUpperCase()}
                       </div>
-                    </TableCell>
-                    <TableCell className="hidden sm:table-cell text-sm text-muted-foreground">
-                      #{grad.rollNumber}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className="font-normal">
-                        {grad.fromClassName}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="hidden md:table-cell text-sm text-muted-foreground">
-                      {grad.academicYear}
-                    </TableCell>
-                    <TableCell className="text-center">
-                      <Badge
-                        variant="outline"
-                        className={`${statusConfig.graduated.bg} font-medium`}
-                      >
-                        {statusConfig.graduated.icon}
-                        <span className="ml-1">Graduated</span>
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="hidden lg:table-cell text-sm text-muted-foreground" suppressHydrationWarning>
-                      {formatDate(grad.createdAt)}
-                    </TableCell>
-                  </TableRow>
+                      <div className="min-w-0">
+                        <p className="font-semibold text-sm text-foreground truncate">{grad.studentName}</p>
+                        <p className="text-[11px] text-muted-foreground tabular-nums truncate">
+                          {grad.fromClassName} · #{grad.rollNumber || "-"} · {grad.academicYear}
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelected(grad);
+                      }}
+                      className="size-8 rounded-full text-[#0D9488] hover:bg-[#E6F4F1] shrink-0"
+                      title="View details"
+                    >
+                      <Eye className="size-4" />
+                    </Button>
+                  </div>
                 ))}
-              </TableBody>
-            </Table>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+              </div>
+
+              {/* Desktop Table (>= sm) */}
+              <div className="hidden sm:block overflow-x-auto">
+                <Table>
+                  <TableHeader className="bg-slate-50/80 dark:bg-zinc-800/40">
+                    <TableRow className="border-b border-slate-100 dark:border-zinc-800 hover:bg-transparent">
+                      <TableHead className="px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Student</TableHead>
+                      <TableHead className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Roll No.</TableHead>
+                      <TableHead className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Class</TableHead>
+                      <TableHead className="hidden md:table-cell px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Academic Year</TableHead>
+                      <TableHead className="w-32 px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 text-center">Status</TableHead>
+                      <TableHead className="hidden lg:table-cell px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Graduated On</TableHead>
+                      <TableHead className="w-24 px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 text-right">Details</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {graduations.map((grad) => (
+                      <TableRow
+                        key={grad.id}
+                        onClick={() => setSelected(grad)}
+                        className="border-b last:border-none border-slate-100 dark:border-zinc-800/80 hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 transition-colors cursor-pointer"
+                      >
+                        <TableCell className="px-5 py-3">
+                          <div className="flex items-center gap-3">
+                            <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center text-xs font-bold shrink-0">
+                              {grad.studentName
+                                .split(" ")
+                                .map((n) => n[0])
+                                .join("")
+                                .slice(0, 2)
+                                .toUpperCase()}
+                            </div>
+                            <span className="font-semibold text-sm text-foreground">
+                              {grad.studentName}
+                            </span>
+                          </div>
+                        </TableCell>
+                        <TableCell className="px-4 py-3 text-xs font-mono text-muted-foreground">
+                          #{grad.rollNumber}
+                        </TableCell>
+                        <TableCell className="px-4 py-3">
+                          <Badge variant="secondary" className="rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border-0 text-xs font-medium px-2.5 py-0.5">
+                            {grad.fromClassName}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="hidden md:table-cell px-4 py-3 text-xs font-medium text-muted-foreground tabular-nums">
+                          {grad.academicYear}
+                        </TableCell>
+                        <TableCell className="px-4 py-3 text-center">
+                          <Badge
+                            variant="outline"
+                            className={`rounded-full text-[11px] ${statusConfig.graduated.bg} font-semibold`}
+                          >
+                            {statusConfig.graduated.icon}
+                            <span className="ml-1">Graduated</span>
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="hidden lg:table-cell px-4 py-3 text-xs text-muted-foreground tabular-nums" suppressHydrationWarning>
+                          {formatDate(grad.createdAt)}
+                        </TableCell>
+                        <TableCell className="px-5 py-3 text-right">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelected(grad);
+                            }}
+                            className="h-8 rounded-full px-3 text-xs font-semibold text-[#0D9488] hover:bg-[#E6F4F1] gap-1 cursor-pointer"
+                          >
+                            <Eye className="size-3.5" />
+                            View
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Graduated Student Detail Dialog */}
+      <Dialog open={Boolean(selected)} onOpenChange={(open) => !open && setSelected(null)}>
+        <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-md rounded-3xl p-5 sm:p-6 gap-4">
+          <DialogHeader className="text-left space-y-1">
+            <DialogTitle className="flex items-center gap-3 text-base font-bold">
+              <div className="size-10 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center text-sm font-bold shrink-0">
+                {selected?.studentName
+                  .split(" ")
+                  .map((n) => n[0])
+                  .join("")
+                  .slice(0, 2)
+                  .toUpperCase()}
+              </div>
+              <div className="min-w-0">
+                <p className="truncate">{selected?.studentName}</p>
+                <Badge
+                  variant="outline"
+                  className={`rounded-full text-[10px] mt-0.5 font-semibold ${statusConfig.graduated.bg}`}
+                >
+                  Graduated
+                </Badge>
+              </div>
+            </DialogTitle>
+            <DialogDescription className="sr-only">
+              Graduated student record details
+            </DialogDescription>
+          </DialogHeader>
+
+          {selected && (
+            <div className="space-y-2.5 text-xs">
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="rounded-xl bg-slate-50/80 dark:bg-zinc-800/40 border border-slate-100 dark:border-zinc-800 p-3">
+                  <div className="flex items-center gap-1.5 text-muted-foreground mb-1">
+                    <Hash className="size-3.5 text-[#0D9488]" />
+                    <span>Roll No.</span>
+                  </div>
+                  <p className="font-semibold text-foreground font-mono">#{selected.rollNumber || "—"}</p>
+                </div>
+                <div className="rounded-xl bg-slate-50/80 dark:bg-zinc-800/40 border border-slate-100 dark:border-zinc-800 p-3">
+                  <div className="flex items-center gap-1.5 text-muted-foreground mb-1">
+                    <School className="size-3.5 text-[#0D9488]" />
+                    <span>Last Class</span>
+                  </div>
+                  <p className="font-semibold text-foreground">{selected.fromClassName}</p>
+                </div>
+                <div className="rounded-xl bg-slate-50/80 dark:bg-zinc-800/40 border border-slate-100 dark:border-zinc-800 p-3">
+                  <div className="flex items-center gap-1.5 text-muted-foreground mb-1">
+                    <GraduationCap className="size-3.5 text-[#0D9488]" />
+                    <span>Academic Year</span>
+                  </div>
+                  <p className="font-semibold text-foreground tabular-nums">{selected.academicYear}</p>
+                </div>
+                <div className="rounded-xl bg-slate-50/80 dark:bg-zinc-800/40 border border-slate-100 dark:border-zinc-800 p-3">
+                  <div className="flex items-center gap-1.5 text-muted-foreground mb-1">
+                    <Calendar className="size-3.5 text-[#0D9488]" />
+                    <span>Graduated On</span>
+                  </div>
+                  <p className="font-semibold text-foreground tabular-nums" suppressHydrationWarning>
+                    {formatDate(selected.createdAt)}
+                  </p>
+                </div>
+              </div>
+
+              {selected.studentEmail && (
+                <div className="rounded-xl bg-slate-50/80 dark:bg-zinc-800/40 border border-slate-100 dark:border-zinc-800 p-3 flex items-center gap-2">
+                  <Mail className="size-3.5 text-[#0D9488] shrink-0" />
+                  <span className="font-medium text-foreground truncate">{selected.studentEmail}</span>
+                </div>
+              )}
+
+              {selected.remarks && (
+                <div className="rounded-xl bg-slate-50/80 dark:bg-zinc-800/40 border border-slate-100 dark:border-zinc-800 p-3 flex items-start gap-2">
+                  <MessageSquare className="size-3.5 text-[#0D9488] shrink-0 mt-0.5" />
+                  <span className="text-foreground">{selected.remarks}</span>
+                </div>
+              )}
+
+              <div className="pt-2 flex justify-end gap-2">
+                <Button
+                  variant="outline"
+                  onClick={() => setSelected(null)}
+                  className="h-9 rounded-full px-4 text-xs font-medium"
+                >
+                  Close
+                </Button>
+                <Button
+                  asChild
+                  className="h-9 rounded-full px-4 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white gap-1.5"
+                >
+                  <Link href={`/${slug}/graduated/${encodeURIComponent(selected.studentId)}`}>
+                    View Profile
+                    <ExternalLink className="size-3.5" />
+                  </Link>
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

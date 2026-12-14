@@ -13,27 +13,25 @@ import {
 
 export function StudentSkeleton() {
   return (
-    <div className="space-y-4 sm:space-y-5">
+    <div className="space-y-3 sm:space-y-5">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <Skeleton className="h-9 w-32 rounded-full" />
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div className="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
           <Skeleton className="h-9 w-28 rounded-full" />
+          <Skeleton className="h-9 w-24 rounded-full" />
         </div>
-        <div className="flex items-center gap-2">
-          <Skeleton className="size-9 sm:w-20 sm:h-9 rounded-full" />
-          <Skeleton className="h-9 w-32 rounded-full" />
-          <Skeleton className="size-9 rounded-full" />
+        <div className="flex items-center gap-2 w-full sm:w-auto shrink-0 sm:ml-auto">
+          <Skeleton className="h-9 flex-1 sm:flex-none sm:w-36 rounded-full" />
+          <Skeleton className="size-9 rounded-full shrink-0" />
         </div>
       </div>
 
       {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-2">
         <Skeleton className="h-9 w-full sm:w-60 md:w-64 rounded-full" />
-        <Skeleton className="h-9 w-24 rounded-full" />
-        <Skeleton className="h-9 w-20 rounded-full" />
-        <Skeleton className="h-9 w-28 rounded-full" />
-        <Skeleton className="h-9 w-20 rounded-full" />
+        <Skeleton className="h-9 flex-1 sm:flex-none sm:w-24 rounded-full" />
+        <Skeleton className="h-9 flex-1 sm:flex-none sm:w-20 rounded-full" />
+        <Skeleton className="h-9 flex-1 sm:flex-none sm:w-24 rounded-full" />
         <div className="hidden sm:flex items-center gap-2 sm:ml-auto">
           <Skeleton className="h-9 w-28 rounded-full" />
           <Skeleton className="h-9 w-24 rounded-full" />

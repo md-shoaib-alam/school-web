@@ -17,7 +17,7 @@ export function ExportStatusDock({
   if (!status) return null;
 
   return (
-    <FixedDock className="fixed bottom-6 left-0 right-0 z-50 pointer-events-none flex justify-center px-4">
+    <FixedDock className="fixed top-4 sm:top-6 left-0 right-0 z-50 pointer-events-none flex justify-center px-4">
       <div
         className={cn(
           "pointer-events-auto inline-flex items-center gap-2 sm:gap-3 rounded-full border bg-white/95 dark:bg-zinc-900/95 px-4 py-2 sm:px-6 sm:py-3 text-xs sm:text-sm font-medium shadow-xl backdrop-blur-md transition-all",

@@ -340,7 +340,7 @@ export function AdminClasses() {
       />
 
       {/* Mobile Sticky Search Bar + Add Class (Direct child of page container -> stays sticky for all cards) */}
-      <div className="sticky -top-4 z-20 -mx-4 px-4 py-2.5 bg-background border-b border-border/40 sm:hidden flex items-center gap-2.5">
+      <div className="sticky -top-4 z-20 -mx-4 px-2 py-2 bg-background border-b border-border/40 sm:hidden flex items-center gap-1.5">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
           <Input

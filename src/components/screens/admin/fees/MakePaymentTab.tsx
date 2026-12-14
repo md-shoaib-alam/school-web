@@ -2,7 +2,9 @@
 
 import { useState, useMemo } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
-import { CreditCard } from 'lucide-react';
+import { Banknote, CreditCard } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { FeeTabHeader } from './config';
 import { toast } from "sonner";
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
@@ -201,7 +203,23 @@ export function MakePaymentTab({ canCreate }: MakePaymentTabProps) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
+      <FeeTabHeader
+        icon={<Banknote className="size-3.5" />}
+        title="Make Payment"
+        right={
+          selectedStudent ? (
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-9 px-3.5 rounded-full text-xs font-semibold border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs"
+              onClick={() => { setSelectedStudent(null); setPendingFees([]); setSelectedFeeIds(new Set<string>()); setSiblings([]); }}
+            >
+              Change Student
+            </Button>
+          ) : undefined
+        }
+      />
       <PaymentSummaryCards />
       <SuccessDialog 
         open={showSuccess}

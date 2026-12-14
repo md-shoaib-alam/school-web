@@ -12,7 +12,7 @@ import {
 } from './types';
 import { emptyExamForm } from './utils';
 
-export function useExamsState(initialTab = 'exams') {
+export function useExamsState(initialTab = 'exams', options?: { skipListFetch?: boolean }) {
   const queryClient = useQueryClient();
   const router = useRouter();
   const { slug } = useParams();
@@ -186,7 +186,8 @@ export function useExamsState(initialTab = 'exams') {
         : '/api/exams?limit=50';
       const res = await apiFetch(url);
       return res.json();
-    }
+    },
+    enabled: !options?.skipListFetch,
   });
 
   const { data: resultsExamsData } = useQuery({
@@ -386,12 +387,12 @@ export function useExamsState(initialTab = 'exams') {
     if (!selectedExam) return;
     setSavingResults(true);
     try {
-      // Only persist rows where marks have actually been entered
+      // Persist rows where marks have been entered OR student is marked absent
       const rowsToSave = resultRows
-        .filter(r => r.marksObtained != null && String(r.marksObtained).trim() !== '')
+        .filter(r => r.status === 'absent' || (r.marksObtained != null && String(r.marksObtained).trim() !== ''))
         .map(r => ({
           studentId: r.studentId,
-          marksObtained: Number(r.marksObtained),
+          marksObtained: r.status === 'absent' ? 0 : Number(r.marksObtained),
           status: r.status === 'pending'
             ? (Number(r.marksObtained) >= (selectedExam.passingMarks || 40) ? 'pass' : 'fail')
             : r.status,
@@ -429,8 +430,10 @@ export function useExamsState(initialTab = 'exams') {
   const handlePublish = async () => {
     if (!selectedExam) return;
 
-    // Check if any students don't have marks entered
-    const unentered = resultRows.filter(r => r.marksObtained == null || String(r.marksObtained).trim() === '');
+    // Check if any students don't have marks entered (and are not marked absent)
+    const unentered = resultRows.filter(
+      r => r.status !== 'absent' && (r.marksObtained == null || String(r.marksObtained).trim() === '')
+    );
     if (unentered.length > 0) {
       toast.error('All students must have marks entered before marking as complete.');
       return;
@@ -445,6 +448,14 @@ export function useExamsState(initialTab = 'exams') {
         body: JSON.stringify({
           examId: selectedExam.id,
           results: resultRows.map(r => {
+            if (r.status === 'absent') {
+              return {
+                studentId: r.studentId,
+                marksObtained: 0,
+                status: 'absent',
+                remarks: r.remarks || null,
+              };
+            }
             const marks = Number(r.marksObtained);
             const passThreshold = selectedExam.passingMarks || 40;
             const status = r.status && r.status !== 'pending'

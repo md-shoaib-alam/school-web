@@ -163,40 +163,15 @@ export function SuperAdminPlatformNotices() {
 
   return (
     <div className="space-y-4 sm:space-y-5 pb-12">
-      {/* 1. Top Header Banner matching screenshot */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-amber-50/90 via-orange-50/40 to-blue-50/30 dark:from-slate-900 dark:via-amber-950/20 dark:to-slate-900 border border-amber-100/90 dark:border-amber-900/30 px-4 sm:px-6 py-3 sm:py-3.5 shadow-2xs">
-        {/* Ambient glow effects */}
-        <div className="absolute top-0 right-1/4 w-80 h-48 bg-amber-400/15 dark:bg-amber-600/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-6 right-10 w-48 h-36 bg-blue-300/15 dark:bg-blue-500/10 rounded-full blur-2xl pointer-events-none" />
-
-        <div className="relative z-10 flex items-center justify-between gap-3 sm:gap-4">
-          {/* Left Copy */}
-          <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
-            <div className="size-11 sm:size-12 rounded-2xl bg-amber-100 dark:bg-amber-950/60 border border-amber-200/80 dark:border-amber-900/40 flex items-center justify-center shrink-0 text-amber-600 dark:text-amber-400 shadow-2xs">
-              <Bell className="size-5 sm:size-6" />
-            </div>
-            <div className="min-w-0">
-              <h2 className="text-lg sm:text-2xl font-bold text-foreground tracking-tight leading-tight">
-                Notices
-              </h2>
-              <p className="text-xs sm:text-sm text-muted-foreground mt-0.5 leading-snug">
-                Send global notices that appear in the platform bar for all users.
-              </p>
-            </div>
-          </div>
-
-          {/* Right illustration / badge widget */}
-          <div className="relative flex items-center justify-end shrink-0">
-            <div className="hidden md:flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-card/80 border border-border shadow-2xs text-xs font-semibold text-foreground">
-              <div className="size-7 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-                <Megaphone className="size-3.5" />
-              </div>
-              <div className="text-left">
-                <p className="leading-tight text-xs font-bold text-foreground">Keep everyone informed</p>
-                <p className="text-[10px] text-muted-foreground font-normal">with important updates</p>
-              </div>
-            </div>
-          </div>
+      {/* Compact Pill Header */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
+          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+            <Bell className="size-3.5" />
+          </span>
+          <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
+            Platform Notices
+          </h1>
         </div>
       </div>
 

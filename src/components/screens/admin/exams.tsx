@@ -20,18 +20,48 @@ import { PublishedResultsView } from './exams/PublishedResultsView';
 import { TabulationLedgerPreviewPage } from './exams/TabulationLedgerPreviewPage';
 import { useExamsState } from './exams/useExamsState';
 import { CreateExamWizard } from './exams/CreateExamWizard';
-import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState, useMemo } from 'react';
+import { useParams, useRouter } from 'next/navigation';
+import { apiFetch } from '@/lib/api';
+import { ExamDetailView, type DetailTabType } from './exams/detail/ExamDetailView';
+import { groupExamsIntoProcessed, slugifyExamName } from './exams/active/useActiveExamsData';
 
 // Dynamic loading for "Low Stack" performance optimization
 const ResultsView = dynamic(() => import('./exams/ResultsView').then(m => m.ResultsView), {
   loading: () => <TabLoadingSkeleton />
 });
 
-function AdminExamsContent({ initialTab = 'exams' }: { initialTab?: string }) {
-  const state = useExamsState(initialTab);
+function AdminExamsContent({
+  initialTab = 'exams',
+  initialExamSlug,
+  initialDetailTab = 'overview',
+}: {
+  initialTab?: string;
+  initialExamSlug?: string;
+  initialDetailTab?: DetailTabType;
+}) {
+  const isDetailRoute = Boolean(initialExamSlug);
+  const state = useExamsState(initialTab, { skipListFetch: isDetailRoute });
   const queryClient = useQueryClient();
+  const router = useRouter();
+  const { slug } = useParams<{ slug: string }>();
   const [searchQuery, setSearchQuery] = useState('');
+  const [inExamDetail, setInExamDetail] = useState(isDetailRoute);
+
+  const { data: detailData, isLoading: loadingDetail } = useQuery({
+    queryKey: ['exam-detail', initialExamSlug],
+    queryFn: async () => {
+      const res = await apiFetch(`/api/exams/detail?slug=${encodeURIComponent(initialExamSlug!)}`);
+      return res.json();
+    },
+    enabled: isDetailRoute,
+  });
+
+  const detailExam = useMemo(() => {
+    if (!detailData?.data?.length) return null;
+    return groupExamsIntoProcessed(detailData.data)[0] || null;
+  }, [detailData]);
 
   if (state.addOpen) {
     return (
@@ -75,43 +105,95 @@ function AdminExamsContent({ initialTab = 'exams' }: { initialTab?: string }) {
 
   return (
     <div className="space-y-6">
-      <ExamsHeader 
-        activeTab={state.activeTab} 
-        onNewExamClick={() => state.setAddOpen(true)}
-        academicYears={state.academicYears}
-        currentAcademicYear={state.currentAcademicYear}
-        selectedAcademicYear={state.publishedAcademicYearFilter || state.currentAcademicYear}
-        onAcademicYearChange={state.setPublishedAcademicYearFilter}
-      />
-
-      <Tabs value={state.activeTab} onValueChange={(v) => v === 'exams' ? state.backToExams() : state.setActiveTab(v)}>
-
-        <TabsContent value="exams" className="space-y-6">
-          <ActiveExamsView
-            exams={state.exams}
-            classes={state.classes}
-            loadingExams={state.loadingExams}
-            deleting={state.deleting}
-            handleDelete={state.handleDelete}
-            setEditForm={(exam) => {
-              state.setEditForm(exam);
-              state.setEditingExam(exam);
+      {isDetailRoute && state.activeTab === 'exams' ? (
+        loadingDetail ? (
+          <TabLoadingSkeleton />
+        ) : detailExam ? (
+          <ExamDetailView
+            exam={detailExam}
+            initialTab={initialDetailTab}
+            onTabChange={(tab) => {
+              const target =
+                tab === 'overview'
+                  ? `/${slug}/exams/${initialExamSlug}`
+                  : `/${slug}/exams/${initialExamSlug}?tab=${tab}`;
+              if (typeof window !== 'undefined') {
+                window.history.replaceState(null, '', target);
+              }
             }}
-            setEditOpen={state.setEditOpen}
-            handleOpenViewResults={state.handleOpenViewResults}
-            formatDate={formatDate}
-            formatTime={formatTime}
-            getStatusBadge={getStatusBadge}
-            getExamTypeBadge={getExamTypeBadge}
-            classFilter={state.classFilter}
-            setClassFilter={state.setClassFilter}
-            onNewExamClick={() => state.setAddOpen(true)}
-            onOpenResultsEntry={state.openResultsEntry}
-            onRefreshData={() => queryClient.invalidateQueries({ queryKey: ['exams'] })}
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
+            onBack={() => router.push(`/${slug}/exams`)}
+            onEditExam={(fullExam) => {
+              state.setEditForm(fullExam as any);
+              state.setEditingExam(fullExam);
+              state.setEditOpen(true);
+            }}
+            onEnterMarks={(examRecord) => {
+              state.openResultsEntry(examRecord);
+            }}
+            onViewResults={state.handleOpenViewResults}
+            onRefreshData={() => {
+              queryClient.invalidateQueries({ queryKey: ['exam-detail', initialExamSlug] });
+              queryClient.invalidateQueries({ queryKey: ['exams'] });
+            }}
           />
-        </TabsContent>
+        ) : (
+          <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-10 text-center space-y-3">
+            <p className="text-sm font-semibold text-foreground">Exam not found</p>
+            <button
+              type="button"
+              onClick={() => router.push(`/${slug}/exams`)}
+              className="inline-flex h-9 items-center rounded-full bg-[#0D9488] px-4 text-xs font-semibold text-white cursor-pointer"
+            >
+              Back to Exams
+            </button>
+          </div>
+        )
+      ) : (
+        <>
+          {!inExamDetail && (
+            <ExamsHeader 
+              activeTab={state.activeTab} 
+              onNewExamClick={() => state.setAddOpen(true)}
+              academicYears={state.academicYears}
+              currentAcademicYear={state.currentAcademicYear}
+              selectedAcademicYear={state.publishedAcademicYearFilter || state.currentAcademicYear}
+              onAcademicYearChange={state.setPublishedAcademicYearFilter}
+            />
+          )}
+
+          <Tabs value={state.activeTab} onValueChange={(v) => v === 'exams' ? state.backToExams() : state.setActiveTab(v)}>
+
+            <TabsContent value="exams" className="space-y-6">
+              <ActiveExamsView
+                exams={state.exams}
+                classes={state.classes}
+                loadingExams={state.loadingExams}
+                deleting={state.deleting}
+                handleDelete={state.handleDelete}
+                setEditForm={(exam) => {
+                  state.setEditForm(exam);
+                  state.setEditingExam(exam);
+                }}
+                setEditOpen={state.setEditOpen}
+                handleOpenViewResults={state.handleOpenViewResults}
+                formatDate={formatDate}
+                formatTime={formatTime}
+                getStatusBadge={getStatusBadge}
+                getExamTypeBadge={getExamTypeBadge}
+                classFilter={state.classFilter}
+                setClassFilter={state.setClassFilter}
+                onNewExamClick={() => state.setAddOpen(true)}
+                onOpenResultsEntry={state.openResultsEntry}
+                onRefreshData={() => queryClient.invalidateQueries({ queryKey: ['exams'] })}
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
+                onDetailModeChange={setInExamDetail}
+                onOpenExamDetail={(detailExam) => {
+                  const examSlug = slugifyExamName(detailExam.name) || detailExam.id;
+                  router.push(`/${slug}/exams/${examSlug}`);
+                }}
+              />
+            </TabsContent>
 
         <TabsContent value="results">
           <ResultsView
@@ -141,6 +223,13 @@ function AdminExamsContent({ initialTab = 'exams' }: { initialTab?: string }) {
                 marksObtained: m,
                 status: !isNaN(num) && num >= passingMarks ? 'pass' : 'fail'
               };
+            }))}
+            onToggleAbsent={(id) => state.setResultRows(prev => prev.map(r => {
+              if (r.studentId !== id) return r;
+              if (r.status === 'absent') {
+                return { ...r, marksObtained: '', status: 'pending' };
+              }
+              return { ...r, marksObtained: '', status: 'absent' };
             }))}
             formatDate={formatDate} 
             formatTime={formatTime}
@@ -189,6 +278,8 @@ function AdminExamsContent({ initialTab = 'exams' }: { initialTab?: string }) {
           )}
         </TabsContent>
       </Tabs>
+        </>
+      )}
 
       <ExamDialogs
         addOpen={state.addOpen} 
@@ -230,7 +321,11 @@ function AdminExamsContent({ initialTab = 'exams' }: { initialTab?: string }) {
   );
 }
 
-export function AdminExams(props: { initialTab?: string }) {
+export function AdminExams(props: {
+  initialTab?: string;
+  initialExamSlug?: string;
+  initialDetailTab?: DetailTabType;
+}) {
   return (
     <Suspense fallback={<TabLoadingSkeleton />}>
       <AdminExamsContent {...props} />

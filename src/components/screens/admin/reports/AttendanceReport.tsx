@@ -96,41 +96,52 @@ export function AttendanceReport() {
 
   const summaryCards = [
     {
+      label: "Total Records",
+      value: summary.total.toLocaleString(),
+      sub: selectedClass === "all" ? "All classes" : "Selected class",
+      icon: <BarChart3 className="size-4.5 text-[#0D9488] dark:text-teal-300" aria-hidden="true" />,
+      iconBg: "bg-[#E6F4F1] dark:bg-teal-950/60",
+      badgeClass: "bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300",
+      span: "col-span-2 lg:col-span-1",
+    },
+    {
       label: "Present",
-      value: summary.present,
-      pct: summary.presentPct,
-      icon: <TrendingUp className="size-5 text-emerald-600" />,
-      color:
-        "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400",
-      border: "border-emerald-200 dark:border-emerald-800",
+      value: summary.present.toLocaleString(),
+      sub: `${summary.presentPct}%`,
+      icon: <TrendingUp className="size-4.5 text-[#0D9488] dark:text-teal-300" aria-hidden="true" />,
+      iconBg: "bg-[#E6F4F1] dark:bg-teal-950/60",
+      badgeClass: "bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300",
+      span: "",
     },
     {
       label: "Absent",
-      value: summary.absent,
-      pct: summary.absentPct,
-      icon: <AlertTriangle className="size-5 text-red-600" />,
-      color: "bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400",
-      border: "border-red-200 dark:border-red-800",
+      value: summary.absent.toLocaleString(),
+      sub: `${summary.absentPct}%`,
+      icon: <AlertTriangle className="size-4.5 text-rose-600 dark:text-rose-400" aria-hidden="true" />,
+      iconBg: "bg-rose-50 dark:bg-rose-950/50",
+      badgeClass: "bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-300",
+      span: "",
     },
   ];
 
   if (error) {
     return (
-      <Card className="border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/30">
-        <CardContent className="p-6 text-center text-red-600 dark:text-red-400">
-          <AlertTriangle className="size-8 mx-auto mb-2 opacity-50" />
-          <p className="font-medium">Failed to load attendance report</p>
-          <p className="text-sm mt-1">{error.message}</p>
+      <Card className="py-0 rounded-2xl border border-rose-200 dark:border-rose-900/50 bg-rose-50/70 dark:bg-rose-950/30 shadow-none">
+        <CardContent className="p-6 text-center text-rose-600 dark:text-rose-400">
+          <AlertTriangle className="size-8 mx-auto mb-2 opacity-60" aria-hidden="true" />
+          <p className="text-sm font-semibold">Failed to load attendance report</p>
+          <p className="text-xs mt-1">{error.message}</p>
         </CardContent>
       </Card>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-3">
+    <div className="space-y-4 sm:space-y-5">
+      {/* Filter Bar */}
+      <div className="flex items-center justify-between gap-2.5">
         <Select value={selectedClass} onValueChange={setSelectedClass}>
-          <SelectTrigger className="w-full sm:w-56">
+          <SelectTrigger className="flex-1 sm:flex-none sm:w-56 h-9 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium shadow-2xs">
             <SelectValue placeholder="Select class" />
           </SelectTrigger>
           <SelectContent>
@@ -142,34 +153,39 @@ export function AttendanceReport() {
             ))}
           </SelectContent>
         </Select>
-        <p className="text-sm text-muted-foreground">
-          {records.length} records
-        </p>
+        <span className="inline-flex items-center h-9 px-3.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-semibold text-slate-600 dark:text-zinc-300 shadow-2xs shrink-0 tabular-nums">
+          {records.length.toLocaleString()} records
+        </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {/* KPI Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
         {loading ? (
           <>
+            <div className="col-span-2 lg:col-span-1"><SummaryCardSkeleton /></div>
             <SummaryCardSkeleton />
             <SummaryCardSkeleton />
           </>
         ) : (
           summaryCards.map((card) => (
-            <Card key={card.label} className={`border ${card.border}`}>
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs text-muted-foreground">
+            <Card
+              key={card.label}
+              className={`py-0 gap-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-2xs ${card.span}`}
+            >
+              <CardContent className="p-4 sm:p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
                       {card.label}
                     </p>
-                    <p className="text-2xl font-bold mt-1">{card.value}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      {card.pct}%
+                    <p className="text-xl sm:text-2xl font-bold text-foreground mt-1 tabular-nums">
+                      {card.value}
                     </p>
+                    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold mt-2 tabular-nums ${card.badgeClass}`}>
+                      {card.sub}
+                    </span>
                   </div>
-                  <div
-                    className={`size-10 rounded-xl flex items-center justify-center ${card.color}`}
-                  >
+                  <div className={`size-9 sm:size-10 rounded-full flex items-center justify-center shrink-0 ${card.iconBg}`}>
                     {card.icon}
                   </div>
                 </div>
@@ -179,29 +195,45 @@ export function AttendanceReport() {
         )}
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">
-            Daily Attendance (Last 7 Days)
-          </CardTitle>
-          <CardDescription>
-            Present and absent counts per day
-          </CardDescription>
+      {/* Chart Card */}
+      <Card className="py-0 gap-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-2xs overflow-hidden">
+        <CardHeader className="p-4 sm:px-5 sm:py-4 border-b border-slate-100 dark:border-zinc-800">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <CardTitle className="text-sm sm:text-base font-semibold">
+                Daily Attendance (Last 7 Days)
+              </CardTitle>
+              <CardDescription className="text-xs mt-0.5">
+                Present and absent counts per day
+              </CardDescription>
+            </div>
+            <div className="flex items-center gap-3 text-xs font-medium text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-2 rounded-full bg-[#0D9488]" />
+                Present
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-2 rounded-full bg-rose-500" />
+                Absent
+              </span>
+            </div>
+          </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-4 sm:p-5">
           {loading || !recharts ? (
             <ChartSkeleton />
           ) : dailyData.length === 0 ? (
-            <div className="text-center py-12 text-muted-foreground">
-              <BarChart3 className="size-10 mx-auto mb-2 opacity-30" />
-              <p className="text-sm">
-                No attendance data available for the selected period
-              </p>
+            <div className="text-center py-10 sm:py-12 text-muted-foreground">
+              <div className="size-11 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center mx-auto mb-3">
+                <BarChart3 className="size-5" aria-hidden="true" />
+              </div>
+              <p className="text-sm font-medium text-foreground">No attendance data yet</p>
+              <p className="text-xs mt-0.5">Try selecting another class.</p>
             </div>
           ) : (
             <ChartContainer
               config={attendanceChartConfig}
-              className="h-[300px] w-full"
+              className="h-[250px] sm:h-[300px] w-full"
             >
               {(() => {
                 const { BarChart, Bar, XAxis, YAxis, CartesianGrid } = recharts;
@@ -219,13 +251,13 @@ export function AttendanceReport() {
                     <Bar
                       dataKey="present"
                       fill="var(--color-present)"
-                      radius={[4, 4, 0, 0]}
+                      radius={[6, 6, 0, 0]}
                       maxBarSize={28}
                     />
                     <Bar
                       dataKey="absent"
                       fill="var(--color-absent)"
-                      radius={[4, 4, 0, 0]}
+                      radius={[6, 6, 0, 0]}
                       maxBarSize={28}
                     />
                   </BarChart>

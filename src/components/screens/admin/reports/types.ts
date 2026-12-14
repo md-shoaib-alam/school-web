@@ -36,15 +36,15 @@ export interface FeeTypeBreakdown {
 }
 
 export const attendanceChartConfig = {
-  present: { label: "Present", color: "#10b981" },
-  absent: { label: "Absent", color: "#ef4444" },
+  present: { label: "Present", color: "#0d9488" },
+  absent: { label: "Absent", color: "#f43f5e" },
 } satisfies ChartConfig;
 
 export const gradeChartConfig = {
-  count: { label: "Students", color: "#8b5cf6" },
+  count: { label: "Students", color: "#0d9488" },
 } satisfies ChartConfig;
 
 export const feeBreakdownConfig = {
-  collected: { label: "Collected", color: "#10b981" },
+  collected: { label: "Collected", color: "#0d9488" },
   pending: { label: "Pending", color: "#f59e0b" },
 } satisfies ChartConfig;
