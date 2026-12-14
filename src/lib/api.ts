@@ -325,13 +325,20 @@ async function request<T>(
   // ── Other errors ──
   if (!res.ok) {
     const errorBody = await res.json().catch(() => ({ error: res.statusText }));
-    const error = new Error(errorBody?.error || errorBody?.message || `API Error ${res.status}`);
+    const error = new Error(extractApiErrorMessage(errorBody, res.status));
     (error as any).status = res.status;
     (error as any).body = errorBody;
     throw error;
   }
 
   return res.json();
+}
+
+function extractApiErrorMessage(body: any, status: number): string {
+  if (typeof body?.error === 'string' && body.error) return body.error;
+  if (typeof body?.error?.message === 'string' && body.error.message) return body.error.message;
+  if (typeof body?.message === 'string' && body.message) return body.message;
+  return `API Error ${status}`;
 }
 
 // ── Public API ──
@@ -376,7 +383,7 @@ export const api = {
     });
     if (!res.ok) {
       const errorBody = await res.json().catch(() => ({ error: res.statusText }));
-      const error = new Error(errorBody?.error || errorBody?.message || `API Error ${res.status}`);
+      const error = new Error(extractApiErrorMessage(errorBody, res.status));
       (error as any).status = res.status;
       (error as any).body = errorBody;
       throw error;
@@ -398,7 +405,7 @@ export async function loginWithElysia(email: string, password: string) {
   });
   if (!res.ok) {
     const body = await res.json().catch(() => ({ error: res.statusText }));
-    const error = new Error(body?.error || body?.message || `API Error ${res.status}`);
+    const error = new Error(extractApiErrorMessage(body, res.status));
     (error as any).status = res.status;
     throw error;
   }
