@@ -585,6 +585,9 @@ export function AdminAiChat() {
             <span className="text-sm font-semibold tracking-tight text-foreground">
               Inkwelly <span className="text-muted-foreground">AI</span>
             </span>
+            <span className="rounded-md bg-brand/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-brand">
+              Beta
+            </span>
             <button
               type="button"
               onClick={() => setOpen(false)}

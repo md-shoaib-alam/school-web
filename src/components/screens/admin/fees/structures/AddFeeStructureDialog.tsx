@@ -32,43 +32,51 @@ export function AddFeeStructureDialog({
 }: AddFeeStructureDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Add Fee Structure</DialogTitle>
-          <DialogDescription>Define fee amount for a category and class</DialogDescription>
+      <DialogContent className="sm:max-w-md rounded-3xl p-5 sm:p-6 gap-4">
+        <DialogHeader className="text-left space-y-1">
+          <DialogTitle className="text-base font-bold">Add Fee Structure</DialogTitle>
+          <DialogDescription className="text-xs">Define fee amount for a category and class</DialogDescription>
         </DialogHeader>
-        <div className="grid gap-4 py-2">
-          <div className="grid gap-2">
-            <Label>Fee Category *</Label>
+        <div className="grid gap-3.5 py-1">
+          <div className="grid gap-1.5">
+            <Label className="text-xs font-semibold">Fee Category *</Label>
             <Select value={form.feeCategoryId} onValueChange={v => setForm((p: any) => ({ ...p, feeCategoryId: v }))}>
-              <SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger>
-              <SelectContent>
+              <SelectTrigger className="w-full h-10 rounded-full px-4 text-xs sm:text-sm"><SelectValue placeholder="Select category" /></SelectTrigger>
+              <SelectContent className="rounded-2xl">
                 {minCategories
                   .filter(c => c.status !== 'inactive' && c.code !== 'TRANSPORT')
-                  .map(c => <SelectItem key={c.id} value={c.id}>{c.name} ({c.code})</SelectItem>)}
+                  .map(c => <SelectItem key={c.id} value={c.id} className="rounded-xl text-xs sm:text-sm">{c.name} ({c.code})</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="grid gap-2">
-              <Label>Class *</Label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="grid gap-1.5">
+              <Label className="text-xs font-semibold">Class *</Label>
               <Select value={form.classId} onValueChange={v => setForm((p: any) => ({ ...p, classId: v }))}>
-                <SelectTrigger><SelectValue placeholder="Select class" /></SelectTrigger>
-                <SelectContent>{classes.map(c => <SelectItem key={c.id} value={c.id}>{c.name}-{c.section}</SelectItem>)}</SelectContent>
+                <SelectTrigger className="w-full h-10 rounded-full px-4 text-xs sm:text-sm"><SelectValue placeholder="Select class" /></SelectTrigger>
+                <SelectContent className="rounded-2xl">{classes.map(c => <SelectItem key={c.id} value={c.id} className="rounded-xl text-xs sm:text-sm">{c.name}-{c.section}</SelectItem>)}</SelectContent>
               </Select>
             </div>
-            <div className="grid gap-2">
-              <Label>Amount (₹) *</Label>
-              <Input type="number" min="0" value={form.amount} onChange={e => setForm((p: any) => ({ ...p, amount: e.target.value }))} placeholder="0.00" />
+            <div className="grid gap-1.5">
+              <Label className="text-xs font-semibold">Amount (₹) *</Label>
+              <Input
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                value={form.amount}
+                onChange={e => setForm((p: any) => ({ ...p, amount: e.target.value.replace(/\D/g, '') }))}
+                placeholder="0"
+                className="h-10 rounded-full px-4 text-sm font-medium tabular-nums"
+              />
             </div>
           </div>
-          <div className="grid gap-2">
-            <Label>Academic Year *</Label>
+          <div className="grid gap-1.5">
+            <Label className="text-xs font-semibold">Academic Year *</Label>
             <Select value={form.academicYear} onValueChange={v => setForm((p: any) => ({ ...p, academicYear: v }))}>
-              <SelectTrigger className="bg-background"><SelectValue placeholder="Select academic year" /></SelectTrigger>
-              <SelectContent>
+              <SelectTrigger className="w-full h-10 rounded-full px-4 text-xs sm:text-sm bg-background"><SelectValue placeholder="Select academic year" /></SelectTrigger>
+              <SelectContent className="rounded-2xl">
                 {academicYears.map(y => (
-                  <SelectItem key={y.id} value={y.name}>
+                  <SelectItem key={y.id} value={y.name} className="rounded-xl text-xs sm:text-sm">
                     {y.name} {y.isCurrent && "(Current)"}
                   </SelectItem>
                 ))}
@@ -76,9 +84,9 @@ export function AddFeeStructureDialog({
             </Select>
           </div>
         </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button className="bg-emerald-600 hover:bg-emerald-700 text-white" onClick={onAdd} disabled={adding || !form.feeCategoryId || !form.classId || !form.amount || !form.academicYear}>
+        <DialogFooter className="grid grid-cols-2 sm:flex sm:justify-end gap-2 pt-1">
+          <Button variant="outline" className="h-9.5 rounded-full text-xs font-semibold cursor-pointer" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button className="h-9.5 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold cursor-pointer" onClick={onAdd} disabled={adding || !form.feeCategoryId || !form.classId || !form.amount || !form.academicYear}>
             {adding ? 'Adding...' : 'Add Structure'}
           </Button>
         </DialogFooter>

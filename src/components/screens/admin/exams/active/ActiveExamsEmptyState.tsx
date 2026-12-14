@@ -12,7 +12,7 @@ interface ActiveExamsEmptyStateProps {
 export function ActiveExamsEmptyState({ onNewExamClick }: ActiveExamsEmptyStateProps) {
   return (
     <TableRow className="hover:bg-transparent">
-      <TableCell colSpan={9} className="py-12 sm:py-16 text-center">
+      <TableCell colSpan={8} className="py-12 sm:py-16 text-center">
         <div className="flex flex-col items-center justify-center max-w-sm mx-auto px-4">
           <div className="relative w-36 h-28 sm:w-44 sm:h-32 mb-3 overflow-hidden">
             <Image

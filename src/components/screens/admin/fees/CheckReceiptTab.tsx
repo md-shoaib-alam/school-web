@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Search, Receipt, Banknote, Eye, Trash2, Printer, CheckCircle2, Calendar as CalendarIcon, CreditCard, Wallet, Coins } from 'lucide-react';
 import { toast } from "sonner";
+import { undoableDelete } from '@/lib/undo-delete';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
 import { useFeeReceipts } from '@/hooks/use-fees';
@@ -28,6 +29,7 @@ import { receiptStatusConfig, paymentMethodIcons } from './config';
 import type { FeeReceipt, StudentOption } from './types';
 import { format } from 'date-fns';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { DataTablePagination } from '@/components/ui/data-table-pagination';
 import { Calendar } from '@/components/ui/calendar';
 import { useReactToPrint } from 'react-to-print';
 import { AdminReceiptTemplate } from './AdminReceiptTemplate';
@@ -206,17 +208,20 @@ export function CheckReceiptTab({ canEdit, canDelete }: CheckReceiptTabProps) {
 
 
 
-  const handleDelete = async (id: string) => {
-    dispatch({ type: 'SET_DELETING', payload: true });
-    try {
-      const res = await apiFetch(`/api/fee-receipts?id=${id}`, { method: 'DELETE' });
-      if (res.ok) {
-        toast.success('Receipt deleted!');
-        queryClient.invalidateQueries({ queryKey: ['fee-receipts'] });
-        dispatch({ type: 'SET_VIEW_RECEIPT', payload: null });
-      } else toast.error('Failed to delete');
-    } catch { toast.error('Error deleting'); }
-    dispatch({ type: 'SET_DELETING', payload: false });
+  const handleDelete = (id: string) => {
+    dispatch({ type: 'SET_VIEW_RECEIPT', payload: null });
+    undoableDelete({
+      queryClient,
+      queryKey: ['fee-receipts'],
+      id,
+      message: 'Receipt deleted!',
+      restoreMessage: 'Receipt restored',
+      errorMessage: 'Failed to delete receipt',
+      onCommit: async () => {
+        const res = await apiFetch(`/api/fee-receipts?id=${id}`, { method: 'DELETE' });
+        return res.ok;
+      },
+    });
   };
 
   const formatReceiptNumber = (num: string) => {
@@ -429,104 +434,103 @@ export function CheckReceiptTab({ canEdit, canDelete }: CheckReceiptTabProps) {
               </div>
 
               {/* Pagination UI */}
-              {totalItems > 0 && (
-                <div className="flex items-center justify-between px-6 py-4 border-t bg-transparent">
-                  <span className="text-xs text-muted-foreground">
-                    Showing {(page - 1) * limit + 1} to {Math.min(page * limit, totalItems)} of {totalItems}
-                  </span>
-                  <div className="flex gap-2">
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      onClick={() => dispatch({ type: 'SET_PAGE', payload: Math.max(1, page - 1) })} 
-                      disabled={page === 1}
-                      className="h-8 text-xs"
-                    >
-                      Previous
-                    </Button>
-                    <div className="flex items-center gap-1">
-                      {totalPages > 0 && [...Array(totalPages)].map((_, i) => (
-                        <Button
-                          key={i + 1}
-                          variant={page === i + 1 ? "default" : "outline"}
-                          size="sm"
-                          className={`size-8 text-xs p-0 ${page === i + 1 ? 'bg-emerald-600 hover:bg-emerald-700' : ''}`}
-                          onClick={() => dispatch({ type: 'SET_PAGE', payload: i + 1 })}
-                          disabled={page === i + 1}
-                        >
-                          {i + 1}
-                        </Button>
-                      )).slice(Math.max(0, page - 3), Math.min(totalPages, page + 2))}
-                    </div>
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      onClick={() => dispatch({ type: 'SET_PAGE', payload: Math.min(totalPages, page + 1) })} 
-                      disabled={page === totalPages}
-                      className="h-8 text-xs"
-                    >
-                      Next
-                    </Button>
-                  </div>
-                </div>
-              )}
+              <DataTablePagination
+                page={page}
+                totalPages={totalPages}
+                onPageChange={(p) => dispatch({ type: 'SET_PAGE', payload: p })}
+                summary={`Showing ${(page - 1) * limit + 1} to ${Math.min(page * limit, totalItems)} of ${totalItems}`}
+              />
             </>
           )}
         </CardContent>
       </Card>
       {/* View Receipt Dialog */}
       <Dialog open={!!viewReceipt} onOpenChange={() => dispatch({ type: 'SET_VIEW_RECEIPT', payload: null })}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2"><Receipt className="size-5 text-emerald-600" />Receipt Details</DialogTitle>
-            <DialogDescription>Receipt #{viewReceipt?.receiptNumber}</DialogDescription>
+        <DialogContent className="sm:max-w-md rounded-3xl p-5 sm:p-6 gap-4 max-h-[88dvh] overflow-y-auto">
+          <DialogHeader className="text-left space-y-1">
+            <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
+              <span className="grid size-7 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+                <Receipt className="size-4" />
+              </span>
+              Receipt Details
+            </DialogTitle>
+            <DialogDescription className="text-xs font-mono">
+              Receipt #{viewReceipt?.receiptNumber}
+            </DialogDescription>
           </DialogHeader>
           {viewReceipt && (
-            <div className="space-y-4">
-              <div className="bg-emerald-50 dark:bg-emerald-900/10 rounded-lg p-4 space-y-2 border border-emerald-100 dark:border-emerald-800">
-                <div className="grid grid-cols-2 gap-3 text-sm">
-                  <div><span className="text-muted-foreground block text-xs">Student</span> <span className="font-medium">{viewReceipt.studentName}</span></div>
-                  <div><span className="text-muted-foreground block text-xs">Date</span> <span className="font-medium">{viewReceipt.paidDate}</span></div>
-                  <div><span className="text-muted-foreground block text-xs">Method</span> <span className="capitalize font-medium">{viewReceipt.paymentMethod}</span></div>
-                  <div><span className="text-muted-foreground block text-xs">Status</span> <Badge variant="outline" className={`${(receiptStatusConfig[viewReceipt.status] || receiptStatusConfig.completed).bg} border-0 capitalize h-5`}>{viewReceipt.status}</Badge></div>
+            <div className="space-y-3.5">
+              <div className="bg-[#E6F4F1]/60 dark:bg-teal-950/30 rounded-2xl p-3.5 border border-[#0D9488]/15">
+                <div className="grid grid-cols-2 gap-2.5 text-xs sm:text-sm">
+                  <div className="min-w-0">
+                    <span className="text-muted-foreground block text-[11px]">Student</span>
+                    <span className="font-semibold truncate block">{viewReceipt.studentName}</span>
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-muted-foreground block text-[11px]">Date</span>
+                    <span className="font-semibold tabular-nums">{viewReceipt.paidDate}</span>
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-muted-foreground block text-[11px]">Method</span>
+                    <span className="capitalize font-semibold">{viewReceipt.paymentMethod}</span>
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-muted-foreground block text-[11px] mb-0.5">Status</span>
+                    <Badge variant="outline" className={`${(receiptStatusConfig[viewReceipt.status] || receiptStatusConfig.completed).bg} rounded-full border-0 capitalize h-5 text-[11px] font-semibold`}>
+                      {viewReceipt.status}
+                    </Badge>
+                  </div>
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Fee Breakdown</p>
-                <div className="divide-y rounded-lg border bg-card">
-                  <div className="grid grid-cols-4 gap-2 p-2.5 bg-muted/50 text-[10px] font-bold uppercase text-muted-foreground">
+              <div className="space-y-1.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Fee Breakdown</p>
+                <div className="divide-y divide-slate-100 dark:divide-zinc-800 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-card overflow-hidden">
+                  <div className="grid grid-cols-4 gap-2 px-3 py-2 bg-[#E6F4F1]/50 dark:bg-[#0D9488]/10 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
                     <span>Category</span><span className="text-right">Amount</span><span className="text-right">Disc.</span><span className="text-right">Paid</span>
                   </div>
                   {viewReceipt.feeItems.map((item) => (
-                    <div key={item.feeCategoryName} className="grid grid-cols-4 gap-2 p-2.5 text-xs items-center">
+                    <div key={item.feeCategoryName} className="grid grid-cols-4 gap-2 px-3 py-2.5 text-xs items-center">
                       <span className="truncate font-medium">{item.feeCategoryName}</span>
-                      <span className="text-right text-muted-foreground">₹{item.amount.toLocaleString()}</span>
-                      <span className="text-right text-amber-600">{item.concession > 0 ? `-₹${item.concession.toLocaleString()}` : '–'}</span>
-                      <span className="text-right font-semibold">₹{item.paidAmount.toLocaleString()}</span>
+                      <span className="text-right text-muted-foreground tabular-nums">₹{item.amount.toLocaleString()}</span>
+                      <span className="text-right text-amber-600 tabular-nums">{item.concession > 0 ? `-₹${item.concession.toLocaleString()}` : '–'}</span>
+                      <span className="text-right font-semibold tabular-nums">₹{item.paidAmount.toLocaleString()}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="space-y-1.5 text-sm border-t pt-4">
-                <div className="flex justify-between text-muted-foreground"><span className="text-xs">Subtotal</span><span className="text-xs">₹{viewReceipt.totalAmount.toLocaleString()}</span></div>
-                {viewReceipt.concessionTotal > 0 && <div className="flex justify-between text-amber-600"><span className="text-xs">Total Concession</span><span className="text-xs">-₹{viewReceipt.concessionTotal.toLocaleString()}</span></div>}
-                <div className="flex justify-between items-baseline mt-2">
-                  <span className="font-bold">Total Paid</span>
-                  <span className="text-xl font-black text-emerald-600 dark:text-emerald-400">₹{viewReceipt.paidAmount.toLocaleString()}</span>
+              <div className="rounded-xl bg-slate-50/80 dark:bg-zinc-800/40 border border-slate-100 dark:border-zinc-800 p-3 space-y-1.5">
+                <div className="flex justify-between text-muted-foreground text-xs">
+                  <span>Subtotal</span>
+                  <span className="tabular-nums">₹{viewReceipt.totalAmount.toLocaleString()}</span>
+                </div>
+                {viewReceipt.concessionTotal > 0 && (
+                  <div className="flex justify-between text-amber-600 text-xs">
+                    <span>Total Concession</span>
+                    <span className="tabular-nums">-₹{viewReceipt.concessionTotal.toLocaleString()}</span>
+                  </div>
+                )}
+                <div className="flex justify-between items-baseline pt-1.5 border-t border-slate-200/70 dark:border-zinc-700/70">
+                  <span className="text-sm font-bold">Total Paid</span>
+                  <span className="text-lg font-bold text-[#0D9488] dark:text-teal-300 tabular-nums">₹{viewReceipt.paidAmount.toLocaleString()}</span>
                 </div>
               </div>
+
               {viewReceipt.remarks && (
-                <div className="rounded-md bg-muted p-2 mt-2">
-                  <p className="text-[10px] text-muted-foreground leading-tight italic: {viewReceipt.remarks}">Remarks: {viewReceipt.remarks}</p>
+                <div className="rounded-xl bg-muted/60 px-3 py-2">
+                  <p className="text-[11px] text-muted-foreground leading-snug">Remarks: {viewReceipt.remarks}</p>
                 </div>
               )}
             </div>
           )}
-          <DialogFooter className="flex gap-3 sm:gap-3 mt-4">
-            <Button variant="outline" className="flex-1 sm:flex-none" onClick={handlePrint}><Printer className="size-4 mr-2" />Print</Button>
-            <Button variant="default" className="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-700" onClick={() => dispatch({ type: 'SET_VIEW_RECEIPT', payload: null })}>Close</Button>
+          <DialogFooter className="grid grid-cols-2 sm:flex sm:justify-end gap-2 pt-1">
+            <Button variant="outline" className="h-9 rounded-full text-xs font-semibold cursor-pointer" onClick={handlePrint}>
+              <Printer className="size-3.5 mr-1.5" />Print
+            </Button>
+            <Button className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold cursor-pointer" onClick={() => dispatch({ type: 'SET_VIEW_RECEIPT', payload: null })}>
+              Close
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

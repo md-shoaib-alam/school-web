@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
-import { Banknote, CreditCard } from 'lucide-react';
+import { Banknote, CreditCard, ArrowLeftRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FeeTabHeader } from './config';
 import { toast } from "sonner";
@@ -212,10 +212,11 @@ export function MakePaymentTab({ canCreate }: MakePaymentTabProps) {
             <Button
               variant="outline"
               size="sm"
-              className="h-9 px-3.5 rounded-full text-xs font-semibold border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs"
+              className="h-9 px-3.5 rounded-full text-xs font-semibold border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] hover:border-[#0D9488]/30 shadow-2xs gap-1.5 cursor-pointer"
               onClick={() => { setSelectedStudent(null); setPendingFees([]); setSelectedFeeIds(new Set<string>()); setSiblings([]); }}
             >
-              Change Student
+              <ArrowLeftRight className="size-3.5 text-[#0D9488]" />
+              <span>Change Student</span>
             </Button>
           ) : undefined
         }

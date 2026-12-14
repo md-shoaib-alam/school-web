@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Percent, DollarSign, Plus, ThumbsUp, Ban, Trash2 } from 'lucide-react';
 import { toast } from "sonner";
+import { undoableDelete } from '@/lib/undo-delete';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiFetch, fetchAllStudents } from '@/lib/api';
 import { useFeeConcessions, useCreateFeeConcession, useFeeCategories } from '@/hooks/use-fees';
@@ -126,17 +127,19 @@ export function ConcessionsTab({ canCreate, canEdit, canDelete }: ConcessionsTab
     } catch { toast.error('Error updating concession'); }
   };
 
-  const handleDelete = async (id: string) => {
-    setDeleting(true);
-    try {
-      const res = await apiFetch(`/api/fee-concessions?id=${id}`, { method: 'DELETE' });
-      if (res.ok) {
-        toast.success('Concession deleted!');
-        queryClient.invalidateQueries({ queryKey: ['fee-concessions'] });
-      }
-      else toast.error('Failed to delete');
-    } catch { toast.error('Error deleting'); }
-    setDeleting(false);
+  const handleDelete = (id: string) => {
+    undoableDelete({
+      queryClient,
+      queryKey: ['fee-concessions'],
+      id,
+      message: 'Concession deleted!',
+      restoreMessage: 'Concession restored',
+      errorMessage: 'Failed to delete concession',
+      onCommit: async () => {
+        const res = await apiFetch(`/api/fee-concessions?id=${id}`, { method: 'DELETE' });
+        return res.ok;
+      },
+    });
   };
 
   return (
@@ -392,7 +395,28 @@ export function ConcessionsTab({ canCreate, canEdit, canDelete }: ConcessionsTab
               </div>
               <div className="grid gap-2">
                 <Label>Amount</Label>
-                <Input type="number" min="0" value={addForm.amount} onChange={e => setAddForm(p => ({ ...p, amount: e.target.value }))} placeholder={addForm.concessionType === 'percentage' ? 'e.g. 50' : 'e.g. 1000'} />
+                <Input
+                  type="number"
+                  min={0}
+                  max={addForm.concessionType === 'percentage' ? 100 : undefined}
+                  value={addForm.amount}
+                  onChange={e => {
+                    const val = e.target.value;
+                    if (val !== '' && addForm.concessionType === 'percentage') {
+                      const num = Number(val);
+                      if (!isNaN(num) && num > 100) {
+                        setAddForm(p => ({ ...p, amount: '100' }));
+                        return;
+                      }
+                      if (!isNaN(num) && num < 0) {
+                        setAddForm(p => ({ ...p, amount: '0' }));
+                        return;
+                      }
+                    }
+                    setAddForm(p => ({ ...p, amount: val }));
+                  }}
+                  placeholder={addForm.concessionType === 'percentage' ? 'e.g. 50 (max 100)' : 'e.g. 1000'}
+                />
               </div>
             </div>
             <div className="grid gap-2">

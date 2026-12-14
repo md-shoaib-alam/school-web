@@ -22,41 +22,39 @@ export function ExamInfoCard({
   return (
     <Card className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
       <CardContent className="p-0">
-        <div className="p-4 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="flex items-start sm:items-center gap-3 min-w-0">
-            <div className="size-10 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
-              <FileText className="size-4.5" />
-            </div>
-            <div className="min-w-0 space-y-1">
-              <h3 className="text-base font-bold text-foreground truncate leading-tight">
-                {selectedExam.name}
-              </h3>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1">
-                  <BookOpen className="size-3.5 text-[#0D9488]" />
-                  {selectedExam.subjectName}
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <Users className="size-3.5 text-[#0D9488]" />
-                  {selectedExam.className} - {selectedExam.classSection}
-                </span>
-                <span className="inline-flex items-center gap-1 tabular-nums">
-                  <CalendarDays className="size-3.5 text-[#0D9488]" />
-                  {formatDate(selectedExam.date)}
-                </span>
-                {selectedExam.startTime && (
-                  <span className="inline-flex items-center gap-1 tabular-nums">
-                    <Clock className="size-3.5 text-[#0D9488]" />
-                    {formatTime(selectedExam.startTime)} – {formatTime(selectedExam.endTime)}
-                  </span>
-                )}
+        <div className="p-4 sm:px-5 sm:py-4 space-y-2.5">
+          <div className="flex items-start justify-between gap-2.5">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="size-9 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+                <FileText className="size-4" />
               </div>
+              <div className="min-w-0">
+                <h3 className="text-base font-bold text-foreground truncate leading-tight">
+                  {selectedExam.name}
+                </h3>
+                <p className="text-xs text-muted-foreground truncate mt-0.5">
+                  {selectedExam.subjectName} · {selectedExam.className} - {selectedExam.classSection}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+              {getExamTypeBadge(selectedExam.examType)}
+              {getStatusBadge(selectedExam.status)}
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0 pl-13 sm:pl-0">
-            {getExamTypeBadge(selectedExam.examType)}
-            {getStatusBadge(selectedExam.status)}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1 tabular-nums">
+              <CalendarDays className="size-3.5 text-[#0D9488]" />
+              {formatDate(selectedExam.date)}
+            </span>
+            {selectedExam.startTime && (
+              <span className="inline-flex items-center gap-1 tabular-nums">
+                <Clock className="size-3.5 text-[#0D9488]" />
+                {formatTime(selectedExam.startTime)} – {formatTime(selectedExam.endTime)}
+              </span>
+            )}
           </div>
         </div>
 

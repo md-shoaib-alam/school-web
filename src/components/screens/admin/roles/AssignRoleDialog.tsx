@@ -69,7 +69,7 @@ export function AssignRoleDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[95vw] max-w-lg max-h-[86vh] p-0 gap-0 overflow-hidden flex flex-col rounded-3xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xl">
+      <DialogContent className="sm:max-w-lg max-h-[86vh] p-0 gap-0 overflow-hidden flex flex-col rounded-3xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xl">
         {/* Header */}
         <DialogHeader className="px-5 py-4 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50 shrink-0 text-left">
           <div className="flex items-center gap-3 pr-6">

@@ -36,7 +36,7 @@ export function UserStatusConfirmDialog({
         }
       }}
     >
-      <AlertDialogContent className="rounded-2xl w-[calc(100%-2.5rem)] max-w-sm p-4 sm:p-6">
+      <AlertDialogContent className="rounded-2xl sm:max-w-sm p-4 sm:p-6">
         <AlertDialogHeader className="text-center sm:text-left">
           <AlertDialogTitle className="text-base font-bold text-foreground">
             {isActive ? "Deactivate Account?" : "Activate Account?"}

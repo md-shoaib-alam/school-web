@@ -104,7 +104,7 @@ function AdminExamsContent({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {isDetailRoute && state.activeTab === 'exams' ? (
         loadingDetail ? (
           <TabLoadingSkeleton />
@@ -152,7 +152,8 @@ function AdminExamsContent({
         <>
           {!inExamDetail && (
             <ExamsHeader 
-              activeTab={state.activeTab} 
+              activeTab={state.activeTab}
+              onExitResults={state.backToExams}
               onNewExamClick={() => state.setAddOpen(true)}
               academicYears={state.academicYears}
               currentAcademicYear={state.currentAcademicYear}
@@ -217,11 +218,14 @@ function AdminExamsContent({
                 return { ...r, marksObtained: '', status: 'pending' };
               }
               const num = Number(trimmed);
+              const totalMarks = state.selectedExam?.totalMarks || 100;
               const passingMarks = state.selectedExam?.passingMarks || 40;
+              if (isNaN(num)) return r;
+              const clamped = Math.max(0, Math.min(totalMarks, num));
               return {
                 ...r,
-                marksObtained: m,
-                status: !isNaN(num) && num >= passingMarks ? 'pass' : 'fail'
+                marksObtained: String(clamped),
+                status: clamped >= passingMarks ? 'pass' : 'fail'
               };
             }))}
             onToggleAbsent={(id) => state.setResultRows(prev => prev.map(r => {

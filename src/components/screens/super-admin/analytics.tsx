@@ -21,7 +21,12 @@ import {
   Building2,
   CreditCard,
   Workflow,
-  AlertCircle
+  AlertCircle,
+  Gauge,
+  Globe,
+  Lightbulb,
+  CheckCircle2,
+  AlertTriangle
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -31,6 +36,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 export function SuperAdminAnalytics() {
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<any>(null);
+  const [clientLatencyMs, setClientLatencyMs] = useState<number>(0);
   const [error, setError] = useState<string | null>(null);
   const [lastChecked, setLastChecked] = useState("");
   const isFetchingRef = useRef(false);
@@ -40,12 +46,15 @@ export function SuperAdminAnalytics() {
     isFetchingRef.current = true;
 
     setLoading(true);
+    const reqStart = performance.now();
     try {
-      const res = await apiFetch("/api/v1/health");
+      const res = await apiFetch("/api/v1/health", { cache: "no-store" });
+      const totalClientMs = Math.round(performance.now() - reqStart);
       // Health check returns 503 when degraded/disconnected, but still sends the payload
       if (res.status === 200 || res.status === 503) {
         const json = await res.json();
         setData(json);
+        setClientLatencyMs(totalClientMs);
         setLastChecked(new Date().toLocaleTimeString());
         setError(null);
       } else {
@@ -61,7 +70,10 @@ export function SuperAdminAnalytics() {
   }, []);
 
   useEffect(() => {
-    fetchHealth();
+    const id = requestAnimationFrame(() => {
+      void fetchHealth();
+    });
+    return () => cancelAnimationFrame(id);
   }, [fetchHealth]);
 
   const formatUptime = (seconds: number) => {
@@ -136,13 +148,52 @@ export function SuperAdminAnalytics() {
   const pool = data?.pool || {};
   const server = data?.server || {};
   const records = services?.database?.records || {};
+  const breakdown = data?.latencyBreakdown || {};
+  const apiTotalMs = typeof server?.totalLatencyMs === "number" ? server.totalLatencyMs : 0;
+  const proxyNetworkMs = Math.max(0, clientLatencyMs - apiTotalMs);
 
   const coreMetrics = [
-    { label: "System Uptime", value: formatUptime(data?.uptime), icon: <Clock className="size-4" />, color: "text-emerald-600" },
-    { label: "Server Latency", value: server?.totalLatency || "0ms", icon: <Activity className="size-4" />, color: "text-blue-600" },
-    { label: "Memory (RSS)", value: memory?.rss || "0 MB", icon: <Cpu className="size-4" />, color: "text-violet-600" },
-    { label: "Node Version", value: server?.nodeVersion || "N/A", icon: <Code className="size-4" />, color: "text-amber-600" },
+    { label: "System Uptime", value: formatUptime(data?.uptime), sub: null, icon: <Clock className="size-4" />, color: "text-emerald-600" },
+    { label: "Server Latency", value: server?.totalLatency || "0ms", sub: clientLatencyMs ? `End-to-End: ${clientLatencyMs}ms` : null, icon: <Activity className="size-4" />, color: "text-blue-600" },
+    { label: "Memory (RSS)", value: memory?.rss || "0 MB", sub: null, icon: <Cpu className="size-4" />, color: "text-violet-600" },
+    { label: "Node Version", value: server?.nodeVersion || "N/A", sub: null, icon: <Code className="size-4" />, color: "text-amber-600" },
   ];
+
+  const latencyLayers = [
+    {
+      label: "Browser ↔ Next.js Proxy",
+      detail: "Client network + Next.js /api/proxy hop",
+      ms: proxyNetworkMs,
+      color: "bg-sky-500",
+    },
+    {
+      label: "API Server Processing",
+      detail: `Handler overhead • Event loop lag ${breakdown?.eventLoopLagMs ?? server?.eventLoopLagMs ?? 0}ms`,
+      ms: breakdown?.serverProcessingMs ?? server?.serverProcessingMs ?? 0,
+      color: "bg-indigo-500",
+    },
+    {
+      label: "Database (PostgreSQL)",
+      detail: `Ping (SELECT 1): ${breakdown?.database?.pingMs ?? services?.database?.pingMs ?? 0}ms • Query: ${breakdown?.database?.queryMs ?? services?.database?.queryMs ?? 0}ms • Pool: ${breakdown?.database?.poolMs ?? services?.database?.poolMs ?? 0}ms`,
+      ms: breakdown?.database?.totalMs ?? services?.database?.latencyMs ?? 0,
+      color: "bg-[#0D9488]",
+    },
+    {
+      label: "Redis Cache (Live Probe)",
+      detail: `PING: ${breakdown?.redis?.pingMs ?? services?.redis?.pingMs ?? 0}ms • SET/GET/DEL: ${breakdown?.redis?.writeReadMs ?? services?.redis?.writeReadMs ?? 0}ms`,
+      ms: breakdown?.redis?.totalMs ?? services?.redis?.totalMs ?? services?.redis?.latencyMs ?? 0,
+      color: "bg-amber-500",
+    },
+    {
+      label: "Storage (R2)",
+      detail: services?.storage?.error ? `Error: ${services.storage.error}` : "Live ListObjectsV2 probe (uncached)",
+      ms: breakdown?.storageMs ?? services?.storage?.latencyMs ?? 0,
+      color: services?.storage?.status === "error" ? "bg-rose-500" : "bg-violet-500",
+    },
+  ];
+  const maxLayerMs = Math.max(1, clientLatencyMs, ...latencyLayers.map((l) => l.ms));
+  const hints: Array<{ target: string; severity: "good" | "warn" | "critical"; title: string; detail: string }> =
+    Array.isArray(breakdown?.hints) ? breakdown.hints : [];
 
   const getStatusTone = (status: string | undefined): "positive" | "negative" | "warning" | "neutral" => {
     if (!status) return "neutral";
@@ -210,9 +261,112 @@ export function SuperAdminAnalytics() {
               <div className="text-lg sm:text-2xl font-bold text-foreground tracking-tight tabular-nums leading-none">
                 {metric.value}
               </div>
+              {metric.sub && (
+                <div className="text-[10.5px] font-mono text-muted-foreground tabular-nums">
+                  {metric.sub}
+                </div>
+              )}
             </CardContent>
           </Card>
         ))}
+      </div>
+
+      {/* Live Latency Breakdown & Optimization Insights */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 items-start">
+        <Card className="lg:col-span-2 py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
+          <CardHeader className="px-4 py-3.5 sm:px-5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50 flex flex-row items-center justify-between gap-2">
+            <CardTitle className="text-sm font-bold flex items-center gap-2">
+              <span className="size-7 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+                <Gauge className="size-3.5" />
+              </span>
+              Live Latency Breakdown
+            </CardTitle>
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 text-[10px] font-semibold">
+                Uncached Live Probe
+              </span>
+              {breakdown?.bottleneck?.label && (
+                <span className="hidden sm:inline-flex items-center rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 px-2 py-0.5 text-[10px] font-mono font-semibold">
+                  Slowest: {breakdown.bottleneck.label} ({breakdown.bottleneck.latencyMs}ms)
+                </span>
+              )}
+            </div>
+          </CardHeader>
+          <CardContent className="p-4 space-y-3.5">
+            {latencyLayers.map((layer) => {
+              const pct = Math.min(100, Math.max(layer.ms > 0 ? 3 : 0, Math.round((layer.ms / maxLayerMs) * 100)));
+              const msTone =
+                layer.ms >= 200
+                  ? "text-rose-600 dark:text-rose-400"
+                  : layer.ms >= 80
+                  ? "text-amber-600 dark:text-amber-400"
+                  : "text-emerald-600 dark:text-emerald-400";
+              return (
+                <div key={layer.label} className="space-y-1.5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-foreground">{layer.label}</p>
+                      <p className="text-[11px] text-muted-foreground truncate">{layer.detail}</p>
+                    </div>
+                    <span className={`font-mono text-xs font-bold tabular-nums shrink-0 ${msTone}`}>
+                      {layer.ms}ms
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full bg-slate-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full ${layer.color} rounded-full transition-all duration-500`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+            <div className="pt-2 border-t border-slate-100 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
+              <span>Note: Database, Redis, and Storage probes run in parallel on the API server.</span>
+              <span className="font-mono font-semibold text-foreground tabular-nums">
+                End-to-End: {clientLatencyMs}ms (API: {apiTotalMs}ms + Proxy/Net: {proxyNetworkMs}ms)
+              </span>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* How to Improve Latency */}
+        <Card className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
+          <CardHeader className="px-4 py-3.5 sm:px-5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
+            <CardTitle className="text-sm font-bold flex items-center gap-2">
+              <span className="size-7 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+                <Lightbulb className="size-3.5" />
+              </span>
+              How to Improve Latency
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-3.5 space-y-2.5">
+            {hints.map((hint, idx) => (
+              <div
+                key={idx}
+                className={`rounded-xl border p-3 space-y-1 ${
+                  hint.severity === "critical"
+                    ? "border-rose-200/80 dark:border-rose-900/60 bg-rose-50/50 dark:bg-rose-950/20"
+                    : hint.severity === "warn"
+                    ? "border-amber-200/80 dark:border-amber-900/60 bg-amber-50/50 dark:bg-amber-950/20"
+                    : "border-emerald-200/80 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/20"
+                }`}
+              >
+                <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
+                  {hint.severity === "critical" ? (
+                    <AlertCircle className="size-3.5 text-rose-600 shrink-0" />
+                  ) : hint.severity === "warn" ? (
+                    <AlertTriangle className="size-3.5 text-amber-600 shrink-0" />
+                  ) : (
+                    <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />
+                  )}
+                  <span>{hint.title}</span>
+                </div>
+                <p className="text-[11px] text-muted-foreground leading-relaxed">{hint.detail}</p>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 items-start">
@@ -228,12 +382,60 @@ export function SuperAdminAnalytics() {
           </CardHeader>
           <CardContent className="p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {[
-              { label: "Database", status: services?.database?.status, latency: services?.database?.latency, icon: <Database className="size-4" /> },
-              { label: "Redis Cache", status: services?.redis?.status, latency: services?.redis?.latency, icon: <Zap className="size-4" /> },
-              { label: "Razorpay", status: services?.razorpay?.status, icon: <CreditCard className="size-4" /> },
-              { label: "BullMQ Queues", status: services?.bullmq?.status, icon: <Workflow className="size-4" /> },
-              { label: "Firebase (FCM)", status: services?.firebase?.status, sub: services?.firebase?.serviceAccountName, icon: <Cloud className="size-4" /> },
-              { label: "Storage (R2)", status: services?.storage?.status, icon: <Box className="size-4" /> },
+              {
+                label: "API Server",
+                status: services?.server?.status || "connected",
+                latency: services?.server?.latency || `${breakdown?.serverProcessingMs ?? 0}ms`,
+                sub: `Event loop lag: ${services?.server?.eventLoopLagMs ?? breakdown?.eventLoopLagMs ?? 0}ms`,
+                icon: <Server className="size-4" />,
+              },
+              {
+                label: "Next.js Proxy",
+                status: clientLatencyMs > 0 ? "connected" : "unknown",
+                latency: `${proxyNetworkMs}ms`,
+                sub: "Browser ↔ /api/proxy hop",
+                icon: <Globe className="size-4" />,
+              },
+              {
+                label: "Database",
+                status: services?.database?.status,
+                latency: services?.database?.latency,
+                sub: services?.database?.queryMs !== undefined ? `Query: ${services.database.queryMs}ms • Pool: ${services.database.poolMs ?? 0}ms` : undefined,
+                icon: <Database className="size-4" />,
+              },
+              {
+                label: "Redis Cache",
+                status: services?.redis?.status,
+                latency: services?.redis?.latency,
+                sub: services?.redis?.writeReadMs !== undefined ? `SET/GET/DEL: ${services.redis.writeReadMs}ms` : undefined,
+                icon: <Zap className="size-4" />,
+              },
+              {
+                label: "Razorpay",
+                status: services?.razorpay?.status,
+                latency: services?.razorpay?.latency,
+                icon: <CreditCard className="size-4" />,
+              },
+              {
+                label: "BullMQ Queues",
+                status: services?.bullmq?.status,
+                latency: services?.bullmq?.latency,
+                icon: <Workflow className="size-4" />,
+              },
+              {
+                label: "Firebase (FCM)",
+                status: services?.firebase?.status,
+                latency: services?.firebase?.latency,
+                sub: services?.firebase?.serviceAccountName,
+                icon: <Cloud className="size-4" />,
+              },
+              {
+                label: "Storage (R2)",
+                status: services?.storage?.status,
+                latency: services?.storage?.latency,
+                sub: services?.storage?.error,
+                icon: <Box className="size-4" />,
+              },
             ].map((svc, i) => (
               <div
                 key={i}

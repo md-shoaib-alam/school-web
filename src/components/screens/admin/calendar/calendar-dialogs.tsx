@@ -48,7 +48,7 @@ export function CalendarDialogs({
   return (
     <>
       <Dialog open={dialogOpen} onOpenChange={closeDialog}>
-        <DialogContent className="w-[92%] sm:w-full max-w-[550px] rounded-xl border bg-card shadow-2xl p-0 overflow-hidden mx-auto">
+        <DialogContent className="sm:max-w-[550px] rounded-xl border bg-card shadow-2xl p-0 overflow-hidden mx-auto">
           <DialogHeader className="p-6 border-b">
             <DialogTitle className="text-lg font-semibold text-foreground tracking-tight">
               {editingEvent ? "Update Event" : "Create New Event"}
@@ -156,7 +156,7 @@ export function CalendarDialogs({
       </Dialog>
 
       <AlertDialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
-        <AlertDialogContent className="w-[92%] sm:w-full max-w-[400px] rounded-xl border bg-card shadow-2xl p-6 mx-auto">
+        <AlertDialogContent className="sm:max-w-[400px] rounded-xl border bg-card shadow-2xl p-6 mx-auto">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-lg font-semibold text-foreground">Delete Event?</AlertDialogTitle>
             <AlertDialogDescription className="text-sm text-muted-foreground mt-2">

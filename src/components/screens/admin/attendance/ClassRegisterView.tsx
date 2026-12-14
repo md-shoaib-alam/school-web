@@ -240,6 +240,7 @@ export function ClassRegisterView({
   // Horizontal Slide & Card Sticky Scroll refs
   const cardRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const todayColRef = useRef<HTMLTableCellElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
 
@@ -263,13 +264,25 @@ export function ClassRegisterView({
     };
   }, [checkScroll]);
 
-  // Reset scroll position to beginning whenever month is switched
+  // Center today's date column in the visible scroll area when viewing the current month,
+  // otherwise reset horizontal scroll to the beginning when switching months.
   useEffect(() => {
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollLeft = 0;
+    const rafId = requestAnimationFrame(() => {
+      const container = scrollContainerRef.current;
+      if (!container) return;
+      if (activeTab === "register" && currentYearMonth === todayYearMonth && todayColRef.current) {
+        const target = todayColRef.current;
+        const stickyLeftWidth = window.innerWidth < 640 ? 172 : 268;
+        const visibleAreaWidth = Math.max(0, container.clientWidth - stickyLeftWidth);
+        const targetCenter = target.offsetLeft + target.offsetWidth / 2;
+        container.scrollLeft = Math.max(0, targetCenter - stickyLeftWidth - visibleAreaWidth / 2);
+      } else {
+        container.scrollLeft = 0;
+      }
       checkScroll();
-    }
-  }, [currentYearMonth, checkScroll]);
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, [currentYearMonth, todayYearMonth, activeTab, loadingStudents, checkScroll]);
 
   // Ensure mouse wheel on register grid only scrolls vertically up & down,
   // scrolls page down until table sticks below top navbar with clean gap,
@@ -1031,38 +1044,65 @@ export function ClassRegisterView({
         </div>
         </div>
 
-        {/* Row 2: Register / Summary tabs (left) + Metadata pill (right) */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 print:hidden">
-          <div className="flex items-center gap-2">
+        {/* Row 2: Register / Summary tabs (left) + Mobile Month Picker / Desktop Metadata pill (right) */}
+        <div className="flex flex-nowrap sm:flex-wrap items-center justify-between gap-1.5 sm:gap-2 print:hidden">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <Button
               variant="ghost"
               size="sm"
               onClick={() => onTabChange("register")}
-              className={`h-8.5 px-4 rounded-full text-xs font-medium gap-1.5 transition-all ${
+              className={`h-8 sm:h-8.5 px-2.5 sm:px-4 rounded-full text-[11px] sm:text-xs font-medium gap-1 sm:gap-1.5 transition-all ${
                 activeTab === "register"
                   ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-700/80 shadow-2xs"
                   : "border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
               }`}
             >
-              <BookOpen className="size-3.5" />
+              <BookOpen className="size-3 sm:size-3.5" />
               Register
             </Button>
             <Button
               variant="ghost"
               size="sm"
               onClick={() => onTabChange("summary")}
-              className={`h-8.5 px-4 rounded-full text-xs font-medium gap-1.5 transition-all ${
+              className={`h-8 sm:h-8.5 px-2.5 sm:px-4 rounded-full text-[11px] sm:text-xs font-medium gap-1 sm:gap-1.5 transition-all ${
                 activeTab === "summary"
                   ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-700/80 shadow-2xs"
                   : "border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
               }`}
             >
-              <BarChart2 className="size-3.5" />
+              <BarChart2 className="size-3 sm:size-3.5" />
               Summary
             </Button>
           </div>
 
-          <span className="inline-flex w-full sm:w-auto justify-center h-8.5 items-center gap-1.5 rounded-full border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs text-slate-500 dark:text-zinc-400 shadow-2xs">
+          {activeTab === "register" && (
+            <div className="inline-flex sm:hidden h-8 items-center gap-0.5 border border-slate-200/90 dark:border-zinc-800 rounded-full px-0.5 bg-white dark:bg-zinc-900 shadow-2xs shrink-0">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => onNavigateMonth(getPrevMonth(currentYearMonth))}
+                className="size-6.5 rounded-full text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
+                title="Previous Month"
+              >
+                <ChevronLeft className="size-3.5" />
+              </Button>
+              <div className="px-1 text-[11px] font-semibold text-slate-800 dark:text-zinc-200 flex items-center gap-1 select-none whitespace-nowrap">
+                <CalendarIcon className="size-3 text-[#0D9488]" />
+                <span>{monthLabel.slice(0, 3)} {currentYearMonth.split("-")[0]}</span>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => onNavigateMonth(getNextMonth(currentYearMonth))}
+                className="size-6.5 rounded-full text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
+                title="Next Month"
+              >
+                <ChevronRight className="size-3.5" />
+              </Button>
+            </div>
+          )}
+
+          <span className="hidden sm:inline-flex h-8.5 items-center gap-1.5 rounded-full border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs text-slate-500 dark:text-zinc-400 shadow-2xs">
             {activeTab === "summary" ? (
               <span>Per-student attendance totals for the full session</span>
             ) : (
@@ -1080,9 +1120,9 @@ export function ClassRegisterView({
       {/* Month Navigation & Slide Controls (ONLY in Register View) */}
       {activeTab === "register" && (
         <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Month selector */}
-            <div className="inline-flex items-center gap-1 border border-slate-200 dark:border-zinc-800 rounded-xl p-0.5 bg-white dark:bg-zinc-950 shadow-2xs">
+          <div className="hidden sm:flex flex-wrap items-center gap-2">
+            {/* Month selector (Desktop) */}
+            <div className="inline-flex items-center gap-1 border border-slate-200 dark:border-zinc-800 rounded-full p-0.5 bg-white dark:bg-zinc-950 shadow-2xs">
               <Button
                 variant="ghost"
                 size="icon"
@@ -1108,7 +1148,7 @@ export function ClassRegisterView({
             </div>
 
             {/* Quick Slide Left / Right Buttons */}
-            <div className="inline-flex items-center gap-1 border border-slate-200 dark:border-zinc-800 rounded-xl p-0.5 bg-white dark:bg-zinc-950 shadow-2xs select-none">
+            <div className="hidden sm:inline-flex items-center gap-1 border border-slate-200 dark:border-zinc-800 rounded-full p-0.5 bg-white dark:bg-zinc-950 shadow-2xs select-none">
               <Button
                 variant="ghost"
                 size="sm"
@@ -1163,24 +1203,24 @@ export function ClassRegisterView({
       {activeTab === "register" ? (
         /* REGISTER GRID MATCHING IMAGE 2 */
         <div ref={cardRef} className="sticky top-2 lg:top-3 z-20 group bg-white dark:bg-zinc-950 rounded-2xl border border-slate-200/90 dark:border-zinc-800 shadow-xs overflow-hidden">
-          {/* Floating Slide Left Button (Visible when scrolled right) */}
+          {/* Floating Slide Left Button (Desktop only, visible when scrolled right) */}
           {canScrollLeft && (
             <button
               type="button"
               onClick={() => scrollGrid("left")}
-              className="absolute left-[272px] top-1/2 -translate-y-1/2 z-30 size-9 rounded-full bg-white/95 dark:bg-zinc-900/95 shadow-lg border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-200 flex items-center justify-center hover:scale-110 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:text-emerald-600 transition-all cursor-pointer select-none"
+              className="hidden sm:flex absolute left-[272px] top-1/2 -translate-y-1/2 z-30 size-9 rounded-full bg-white/95 dark:bg-zinc-900/95 shadow-lg border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-200 items-center justify-center hover:scale-110 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:text-emerald-600 transition-all cursor-pointer select-none"
               title="Slide left to see earlier dates"
             >
               <ChevronLeft className="size-5" />
             </button>
           )}
 
-          {/* Floating Slide Right Button (Visible when more columns exist) */}
+          {/* Floating Slide Right Button (Desktop only, visible when more columns exist) */}
           {canScrollRight && (
             <button
               type="button"
               onClick={() => scrollGrid("right")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 z-30 size-9 rounded-full bg-white/95 dark:bg-zinc-900/95 shadow-lg border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-200 flex items-center justify-center hover:scale-110 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:text-emerald-600 transition-all cursor-pointer select-none"
+              className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 z-30 size-9 rounded-full bg-white/95 dark:bg-zinc-900/95 shadow-lg border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-200 items-center justify-center hover:scale-110 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:text-emerald-600 transition-all cursor-pointer select-none"
               title="Slide right to see later dates"
             >
               <ChevronRight className="size-5" />
@@ -1204,7 +1244,7 @@ export function ClassRegisterView({
 
                   {/* STUDENTS column header */}
                   <th
-                    className="sticky top-0 left-[32px] sm:left-[48px] z-40 bg-[#e6f4f1] dark:bg-zinc-900 text-emerald-800 dark:text-emerald-400 font-bold px-2.5 sm:px-3.5 py-3 w-[132px] min-w-[132px] max-w-[132px] sm:w-[220px] sm:min-w-[220px] sm:max-w-[220px] border-r-2 border-slate-200/90 dark:border-zinc-700 border-b border-slate-200/80 dark:border-zinc-800 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.06)] dark:shadow-[4px_0_10px_-2px_rgba(0,0,0,0.3)] text-[11px] sm:text-xs uppercase tracking-wider"
+                    className="sticky top-0 left-[32px] sm:left-[48px] z-40 bg-[#e6f4f1] dark:bg-zinc-900 text-emerald-800 dark:text-emerald-400 font-bold px-2.5 sm:px-3.5 py-3 w-[140px] min-w-[140px] max-w-[140px] sm:w-[220px] sm:min-w-[220px] sm:max-w-[220px] border-r-2 border-slate-200/90 dark:border-zinc-700 border-b border-slate-200/80 dark:border-zinc-800 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.06)] dark:shadow-[4px_0_10px_-2px_rgba(0,0,0,0.3)] text-[11px] sm:text-xs uppercase tracking-wider"
                   >
                     STUDENTS
                   </th>
@@ -1235,8 +1275,16 @@ export function ClassRegisterView({
                       colHeaderClass += "bg-[#e6f4f1] dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 ";
                     }
 
+                    const isTodayCol =
+                      (currentYearMonth === todayYearMonth && d.dayOfMonth === todayDayOfMonth) ||
+                      (currentYearMonth === "2026-09" && d.dayOfMonth === 30);
+
                     return (
-                      <th key={`day-${d.date}`} className={colHeaderClass}>
+                      <th
+                        key={`day-${d.date}`}
+                        ref={isTodayCol ? todayColRef : undefined}
+                        className={colHeaderClass}
+                      >
                         <div className="flex flex-col items-center justify-center gap-0.5">
                           <span className="text-[11px] font-medium text-slate-600 dark:text-zinc-400">
                             {d.dayOfWeek}
@@ -1370,10 +1418,10 @@ export function ClassRegisterView({
                       <td className="sticky left-0 bg-white dark:bg-zinc-950 px-1.5 sm:px-2 py-3 text-center w-8 min-w-[32px] max-w-[32px] sm:w-12 sm:min-w-[48px] sm:max-w-[48px] border-r border-slate-200 dark:border-zinc-800 border-b border-slate-100 dark:border-zinc-800/60">
                         <Skeleton className="h-4 w-4 mx-auto" />
                       </td>
-                      <td className="sticky left-[32px] sm:left-[48px] bg-white dark:bg-zinc-950 px-2.5 sm:px-3.5 py-3 w-[132px] min-w-[132px] max-w-[132px] sm:w-[220px] sm:min-w-[220px] sm:max-w-[220px] border-r-2 border-slate-200 dark:border-zinc-800 border-b border-slate-100 dark:border-zinc-800/60 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.06)]">
+                      <td className="sticky left-[32px] sm:left-[48px] bg-white dark:bg-zinc-950 px-2.5 sm:px-3.5 py-3 w-[140px] min-w-[140px] max-w-[140px] sm:w-[220px] sm:min-w-[220px] sm:max-w-[220px] border-r-2 border-slate-200 dark:border-zinc-800 border-b border-slate-100 dark:border-zinc-800/60 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.06)]">
                         <div className="flex items-center gap-2 min-w-0">
-                          <Skeleton className="size-6 rounded-full shrink-0" />
-                          <Skeleton className="h-3.5 w-16 sm:w-28 rounded-full" />
+                          <Skeleton className="hidden sm:block size-7 rounded-full shrink-0" />
+                          <Skeleton className="h-3.5 w-24 sm:w-28 rounded-full" />
                         </div>
                       </td>
                       {days.map((d, dayIdx) => (
@@ -1432,15 +1480,18 @@ export function ClassRegisterView({
                         </td>
 
                         {/* Student Details column */}
-                        <td className="sticky left-[32px] sm:left-[48px] z-10 bg-white group-hover:bg-slate-50/95 dark:bg-zinc-950 dark:group-hover:bg-zinc-900 px-2.5 sm:px-3.5 py-2 w-[132px] min-w-[132px] max-w-[132px] sm:w-[220px] sm:min-w-[220px] sm:max-w-[220px] border-r-2 border-slate-200/90 dark:border-zinc-700 border-b border-slate-100 dark:border-zinc-800/60 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.06)] dark:shadow-[4px_0_10px_-2px_rgba(0,0,0,0.3)] whitespace-nowrap h-11">
+                        <td className="sticky left-[32px] sm:left-[48px] z-10 bg-white group-hover:bg-slate-50/95 dark:bg-zinc-950 dark:group-hover:bg-zinc-900 px-2.5 sm:px-3.5 py-2 w-[140px] min-w-[140px] max-w-[140px] sm:w-[220px] sm:min-w-[220px] sm:max-w-[220px] border-r-2 border-slate-200/90 dark:border-zinc-700 border-b border-slate-100 dark:border-zinc-800/60 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.06)] dark:shadow-[4px_0_10px_-2px_rgba(0,0,0,0.3)] whitespace-nowrap h-11">
                           <div className="flex items-center justify-between gap-2 h-7">
                             <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
                               <span
-                                className={`size-6 sm:size-7 rounded-full ${avatarTint} flex items-center justify-center font-bold text-[10px] shrink-0`}
+                                className={`hidden sm:flex size-7 rounded-full ${avatarTint} items-center justify-center font-bold text-[10px] shrink-0`}
                               >
                                 {initials}
                               </span>
-                              <span className="text-xs font-semibold text-slate-900 dark:text-zinc-100 truncate max-w-[80px] sm:max-w-[130px]">
+                              <span
+                                title={student.name}
+                                className="text-xs font-semibold text-slate-900 dark:text-zinc-100 truncate max-w-[120px] sm:max-w-[130px]"
+                              >
                                 {student.name}
                               </span>
                             </div>

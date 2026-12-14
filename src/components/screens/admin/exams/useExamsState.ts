@@ -155,6 +155,14 @@ export function useExamsState(initialTab = 'exams', options?: { skipListFetch?: 
         examName
       });
     } else {
+      const previewWindow = typeof window !== 'undefined' ? window.open('', '_blank') : null;
+      if (previewWindow) {
+        previewWindow.document.open();
+        previewWindow.document.write(
+          '<!DOCTYPE html><html><head><title>Compiling Tabulation Ledger...</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;background:#f8fafc;color:#0f172a}p{font-size:14px;font-weight:600;color:#0f766e}</style></head><body><p>Compiling Tabulation Ledger...</p></body></html>'
+        );
+        previewWindow.document.close();
+      }
       toast.promise(
         (async () => {
           const { handleTabulationLedgerPreview } = await import('./tabulationLedgerPrinter');
@@ -165,10 +173,12 @@ export function useExamsState(initialTab = 'exams', options?: { skipListFetch?: 
             academicYear: publishedAcademicYearFilter || currentAcademicYear,
             templateId,
             examName,
-            isDownload
+            isDownload,
+            existingWindow: previewWindow,
           });
         })(),
         {
+          id: 'tabulation-ledger-preview',
           loading: isDownload ? 'Generating PDF...' : 'Compiling tabulation ledger...',
           success: isDownload ? 'PDF generated!' : 'Tabulation ledger compiled and preview opened!',
           error: isDownload ? 'Failed to generate PDF' : 'Failed to compile tabulation ledger',

@@ -1,9 +1,8 @@
 'use client';
 
-import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
 import { TableRow, TableCell } from '@/components/ui/table';
-import { MoreVertical, Eye, Pencil, Trash2, Calendar } from 'lucide-react';
+import { MoreVertical, Eye, Pencil, Trash2, Calendar, BookOpen } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -84,8 +83,6 @@ export interface ProcessedExam {
 interface ActiveExamTableRowProps {
   exam: ProcessedExam;
   rowNumber: number;
-  isSelected: boolean;
-  onToggleSelect: (id: string) => void;
   onViewDetails: (exam: ExamRecord) => void;
   onViewExamDetail?: (exam: ProcessedExam) => void;
   onEdit: (exam: ExamRecord) => void;
@@ -94,11 +91,129 @@ interface ActiveExamTableRowProps {
   allExams: ExamRecord[];
 }
 
+export function ActiveExamMobileCard({
+  exam,
+  onViewDetails,
+  onViewExamDetail,
+  onEdit,
+  onDelete,
+  deleting,
+  allExams,
+}: Omit<ActiveExamTableRowProps, 'rowNumber'>) {
+  const primaryId = exam.rawIds[0] ?? exam.id;
+  const matchingFullExam = allExams.find((e) => e.id === primaryId) || {
+    id: primaryId,
+    name: exam.name,
+    subjectName: exam.description,
+    className: exam.className,
+    classSection: exam.classSection || '',
+    classId: exam.classId,
+    subjectId: '',
+    examType: exam.examType,
+    date: exam.startDate,
+    startTime: '09:00',
+    endTime: '12:00',
+    status: exam.status === 'in_progress' ? 'scheduled' : (exam.status as any),
+    totalMarks: 100,
+    passingMarks: 40,
+  };
+
+  const handleOpen = () => {
+    if (onViewExamDetail) onViewExamDetail(exam);
+    else onViewDetails(matchingFullExam);
+  };
+
+  return (
+    <div
+      onClick={handleOpen}
+      className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 shadow-2xs space-y-3 cursor-pointer active:scale-[0.99] transition-transform"
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 space-y-1">
+          <h3 className="font-bold text-sm text-foreground truncate leading-tight">
+            {exam.name}
+          </h3>
+          <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1 font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+              <BookOpen className="size-3" />
+              {exam.subjectCount > 1 ? `${exam.subjectCount} subjects` : exam.description}
+            </span>
+            <span>·</span>
+            <span className="font-medium text-foreground">{exam.className}</span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-8 rounded-full text-muted-foreground hover:text-[#0D9488] hover:bg-[#E6F4F1]"
+            onClick={() =>
+              onEdit({
+                ...matchingFullExam,
+                name: exam.name,
+                rawIds: exam.rawIds,
+                subjects: exam.subjects,
+                subjectCount: exam.subjectCount,
+                className: exam.className,
+                classSection: exam.classSection || '',
+                cleanName: exam.name,
+              } as any)
+            }
+            title="Edit Exam"
+          >
+            <Pencil className="size-3.5" />
+          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8 rounded-full text-muted-foreground hover:text-rose-600 hover:bg-rose-50"
+                title="Delete Exam"
+              >
+                <Trash2 className="size-3.5" />
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent className="rounded-3xl">
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete Exam</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Delete <strong>{exam.name}</strong>? This action cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel className="rounded-full">Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  disabled={deleting}
+                  onClick={() => onDelete(exam.rawIds.length ? exam.rawIds : [exam.id])}
+                  className="rounded-full bg-rose-600 hover:bg-rose-700 text-white"
+                >
+                  Delete
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-zinc-800/80">
+        <div className="flex items-center gap-1.5">
+          {renderTypeBadge(exam.examType)}
+          {renderStatusBadge(exam.status)}
+        </div>
+        <div className="flex items-center gap-1 text-[11px] text-muted-foreground tabular-nums">
+          <Calendar className="size-3 text-[#0D9488]" />
+          <span>{formatMockupDate(exam.startDate)}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function ActiveExamTableRow({
   exam,
   rowNumber,
-  isSelected,
-  onToggleSelect,
   onViewDetails,
   onViewExamDetail,
   onEdit,
@@ -135,20 +250,10 @@ export function ActiveExamTableRow({
   return (
     <TableRow
       key={exam.id}
-      className={`hover:bg-blue-50/40 dark:hover:bg-blue-950/10 transition-colors border-b last:border-none cursor-pointer ${
-        isSelected ? 'bg-blue-50/40 dark:bg-blue-950/20' : ''
-      }`}
+      className="hover:bg-[#E6F4F1]/40 dark:hover:bg-[#0D9488]/10 transition-colors border-b border-slate-100 dark:border-zinc-800/80 last:border-none cursor-pointer"
       onClick={handleRowClick}
     >
-      <TableCell className="py-4 pl-1 pr-2" onClick={(e) => e.stopPropagation()}>
-        <Checkbox
-          checked={isSelected}
-          onCheckedChange={() => onToggleSelect(exam.id)}
-          aria-label={`Select ${exam.name}`}
-          className="rounded"
-        />
-      </TableCell>
-      <TableCell className="py-4 px-2 text-center font-bold text-foreground/50 text-xs tabular-nums">
+      <TableCell className="py-3.5 px-2 text-center font-semibold text-muted-foreground text-xs tabular-nums">
         {rowNumber}
       </TableCell>
       <TableCell className="py-4 pl-2 sm:pl-4">

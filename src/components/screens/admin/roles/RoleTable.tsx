@@ -51,9 +51,106 @@ const formatDate = (dateStr: string) => {
 
 export function RoleTable({ roles, allStaff = [], onEdit, onAssign, onDelete }: RoleTableProps) {
   return (
-    <div className="rounded-2xl border  bg-card overflow-hidden">
+    <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-card shadow-2xs overflow-hidden">
+      {/* Mobile Compact Rows (< sm) */}
+      <div className="sm:hidden divide-y divide-slate-100 dark:divide-zinc-800/80">
+        {roles.map((role) => {
+          let perms = {};
+          try {
+            perms = typeof role.permissions === 'string'
+              ? JSON.parse(role.permissions || "{}")
+              : (role.permissions || {});
+          } catch { perms = {}; }
+          const permCount = Object.values(perms).flat().length;
+
+          return (
+            <div key={role.id} className="p-3.5 space-y-2.5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div
+                    className="size-9 rounded-xl flex items-center justify-center text-white text-sm font-bold shrink-0"
+                    style={{ backgroundColor: role.color }}
+                  >
+                    {role.name.charAt(0).toUpperCase()}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-semibold text-sm text-foreground truncate">{role.name}</p>
+                    {role.description && (
+                      <p className="text-[11px] text-muted-foreground line-clamp-1">{role.description}</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-0.5 shrink-0">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="size-8 rounded-full text-blue-500 hover:text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900/30 cursor-pointer"
+                    onClick={() => onAssign(role)}
+                  >
+                    <UserPlus className="size-3.5" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="size-8 rounded-full text-[#0D9488] hover:bg-[#E6F4F1]/60 cursor-pointer"
+                    onClick={() => onEdit(role)}
+                  >
+                    <Pencil className="size-3.5" />
+                  </Button>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-8 rounded-full text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/30 cursor-pointer"
+                      >
+                        <Trash2 className="size-3.5" />
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent className="rounded-3xl">
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Delete Role</AlertDialogTitle>
+                        <AlertDialogDescription className="space-y-3">
+                          <p>Are you sure you want to delete &quot;{role.name}&quot;? This action cannot be undone.</p>
+                          {role.userCount > 0 && (
+                            <span className="p-3 bg-amber-50 dark:bg-amber-950/20 text-amber-800 dark:text-amber-300 rounded-lg border border-amber-200 dark:border-amber-900/50 text-xs flex flex-col gap-1 text-left">
+                              <strong className="font-semibold block">Warning</strong>
+                              <span>There are <strong>{role.userCount} staff member(s)</strong> currently assigned to this role.</span>
+                            </span>
+                          )}
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel className="rounded-full">Cancel</AlertDialogCancel>
+                        <AlertDialogAction className="rounded-full bg-red-600 hover:bg-red-700" onClick={() => onDelete(role.id)}>
+                          Delete
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5 pl-11">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-[11px] font-semibold text-foreground">
+                  <Users className="size-3 text-muted-foreground" />
+                  {role.userCount} staff
+                </span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E6F4F1] dark:bg-teal-950/50 text-[11px] font-semibold text-[#0F766E] dark:text-teal-300">
+                  <Shield className="size-3" />
+                  {permCount} permissions
+                </span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Desktop Table (>= sm) */}
+      <div className="hidden sm:block overflow-x-auto">
       <Table>
-        <TableHeader className="bg-muted">
+        <TableHeader className="bg-[#E6F4F1]/60 dark:bg-[#0D9488]/10">
           <TableRow>
             <TableHead className="w-[250px]">Role Name</TableHead>
             <TableHead>Staff Assigned</TableHead>
@@ -244,6 +341,7 @@ export function RoleTable({ roles, allStaff = [], onEdit, onAssign, onDelete }: 
           })}
         </TableBody>
       </Table>
+      </div>
     </div>
   );
 }

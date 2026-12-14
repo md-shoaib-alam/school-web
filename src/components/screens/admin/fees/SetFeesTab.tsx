@@ -4,6 +4,7 @@ import { useReducer, useEffect, useMemo, useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tag, Layers, CircleDollarSign, Plus } from 'lucide-react';
 import { toast } from "sonner";
+import { undoableDelete } from '@/lib/undo-delete';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { useFeeCategories, useFeeStructures, useCreateFeeStructure, useFeeAssignment } from '@/hooks/use-fees';
@@ -198,14 +199,19 @@ export function SetFeesTab({ canCreate, canEdit, canDelete }: SetFeesTabProps) {
     dispatch({ type: 'SET_SAVING', payload: false });
   };
 
-  const handleDelete = async (id: string) => {
-    dispatch({ type: 'SET_DELETING', payload: true });
-    try {
-      await api.del(`/fee-structures?id=${id}`);
-      toast.success('Fee structure deleted!');
-      queryClient.invalidateQueries({ queryKey: ['fee-structures'] });
-    } catch { toast.error('Error deleting'); }
-    dispatch({ type: 'SET_DELETING', payload: false });
+  const handleDelete = (id: string) => {
+    undoableDelete({
+      queryClient,
+      queryKey: ['fee-structures'],
+      id,
+      message: 'Fee structure deleted!',
+      restoreMessage: 'Fee structure restored',
+      errorMessage: 'Failed to delete fee structure',
+      onCommit: async () => {
+        await api.del(`/fee-structures?id=${id}`);
+        return true;
+      },
+    });
   };
 
   // Assign to Students logic

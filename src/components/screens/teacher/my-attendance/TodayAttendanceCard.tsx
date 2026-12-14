@@ -228,7 +228,7 @@ export function TodayAttendanceCard({
 
       {/* Check Out Confirmation Dialog */}
       <AlertDialog open={showCheckOutConfirm} onOpenChange={setShowCheckOutConfirm}>
-        <AlertDialogContent className="w-[calc(100%-2rem)] max-w-sm rounded-2xl p-5 sm:p-6 border gap-0 flex flex-col">
+        <AlertDialogContent className="sm:max-w-sm rounded-2xl p-5 sm:p-6 border gap-0 flex flex-col">
           <AlertDialogHeader className="p-0 px-0 py-0 items-center text-center space-y-2">
             <div className="size-12 rounded-2xl bg-amber-500/10 dark:bg-amber-500/15 border border-amber-500/25 text-amber-600 dark:text-amber-400 flex items-center justify-center shadow-xs">
               <AlertTriangle className="size-6" />

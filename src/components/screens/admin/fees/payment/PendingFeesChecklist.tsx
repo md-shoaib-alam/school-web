@@ -38,19 +38,16 @@ export function PendingFeesChecklist({
   return (
     <div className="space-y-4">
       {/* Student Header */}
-      <Card className="hover:shadow-md transition-shadow border-emerald-500/10 dark:border-emerald-500/5">
-        <CardContent className="p-4">
-          <div className="flex items-center gap-4">
-            <div className="size-12 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-lg font-bold shrink-0 shadow-sm">
+      <Card className="py-0 gap-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs">
+        <CardContent className="p-3.5 sm:p-4">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className="size-10 sm:size-12 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center text-sm sm:text-base font-bold shrink-0">
               {selectedStudent.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="font-semibold text-foreground text-base">{selectedStudent.name}</p>
-              <p className="text-sm text-muted-foreground">{selectedStudent.className} • Roll: {selectedStudent.rollNumber}</p>
+              <p className="font-semibold text-foreground text-sm sm:text-base truncate">{selectedStudent.name}</p>
+              <p className="text-xs sm:text-sm text-muted-foreground truncate">{selectedStudent.className} • Roll: {selectedStudent.rollNumber}</p>
             </div>
-            <Button variant="outline" size="sm" onClick={onChangeStudent} className="h-8 rounded-full px-3.5 text-xs font-semibold hover:bg-accent border-slate-200 dark:border-zinc-700">
-              Change
-            </Button>
           </div>
 
           {siblings.length > 0 && (
@@ -100,24 +97,24 @@ export function PendingFeesChecklist({
       )}
 
       {/* Pending Fees */}
-      <Card className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs overflow-hidden">
-        <CardHeader className="p-4 sm:p-5 pb-3">
+      <Card className="py-0 gap-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs overflow-hidden">
+        <CardHeader className="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
           <div className="flex items-center justify-between gap-2">
-            <div>
+            <div className="min-w-0">
               <CardTitle className="text-sm sm:text-base">Pending Fees</CardTitle>
               <CardDescription className="text-xs">{pendingFees.length} pending fee(s)</CardDescription>
             </div>
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <Button 
                 variant="outline" 
                 size="sm" 
-                className="h-8 rounded-full px-3 text-xs font-semibold text-[#0D9488] border-[#0D9488]/30 bg-[#E6F4F1]/50 hover:bg-[#E6F4F1]"
+                className="h-8 rounded-full px-3 text-xs font-semibold text-[#0D9488] border-[#0D9488]/30 bg-[#E6F4F1]/50 hover:bg-[#E6F4F1] cursor-pointer"
                 onClick={onOpenManualPayment}
               >
                 Add Fee
               </Button>
               {pendingFees.length > 0 && (
-                <Button variant="outline" size="sm" className="h-8 rounded-full px-3 text-xs font-semibold" onClick={onToggleAll}>
+                <Button variant="outline" size="sm" className="h-8 rounded-full px-3 text-xs font-semibold cursor-pointer" onClick={onToggleAll}>
                   {selectedFeeIds.size === pendingFees.length ? 'Deselect All' : 'Select All'}
                 </Button>
               )}
@@ -141,12 +138,12 @@ export function PendingFeesChecklist({
               </Button>
             </div>
           ) : (
-            <div className="divide-y">
+            <div className="divide-y divide-slate-100 dark:divide-zinc-800/80">
               {pendingFees.map(fee => (
                 <div 
                   key={fee.id} 
                   role="button"
-                  className="w-full flex items-center gap-3 p-3 hover:bg-emerald-50/50 dark:hover:bg-emerald-900/20 transition-colors cursor-pointer text-left" 
+                  className="w-full flex items-center gap-3 px-4 py-3 sm:px-5 sm:py-3.5 hover:bg-[#E6F4F1]/40 dark:hover:bg-teal-950/20 transition-colors cursor-pointer text-left" 
                   onClick={() => onToggleFee(fee.id)}
                   tabIndex={0}
                   onKeyDown={(e) => {

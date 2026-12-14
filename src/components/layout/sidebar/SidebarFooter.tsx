@@ -166,6 +166,9 @@ export function SidebarFooter({
                 >
                   <Sparkles className="size-3.5 shrink-0" />
                   <span className="truncate">Ask AI</span>
+                  <span className="rounded bg-brand-foreground/20 px-1 py-0.5 text-[9px] font-bold uppercase tracking-wider leading-none">
+                    Beta
+                  </span>
                 </Button>
               )}
               <Button

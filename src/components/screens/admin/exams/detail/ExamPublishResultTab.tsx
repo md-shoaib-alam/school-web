@@ -139,54 +139,48 @@ export function ExamPublishResultTab({ exam, onSuccessPublished }: ExamPublishRe
 
   return (
     <div className="space-y-5">
-      {/* Title Header with Publish button (Image 4) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card border border-border/70 rounded-2xl p-4 sm:p-5 shadow-sm">
-        <div className="flex items-center gap-3.5">
-          <div className="size-11 sm:size-12 rounded-xl bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center border border-[#0D9488]/20 shrink-0">
-            <FileCheck2 className="size-6" />
+      {/* Title Header with Publish button */}
+      <div className="flex items-center justify-between gap-3 bg-card border border-border/70 rounded-2xl p-3.5 sm:p-5 shadow-2xs">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="size-10 sm:size-11 rounded-xl bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center border border-[#0D9488]/20 shrink-0">
+            <FileCheck2 className="size-5" />
           </div>
-          <div>
-            <h2 className="text-lg sm:text-xl font-bold text-foreground leading-tight">Publish Result</h2>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-              Make the result visible to students and parents.
-            </p>
-          </div>
+          <h2 className="text-base sm:text-lg font-bold text-foreground leading-tight truncate">Publish Result</h2>
         </div>
 
-        <div>
-          <Button
-            onClick={handlePublishSubmit}
-            disabled={publishing || (!allCompleted && !isPublishedState)}
-            className="bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold rounded-full gap-2 shadow-sm px-5 py-2.5 disabled:opacity-60 cursor-pointer"
-          >
-            {publishing ? (
-              <>
-                <Loader2 className="size-4 animate-spin" />
-                {publishTiming === 'schedule' ? 'Scheduling...' : 'Publishing...'}
-              </>
-            ) : isPublishedState && isFuturePublished ? (
-              <>
-                <Calendar className="size-4 text-white" />
-                Scheduled
-              </>
-            ) : isPublishedState ? (
-              <>
-                <CheckCircle2 className="size-4 text-white" />
-                Results Published
-              </>
-            ) : publishTiming === 'schedule' ? (
-              <>
-                <Calendar className="size-4 text-white" />
-                Schedule Publish
-              </>
-            ) : (
-              <>
-                <Send className="size-4 text-white" />
-                Publish Result
-              </>
-            )}
-          </Button>
-        </div>
+        <Button
+          size="sm"
+          onClick={handlePublishSubmit}
+          disabled={publishing || (!allCompleted && !isPublishedState)}
+          className="h-9 bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold rounded-full gap-1.5 shadow-xs px-4 text-xs disabled:opacity-60 cursor-pointer shrink-0"
+        >
+          {publishing ? (
+            <>
+              <Loader2 className="size-3.5 animate-spin" />
+              {publishTiming === 'schedule' ? 'Scheduling...' : 'Publishing...'}
+            </>
+          ) : isPublishedState && isFuturePublished ? (
+            <>
+              <Calendar className="size-3.5 text-white" />
+              Scheduled
+            </>
+          ) : isPublishedState ? (
+            <>
+              <CheckCircle2 className="size-3.5 text-white" />
+              Published
+            </>
+          ) : publishTiming === 'schedule' ? (
+            <>
+              <Calendar className="size-3.5 text-white" />
+              Schedule
+            </>
+          ) : (
+            <>
+              <Send className="size-3.5 text-white" />
+              Publish
+            </>
+          )}
+        </Button>
       </div>
 
       {/* Info Alert Banner (Image 4) */}

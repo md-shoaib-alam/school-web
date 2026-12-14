@@ -190,27 +190,28 @@ export function AcademicYearsScreen() {
               <span className="hidden sm:inline">Add Academic Year</span>
             </Button>
           </DialogTrigger>
-          <DialogContent className="w-[95vw] max-w-[425px] rounded-2xl border-border p-5 sm:p-6">
-            <DialogHeader>
-              <DialogTitle>{editingYear ? "Edit Academic Year" : "New Academic Year"}</DialogTitle>
-              <DialogDescription>
+          <DialogContent className="sm:max-w-[425px] rounded-3xl border-border p-5 sm:p-6">
+            <DialogHeader className="text-left">
+              <DialogTitle className="text-base font-bold">{editingYear ? "Edit Academic Year" : "New Academic Year"}</DialogTitle>
+              <DialogDescription className="text-xs">
                 Set the name and dates for the academic session.
               </DialogDescription>
             </DialogHeader>
-            <form onSubmit={handleSubmit} className="space-y-4 py-2 sm:py-4">
-              <div className="space-y-2">
-                <Label htmlFor="name">Session Name</Label>
+            <form onSubmit={handleSubmit} className="space-y-4 pt-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="name" className="text-xs font-semibold">Session Name</Label>
                 <Input 
                   id="name" 
                   placeholder="e.g. 2024-2025" 
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  className="h-10 rounded-full px-4 text-sm"
                   required
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="startDate">Start Date</Label>
+                <div className="space-y-1.5">
+                  <Label htmlFor="startDate" className="text-xs font-semibold">Start Date</Label>
                   <DatePicker 
                     date={parseLocalDate(formData.startDate)}
                     onChange={(d) => {
@@ -219,10 +220,11 @@ export function AcademicYearsScreen() {
                       const newEnd = d && currentEnd && d > currentEnd ? formatted : formData.endDate;
                       setFormData({ ...formData, startDate: formatted, endDate: newEnd });
                     }}
+                    className="w-full h-10 rounded-full px-4"
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="endDate">End Date</Label>
+                <div className="space-y-1.5">
+                  <Label htmlFor="endDate" className="text-xs font-semibold">End Date</Label>
                   <DatePicker 
                     date={parseLocalDate(formData.endDate)}
                     onChange={(d) => setFormData({ ...formData, endDate: formatLocalDate(d) })}
@@ -230,11 +232,12 @@ export function AcademicYearsScreen() {
                       const start = parseLocalDate(formData.startDate);
                       return start ? d < start : false;
                     }}
+                    className="w-full h-10 rounded-full px-4"
                   />
                 </div>
               </div>
-              <DialogFooter className="pt-4">
-                <Button type="submit" disabled={isCreating || isUpdating} className="w-full rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white cursor-pointer">
+              <DialogFooter className="pt-2">
+                <Button type="submit" disabled={isCreating || isUpdating} className="h-10 w-full rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold cursor-pointer">
                   {isCreating || isUpdating ? "Saving..." : (editingYear ? "Update Year" : "Create Year")}
                 </Button>
               </DialogFooter>

@@ -472,7 +472,7 @@ export function AdminAdmitCards() {
   return (
     <div className="space-y-4 sm:space-y-6 animate-in fade-in duration-300">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
-        <div className="flex items-center gap-2 flex-wrap min-w-0">
+        <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap min-w-0">
           <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
             <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
               <IdCard className="size-3.5" />

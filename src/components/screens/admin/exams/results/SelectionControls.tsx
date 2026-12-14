@@ -43,18 +43,6 @@ export function SelectionControls({
             </div>
             <span className="truncate">Select Class &amp; Subject</span>
           </CardTitle>
-
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="h-8 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] hover:border-[#0D9488]/30 dark:hover:bg-zinc-800 px-3 text-xs font-medium text-slate-600 dark:text-zinc-300 shadow-2xs shrink-0 cursor-pointer gap-1.5"
-            onClick={onBack}
-          >
-            <ArrowLeft className="size-3.5 text-[#0D9488]" aria-hidden="true" />
-            <span>Exit</span>
-            <span className="hidden sm:inline">Entry</span>
-          </Button>
         </div>
       </CardHeader>
       <CardContent className="p-4 sm:p-5">

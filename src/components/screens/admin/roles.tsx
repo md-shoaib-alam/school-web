@@ -259,8 +259,8 @@ export function AdminRoles() {
   return (
     <div className="space-y-4 sm:space-y-5 max-w-7xl mx-auto pb-8">
       {/* Header & Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+        <div className="flex items-center justify-between gap-2">
           <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
             <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
               <Shield className="size-3.5" />
@@ -272,11 +272,19 @@ export function AdminRoles() {
               {roles.length}
             </span>
           </div>
+
+          <Button
+            onClick={() => router.push(`/${slug}/roles/create`)}
+            className="sm:hidden bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold h-9 px-3.5 rounded-full gap-1.5 shadow-xs transition-all shrink-0 cursor-pointer"
+          >
+            <Plus className="size-3.5 stroke-[2.5]" />
+            <span>Create Role</span>
+          </Button>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+        <div className="flex items-center gap-2 flex-nowrap">
           {/* Search roles */}
-          <div className="relative flex-1 sm:w-56 min-w-[160px]">
+          <div className="relative flex-1 sm:w-56 min-w-0">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
             <Input
               placeholder="Search roles..."
@@ -301,7 +309,7 @@ export function AdminRoles() {
               type="button"
               onClick={() => toggleView('grid')}
               className={cn(
-                "inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium rounded-full transition-all cursor-pointer",
+                "inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3 text-xs font-medium rounded-full transition-all cursor-pointer",
                 viewMode === 'grid'
                   ? "bg-white dark:bg-zinc-900 text-[#0F766E] dark:text-[#2DD4BF] shadow-2xs font-semibold"
                   : "text-slate-600 dark:text-zinc-400 hover:text-foreground"
@@ -314,7 +322,7 @@ export function AdminRoles() {
               type="button"
               onClick={() => toggleView('table')}
               className={cn(
-                "inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium rounded-full transition-all cursor-pointer",
+                "inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3 text-xs font-medium rounded-full transition-all cursor-pointer",
                 viewMode === 'table'
                   ? "bg-white dark:bg-zinc-900 text-[#0F766E] dark:text-[#2DD4BF] shadow-2xs font-semibold"
                   : "text-slate-600 dark:text-zinc-400 hover:text-foreground"
@@ -325,10 +333,10 @@ export function AdminRoles() {
             </button>
           </div>
 
-          {/* Create Role Button */}
+          {/* Create Role Button (Desktop) */}
           <Button
             onClick={() => router.push(`/${slug}/roles/create`)}
-            className="bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold h-9 px-4 rounded-full gap-1.5 shadow-xs transition-all shrink-0 cursor-pointer"
+            className="hidden sm:inline-flex bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold h-9 px-4 rounded-full gap-1.5 shadow-xs transition-all shrink-0 cursor-pointer"
           >
             <Plus className="size-3.5 stroke-[2.5]" />
             <span>Create Role</span>

@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Search, Plus, Tag, CheckCircle2, Ban, Pencil, Trash2 } from 'lucide-react';
 import { toast } from "sonner";
+import { undoableDelete } from '@/lib/undo-delete';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
 import { useFeeCategories, useCreateFeeCategory } from '@/hooks/use-fees';
@@ -182,17 +183,19 @@ export function FeeCategoriesTab({ canCreate, canEdit, canDelete }: FeeCategorie
     } catch { toast.error('Error updating status'); }
   };
 
-  const handleDelete = async (id: string) => {
-    dispatch({ type: 'SET_DELETING', payload: true });
-    try {
-      const res = await apiFetch(`/api/fee-categories?id=${id}`, { method: 'DELETE' });
-      if (res.ok) {
-        toast.success('Category deleted!');
-        queryClient.invalidateQueries({ queryKey: ['fee-categories'] });
-      }
-      else toast.error('Failed to delete');
-    } catch { toast.error('Error deleting'); }
-    dispatch({ type: 'SET_DELETING', payload: false });
+  const handleDelete = (id: string) => {
+    undoableDelete({
+      queryClient,
+      queryKey: ['fee-categories'],
+      id,
+      message: 'Category deleted!',
+      restoreMessage: 'Category restored',
+      errorMessage: 'Failed to delete category',
+      onCommit: async () => {
+        const res = await apiFetch(`/api/fee-categories?id=${id}`, { method: 'DELETE' });
+        return res.ok;
+      },
+    });
   };
 
   return (
@@ -364,60 +367,84 @@ export function FeeCategoriesTab({ canCreate, canEdit, canDelete }: FeeCategorie
 
       {/* Add Category Dialog */}
       <Dialog open={addOpen} onOpenChange={(o) => dispatch({ type: 'SET_ADD_OPEN', payload: o })}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader><DialogTitle>Add Fee Category</DialogTitle><DialogDescription>Create a new fee category</DialogDescription></DialogHeader>
-          <div className="grid gap-4 py-2">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="grid gap-2"><Label>Name *</Label><Input value={addForm.name} onChange={e => dispatch({ type: 'SET_ADD_FORM', payload: { name: e.target.value } })} placeholder="Tuition Fee" /></div>
-              <div className="grid gap-2"><Label>Code *</Label><Input value={addForm.code} onChange={e => dispatch({ type: 'SET_ADD_FORM', payload: { code: e.target.value } })} placeholder="TUITION" className="uppercase" /></div>
+        <DialogContent className="sm:max-w-md rounded-3xl p-5 sm:p-6 gap-4">
+          <DialogHeader className="text-left space-y-1">
+            <DialogTitle className="text-base font-bold">Add Fee Category</DialogTitle>
+            <DialogDescription className="text-xs">Create a new fee category</DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-3.5 py-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="grid gap-1.5">
+                <Label className="text-xs font-semibold">Name *</Label>
+                <Input className="h-10 rounded-full px-4 text-sm" value={addForm.name} onChange={e => dispatch({ type: 'SET_ADD_FORM', payload: { name: e.target.value } })} placeholder="Tuition Fee" />
+              </div>
+              <div className="grid gap-1.5">
+                <Label className="text-xs font-semibold">Code *</Label>
+                <Input className="h-10 rounded-full px-4 text-sm uppercase" value={addForm.code} onChange={e => dispatch({ type: 'SET_ADD_FORM', payload: { code: e.target.value } })} placeholder="TUITION" />
+              </div>
             </div>
-            <div className="grid gap-2"><Label>Description</Label><Input value={addForm.description} onChange={e => dispatch({ type: 'SET_ADD_FORM', payload: { description: e.target.value } })} placeholder="Optional description" /></div>
-            <div className="grid gap-2">
-              <Label>Frequency *</Label>
+            <div className="grid gap-1.5">
+              <Label className="text-xs font-semibold">Description</Label>
+              <Input className="h-10 rounded-full px-4 text-sm" value={addForm.description} onChange={e => dispatch({ type: 'SET_ADD_FORM', payload: { description: e.target.value } })} placeholder="Optional description" />
+            </div>
+            <div className="grid gap-1.5">
+              <Label className="text-xs font-semibold">Frequency *</Label>
               <Select value={addForm.frequency} onValueChange={v => dispatch({ type: 'SET_ADD_FORM', payload: { frequency: v } })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="monthly">Monthly</SelectItem>
-                  <SelectItem value="quarterly">Quarterly</SelectItem>
-                  <SelectItem value="yearly">Yearly</SelectItem>
-                  <SelectItem value="one_time">One Time</SelectItem>
+                <SelectTrigger className="w-full h-10 rounded-full px-4 text-xs sm:text-sm"><SelectValue /></SelectTrigger>
+                <SelectContent className="rounded-2xl">
+                  <SelectItem value="monthly" className="rounded-xl text-xs sm:text-sm">Monthly</SelectItem>
+                  <SelectItem value="quarterly" className="rounded-xl text-xs sm:text-sm">Quarterly</SelectItem>
+                  <SelectItem value="yearly" className="rounded-xl text-xs sm:text-sm">Yearly</SelectItem>
+                  <SelectItem value="one_time" className="rounded-xl text-xs sm:text-sm">One Time</SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => dispatch({ type: 'SET_ADD_OPEN', payload: false })}>Cancel</Button>
-            <Button className="bg-emerald-600 hover:bg-emerald-700 text-white" onClick={handleAdd} disabled={adding || !addForm.name || !addForm.code}>{adding ? 'Adding...' : 'Add Category'}</Button>
+          <DialogFooter className="grid grid-cols-2 sm:flex sm:justify-end gap-2 pt-1">
+            <Button variant="outline" className="h-9.5 rounded-full text-xs font-semibold cursor-pointer" onClick={() => dispatch({ type: 'SET_ADD_OPEN', payload: false })}>Cancel</Button>
+            <Button className="h-9.5 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold cursor-pointer" onClick={handleAdd} disabled={adding || !addForm.name || !addForm.code}>{adding ? 'Adding...' : 'Add Category'}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       {/* Edit Category Dialog */}
       <Dialog open={editOpen} onOpenChange={(o) => dispatch({ type: 'SET_EDIT_OPEN', payload: o })}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader><DialogTitle>Edit Category</DialogTitle><DialogDescription>Update &quot;{editItem?.name}&quot;</DialogDescription></DialogHeader>
-          <div className="grid gap-4 py-2">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="grid gap-2"><Label>Name</Label><Input value={editForm.name} onChange={e => dispatch({ type: 'SET_EDIT_FORM', payload: { name: e.target.value } })} /></div>
-              <div className="grid gap-2"><Label>Code</Label><Input value={editForm.code} onChange={e => dispatch({ type: 'SET_EDIT_FORM', payload: { code: e.target.value } })} className="uppercase" /></div>
+        <DialogContent className="sm:max-w-md rounded-3xl p-5 sm:p-6 gap-4">
+          <DialogHeader className="text-left space-y-1">
+            <DialogTitle className="text-base font-bold">Edit Category</DialogTitle>
+            <DialogDescription className="text-xs">Update &quot;{editItem?.name}&quot;</DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-3.5 py-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="grid gap-1.5">
+                <Label className="text-xs font-semibold">Name</Label>
+                <Input className="h-10 rounded-full px-4 text-sm" value={editForm.name} onChange={e => dispatch({ type: 'SET_EDIT_FORM', payload: { name: e.target.value } })} />
+              </div>
+              <div className="grid gap-1.5">
+                <Label className="text-xs font-semibold">Code</Label>
+                <Input className="h-10 rounded-full px-4 text-sm uppercase" value={editForm.code} onChange={e => dispatch({ type: 'SET_EDIT_FORM', payload: { code: e.target.value } })} />
+              </div>
             </div>
-            <div className="grid gap-2"><Label>Description</Label><Input value={editForm.description} onChange={e => dispatch({ type: 'SET_EDIT_FORM', payload: { description: e.target.value } })} /></div>
-            <div className="grid gap-2">
-              <Label>Frequency</Label>
+            <div className="grid gap-1.5">
+              <Label className="text-xs font-semibold">Description</Label>
+              <Input className="h-10 rounded-full px-4 text-sm" value={editForm.description} onChange={e => dispatch({ type: 'SET_EDIT_FORM', payload: { description: e.target.value } })} />
+            </div>
+            <div className="grid gap-1.5">
+              <Label className="text-xs font-semibold">Frequency</Label>
               <Select value={editForm.frequency} onValueChange={v => dispatch({ type: 'SET_EDIT_FORM', payload: { frequency: v } })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="monthly">Monthly</SelectItem>
-                  <SelectItem value="quarterly">Quarterly</SelectItem>
-                  <SelectItem value="yearly">Yearly</SelectItem>
-                  <SelectItem value="one_time">One Time</SelectItem>
+                <SelectTrigger className="w-full h-10 rounded-full px-4 text-xs sm:text-sm"><SelectValue /></SelectTrigger>
+                <SelectContent className="rounded-2xl">
+                  <SelectItem value="monthly" className="rounded-xl text-xs sm:text-sm">Monthly</SelectItem>
+                  <SelectItem value="quarterly" className="rounded-xl text-xs sm:text-sm">Quarterly</SelectItem>
+                  <SelectItem value="yearly" className="rounded-xl text-xs sm:text-sm">Yearly</SelectItem>
+                  <SelectItem value="one_time" className="rounded-xl text-xs sm:text-sm">One Time</SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => dispatch({ type: 'SET_EDIT_OPEN', payload: false })}>Cancel</Button>
-            <Button className="bg-emerald-600 hover:bg-emerald-700 text-white" onClick={handleEditSave} disabled={saving}>{saving ? 'Saving...' : 'Save Changes'}</Button>
+          <DialogFooter className="grid grid-cols-2 sm:flex sm:justify-end gap-2 pt-1">
+            <Button variant="outline" className="h-9.5 rounded-full text-xs font-semibold cursor-pointer" onClick={() => dispatch({ type: 'SET_EDIT_OPEN', payload: false })}>Cancel</Button>
+            <Button className="h-9.5 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold cursor-pointer" onClick={handleEditSave} disabled={saving}>{saving ? 'Saving...' : 'Save Changes'}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

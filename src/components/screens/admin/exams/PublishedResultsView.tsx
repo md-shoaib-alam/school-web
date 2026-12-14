@@ -86,14 +86,15 @@ export function PublishedResultsView({
       ) : (
         <div className="space-y-4 animate-in fade-in duration-300">
           {/* Dual Filter Selectors for Published Results */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 bg-card p-3 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
-            <div className="flex flex-1 flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
-              <div className="w-full sm:w-[260px]">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 bg-card p-2.5 sm:p-3 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+            <div className="grid grid-cols-2 sm:flex sm:flex-1 sm:flex-row items-center gap-2 sm:gap-3">
+              <div className="min-w-0 sm:w-[260px]">
                 <Select value={publishedAcademicYearFilter} onValueChange={setPublishedAcademicYearFilter}>
-                  <SelectTrigger className="w-full h-9 rounded-full px-3.5 text-xs font-semibold border-slate-200/90 dark:border-zinc-800">
-                    <div className="flex items-center gap-2">
-                      <span className="text-muted-foreground font-normal">Academic Year:</span>
-                      <SelectValue placeholder="Select Academic Year" />
+                  <SelectTrigger className="w-full h-9 rounded-full px-2.5 sm:px-3.5 text-[11px] sm:text-xs font-semibold border-slate-200/90 dark:border-zinc-800">
+                    <div className="flex items-center gap-1 sm:gap-2 min-w-0 truncate">
+                      <span className="hidden sm:inline text-muted-foreground font-normal shrink-0">Academic Year:</span>
+                      <span className="sm:hidden text-muted-foreground font-normal shrink-0">Year:</span>
+                      <span className="truncate"><SelectValue placeholder="Academic Year" /></span>
                     </div>
                   </SelectTrigger>
                   <SelectContent className="rounded-2xl">
@@ -106,12 +107,12 @@ export function PublishedResultsView({
                 </Select>
               </div>
 
-              <div className="w-full sm:w-[220px]">
+              <div className="min-w-0 sm:w-[220px]">
                 <Select value={publishedClassFilter} onValueChange={setPublishedClassFilter}>
-                  <SelectTrigger className="w-full h-9 rounded-full px-3.5 text-xs font-semibold border-slate-200/90 dark:border-zinc-800">
-                    <div className="flex items-center gap-2">
-                      <span className="text-muted-foreground font-normal">Class:</span>
-                      <SelectValue placeholder="All Classes" />
+                  <SelectTrigger className="w-full h-9 rounded-full px-2.5 sm:px-3.5 text-[11px] sm:text-xs font-semibold border-slate-200/90 dark:border-zinc-800">
+                    <div className="flex items-center gap-1 sm:gap-2 min-w-0 truncate">
+                      <span className="text-muted-foreground font-normal shrink-0">Class:</span>
+                      <span className="truncate"><SelectValue placeholder="All Classes" /></span>
                     </div>
                   </SelectTrigger>
                   <SelectContent className="rounded-2xl">

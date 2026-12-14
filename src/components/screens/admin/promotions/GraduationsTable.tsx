@@ -185,7 +185,7 @@ export function GraduationsTable({ graduations, totalCount }: GraduationsTablePr
 
       {/* Graduated Student Detail Dialog */}
       <Dialog open={Boolean(selected)} onOpenChange={(open) => !open && setSelected(null)}>
-        <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-md rounded-3xl p-5 sm:p-6 gap-4">
+        <DialogContent className="sm:max-w-md rounded-3xl p-5 sm:p-6 gap-4">
           <DialogHeader className="text-left space-y-1">
             <DialogTitle className="flex items-center gap-3 text-base font-bold">
               <div className="size-10 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center text-sm font-bold shrink-0">

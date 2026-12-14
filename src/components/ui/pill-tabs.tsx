@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import type { LucideIcon } from "lucide-react";
 import { usePillSlider } from "@/lib/pill-slider";
 
@@ -15,10 +15,12 @@ interface PillTabsProps<T extends string> {
  * over and the solid one travels to the open tab, instead of the fill jumping between buttons.
  */
 export function PillTabs<T extends string>({ tabs, active, onChange }: PillTabsProps<T>) {
+  const scroller = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const hoverPill = useRef<HTMLDivElement>(null);
   const activePill = useRef<HTMLDivElement>(null);
   const hovered = useRef<HTMLElement | null>(null);
+  const prevActive = useRef(active);
   const place = usePillSlider(bar);
 
   // Switching tabs moves the solid band, so the hover band must be re-placed against the new one.
@@ -28,11 +30,40 @@ export function PillTabs<T extends string>({ tabs, active, onChange }: PillTabsP
     const activeEl = box.querySelector<HTMLElement>("[data-tab][data-active]");
     place(activePill.current, activeEl);
     place(hoverPill.current, hovered.current);
-    activeEl?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
   }, [active, tabs, place]);
 
+  // Only scroll the horizontal tab strip when the active tab changes; never use scrollIntoView,
+  // which also scrolls vertical ancestor containers (<main>) back up to the tab bar on re-renders.
+  useEffect(() => {
+    if (prevActive.current === active) return;
+    prevActive.current = active;
+
+    const container = scroller.current;
+    const box = bar.current;
+    if (!container || !box) return;
+
+    const activeEl = box.querySelector<HTMLElement>("[data-tab][data-active]");
+    if (!activeEl) return;
+
+    const containerRect = container.getBoundingClientRect();
+    const elRect = activeEl.getBoundingClientRect();
+    const padding = 8;
+
+    if (elRect.left < containerRect.left) {
+      container.scrollTo({
+        left: container.scrollLeft + (elRect.left - containerRect.left) - padding,
+        behavior: "smooth",
+      });
+    } else if (elRect.right > containerRect.right) {
+      container.scrollTo({
+        left: container.scrollLeft + (elRect.right - containerRect.right) + padding,
+        behavior: "smooth",
+      });
+    }
+  }, [active]);
+
   return (
-    <div className="bg-card rounded-xl border p-1.5 sm:p-2 overflow-x-auto no-scrollbar">
+    <div ref={scroller} className="bg-card rounded-xl border p-1.5 sm:p-2 overflow-x-auto no-scrollbar">
       <div
         ref={bar}
         className="relative flex items-center gap-1 sm:gap-1.5 min-w-max sm:min-w-0"

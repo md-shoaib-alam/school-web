@@ -160,6 +160,7 @@ export function ResultsView({
           <ResultsTable 
             loadingStudents={loadingStudents}
             resultRows={resultRows}
+            maxMarks={selectedExam.totalMarks || 100}
             onUpdateMark={onUpdateMark}
             onToggleAbsent={onToggleAbsent}
             onSave={onSave}
