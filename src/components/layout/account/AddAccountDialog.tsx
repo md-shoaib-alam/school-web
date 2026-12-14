@@ -82,23 +82,24 @@ export function AddAccountDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!busy) onOpenChange(next); }}>
-      <DialogContent className="w-[calc(100%-2rem)] sm:w-full sm:max-w-md rounded-3xl border bg-card p-5 shadow-xl sm:p-6">
-        <DialogHeader className="text-left">
+      <DialogContent className="w-[calc(100%-2.5rem)] max-w-md rounded-2xl border bg-card p-4 shadow-xl sm:p-6">
+        <DialogHeader>
           <div className="flex items-center gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300 border border-[#0D9488]/20">
-              <UserPlus className="size-4.5" />
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400">
+              <UserPlus className="size-5" />
             </span>
             <div className="min-w-0">
               <DialogTitle className="text-base font-bold text-foreground">Add an account</DialogTitle>
               <DialogDescription className="mt-0.5 text-xs leading-snug">
-                Stay signed in as <strong className="text-foreground">{currentName}</strong> until you switch.
+                You stay signed in as <strong className="text-foreground">{currentName}</strong> until
+                you switch.
               </DialogDescription>
             </div>
           </div>
         </DialogHeader>
 
         <form onSubmit={submit} className="mt-2 space-y-3.5">
-          <div className="space-y-1.5">
+          <div className="space-y-1">
             <Label htmlFor="add-account-identifier" className="text-xs font-semibold text-foreground">
               Email, School ID or mobile number
             </Label>
@@ -111,15 +112,15 @@ export function AddAccountDialog({
                 type="text"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="Email, School ID or phone"
+                placeholder="you@school.com"
                 autoComplete="username"
-                className="pl-10 h-10 text-xs sm:text-sm bg-muted/60 rounded-full focus-visible:ring-2 focus-visible:ring-[#0D9488] placeholder:text-muted-foreground"
+                className="pl-10 h-10 text-xs sm:text-sm bg-muted rounded-xl focus-visible:ring-2 focus-visible:ring-blue-500 placeholder:text-muted-foreground"
                 required
               />
             </div>
           </div>
 
-          <div className="space-y-1.5">
+          <div className="space-y-1">
             <Label htmlFor="add-account-password" className="text-xs font-semibold text-foreground">
               Password
             </Label>
@@ -134,13 +135,13 @@ export function AddAccountDialog({
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
                 autoComplete="current-password"
-                className="pl-10 pr-10 h-10 text-xs sm:text-sm bg-muted/60 rounded-full focus-visible:ring-2 focus-visible:ring-[#0D9488] placeholder:text-muted-foreground"
+                className="pl-10 pr-10 h-10 text-xs sm:text-sm bg-muted rounded-xl focus-visible:ring-2 focus-visible:ring-blue-500 placeholder:text-muted-foreground"
                 required
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-1 cursor-pointer"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-1"
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -148,20 +149,20 @@ export function AddAccountDialog({
             </div>
           </div>
 
-          <DialogFooter className="mt-4 grid grid-cols-2 sm:flex sm:justify-end gap-2">
+          <DialogFooter className="mt-4 flex flex-row items-center justify-end gap-2.5">
             <Button
               type="button"
               variant="outline"
               disabled={busy}
               onClick={() => { reset(); onOpenChange(false); }}
-              className="h-9.5 cursor-pointer rounded-full text-xs font-semibold sm:px-4"
+              className="m-0 h-9 flex-1 cursor-pointer rounded-xl text-xs font-semibold sm:flex-none"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={busy}
-              className="h-9.5 cursor-pointer rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-xs font-semibold text-white shadow-xs sm:px-5"
+              className="h-9 flex-1 cursor-pointer rounded-xl bg-blue-600 text-xs font-semibold text-white shadow-md shadow-blue-500/25 hover:bg-blue-700 active:scale-[0.99] sm:flex-none"
             >
               {busy ? (
                 <>
