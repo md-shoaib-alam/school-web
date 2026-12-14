@@ -1494,13 +1494,13 @@ export function AdminAiConnect({
         {/* Right Column (1 col): Connected AIs + Guardrails held */}
         <div className="space-y-4">
           {/* Connected AIs Card */}
-          <div className="rounded-[16px] overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-3">
-                <span className="flex size-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400">
+          <div className="rounded-[16px] overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-xs">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400">
                   <KeyRound className="size-4.5" />
                 </span>
-                <div>
+                <div className="min-w-0">
                   <h3 className="text-sm font-bold text-slate-900 dark:text-white font-[family-name:var(--font-lexend)]">
                     Connected AIs
                   </h3>
@@ -1516,14 +1516,14 @@ export function AdminAiConnect({
                   setTestKeyResult(null);
                   setKeysModalOpen(true);
                 }}
-                className="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:text-teal-700 hover:underline"
+                className="hidden sm:inline-flex text-xs font-semibold text-teal-600 dark:text-teal-400 hover:text-teal-700 hover:underline shrink-0 cursor-pointer"
               >
                 Manage keys
               </button>
             </div>
 
             {/* AI Connected List */}
-            <div className="mt-5 space-y-3">
+            <div className="mt-4 sm:mt-5 space-y-2.5 sm:space-y-3">
               {connectedKeys.length === 0 ? (
                 <div className="p-4 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-center space-y-2">
                   <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -1544,12 +1544,12 @@ export function AdminAiConnect({
                 connectedKeys.slice(0, 4).map((k) => (
                   <div
                     key={k.id}
-                    className="p-3.5 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-800/40 flex items-center justify-between gap-2"
+                    className="p-3 sm:p-3.5 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-800/40 flex items-center justify-between gap-2.5"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                       <ProviderBadge provider={k.provider} size={18} />
-                      <div className="min-w-0">
-                        <h4 className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                      <div className="min-w-0 flex-1">
+                        <h4 className="text-xs font-semibold text-slate-900 dark:text-white leading-snug break-words">
                           {k.providerLabel}
                         </h4>
                         <p className="text-[11px] text-slate-400 dark:text-slate-500 truncate">
@@ -1634,7 +1634,7 @@ export function AdminAiConnect({
               <span className="size-1.5 rounded-full bg-rose-500 animate-pulse" />
               LIVE
             </span>
-            <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-[family-name:var(--font-lexend)] truncate">
+            <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-[family-name:var(--font-lexend)] leading-snug">
               See exactly what each AI reads
             </h3>
           </div>
@@ -1664,14 +1664,20 @@ export function AdminAiConnect({
                   key={call.id}
                   className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/50 dark:hover:bg-slate-800/30 px-2 rounded-lg transition-colors"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0">
                     <ProviderBadge provider={call.provider} size={16} />
-                    <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
-                      {providerShortName(call.provider)} · {call.keyLabel} · {call.userName} —{" "}
-                      <span className="text-slate-600 dark:text-slate-400 font-mono text-[11px]">
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-semibold text-slate-800 dark:text-slate-200 leading-snug sm:truncate">
+                        {providerShortName(call.provider)} · {call.keyLabel} · {call.userName}
+                        <span className="hidden sm:inline text-slate-600 dark:text-slate-400 font-mono text-[11px] font-normal">
+                          {" "}
+                          — {call.method}
+                        </span>
+                      </div>
+                      <div className="sm:hidden text-slate-500 dark:text-slate-400 font-mono text-[11px] mt-0.5 truncate">
                         {call.method}
-                      </span>
-                    </span>
+                      </div>
+                    </div>
                   </div>
 
                   <div className="flex items-center gap-4 sm:gap-6 text-xs shrink-0 self-end sm:self-auto">

@@ -1,6 +1,6 @@
 "use client";
 
-import { apiFetch } from "@/lib/api";
+import { API_BASE, apiFetch } from "@/lib/api";
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
   Activity,
@@ -159,10 +159,11 @@ export function SuperAdminAnalytics() {
     { label: "Node Version", value: server?.nodeVersion || "N/A", sub: null, icon: <Code className="size-4" />, color: "text-amber-600" },
   ];
 
+  const isProxied = API_BASE === "/api/proxy";
   const latencyLayers = [
     {
-      label: "Browser ↔ Next.js Proxy",
-      detail: "Client network + Next.js /api/proxy hop",
+      label: isProxied ? "Browser ↔ Next.js Proxy" : "Browser ↔ API Network",
+      detail: isProxied ? "Client network + Next.js /api/proxy hop" : "Direct HTTPS round-trip to API server",
       ms: proxyNetworkMs,
       color: "bg-sky-500",
     },
@@ -391,10 +392,10 @@ export function SuperAdminAnalytics() {
                 icon: <Server className="size-4" />,
               },
               {
-                label: "Next.js Proxy",
+                label: isProxied ? "Next.js Proxy" : "API Network",
                 status: clientLatencyMs > 0 ? "connected" : "unknown",
                 latency: `${proxyNetworkMs}ms`,
-                sub: "Browser ↔ /api/proxy hop",
+                sub: isProxied ? "Browser ↔ /api/proxy hop" : "Direct Browser ↔ API RTT",
                 icon: <Globe className="size-4" />,
               },
               {

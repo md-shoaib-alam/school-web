@@ -15,7 +15,17 @@ import {
   updateAccountTokens,
 } from '@/store/app-store/accounts';
 
-const API_BASE = typeof window !== 'undefined' ? '/api/proxy' : env.NEXT_PUBLIC_API_URL;
+const IS_LOCAL_API = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(env.NEXT_PUBLIC_API_URL);
+
+/**
+ * Call the backend directly (e.g. https://api.startintern.in) in production or when
+ * targeting a remote API to avoid the extra Next.js/Netlify proxy hop.
+ * Only use `/api/proxy` in local dev against localhost so LAN mobile testing still works.
+ */
+const API_BASE =
+  typeof window !== 'undefined' && process.env.NODE_ENV !== 'production' && IS_LOCAL_API
+    ? '/api/proxy'
+    : env.NEXT_PUBLIC_API_URL;
 
 function getToken(): string | null {
   if (typeof window === 'undefined') return null;
