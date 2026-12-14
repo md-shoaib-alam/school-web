@@ -794,19 +794,32 @@ export function AdminAiConnect({
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-2 rounded-full border border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-950/60 pl-4 pr-1.5 py-1.5 min-w-0">
-            <div className="min-w-0 flex-1 flex items-center gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500 shrink-0">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl sm:rounded-full border border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-950/60 p-3 sm:pl-4 sm:pr-1.5 sm:py-1.5 min-w-0">
+            <div className="flex items-center justify-between sm:hidden">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                 MCP URL
               </span>
-              <code className="text-xs font-mono text-slate-700 dark:text-zinc-300 truncate min-w-0">
+              <button
+                type="button"
+                onClick={() => handleCopyToken(mcpEndpointUrl)}
+                className="inline-flex items-center gap-1.5 h-7 rounded-full px-3 text-[11px] font-semibold text-[#0D9488] dark:text-teal-300 bg-[#E6F4F1] dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/50 transition-colors shrink-0 cursor-pointer"
+              >
+                <Copy className="size-3" />
+                Copy
+              </button>
+            </div>
+            <div className="min-w-0 flex-1 flex items-center gap-2">
+              <span className="hidden sm:inline text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500 shrink-0">
+                MCP URL
+              </span>
+              <code className="text-[11px] sm:text-xs font-mono text-slate-700 dark:text-zinc-300 break-all sm:break-normal sm:truncate min-w-0 leading-relaxed sm:leading-normal">
                 {mcpEndpointUrl}
               </code>
             </div>
             <button
               type="button"
               onClick={() => handleCopyToken(mcpEndpointUrl)}
-              className="inline-flex items-center gap-1.5 h-7 rounded-full px-3 text-[11px] font-semibold text-[#0D9488] dark:text-teal-300 bg-[#E6F4F1] dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/50 transition-colors shrink-0 cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 h-7 rounded-full px-3 text-[11px] font-semibold text-[#0D9488] dark:text-teal-300 bg-[#E6F4F1] dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/50 transition-colors shrink-0 cursor-pointer"
             >
               <Copy className="size-3" />
               Copy
@@ -821,7 +834,7 @@ export function AdminAiConnect({
               <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Assistant
               </label>
-              <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 sm:gap-2.5">
+              <div className="grid grid-cols-5 gap-1.5 sm:gap-2.5">
                 {PROVIDER_OPTIONS.map((opt) => {
                   const active = newProvider === opt.id;
                   return (
@@ -829,7 +842,7 @@ export function AdminAiConnect({
                       key={opt.id}
                       type="button"
                       onClick={() => setNewProvider(opt.id)}
-                      className={`flex flex-col items-center justify-center gap-1.5 rounded-2xl border py-2.5 px-1.5 sm:py-3 sm:px-2 text-xs font-semibold transition-all cursor-pointer ${
+                      className={`flex flex-col items-center justify-center gap-1 sm:gap-1.5 rounded-xl sm:rounded-2xl border py-2 px-1 sm:py-3 sm:px-2 text-[10px] sm:text-xs font-semibold transition-all cursor-pointer ${
                         active
                           ? "border-[#0D9488] bg-[#E6F4F1]/70 text-[#0D9488] dark:bg-teal-950/50 dark:text-teal-200 shadow-2xs ring-1 ring-[#0D9488]/30"
                           : "border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:border-slate-300 dark:hover:border-zinc-700"
@@ -944,11 +957,11 @@ export function AdminAiConnect({
               </p>
             </div>
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {connectedKeys.map((k) => (
                 <div
                   key={k.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 p-3 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-800/40 text-xs"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 p-3 sm:p-3.5 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/80 text-xs"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <ProviderBadge provider={k.provider} size={18} />
@@ -973,13 +986,13 @@ export function AdminAiConnect({
                     </div>
                   </div>
                   {k.status === "active" && (
-                    <div className="flex items-center gap-1.5 shrink-0 pl-10 sm:pl-0">
+                    <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-1.5 shrink-0 pt-2.5 border-t border-slate-200/70 dark:border-zinc-800/80 sm:border-t-0 sm:pt-0">
                       <Button
                         type="button"
                         size="sm"
                         variant="outline"
                         onClick={() => openPermissionsPage(k.id, true)}
-                        className="h-8 px-3 rounded-full text-[11px] font-semibold border-slate-200/90 dark:border-zinc-700 text-foreground hover:border-[#0D9488]/40 cursor-pointer"
+                        className="w-full sm:w-auto justify-center h-8 px-3 rounded-full text-[11px] font-semibold border-slate-200/90 dark:border-zinc-700 text-foreground hover:border-[#0D9488]/40 cursor-pointer"
                       >
                         <ShieldCheck className="size-3.5 mr-1 text-[#0D9488] dark:text-teal-400" />
                         Permissions
@@ -990,7 +1003,7 @@ export function AdminAiConnect({
                         variant="outline"
                         disabled={revokingId === k.id}
                         onClick={() => setRevokeTarget(k)}
-                        className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 border-rose-200/70 dark:border-rose-900/60 h-8 px-3 rounded-full text-[11px] font-semibold shrink-0 cursor-pointer"
+                        className="w-full sm:w-auto justify-center text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 border-rose-200/70 dark:border-rose-900/60 h-8 px-3 rounded-full text-[11px] font-semibold shrink-0 cursor-pointer"
                       >
                         {revokingId === k.id ? "Revoking..." : "Revoke"}
                       </Button>
