@@ -93,104 +93,108 @@ export function ExpenseDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
-        <DialogHeader>
-          <DialogTitle>{editingExpense ? "Edit Expense" : "Add New Expense"}</DialogTitle>
+      <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto rounded-3xl p-5 sm:p-6">
+        <DialogHeader className="text-left">
+          <DialogTitle className="text-base font-bold tracking-tight">{editingExpense ? "Edit Expense" : "Add New Expense"}</DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4 py-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>Category</Label>
+        <form onSubmit={handleSubmit} className="space-y-3.5 py-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Category</Label>
               <Select 
                 value={form.categoryId} 
                 onValueChange={v => setForm({ ...form, categoryId: v })}
               >
-                <SelectTrigger>
+                <SelectTrigger className="w-full h-10 rounded-full px-4">
                   <SelectValue placeholder="Select Category" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="rounded-2xl">
                   {categories.map((c: any) => (
-                    <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                    <SelectItem key={c.id} value={c.id} className="rounded-xl">{c.name}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-2">
-              <Label>Amount (₹)</Label>
+            <div className="space-y-1.5">
+              <Label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Amount (₹)</Label>
               <Input 
                 type="number" 
                 step="0.01" 
                 value={form.amount} 
-                onChange={e => setForm({ ...form, amount: e.target.value })} 
+                onChange={e => setForm({ ...form, amount: e.target.value })}
+                className="h-10 rounded-full px-4"
                 required 
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>Date</Label>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Date</Label>
               <DatePicker 
                 date={parseLocalDate(form.date)}
                 onChange={(d) => setForm({ ...form, date: formatLocalDate(d) })}
+                className="w-full h-10 rounded-full px-3.5"
               />
             </div>
-            <div className="space-y-2">
-              <Label>Payment Method</Label>
+            <div className="space-y-1.5">
+              <Label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Payment Method</Label>
               <Select 
                 value={form.paymentMethod} 
                 onValueChange={v => setForm({ ...form, paymentMethod: v })}
               >
-                <SelectTrigger>
+                <SelectTrigger className="w-full h-10 rounded-full px-4">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="cash">Cash</SelectItem>
-                  <SelectItem value="bank_transfer">Bank Transfer</SelectItem>
-                  <SelectItem value="cheque">Cheque</SelectItem>
-                  <SelectItem value="card">Card</SelectItem>
+                <SelectContent className="rounded-2xl">
+                  <SelectItem value="cash" className="rounded-xl">Cash</SelectItem>
+                  <SelectItem value="bank_transfer" className="rounded-xl">Bank Transfer</SelectItem>
+                  <SelectItem value="cheque" className="rounded-xl">Cheque</SelectItem>
+                  <SelectItem value="card" className="rounded-xl">Card</SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </div>
 
-          <div className="space-y-2">
-            <Label>Description</Label>
+          <div className="space-y-1.5">
+            <Label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Description</Label>
             <Input 
               value={form.description} 
               onChange={e => setForm({ ...form, description: e.target.value })} 
-              placeholder="e.g. Paid electricity bill for March" 
+              placeholder="e.g. Paid electricity bill for March"
+              className="h-10 rounded-full px-4"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>Reference No.</Label>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Reference No.</Label>
               <Input 
                 value={form.referenceNo} 
                 onChange={e => setForm({ ...form, referenceNo: e.target.value })} 
-                placeholder="Optional" 
+                placeholder="Optional"
+                className="h-10 rounded-full px-4"
               />
             </div>
-            <div className="space-y-2">
-              <Label>Status</Label>
+            <div className="space-y-1.5">
+              <Label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Status</Label>
               <Select 
                 value={form.status} 
                 onValueChange={v => setForm({ ...form, status: v })}
               >
-                <SelectTrigger>
+                <SelectTrigger className="w-full h-10 rounded-full px-4">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="paid">Paid</SelectItem>
-                  <SelectItem value="pending">Pending</SelectItem>
+                <SelectContent className="rounded-2xl">
+                  <SelectItem value="paid" className="rounded-xl">Paid</SelectItem>
+                  <SelectItem value="pending" className="rounded-xl">Pending</SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </div>
 
-          <DialogFooter className="pt-4">
-            <Button type="submit" className="w-full bg-rose-600" disabled={isSaving}>
+          <DialogFooter className="pt-2">
+            <Button type="submit" className="w-full h-10 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold" disabled={isSaving}>
               {isSaving ? "Saving..." : (editingExpense ? "Update Expense" : "Add Expense")}
             </Button>
           </DialogFooter>

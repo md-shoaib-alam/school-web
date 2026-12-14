@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ExamRecord, ClassOption } from './types';
@@ -32,6 +32,8 @@ interface ActiveExamsViewProps {
   searchQuery?: string;
   onSearchChange?: (val: string) => void;
   onRefreshData?: () => void;
+  onDetailModeChange?: (inDetail: boolean) => void;
+  onOpenExamDetail?: (exam: ProcessedExam) => void;
 }
 
 export function ActiveExamsView({
@@ -48,6 +50,8 @@ export function ActiveExamsView({
   searchQuery: externalSearchQuery,
   onSearchChange: externalOnSearchChange,
   onRefreshData,
+  onDetailModeChange,
+  onOpenExamDetail,
 }: ActiveExamsViewProps) {
   const [activeTab, setActiveTab] = useState<TabType>('all');
   const [internalSearchQuery, setInternalSearchQuery] = useState<string>('');
@@ -79,6 +83,11 @@ export function ActiveExamsView({
       ) || selectedExamDetail
     );
   }, [processedExams, selectedExamDetail]);
+
+  useEffect(() => {
+    onDetailModeChange?.(Boolean(currentDetailExam));
+    return () => onDetailModeChange?.(false);
+  }, [currentDetailExam, onDetailModeChange]);
 
   const allCurrentSelected =
     paginatedExams.length > 0 && paginatedExams.every((e) => selectedExamIds.includes(e.id));
@@ -178,7 +187,13 @@ export function ActiveExamsView({
                     isSelected={selectedExamIds.includes(exam.id)}
                     onToggleSelect={toggleSelectRow}
                     onViewDetails={handleOpenViewResults}
-                    onViewExamDetail={(detailExam) => setSelectedExamDetail(detailExam)}
+                    onViewExamDetail={(detailExam) => {
+                      if (onOpenExamDetail) {
+                        onOpenExamDetail(detailExam);
+                      } else {
+                        setSelectedExamDetail(detailExam);
+                      }
+                    }}
                     onEdit={(fullExam) => {
                       setEditForm(fullExam);
                       setEditOpen(true);

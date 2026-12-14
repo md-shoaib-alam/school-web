@@ -7,7 +7,6 @@ import { toast } from "sonner";
 
 // Sub-components
 import { RoleHeader } from "./roles/RoleHeader";
-import { RoleHeroBanner } from "./roles/RoleHeroBanner";
 import { RoleTemplates } from "./roles/RoleTemplates";
 import { RoleGrid } from "./roles/RoleGrid";
 import { RoleDialogs } from "./roles/RoleDialogs";
@@ -180,22 +179,20 @@ export function SuperAdminRoles() {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
-        <Loader2 className="size-10 animate-spin text-blue-600" />
-        <p className="text-sm font-bold text-muted-foreground animate-pulse">Syncing platform permissions…</p>
+        <Loader2 className="size-8 animate-spin text-[#0D9488]" />
+        <p className="text-xs font-medium text-muted-foreground">Loading roles...</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-5 max-w-7xl mx-auto pb-8">
-      {/* 1. Hero Banner */}
-      <RoleHeroBanner />
-
-      {/* 2. Header with Tabs in place of that text */}
-      <RoleHeader 
+    <div className="space-y-4 sm:space-y-5 max-w-7xl mx-auto pb-8">
+      {/* Header with Tabs */}
+      <RoleHeader
         activeTab={activeTab}
         onTabChange={setActiveTab}
-        onCreateRole={() => openCreateDialog()} 
+        roleCount={roles.length}
+        onCreateRole={() => openCreateDialog()}
       />
 
       {/* 3. Main Content: Toggled View for Desktop & Mobile */}

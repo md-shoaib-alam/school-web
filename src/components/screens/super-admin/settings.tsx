@@ -444,29 +444,14 @@ function LoadingSkeleton() {
 
 function HeaderBanner() {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-      {/* Title & Description with Cog Icon */}
-      <div className="flex items-center gap-3">
-        <div className="size-10 rounded-xl bg-muted/60 dark:bg-muted/40 border border-border flex items-center justify-center shrink-0 text-foreground shadow-2xs">
-          <Settings className="size-5" />
-        </div>
-        <div>
-          <h1 className="text-lg sm:text-2xl font-bold text-foreground tracking-tight leading-tight">
-            Platform Settings
-          </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5 leading-snug">
-            Configure global platform branding, regional standards, and maintenance states.
-          </p>
-        </div>
-      </div>
-
-      {/* Breadcrumb matching screenshot */}
-      <div className="hidden sm:flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Link href="/super-admin" className="hover:text-foreground transition-colors">
-          <Home className="size-3.5" />
-        </Link>
-        <span className="text-muted-foreground/60">/</span>
-        <span className="font-medium text-muted-foreground">Platform Settings</span>
+    <div className="flex items-center justify-between gap-3 pt-1">
+      <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
+        <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+          <Settings className="size-3.5" />
+        </span>
+        <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
+          Platform Settings
+        </h1>
       </div>
     </div>
   );
@@ -487,7 +472,7 @@ function StickySaveBar({ onSave, saving }: StickySaveBarProps) {
       <Button
         onClick={onSave}
         disabled={saving}
-        className="w-full sm:w-auto h-10 px-5 text-xs font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white gap-2 shadow-2xs cursor-pointer transition-colors"
+        className="w-full sm:w-auto h-9 px-5 text-xs font-semibold rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white gap-2 shadow-xs cursor-pointer transition-colors"
       >
         {saving ? (
           <>

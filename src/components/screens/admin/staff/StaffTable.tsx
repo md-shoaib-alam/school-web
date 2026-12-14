@@ -18,10 +18,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Pencil, Trash2, Shield, Phone, Eye, MoreVertical } from "lucide-react";
+import { Pencil, Trash2, Shield, Phone, Eye, MoreVertical, Mail } from "lucide-react";
 import { StaffMember } from "./types";
 import { getInitials, roleBadgeStyle } from "./utils";
 import { LazyMotion, domMax, m } from "framer-motion";
+import { cn } from "@/lib/utils";
 
 const premiumLayoutTransition = {
   type: "spring",
@@ -51,164 +52,271 @@ export function StaffTable({
   canDelete,
 }: StaffTableProps) {
   return (
-    <Card className="rounded-2xl py-0 border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden mb-4">
-      <CardContent className="p-0">
-        <div className="overflow-x-auto">
-      <Table className="text-left">
-        <TableHeader className="text-slate-500 dark:text-zinc-400 uppercase text-[11px] font-semibold tracking-wider">
-          <TableRow>
-            <TableHead className="px-6 py-4">Member</TableHead>
-            <TableHead className="px-6 py-4 hidden sm:table-cell">Contact</TableHead>
-            <TableHead className="px-6 py-4 hidden md:table-cell">Role</TableHead>
-            <TableHead className="px-6 py-4 hidden sm:table-cell">Status</TableHead>
-            <TableHead className="px-6 py-4 text-right">Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {staff.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={5} className="h-40 text-center text-muted-foreground">
-                No staff members found.
-              </TableCell>
-            </TableRow>
-          ) : (
-            <LazyMotion features={domMax}>
-              {staff.map((member, index) => (
-              <m.tr
-                key={member.id}
-                id={`staff-item-${member.id}`}
-                layoutId={`staff-${member.id}`}
-                initial={enter ? { y: 6 } : undefined}
-                animate={{ y: 0 }}
-                transition={enter ? { ...premiumLayoutTransition, delay: Math.min(index, 10) * 0.03 } : premiumLayoutTransition}
-                data-slot="table-row"
-                className="hover:bg-muted border-b transition-colors cursor-pointer"
-                onClick={() => onView(member)}
-              >
-                <TableCell className="px-6 py-4">
-                  <div className="flex items-center gap-3">
-                    <Avatar className="size-8 shrink-0">
-                      <AvatarFallback className="bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold">
-                        {getInitials(member.name)}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex flex-col min-w-0 group">
-                      <span className="font-bold text-sm text-foreground truncate">{member.name}</span>
-                      <span className="text-[10px] sm:text-xs text-muted-foreground truncate">{member.email}</span>
+    <>
+      {/* Mobile Card List */}
+      <div className="sm:hidden space-y-2.5 mb-4">
+        {staff.length === 0 ? (
+          <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-8 text-center text-sm text-muted-foreground">
+            No staff members found.
+          </div>
+        ) : (
+          staff.map((member) => (
+            <div
+              key={member.id}
+              id={`staff-mobile-item-${member.id}`}
+              onClick={() => onView(member)}
+              className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5 shadow-2xs active:scale-[0.99] transition-transform cursor-pointer"
+            >
+              <div className="flex items-start justify-between gap-2.5">
+                <div className="flex items-center gap-3 min-w-0">
+                  <Avatar className="size-10 shrink-0 border border-[#0D9488]/15">
+                    <AvatarFallback className="bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] text-xs font-bold">
+                      {getInitials(member.name)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <h3 className="font-semibold text-sm text-foreground truncate">{member.name}</h3>
+                      <span
+                        className={cn(
+                          "size-2 rounded-full shrink-0",
+                          member.isActive ? "bg-emerald-500" : "bg-slate-400 dark:bg-zinc-500"
+                        )}
+                        title={member.isActive ? "Active" : "Inactive"}
+                      />
                     </div>
+                    {member.email && (
+                      <div className="flex items-center gap-1 text-[11px] text-muted-foreground truncate mt-0.5">
+                        <Mail className="size-3 shrink-0 text-[#0D9488]" />
+                        <span className="truncate">{member.email}</span>
+                      </div>
+                    )}
                   </div>
-                </TableCell>
-                <TableCell className="px-6 py-4 hidden sm:table-cell">
-                  <div className="flex flex-col gap-1">
-                    <div className="flex items-center gap-1.5 text-xs text-foreground">
-                      <Phone className="size-3" />
-                      {member.phone || "No phone"}
-                    </div>
-                  </div>
-                </TableCell>
-                <TableCell className="px-6 py-4 hidden md:table-cell">
-                  {member.customRole ? (
-                    <Badge
-                      variant="outline"
-                      className="gap-1.5 shadow-none font-bold text-[10px]"
-                      style={roleBadgeStyle(member.customRole.color)}
-                    >
-                      <Shield className="size-3" />
-                      {member.customRole.name}
-                    </Badge>
-                  ) : (
-                    <Badge variant="secondary" className="text-[10px] font-bold">Standard</Badge>
-                  )}
-                </TableCell>
-                <TableCell className="px-6 py-4 hidden sm:table-cell">
-                  <Badge
-                    variant="outline"
-                    className={`text-[10px] font-bold shadow-none ${
-                      member.isActive 
-                        ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800" 
-                        : "bg-muted text-foreground "
-                    }`}
-                  >
-                    {member.isActive ? "Active" : "Inactive"}
-                  </Badge>
-                </TableCell>
-                <TableCell className="px-6 py-4 text-right">
-                  <div className="flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()}>
-                    {/* Desktop Actions (xl and up) */}
-                    <div className="hidden xl:flex items-center gap-2">
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="size-8 text-muted-foreground hover:text-emerald-600"
-                        onClick={() => onView(member)}
-                        title="View Details"
-                      >
-                        <Eye className="size-3.5" />
+                </div>
+                <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" className="size-7 rounded-full text-muted-foreground">
+                        <MoreVertical className="size-4" />
+                        <span className="sr-only">Open menu</span>
                       </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-44 rounded-2xl">
+                      <DropdownMenuItem onClick={() => onView(member)} className="cursor-pointer">
+                        <Eye className="mr-2 h-4 w-4" />
+                        <span>View Details</span>
+                      </DropdownMenuItem>
                       {canEdit && (
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="size-8 text-muted-foreground hover:text-emerald-600"
-                          onClick={() => onEdit(member)}
-                        >
-                          <Pencil className="size-3.5" />
-                        </Button>
+                        <DropdownMenuItem onClick={() => onEdit(member)} className="cursor-pointer">
+                          <Pencil className="mr-2 h-4 w-4" />
+                          <span>Edit Staff</span>
+                        </DropdownMenuItem>
                       )}
                       {canDelete && (
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="size-8 text-muted-foreground hover:text-red-600"
+                        <DropdownMenuItem
                           onClick={() => onDelete(member)}
+                          className="cursor-pointer text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-950/20"
                         >
-                          <Trash2 className="size-3.5" />
-                        </Button>
+                          <Trash2 className="mr-2 h-4 w-4" />
+                          <span>Move to Trash</span>
+                        </DropdownMenuItem>
                       )}
-                    </div>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              </div>
 
-                    {/* Mobile/Tablet Actions (below xl) */}
-                    <div className="xl:hidden">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="size-8">
-                            <MoreVertical className="size-4" />
-                            <span className="sr-only">Open menu</span>
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-[160px]">
-                          <DropdownMenuItem onClick={() => onView(member)} className="cursor-pointer">
-                            <Eye className="mr-2 h-4 w-4" />
-                            <span>View Details</span>
-                          </DropdownMenuItem>
-                          {canEdit && (
-                            <DropdownMenuItem onClick={() => onEdit(member)} className="cursor-pointer">
-                              <Pencil className="mr-2 h-4 w-4" />
-                              <span>Edit Staff</span>
-                            </DropdownMenuItem>
+              <div className="flex flex-wrap items-center gap-1.5 mt-2.5 pt-2.5 border-t border-slate-100 dark:border-zinc-800/80">
+                {member.customRole ? (
+                  <Badge
+                    variant="outline"
+                    className="rounded-full gap-1 shadow-none font-semibold text-[11px] px-2.5 py-0.5"
+                    style={roleBadgeStyle(member.customRole.color)}
+                  >
+                    <Shield className="size-3" />
+                    {member.customRole.name}
+                  </Badge>
+                ) : (
+                  <Badge variant="secondary" className="rounded-full text-[11px] font-medium px-2.5 py-0.5 border-0">
+                    Standard
+                  </Badge>
+                )}
+                {member.phone && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 px-2.5 py-0.5 text-[11px] font-medium">
+                    <Phone className="size-3 text-[#0D9488]" />
+                    {member.phone}
+                  </span>
+                )}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop Table View */}
+      <Card className="hidden sm:block rounded-2xl py-0 border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden mb-4">
+        <CardContent className="p-0">
+          <div className="overflow-x-auto">
+            <Table className="text-left">
+              <TableHeader className="bg-slate-50/80 dark:bg-zinc-800/40 text-slate-500 dark:text-zinc-400 uppercase text-[11px] font-semibold tracking-wider">
+                <TableRow className="border-slate-100 dark:border-zinc-800 hover:bg-transparent">
+                  <TableHead className="px-6 py-3.5">Member</TableHead>
+                  <TableHead className="px-6 py-3.5">Contact</TableHead>
+                  <TableHead className="px-6 py-3.5 hidden md:table-cell">Role</TableHead>
+                  <TableHead className="px-6 py-3.5">Status</TableHead>
+                  <TableHead className="px-6 py-3.5 text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {staff.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={5} className="h-40 text-center text-muted-foreground">
+                      No staff members found.
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  <LazyMotion features={domMax}>
+                    {staff.map((member, index) => (
+                    <m.tr
+                      key={member.id}
+                      id={`staff-item-${member.id}`}
+                      layoutId={`staff-${member.id}`}
+                      initial={enter ? { y: 6 } : undefined}
+                      animate={{ y: 0 }}
+                      transition={enter ? { ...premiumLayoutTransition, delay: Math.min(index, 10) * 0.03 } : premiumLayoutTransition}
+                      data-slot="table-row"
+                      className="hover:bg-slate-50/80 dark:hover:bg-zinc-800/40 border-b border-slate-100 dark:border-zinc-800/80 transition-colors cursor-pointer"
+                      onClick={() => onView(member)}
+                    >
+                      <TableCell className="px-6 py-3.5">
+                        <div className="flex items-center gap-3">
+                          <Avatar className="size-9 shrink-0 border border-[#0D9488]/15">
+                            <AvatarFallback className="bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] text-xs font-bold">
+                              {getInitials(member.name)}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="flex flex-col min-w-0">
+                            <span className="font-semibold text-sm text-foreground truncate">{member.name}</span>
+                            <span className="text-xs text-muted-foreground truncate">{member.email}</span>
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell className="px-6 py-3.5">
+                        <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-zinc-300 font-medium">
+                          <Phone className="size-3.5 text-[#0D9488] shrink-0" />
+                          <span>{member.phone || "No phone"}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="px-6 py-3.5 hidden md:table-cell">
+                        {member.customRole ? (
+                          <Badge
+                            variant="outline"
+                            className="rounded-full gap-1.5 shadow-none font-semibold text-[11px] px-2.5 py-0.5"
+                            style={roleBadgeStyle(member.customRole.color)}
+                          >
+                            <Shield className="size-3" />
+                            {member.customRole.name}
+                          </Badge>
+                        ) : (
+                          <Badge variant="secondary" className="rounded-full text-[11px] font-medium px-2.5 py-0.5 border-0">
+                            Standard
+                          </Badge>
+                        )}
+                      </TableCell>
+                      <TableCell className="px-6 py-3.5">
+                        <Badge
+                          variant="outline"
+                          className={cn(
+                            "rounded-full text-[11px] font-semibold shadow-none px-2.5 py-0.5 gap-1.5",
+                            member.isActive
+                              ? "bg-[#E6F4F1] text-[#0F766E] border-[#0D9488]/25 dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] dark:border-[#0D9488]/40"
+                              : "bg-slate-100 text-slate-600 border-slate-200 dark:bg-zinc-800 dark:text-zinc-400 dark:border-zinc-700"
                           )}
-                          {canDelete && (
-                            <DropdownMenuItem 
-                              onClick={() => onDelete(member)} 
-                              className="cursor-pointer text-red-600 focus:text-red-600 focus:bg-red-50"
+                        >
+                          <span className={cn("size-1.5 rounded-full", member.isActive ? "bg-emerald-500" : "bg-slate-400")} />
+                          {member.isActive ? "Active" : "Inactive"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="px-6 py-3.5 text-right">
+                        <div className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
+                          {/* Desktop Actions (xl and up) */}
+                          <div className="hidden xl:flex items-center gap-1.5">
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              className="size-8 rounded-full text-muted-foreground hover:text-[#0D9488] hover:bg-[#E6F4F1] dark:hover:bg-[#0D9488]/15"
+                              onClick={() => onView(member)}
+                              title="View Details"
                             >
-                              <Trash2 className="mr-2 h-4 w-4" />
-                              <span>Delete Record</span>
-                            </DropdownMenuItem>
-                          )}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                  </div>
-                </TableCell>
-              </m.tr>
-              ))}
-            </LazyMotion>
-          )}
-        </TableBody>
-      </Table>
-        </div>
-      </CardContent>
-    </Card>
+                              <Eye className="size-3.5" />
+                            </Button>
+                            {canEdit && (
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                className="size-8 rounded-full text-muted-foreground hover:text-[#0D9488] hover:bg-[#E6F4F1] dark:hover:bg-[#0D9488]/15"
+                                onClick={() => onEdit(member)}
+                                title="Edit Staff"
+                              >
+                                <Pencil className="size-3.5" />
+                              </Button>
+                            )}
+                            {canDelete && (
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                className="size-8 rounded-full text-muted-foreground hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+                                onClick={() => onDelete(member)}
+                                title="Move to Trash"
+                              >
+                                <Trash2 className="size-3.5" />
+                              </Button>
+                            )}
+                          </div>
+
+                          {/* Tablet Actions (sm to xl) */}
+                          <div className="xl:hidden">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon" className="size-8 rounded-full">
+                                  <MoreVertical className="size-4" />
+                                  <span className="sr-only">Open menu</span>
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="w-44 rounded-2xl">
+                                <DropdownMenuItem onClick={() => onView(member)} className="cursor-pointer">
+                                  <Eye className="mr-2 h-4 w-4" />
+                                  <span>View Details</span>
+                                </DropdownMenuItem>
+                                {canEdit && (
+                                  <DropdownMenuItem onClick={() => onEdit(member)} className="cursor-pointer">
+                                    <Pencil className="mr-2 h-4 w-4" />
+                                    <span>Edit Staff</span>
+                                  </DropdownMenuItem>
+                                )}
+                                {canDelete && (
+                                  <DropdownMenuItem 
+                                    onClick={() => onDelete(member)} 
+                                    className="cursor-pointer text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-950/20"
+                                  >
+                                    <Trash2 className="mr-2 h-4 w-4" />
+                                    <span>Move to Trash</span>
+                                  </DropdownMenuItem>
+                                )}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </div>
+                        </div>
+                      </TableCell>
+                    </m.tr>
+                    ))}
+                  </LazyMotion>
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
+    </>
   );
 }

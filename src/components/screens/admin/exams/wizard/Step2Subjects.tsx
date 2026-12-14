@@ -43,24 +43,19 @@ export function Step2Subjects({
   onNext,
 }: Step2SubjectsProps) {
   return (
-    <div className="bg-card border  rounded-2xl p-6 sm:p-8 shadow-xs space-y-6">
-      <div className="flex items-start sm:items-center justify-between gap-3 pb-2 border-b ">
-        <div className="flex items-start sm:items-center gap-3">
-          <div className="size-9 rounded-full bg-blue-100 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400 font-bold flex items-center justify-center text-sm shrink-0 mt-0.5 sm:mt-0">
+    <div className="bg-card border rounded-2xl p-4 sm:p-8 shadow-xs space-y-5 sm:space-y-6">
+      <div className="flex items-center justify-between gap-2.5 pb-3 border-b">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="size-8 sm:size-9 rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] font-bold flex items-center justify-center text-sm shrink-0">
             2
           </div>
-          <div>
-            <h2 className="text-base font-bold text-foreground leading-tight">Select Subjects & Schedule</h2>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Select examination papers for {selectedClasses.map(c => `${c.name} - ${c.section}`).join(', ')} and set universal time and marks.
-            </p>
-          </div>
+          <h2 className="text-sm sm:text-base font-bold text-foreground leading-tight truncate">
+            Subjects &amp; Schedule
+          </h2>
         </div>
-        <div className="shrink-0">
-          <Badge variant="outline" className="px-2.5 sm:px-3 py-1 bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 text-xs font-semibold whitespace-nowrap">
-            {selectedCount} of {distinctSubjects.length} Selected
-          </Badge>
-        </div>
+        <Badge variant="outline" className="rounded-full px-2.5 sm:px-3 py-1 bg-[#E6F4F1] text-[#0F766E] border-[#0D9488]/25 dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0">
+          {selectedCount}/{distinctSubjects.length} Selected
+        </Badge>
       </div>
 
       {/* Desktop Subjects Table */}
@@ -91,7 +86,7 @@ export function Step2Subjects({
               </TableRow>
             ) : (
               currentBulkRows.map((row) => (
-                <TableRow key={row.key} className={row.selected ? 'bg-blue-50/20 dark:bg-blue-950/10' : ''}>
+                <TableRow key={row.key} className={row.selected ? 'bg-[#E6F4F1]/30 dark:bg-[#0D9488]/10' : ''}>
                   <TableCell className="text-center">
                     <Checkbox
                       checked={row.selected}
@@ -169,7 +164,7 @@ export function Step2Subjects({
               key={row.key}
               className={`border rounded-2xl p-4 transition-all ${
                 row.selected
-                  ? 'border-blue-200 dark:border-blue-900/60 bg-blue-50/20 dark:bg-blue-950/10 shadow-xs'
+                  ? 'border-[#0D9488]/30 dark:border-[#0D9488]/40 bg-[#E6F4F1]/30 dark:bg-[#0D9488]/10 shadow-xs'
                   : ' bg-card opacity-70'
               }`}
             >
@@ -190,7 +185,7 @@ export function Step2Subjects({
                   </div>
                 </div>
                 {row.selected && (
-                  <Badge variant="secondary" className="text-[10px] bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
+                  <Badge variant="secondary" className="text-[10px] bg-[#E6F4F1] text-[#0F766E] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]">
                     Included
                   </Badge>
                 )}
@@ -199,7 +194,7 @@ export function Step2Subjects({
               <div className="pt-3 space-y-3">
                 <div className="space-y-1">
                   <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5">
-                    <Calendar className="size-3 text-blue-500" /> Exam Date *
+                    <Calendar className="size-3 text-[#0D9488]" /> Exam Date *
                   </span>
                   <DatePicker
                     date={parseLocalDate(row.date)}
@@ -212,7 +207,7 @@ export function Step2Subjects({
                 <div className="grid grid-cols-2 gap-2.5">
                   <div className="space-y-1">
                     <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5">
-                      <Clock className="size-3 text-blue-500" /> Start Time
+                      <Clock className="size-3 text-[#0D9488]" /> Start Time
                     </span>
                     <TimePicker
                       value={row.startTime}
@@ -222,7 +217,7 @@ export function Step2Subjects({
                   </div>
                   <div className="space-y-1">
                     <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5">
-                      <Clock className="size-3 text-blue-500" /> End Time
+                      <Clock className="size-3 text-[#0D9488]" /> End Time
                     </span>
                     <TimePicker
                       value={row.endTime}
@@ -282,7 +277,7 @@ export function Step2Subjects({
           </Button>
           <Button
             onClick={onNext}
-            className="bg-blue-600 hover:bg-blue-700 text-white h-11 px-5 sm:px-6 rounded-2xl font-semibold gap-2 shadow-sm shadow-blue-500/20 flex-1 sm:flex-initial justify-center"
+            className="bg-[#0D9488] hover:bg-[#0F766E] text-white h-11 px-5 sm:px-6 rounded-2xl font-semibold gap-2 shadow-sm shadow-[#0D9488]/20 flex-1 sm:flex-initial justify-center"
           >
             <span>Next</span>
             <span className="hidden sm:inline">: Assign Teachers</span>

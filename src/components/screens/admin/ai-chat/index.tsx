@@ -301,7 +301,7 @@ export function AdminAiChat() {
   // Keep browser tab title showing only "<School Name> | SchoolSaaS"
   useEffect(() => {
     if (currentTenantName) {
-      document.title = `${currentTenantName} | SchoolSaaS`;
+      document.title = `${currentTenantName} | Nutkhut ERP`;
     }
   }, [currentTenantName, activeConversationId]);
 
@@ -863,6 +863,7 @@ export function AdminAiChat() {
                         <AiMessageContent
                           content={msg.content}
                           showActions={showActionButtons}
+                          confirmDisabled={isSending || msgIdx < messages.length - 1}
                           onExportStatus={showExportCapsule}
                           onQuickSend={(text) => void sendMessageText(text)}
                           onNavigate={(route) => {

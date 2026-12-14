@@ -19,6 +19,9 @@ import {
   Percent,
   Trash2,
   X,
+  MoreVertical,
+  FileSpreadsheet,
+  FileText,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { HoverList } from "@/components/shared/hover-list";
@@ -56,6 +59,7 @@ import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
 } from "@/components/ui/dropdown-menu";
@@ -847,7 +851,96 @@ export function ClassRegisterView({
     <div className="space-y-5 print:p-0">
       {/* Unified Header: Back + Breadcrumb (left), Class pill (center), Actions (right) */}
       <div className="space-y-2.5">
-        <div className="flex flex-col lg:grid lg:grid-cols-[1fr_auto_1fr] items-stretch lg:items-center gap-2 lg:gap-2.5 print:hidden">
+        {/* Mobile Compact Header (< sm) */}
+        <div className="flex sm:hidden flex-col gap-2 print:hidden">
+          <div className="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={onBack}
+              className="inline-flex h-8.5 items-center gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs hover:bg-slate-50 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer shrink-0"
+            >
+              <ArrowLeft className="size-3.5 text-[#0d9488]" />
+              <span>Back</span>
+            </button>
+
+            <div className="flex items-center gap-1.5 min-w-0">
+              {classes && classes.length > 0 && onSelectClass ? (
+                <Select
+                  value={classSlug}
+                  onValueChange={(val) => onSelectClass(val)}
+                >
+                  <SelectTrigger
+                    size="sm"
+                    className="h-8.5 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs max-w-[165px]"
+                  >
+                    <SelectValue placeholder={classTitle} />
+                  </SelectTrigger>
+                  <SelectContent align="end" className="rounded-2xl p-1">
+                    {classes.map((c) => {
+                      const slug =
+                        c.slug ||
+                        `${c.name}-${c.section}`
+                          .toLowerCase()
+                          .replace(/[^a-z0-9]+/g, "-")
+                          .replace(/^-+|-+$/g, "");
+                      return (
+                        <SelectItem key={c.id} value={slug} className="rounded-xl text-xs">
+                          {c.name}
+                          {c.section ? ` - ${c.section}` : ""}
+                        </SelectItem>
+                      );
+                    })}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <div className="inline-flex h-8.5 items-center gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 shadow-2xs">
+                  <span className="grid size-4.5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
+                    <Users className="size-3" />
+                  </span>
+                  <span className="text-xs font-bold text-slate-900 dark:text-zinc-100 whitespace-nowrap">
+                    {classTitle}
+                  </span>
+                </div>
+              )}
+
+              {activeTab === "register" && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="size-8.5 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 shadow-2xs shrink-0"
+                      aria-label="Export options"
+                    >
+                      <MoreVertical className="size-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" sideOffset={6} className="w-44 rounded-xl p-1.5 border border-slate-200/90 dark:border-zinc-800 shadow-lg">
+                    <DropdownMenuItem
+                      onClick={handleExportExcel}
+                      disabled={isExportingExcel}
+                      className="cursor-pointer gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium focus:bg-[#E6F4F1] focus:text-[#0F766E] dark:focus:bg-[#0D9488]/20 dark:focus:text-[#2DD4BF]"
+                    >
+                      <FileSpreadsheet className="size-3.5 text-[#0D9488]" />
+                      <span>Download Excel</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={handleExportPDF}
+                      disabled={isExportingPdf}
+                      className="cursor-pointer gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium focus:bg-[#E6F4F1] focus:text-[#0F766E] dark:focus:bg-[#0D9488]/20 dark:focus:text-[#2DD4BF]"
+                    >
+                      <FileText className="size-3.5 text-[#0D9488]" />
+                      <span>Download PDF</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Desktop / Tablet Unified Header (>= sm) */}
+        <div className="hidden sm:flex flex-col lg:grid lg:grid-cols-[1fr_auto_1fr] items-stretch lg:items-center gap-2 lg:gap-2.5 print:hidden">
           <div className="flex items-center justify-between gap-2 lg:contents">
             <div className="flex flex-wrap items-center justify-start gap-2">
               <button
@@ -880,7 +973,7 @@ export function ClassRegisterView({
           </div>
 
           {/* Right Toolbar: Class Switcher + Excel & PDF */}
-          <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2">
+          <div className="flex flex-nowrap items-center justify-between lg:justify-end gap-2">
           {classes && classes.length > 0 && onSelectClass && (
             <Select
               value={classSlug}
@@ -917,6 +1010,7 @@ export function ClassRegisterView({
                 size="sm"
                 variant="outline"
                 label="Excel"
+                keepLabel
                 title="Download Monthly Register Excel"
                 state={isExportingExcel ? "downloading" : "idle"}
                 onDownload={handleExportExcel}
@@ -926,6 +1020,7 @@ export function ClassRegisterView({
                 size="sm"
                 variant="outline"
                 label="PDF"
+                keepLabel
                 title="Download Monthly Register PDF"
                 state={isExportingPdf ? "downloading" : "idle"}
                 onDownload={handleExportPDF}
@@ -1276,9 +1371,9 @@ export function ClassRegisterView({
                         <Skeleton className="h-4 w-4 mx-auto" />
                       </td>
                       <td className="sticky left-[32px] sm:left-[48px] bg-white dark:bg-zinc-950 px-2.5 sm:px-3.5 py-3 w-[132px] min-w-[132px] max-w-[132px] sm:w-[220px] sm:min-w-[220px] sm:max-w-[220px] border-r-2 border-slate-200 dark:border-zinc-800 border-b border-slate-100 dark:border-zinc-800/60 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.06)]">
-                        <div className="flex items-center gap-2">
-                          <Skeleton className="size-6 rounded-full" />
-                          <Skeleton className="h-4 w-28" />
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Skeleton className="size-6 rounded-full shrink-0" />
+                          <Skeleton className="h-3.5 w-16 sm:w-28 rounded-full" />
                         </div>
                       </td>
                       {days.map((d, dayIdx) => (

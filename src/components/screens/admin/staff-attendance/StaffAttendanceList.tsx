@@ -37,7 +37,7 @@ export function StaffAttendanceList({
   return (
     <div className="mt-3 sm:mt-4">
       <Card className="py-0 gap-0 rounded-2xl shadow-2xs border border-slate-200/80 dark:border-zinc-800 overflow-hidden">
-        <CardHeader className="p-3 sm:px-4 sm:py-3 sticky top-0 bg-card/95 backdrop-blur-md z-10 border-b border-slate-200/80 dark:border-zinc-800">
+        <CardHeader className="p-3 sm:px-4 sm:py-3 bg-card border-b border-slate-200/80 dark:border-zinc-800">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
             <div className="flex items-center justify-between sm:justify-start gap-2.5">
               <div className="flex items-center gap-2 min-w-0">
@@ -101,9 +101,25 @@ export function StaffAttendanceList({
 
           <div className="space-y-2">
             {queryLoading ? (
-              Array(5)
-                .fill(0)
-                .map((_, i) => <Skeleton key={i} className="h-16 rounded-xl" />)
+              Array.from({ length: 6 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="flex flex-col sm:flex-row items-start sm:items-center gap-3 px-3.5 py-2.5 rounded-xl border border-slate-200/80 dark:border-zinc-800/80 bg-white dark:bg-zinc-950"
+                >
+                  <div className="flex items-center gap-3 w-full sm:w-auto">
+                    <Skeleton className="h-3.5 w-4 rounded" />
+                    <Skeleton className="size-8 rounded-full shrink-0" />
+                    <div className="flex-1 min-w-0 space-y-1.5">
+                      <Skeleton className="h-4 w-32 max-w-full rounded-full" />
+                      <Skeleton className="h-3 w-20 rounded-full" />
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 w-full sm:w-auto sm:ml-auto">
+                    <Skeleton className="flex-1 sm:flex-none h-8 sm:w-24 rounded-full" />
+                    <Skeleton className="flex-1 sm:flex-none h-8 sm:w-24 rounded-full" />
+                  </div>
+                </div>
+              ))
             ) : filtered.length === 0 ? (
               <div className="text-center py-16">
                 <p className="text-muted-foreground text-sm italic">

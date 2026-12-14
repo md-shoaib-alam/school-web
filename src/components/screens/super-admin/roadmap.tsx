@@ -250,24 +250,22 @@ export function RoadmapPanel() {
   };
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto pb-12">
-      
-      {/* Standard Corporate Header Panel */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card p-5 rounded-lg border border-border shadow-xs text-left">
-        <div className="space-y-1">
-          <h1 className="text-lg font-semibold tracking-tight text-foreground flex items-center gap-2">
-            <ListTodo className="size-5 text-teal-600" />
+    <div className="space-y-4 sm:space-y-5 max-w-5xl mx-auto pb-12">
+      {/* Compact Pill Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
+          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+            <ListTodo className="size-3.5" />
+          </span>
+          <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
             Product Roadmap
           </h1>
-          <p className="text-muted-foreground text-xs">
-            Manage future capabilities, map tier limits, and track implementation checklists.
-          </p>
         </div>
-        <Button 
+        <Button
           onClick={() => setShowAddForm(!showAddForm)}
-          className="bg-teal-600 hover:bg-teal-700 text-white cursor-pointer shadow-xs gap-1.5 font-semibold text-xs px-3 h-8.5 rounded-md transition-colors"
+          className="bg-[#0D9488] hover:bg-[#0F766E] text-white cursor-pointer shadow-xs gap-1.5 font-semibold text-xs px-4 h-9 rounded-full transition-colors"
         >
-          {showAddForm ? "Close Form" : <><Plus className="size-4" /> Add Roadmap Feature</>}
+          {showAddForm ? "Close Form" : <><Plus className="size-3.5" /> Add Feature</>}
         </Button>
       </div>
 

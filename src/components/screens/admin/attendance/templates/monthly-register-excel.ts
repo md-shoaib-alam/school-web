@@ -400,6 +400,86 @@ export async function generateMonthlyRegisterExcel(
     currentRowIdx++;
   }
 
+  // "Present each day" footer row
+  const footerSummaryRow = worksheet.getRow(currentRowIdx);
+  footerSummaryRow.height = 22;
+  worksheet.mergeCells(`A${currentRowIdx}:C${currentRowIdx}`);
+  const presentLabelCell = footerSummaryRow.getCell(1);
+  presentLabelCell.value = "Present each day";
+  presentLabelCell.font = { name: "Arial", size: 9.5, bold: true, color: { argb: "FF0F766E" } };
+  presentLabelCell.alignment = { horizontal: "left", vertical: "middle" };
+
+  let totalPresentAll = 0;
+  let totalAbsentAll = 0;
+  let sumPct = 0;
+  for (const r of rows) {
+    totalPresentAll += r.presentCount;
+    totalAbsentAll += r.absentCount;
+    sumPct += r.percentage;
+  }
+  const avgPctAll = rows.length > 0 ? sumPct / rows.length : 0;
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const colIdx = 3 + d;
+    const cell = footerSummaryRow.getCell(colIdx);
+    const isSun = isSunday[d - 1];
+    let hasAnyMark = false;
+    let presentCount = 0;
+    let allWeekOff = rows.length > 0;
+    for (const r of rows) {
+      const val = r.days[d] || "—";
+      if (val !== "•" && val !== "·") allWeekOff = false;
+      if (val === "P" || val === "A" || val === "L" || val === "H" || val === "LV") {
+        hasAnyMark = true;
+      }
+      if (val === "P" || val === "H") {
+        presentCount++;
+      }
+    }
+    const isEmpty = isSun || allWeekOff || !hasAnyMark;
+    cell.value = isEmpty ? "—" : presentCount;
+    cell.alignment = { horizontal: "center", vertical: "middle" };
+    cell.font = {
+      name: "Arial",
+      size: 9,
+      bold: !isEmpty,
+      color: { argb: isEmpty ? "FF94A3B8" : "FF0F172A" },
+    };
+  }
+
+  footerSummaryRow.getCell(wdCol).value = stats.workingDays;
+  footerSummaryRow.getCell(wdCol).alignment = { horizontal: "center", vertical: "middle" };
+  footerSummaryRow.getCell(wdCol).font = { name: "Arial", size: 9, bold: true, color: { argb: "FF0F766E" } };
+
+  footerSummaryRow.getCell(pCol).value = totalPresentAll;
+  footerSummaryRow.getCell(pCol).alignment = { horizontal: "center", vertical: "middle" };
+  footerSummaryRow.getCell(pCol).font = { name: "Arial", size: 9, bold: true, color: { argb: "FF00875A" } };
+
+  footerSummaryRow.getCell(aCol).value = totalAbsentAll;
+  footerSummaryRow.getCell(aCol).alignment = { horizontal: "center", vertical: "middle" };
+  footerSummaryRow.getCell(aCol).font = { name: "Arial", size: 9, bold: true, color: { argb: "FFDC2626" } };
+
+  footerSummaryRow.getCell(pctCol).value = `${avgPctAll.toFixed(1)}%`;
+  footerSummaryRow.getCell(pctCol).alignment = { horizontal: "center", vertical: "middle" };
+  footerSummaryRow.getCell(pctCol).font = { name: "Arial", size: 9, bold: true, color: { argb: "FF00875A" } };
+
+  for (let c = 1; c <= totalCols; c++) {
+    const cell = footerSummaryRow.getCell(c);
+    cell.fill = {
+      type: "pattern",
+      pattern: "solid",
+      fgColor: { argb: "FFECFDF5" },
+    };
+    cell.border = {
+      top: { style: "thin", color: { argb: "FF00875A" } },
+      bottom: { style: "medium", color: { argb: "FF00875A" } },
+      left: { style: "thin", color: { argb: "FFD1FAE5" } },
+      right: { style: "thin", color: { argb: "FFD1FAE5" } },
+    };
+  }
+
+  currentRowIdx++;
+
   // Teal line on bottom of the table
   const lastTableIdx = currentRowIdx - 1;
   const lastTableRow = worksheet.getRow(lastTableIdx);

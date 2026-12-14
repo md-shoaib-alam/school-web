@@ -12,6 +12,8 @@ export interface DownloadButtonProps {
   state?: DownloadState;
   /** Optional text label next to the icon (e.g. "Download PDF"). If omitted, renders as an icon button. */
   label?: string;
+  /** Keep the resting label text while downloading/downloaded so button width never jumps or wraps. */
+  keepLabel?: boolean;
   /** Accessible title and tooltip. Defaults to "Download PDF". */
   title?: string;
   size?: "sm" | "md" | "lg";
@@ -45,6 +47,7 @@ export function DownloadButton({
   onDownload,
   state: controlledState,
   label,
+  keepLabel = false,
   title = "Download PDF",
   size = "md",
   variant = "outline",
@@ -234,7 +237,9 @@ export function DownloadButton({
 
       {label && (
         <span className="truncate">
-          {state === "downloading"
+          {keepLabel
+            ? label
+            : state === "downloading"
             ? "Downloading..."
             : state === "downloaded"
             ? "Downloaded"

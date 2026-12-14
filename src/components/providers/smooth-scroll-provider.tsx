@@ -8,8 +8,14 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
   const windowLenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
-    // Low-end devices keep native scrolling: no RAF loop, no observers.
-    if (isLowPerformanceDevice()) return;
+    // Low-end devices and mobile/touch viewports keep native scrolling:
+    // Lenis with syncTouch:false on inner containers can fight native touch scroll and snap back to top.
+    const isTouchOrMobile = () =>
+      isLowPerformanceDevice() ||
+      window.matchMedia("(pointer: coarse)").matches ||
+      window.innerWidth < 1024;
+
+    if (isTouchOrMobile()) return;
 
     // ─── Window-level Lenis (for full-window pages like login/landing) ─────────
     const windowLenis = new Lenis({
@@ -124,16 +130,16 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     bodyObserver.observe(document.body, { childList: true, subtree: true });
 
     // ─── RAF loop ─────────────────────────────────────────────────────────────
-    let rafId: number;
-    const raf = (time: number) => {
-      windowLenis.raf(time);
-      innerInstances.forEach(({ lenis }) => lenis.raf(time));
-      rafId = requestAnimationFrame(raf);
-    };
-    rafId = requestAnimationFrame(raf);
-
-    return () => {
-      cancelAnimationFrame(rafId);
+    let rafId: number | null = null;
+    let cleanedUp = false;
+    const cleanup = () => {
+      if (cleanedUp) return;
+      cleanedUp = true;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      window.removeEventListener("resize", handleViewportChange);
       bodyObserver.disconnect();
       innerInstances.forEach(({ lenis, childObserver, resizeObserver, wheelHandler }, container) => {
         lenis.destroy();
@@ -146,6 +152,23 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       windowLenisRef.current = null;
       delete (window as any).__lenis;
     };
+
+    const handleViewportChange = () => {
+      if (isTouchOrMobile()) {
+        cleanup();
+      }
+    };
+    window.addEventListener("resize", handleViewportChange, { passive: true });
+
+    const raf = (time: number) => {
+      if (cleanedUp) return;
+      windowLenis.raf(time);
+      innerInstances.forEach(({ lenis }) => lenis.raf(time));
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+
+    return cleanup;
   }, []);
 
   return <>{children}</>;

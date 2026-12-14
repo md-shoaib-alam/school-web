@@ -15,6 +15,7 @@ import { getCookie } from "@/lib/cookies";
 import { NotificationProvider } from "@/components/providers/notification-provider";
 import { PlatformNoticeBar } from "./platform-notice-bar";
 import { SubscriptionExpiredScreen } from "@/components/screens/subscription-expired";
+import { SEO_CONFIG } from "@/lib/seo/config";
 
 function LoadingProgress() {
   const isFetching = useIsFetching();
@@ -337,6 +338,29 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   }, [resolvedScreen, currentScreen, setCurrentScreen]);
 
   const isSuperAdmin = currentUser?.role === "super_admin";
+
+  // Keep browser tab title consistent: "<School Name> | <Company Name>" (or "<Company Name>")
+  useEffect(() => {
+    const schoolName = isSuperAdmin
+      ? ""
+      : (resolvedTenant?.name || currentTenantName || "").trim();
+    const desiredTitle = schoolName ? `${schoolName} | ${SEO_CONFIG.brandName}` : SEO_CONFIG.brandName;
+
+    const applyTitle = () => {
+      if (document.title !== desiredTitle) {
+        document.title = desiredTitle;
+      }
+    };
+
+    applyTitle();
+
+    // Guard against Next.js client router / cached RSC metadata overwriting document.title asynchronously
+    const titleEl = document.querySelector("title");
+    if (!titleEl || typeof MutationObserver === "undefined") return;
+    const observer = new MutationObserver(applyTitle);
+    observer.observe(titleEl, { childList: true, characterData: true, subtree: true });
+    return () => observer.disconnect();
+  }, [isSuperAdmin, resolvedTenant?.name, currentTenantName, pathname]);
 
   // Filter nav items based on permissions
   const items = useMemo(() => {

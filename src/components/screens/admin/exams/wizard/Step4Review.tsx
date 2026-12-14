@@ -48,9 +48,9 @@ export function Step4Review({
   // Distinct color palettes for the colorful icon badges matching the mobile mockup
   const subjectColors = [
     { bg: 'bg-purple-100 text-purple-600 dark:bg-purple-950/40 dark:text-purple-400' },
-    { bg: 'bg-blue-100 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400' },
+    { bg: 'bg-[#E6F4F1] text-[#0D9488] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]' },
     { bg: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400' },
-    { bg: 'bg-orange-100 text-orange-600 dark:bg-orange-950/40 dark:text-orange-400' },
+    { bg: 'bg-[#E6F4F1] text-[#0D9488] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]' },
     { bg: 'bg-rose-100 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400' },
     { bg: 'bg-cyan-100 text-cyan-600 dark:bg-cyan-950/40 dark:text-cyan-400' },
   ];
@@ -58,39 +58,38 @@ export function Step4Review({
   return (
     <div className="bg-card border  rounded-2xl p-4 sm:p-8 shadow-xs space-y-5 sm:space-y-6">
       {/* Step Header */}
-      <div className="flex items-center gap-3 pb-2 border-b ">
-        <div className="size-9 rounded-full bg-blue-100 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400 font-bold flex items-center justify-center text-sm shrink-0">
+      <div className="flex items-center gap-2.5 pb-3 border-b ">
+        <div className="size-8 sm:size-9 rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] font-bold flex items-center justify-center text-sm shrink-0">
           4
         </div>
-        <div>
-          <h2 className="text-base font-bold text-foreground leading-tight">Review & Create Exam</h2>
-          <p className="text-xs text-muted-foreground">Confirm all exam details and schedule before publishing.</p>
-        </div>
+        <h2 className="text-sm sm:text-base font-bold text-foreground leading-tight">Review &amp; Create Exam</h2>
       </div>
 
       {/* Summary Box */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-muted p-4 sm:p-5 rounded-2xl border ">
-        <div>
-          <p className="text-[11px] text-muted-foreground font-medium">Exam Name</p>
-          <p className="text-sm font-bold text-foreground">{examName || '-'}</p>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+        <div className="rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 p-3 sm:p-3.5">
+          <p className="text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground">Exam Name</p>
+          <p className="text-sm font-bold text-foreground mt-1 truncate">{examName || '-'}</p>
         </div>
-        <div>
-          <p className="text-[11px] text-muted-foreground font-medium">Class</p>
-          <div>
-            <p className="text-sm font-bold text-foreground">{cleanName}</p>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Section: <span className="font-semibold text-foreground">{sectionsDisplay}</span>
-            </p>
+        <div className="rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 p-3 sm:p-3.5">
+          <p className="text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground">Class</p>
+          <div className="flex flex-wrap items-center gap-1.5 mt-1">
+            <span className="text-sm font-bold text-foreground">{cleanName}</span>
+            {sectionsDisplay && (
+              <span className="inline-flex items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] px-2 py-0.5 text-[10.5px] font-semibold">
+                {sectionsDisplay}
+              </span>
+            )}
           </div>
         </div>
-        <div>
-          <p className="text-[11px] text-muted-foreground font-medium">Academic Year</p>
-          <p className="text-sm font-bold text-foreground">{academicYear}</p>
+        <div className="rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 p-3 sm:p-3.5">
+          <p className="text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground">Academic Year</p>
+          <p className="text-sm font-bold text-foreground mt-1 tabular-nums">{academicYear}</p>
         </div>
-        <div>
-          <p className="text-[11px] text-muted-foreground font-medium">Duration</p>
-          <p className="text-xs sm:text-sm font-bold text-foreground">
-            {formatToDdMmYyyy(startDate)} to {formatToDdMmYyyy(endDate)}
+        <div className="rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 p-3 sm:p-3.5">
+          <p className="text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground">Duration</p>
+          <p className="text-xs sm:text-sm font-bold text-foreground mt-1 tabular-nums">
+            {formatToDdMmYyyy(startDate)} – {formatToDdMmYyyy(endDate)}
           </p>
         </div>
       </div>
@@ -162,24 +161,24 @@ export function Step4Review({
 
       {/* Action Buttons */}
       <div className="flex items-center justify-between gap-3 pt-4 border-t ">
-        {/* Back Button: On mobile, styled as rounded-2xl with arrow & bold Back; on desktop, outline standard */}
+        {/* Back Button */}
         <Button
           variant="outline"
           onClick={onBack}
           disabled={submitting}
-          className="h-11 sm:h-10 px-4 sm:px-5 rounded-2xl sm:rounded-xl  gap-2 shrink-0 bg-card hover:bg-muted font-semibold sm:font-normal text-foreground"
+          className="h-10 px-5 rounded-full gap-2 shrink-0 bg-card hover:bg-muted font-medium text-foreground"
         >
           <ArrowLeft className="size-4" />
           <span>Back</span>
         </Button>
 
         <div className="flex items-center gap-2 flex-1 sm:flex-initial justify-end">
-          {/* Cancel button: Desktop only as in screenshot */}
+          {/* Cancel button: Desktop only */}
           <Button
             variant="outline"
             onClick={onCancel}
             disabled={submitting}
-            className="hidden sm:inline-flex h-10 px-5 rounded-xl "
+            className="hidden sm:inline-flex h-10 px-5 rounded-full"
           >
             Cancel
           </Button>
@@ -188,7 +187,7 @@ export function Step4Review({
           <Button
             onClick={onSubmit}
             disabled={submitting}
-            className="flex-1 sm:flex-initial bg-blue-600 hover:bg-blue-700 text-white h-11 sm:h-10 px-4 sm:px-7 rounded-2xl sm:rounded-xl font-semibold gap-2 shadow-md shadow-blue-500/25 justify-center cursor-pointer"
+            className="flex-1 sm:flex-initial bg-[#0D9488] hover:bg-[#0F766E] text-white h-10 px-5 sm:px-7 rounded-full font-semibold gap-2 shadow-md shadow-[#0D9488]/20 justify-center cursor-pointer"
           >
             {submitting ? (
               <>

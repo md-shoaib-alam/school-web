@@ -24,7 +24,7 @@ import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiFetch, fetchAllStudents } from '@/lib/api';
 import { useFeeConcessions, useCreateFeeConcession, useFeeCategories } from '@/hooks/use-fees';
-import { concessionStatusConfig } from './config';
+import { concessionStatusConfig, FeeTabHeader } from './config';
 import type { FeeConcession, FeeCategory, StudentOption, ClassOption } from './types';
 
 interface ConcessionsTabProps {
@@ -141,84 +141,145 @@ export function ConcessionsTab({ canCreate, canEdit, canDelete }: ConcessionsTab
 
   return (
     <div className="space-y-4">
+      <FeeTabHeader
+        icon={<Percent className="size-3.5" />}
+        title="Add Concession"
+        right={
+          canCreate ? (
+            <Button className="h-9 px-3.5 sm:px-4 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold shadow-2xs gap-1.5" onClick={() => setAddOpen(true)}>
+              <Plus className="size-3.5" />
+              <span className="sm:hidden">Add</span>
+              <span className="hidden sm:inline">Add Concession</span>
+            </Button>
+          ) : undefined
+        }
+      />
+
       {/* Summary */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Card className="hover:shadow-md transition-shadow">
-          <CardContent className="p-4 flex items-center gap-4">
-            <div className="size-12 rounded-xl flex items-center justify-center bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400"><Percent className="size-5" /></div>
-            <div>
-              <p className="text-xs text-muted-foreground">Active Concessions</p>
-              <p className="text-2xl font-bold">{activeConcessions.length}</p>
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
+        <Card className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs py-0 gap-0">
+          <CardContent className="p-3.5 sm:p-4 flex items-center gap-3">
+            <div className="size-9 sm:size-11 rounded-full flex items-center justify-center bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0"><Percent className="size-4 sm:size-5" /></div>
+            <div className="min-w-0">
+              <p className="text-[11px] sm:text-xs text-muted-foreground truncate">Active Concessions</p>
+              <p className="text-lg sm:text-2xl font-bold tabular-nums">{activeConcessions.length}</p>
             </div>
           </CardContent>
         </Card>
-        <Card className="hover:shadow-md transition-shadow">
-          <CardContent className="p-4 flex items-center gap-4">
-            <div className="size-12 rounded-xl flex items-center justify-center bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400"><DollarSign className="size-5" /></div>
-            <div>
-              <p className="text-xs text-muted-foreground">Total Concession Amount</p>
-              <p className="text-2xl font-bold">₹{totalConcessionAmount.toLocaleString()}</p>
+        <Card className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs py-0 gap-0">
+          <CardContent className="p-3.5 sm:p-4 flex items-center gap-3">
+            <div className="size-9 sm:size-11 rounded-full flex items-center justify-center bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 shrink-0"><DollarSign className="size-4 sm:size-5" /></div>
+            <div className="min-w-0">
+              <p className="text-[11px] sm:text-xs text-muted-foreground truncate">Total Amount</p>
+              <p className="text-lg sm:text-2xl font-bold tabular-nums">₹{totalConcessionAmount.toLocaleString()}</p>
             </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Filters + Add */}
-      <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+      {/* Filters */}
+      <div className="grid grid-cols-2 sm:flex sm:flex-row gap-2 sm:gap-2.5 items-center">
         <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-full sm:w-40"><SelectValue placeholder="Status" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Status</SelectItem>
-            <SelectItem value="active">Active</SelectItem>
-            <SelectItem value="expired">Expired</SelectItem>
-            <SelectItem value="revoked">Revoked</SelectItem>
+          <SelectTrigger className="w-full sm:w-40 h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 px-3.5 text-xs font-medium shadow-2xs"><SelectValue placeholder="Status" /></SelectTrigger>
+          <SelectContent className="rounded-2xl">
+            <SelectItem value="all" className="rounded-xl text-xs">All Status</SelectItem>
+            <SelectItem value="active" className="rounded-xl text-xs">Active</SelectItem>
+            <SelectItem value="expired" className="rounded-xl text-xs">Expired</SelectItem>
+            <SelectItem value="revoked" className="rounded-xl text-xs">Revoked</SelectItem>
           </SelectContent>
         </Select>
         <Select value={typeFilter} onValueChange={setTypeFilter}>
-          <SelectTrigger className="w-full sm:w-40"><SelectValue placeholder="Type" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Types</SelectItem>
-            <SelectItem value="percentage">Percentage</SelectItem>
-            <SelectItem value="fixed">Fixed</SelectItem>
-            <SelectItem value="full_waiver">Full Waiver</SelectItem>
+          <SelectTrigger className="w-full sm:w-40 h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 px-3.5 text-xs font-medium shadow-2xs"><SelectValue placeholder="Type" /></SelectTrigger>
+          <SelectContent className="rounded-2xl">
+            <SelectItem value="all" className="rounded-xl text-xs">All Types</SelectItem>
+            <SelectItem value="percentage" className="rounded-xl text-xs">Percentage</SelectItem>
+            <SelectItem value="fixed" className="rounded-xl text-xs">Fixed</SelectItem>
+            <SelectItem value="full_waiver" className="rounded-xl text-xs">Full Waiver</SelectItem>
           </SelectContent>
         </Select>
         <Select value={classFilter} onValueChange={v => { setClassFilter(v); }}>
-          <SelectTrigger className="w-full sm:w-40"><SelectValue placeholder="Class" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Classes</SelectItem>
-            {classes.map(c => <SelectItem key={c.id} value={c.id}>{c.name}-{c.section}</SelectItem>)}
+          <SelectTrigger className="col-span-2 sm:col-span-1 w-full sm:w-40 h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 px-3.5 text-xs font-medium shadow-2xs"><SelectValue placeholder="Class" /></SelectTrigger>
+          <SelectContent className="rounded-2xl">
+            <SelectItem value="all" className="rounded-xl text-xs">All Classes</SelectItem>
+            {classes.map(c => <SelectItem key={c.id} value={c.id} className="rounded-xl text-xs">{c.name}-{c.section}</SelectItem>)}
           </SelectContent>
         </Select>
-        <div className="sm:ml-auto">
-          {canCreate && (
-            <Button className="bg-emerald-600 hover:bg-emerald-700 text-white" onClick={() => setAddOpen(true)}>
-              <Plus className="size-4 mr-2" />Add Concession
-            </Button>
-          )}
-        </div>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Fee Concessions</CardTitle>
-          <CardDescription>{filtered.length} records</CardDescription>
+      <Card className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs overflow-hidden py-0 gap-0">
+        <CardHeader className="px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-zinc-800 flex flex-row items-center justify-between space-y-0">
+          <CardTitle className="text-sm sm:text-base font-semibold">Fee Concessions</CardTitle>
+          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
+            {filtered.length}
+          </span>
         </CardHeader>
         <CardContent className="p-0">
           {loading ? (
-            <div className="p-6 space-y-3">{[...Array(4)].map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}</div>
+            <div className="p-4 sm:p-6 space-y-3">{[...Array(4)].map((_, i) => <Skeleton key={i} className="h-12 w-full rounded-xl" />)}</div>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+              {/* Mobile 1-per-row Card Grid */}
+              <div className="sm:hidden p-2.5 bg-slate-50/40 dark:bg-zinc-950/30">
+                {filtered.length === 0 ? (
+                  <div className="text-center py-12 text-muted-foreground">
+                    <Percent className="size-10 mx-auto mb-2 opacity-30" />
+                    <p className="text-sm">No concessions found</p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 gap-2.5">
+                    {filtered.map(c => {
+                      const statusCfg = concessionStatusConfig[c.status] || concessionStatusConfig.active;
+                      const amtText = c.concessionType === 'percentage' ? `${c.amount}%` : c.concessionType === 'full_waiver' ? 'Full Waiver' : `₹${c.amount.toLocaleString()}`;
+                      return (
+                        <div key={c.id} className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5 space-y-2.5 shadow-2xs">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="font-semibold text-sm text-foreground truncate">{c.studentName}</p>
+                              <p className="text-xs text-muted-foreground mt-0.5">{c.studentClass}</p>
+                            </div>
+                            <Badge variant="outline" className={`${statusCfg.bg} rounded-full border-0 capitalize text-[10px] font-semibold shrink-0`}>
+                              {c.status}
+                            </Badge>
+                          </div>
+                          {c.reason && <p className="text-xs text-muted-foreground line-clamp-1">{c.reason}</p>}
+                          <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100 dark:border-zinc-800/80">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <Badge variant="outline" className="rounded-full text-[10px] capitalize">{c.concessionType.replace('_', ' ')}</Badge>
+                              <span className="text-xs font-bold text-[#0D9488]">{amtText}</span>
+                            </div>
+                            {(canEdit || canDelete) && (
+                              <div className="flex items-center gap-1 shrink-0">
+                                {canEdit && c.status !== 'active' && (
+                                  <Button variant="outline" size="icon" className="size-7 rounded-full text-[#0D9488] border-[#0D9488]/30" onClick={() => handleAction(c.id, 'active')} title="Approve"><ThumbsUp className="size-3" /></Button>
+                                )}
+                                {canEdit && c.status === 'active' && (
+                                  <Button variant="outline" size="icon" className="size-7 rounded-full text-amber-600 border-amber-200" onClick={() => handleAction(c.id, 'revoked')} title="Revoke"><Ban className="size-3" /></Button>
+                                )}
+                                {canDelete && (
+                                  <Button variant="outline" size="icon" className="size-7 rounded-full text-red-500 border-red-200" onClick={() => handleDelete(c.id)} disabled={deleting}><Trash2 className="size-3" /></Button>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden sm:block overflow-x-auto">
               <Table>
-                <TableHeader>
+                <TableHeader className="bg-slate-50/80 dark:bg-zinc-800/40">
                   <TableRow>
-                    <TableHead className="pl-6 h-12">Student</TableHead>
-                    <TableHead className="hidden sm:table-cell h-12">Type</TableHead>
-                    <TableHead className="h-12">Amount</TableHead>
-                    <TableHead className="hidden md:table-cell h-12">Reason</TableHead>
-                    <TableHead className="hidden lg:table-cell h-12">Valid Until</TableHead>
-                    <TableHead className="h-12">Status</TableHead>
-                    {(canEdit || canDelete) && <TableHead className="w-28 text-center h-12">Actions</TableHead>}
+                    <TableHead className="pl-5 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Student</TableHead>
+                    <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Type</TableHead>
+                    <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Amount</TableHead>
+                    <TableHead className="hidden md:table-cell text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Reason</TableHead>
+                    <TableHead className="hidden lg:table-cell text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Valid Until</TableHead>
+                    <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Status</TableHead>
+                    {(canEdit || canDelete) && <TableHead className="w-28 text-center text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Actions</TableHead>}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -231,41 +292,41 @@ export function ConcessionsTab({ canCreate, canEdit, canDelete }: ConcessionsTab
                   ) : filtered.map(c => {
                     const statusCfg = concessionStatusConfig[c.status] || concessionStatusConfig.active;
                     return (
-                      <TableRow key={c.id} className="hover:bg-emerald-50/50 dark:hover:bg-emerald-900/20 transition-colors">
-                        <TableCell className="pl-6 py-4">
+                      <TableRow key={c.id} className="hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 transition-colors">
+                        <TableCell className="pl-5 py-3.5">
                           <div>
                             <span className="font-medium text-sm">{c.studentName}</span>
                             <span className="text-xs text-muted-foreground ml-1">({c.studentClass})</span>
                           </div>
                         </TableCell>
-                        <TableCell className="hidden sm:table-cell py-4">
-                          <Badge variant="outline" className="capitalize">{c.concessionType.replace('_', ' ')}</Badge>
+                        <TableCell className="py-3.5">
+                          <Badge variant="outline" className="rounded-full capitalize">{c.concessionType.replace('_', ' ')}</Badge>
                         </TableCell>
-                        <TableCell className="font-semibold py-4">{c.concessionType === 'percentage' ? `${c.amount}%` : c.concessionType === 'full_waiver' ? 'Full' : `₹${c.amount.toLocaleString()}`}</TableCell>
-                        <TableCell className="hidden md:table-cell text-sm text-muted-foreground truncate max-w-32 py-4">{c.reason || '–'}</TableCell>
-                        <TableCell className="hidden lg:table-cell text-sm text-muted-foreground py-4">{c.validUntil || '–'}</TableCell>
-                        <TableCell className="py-4">
-                          <Badge variant="outline" className={`${statusCfg.bg} border-0 capitalize`}>{c.status}</Badge>
+                        <TableCell className="font-semibold py-3.5">{c.concessionType === 'percentage' ? `${c.amount}%` : c.concessionType === 'full_waiver' ? 'Full' : `₹${c.amount.toLocaleString()}`}</TableCell>
+                        <TableCell className="hidden md:table-cell text-sm text-muted-foreground truncate max-w-32 py-3.5">{c.reason || '–'}</TableCell>
+                        <TableCell className="hidden lg:table-cell text-sm text-muted-foreground py-3.5">{c.validUntil || '–'}</TableCell>
+                        <TableCell className="py-3.5">
+                          <Badge variant="outline" className={`${statusCfg.bg} rounded-full border-0 capitalize`}>{c.status}</Badge>
                         </TableCell>
                         {(canEdit || canDelete) && (
-                          <TableCell className="text-center py-4">
+                          <TableCell className="text-center py-3.5">
                             <div className="flex items-center justify-center gap-1">
                               {canEdit && c.status !== 'active' && (
-                                <Button variant="ghost" size="icon" className="size-7 text-emerald-500 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-900/30" onClick={() => handleAction(c.id, 'active')} title="Approve"><ThumbsUp className="size-3.5" /></Button>
+                                <Button variant="ghost" size="icon" className="size-7 rounded-full text-[#0D9488] hover:bg-[#E6F4F1]/60" onClick={() => handleAction(c.id, 'active')} title="Approve"><ThumbsUp className="size-3.5" /></Button>
                               )}
                               {canEdit && c.status === 'active' && (
                                 <AlertDialog>
                                   <AlertDialogTrigger asChild>
-                                    <Button variant="ghost" size="icon" className="size-7 text-amber-500 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-amber-900/30" title="Revoke"><Ban className="size-3.5" /></Button>
+                                    <Button variant="ghost" size="icon" className="size-7 rounded-full text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-900/30" title="Revoke"><Ban className="size-3.5" /></Button>
                                   </AlertDialogTrigger>
-                                  <AlertDialogContent>
+                                  <AlertDialogContent className="rounded-3xl">
                                     <AlertDialogHeader>
                                       <AlertDialogTitle>Revoke Concession</AlertDialogTitle>
                                       <AlertDialogDescription>Are you sure you want to revoke this concession for {c.studentName}? This will reset the concession discount on pending fees.</AlertDialogDescription>
                                     </AlertDialogHeader>
                                     <AlertDialogFooter>
-                                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                      <AlertDialogAction onClick={() => handleAction(c.id, 'revoked')} className="bg-amber-600 hover:bg-amber-700 text-white">Revoke</AlertDialogAction>
+                                      <AlertDialogCancel className="rounded-full">Cancel</AlertDialogCancel>
+                                      <AlertDialogAction onClick={() => handleAction(c.id, 'revoked')} className="rounded-full bg-amber-600 hover:bg-amber-700 text-white">Revoke</AlertDialogAction>
                                     </AlertDialogFooter>
                                   </AlertDialogContent>
                                 </AlertDialog>
@@ -273,13 +334,13 @@ export function ConcessionsTab({ canCreate, canEdit, canDelete }: ConcessionsTab
                               {canDelete && (
                                 <AlertDialog>
                                   <AlertDialogTrigger asChild>
-                                    <Button variant="ghost" size="icon" className="size-7 text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30"><Trash2 className="size-3.5" /></Button>
+                                    <Button variant="ghost" size="icon" className="size-7 rounded-full text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30"><Trash2 className="size-3.5" /></Button>
                                   </AlertDialogTrigger>
-                                  <AlertDialogContent>
+                                  <AlertDialogContent className="rounded-3xl">
                                     <AlertDialogHeader><AlertDialogTitle>Delete Concession</AlertDialogTitle><AlertDialogDescription>Delete concession for {c.studentName}?</AlertDialogDescription></AlertDialogHeader>
                                     <AlertDialogFooter>
-                                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                      <AlertDialogAction onClick={() => handleDelete(c.id)} disabled={deleting} className="bg-red-600 hover:bg-red-700">{deleting ? 'Deleting...' : 'Delete'}</AlertDialogAction>
+                                      <AlertDialogCancel className="rounded-full">Cancel</AlertDialogCancel>
+                                      <AlertDialogAction onClick={() => handleDelete(c.id)} disabled={deleting} className="rounded-full bg-red-600 hover:bg-red-700">{deleting ? 'Deleting...' : 'Delete'}</AlertDialogAction>
                                     </AlertDialogFooter>
                                   </AlertDialogContent>
                                 </AlertDialog>
@@ -292,7 +353,8 @@ export function ConcessionsTab({ canCreate, canEdit, canDelete }: ConcessionsTab
                   })}
                 </TableBody>
               </Table>
-            </div>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>

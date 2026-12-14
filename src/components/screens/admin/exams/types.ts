@@ -41,7 +41,7 @@ export interface StudentResultRow {
   rollNumber: string;
   marksObtained: string;
   remarks: string;
-  status: 'pass' | 'fail' | 'pending';
+  status: 'pass' | 'fail' | 'pending' | 'absent';
 }
 
 export interface ClassOption {

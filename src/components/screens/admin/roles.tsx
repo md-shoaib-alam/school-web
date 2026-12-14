@@ -1,7 +1,7 @@
 "use client";
 
 import { useReducer, useMemo, useEffect, useState } from "react";
-import Image from "next/image";
+import { useParams, useRouter } from "next/navigation";
 import { 
   useCustomRoles, 
   useStaff, 
@@ -13,7 +13,7 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Shield, ShieldCheck, LayoutGrid, List, Search } from "lucide-react";
+import { Plus, Shield, LayoutGrid, List, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useAppStore } from "@/store/use-app-store";
@@ -121,6 +121,8 @@ function reducer(state: State, action: Action): State {
 
 export function AdminRoles() {
   const { currentTenantId } = useAppStore();
+  const router = useRouter();
+  const { slug } = useParams<{ slug: string }>();
   const [roleFilter, setRoleFilter] = useState("");
   
   const [state, dispatch] = useReducer(reducer, initialState);
@@ -255,110 +257,78 @@ export function AdminRoles() {
   }
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-8">
-      {/* 1. Hero Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-blue-50/90 via-sky-50/50 to-indigo-50/40 dark:from-slate-900 dark:via-blue-950/30 dark:to-slate-900 border border-blue-100/90 px-4.5 sm:px-6 py-3 sm:py-3.5 shadow-2xs">
-        {/* Background ambient glow */}
-        <div className="absolute top-0 right-1/4 w-80 h-48 bg-blue-400/15 dark:bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-6 right-10 w-48 h-36 bg-sky-300/15 dark:bg-sky-500/10 rounded-full blur-2xl pointer-events-none" />
-
-        {/* Content */}
-        <div className="relative z-10 flex items-center justify-between gap-3 sm:gap-4">
-          <div className="max-w-md min-w-0">
-            <div className="inline-flex items-center gap-1 sm:gap-1.5 px-2 py-0.5 rounded-full bg-blue-100/80 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-[10px] font-bold uppercase tracking-wider border border-blue-200/60 dark:border-blue-800/40 shadow-2xs">
-              <ShieldCheck className="size-3 text-blue-600 dark:text-blue-400" />
-              <span>Staff Access Control</span>
-            </div>
-
-            <h3 className="text-base sm:text-lg md:text-xl font-bold text-foreground tracking-tight leading-tight mt-1 sm:mt-1.5">
-              Right Staff. Right Access.
-            </h3>
-
-            <p className="hidden sm:block text-xs text-muted-foreground mt-0.5 leading-snug font-normal">
-              Granular access control and permission management for school faculty & staff.
-            </p>
-          </div>
-
-          <div className="relative flex items-center justify-end shrink-0 pr-0.5 sm:pr-2">
-            <div className="relative h-14 sm:h-20 md:h-22 aspect-[16/9] overflow-hidden select-none">
-              <Image
-                src="/assets/super-admin/roletop.avif"
-                alt="Roles & Permissions"
-                fill
-                priority
-                className="object-contain scale-125 drop-shadow-md"
-                sizes="(max-width: 640px) 110px, (max-width: 768px) 160px, 200px"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. Header and Controls */}
+    <div className="space-y-4 sm:space-y-5 max-w-7xl mx-auto pb-8">
+      {/* Header & Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="size-8.5 sm:size-9 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-100/80 dark:border-blue-900/40 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
-            <Shield className="size-4 sm:size-4.5" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <h2 className="text-base sm:text-lg font-semibold text-foreground tracking-tight truncate">
-                Roles &amp; Permissions
-              </h2>
-              <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-200/70 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-900/60">
-                School Staff
-              </span>
-            </div>
-            <p className="text-[11px] sm:text-xs text-muted-foreground mt-0.5 font-normal truncate">
-              Define custom roles and assign granular permissions to staff members
-            </p>
+        <div className="flex items-center gap-2">
+          <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
+            <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+              <Shield className="size-3.5" />
+            </span>
+            <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
+              Roles &amp; Permissions
+            </h1>
+            <span className="inline-flex items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] px-2 py-0.5 text-[10.5px] font-semibold tabular-nums leading-none">
+              {roles.length}
+            </span>
           </div>
         </div>
-        
-        <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
+
+        <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
           {/* Search roles */}
-          <div className="relative flex-1 sm:w-56">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
+          <div className="relative flex-1 sm:w-56 min-w-[160px]">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
             <Input
-              placeholder="Search roles…"
+              placeholder="Search roles..."
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
-              className="pl-8 h-8.5 text-xs rounded-xl bg-card border-border"
+              className="pl-9 pr-8 h-9 text-xs rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 shadow-2xs"
             />
+            {roleFilter && (
+              <button
+                type="button"
+                onClick={() => setRoleFilter("")}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+              >
+                <X className="size-3.5" />
+              </button>
+            )}
           </div>
 
           {/* View mode toggle */}
-          <div className="flex items-center p-0.5 bg-muted/80 rounded-xl border border-border/50 shrink-0">
-            <Button
-              variant="ghost"
-              size="sm"
-              className={cn(
-                "h-7.5 px-2.5 gap-1.5 text-xs rounded-lg transition-all",
-                viewMode === 'grid' && "bg-card shadow-2xs font-semibold text-blue-600 dark:text-blue-400"
-              )}
+          <div className="inline-flex items-center p-0.5 h-9 bg-slate-100/90 dark:bg-zinc-800/80 rounded-full border border-slate-200/70 dark:border-zinc-700/70 shrink-0">
+            <button
+              type="button"
               onClick={() => toggleView('grid')}
+              className={cn(
+                "inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium rounded-full transition-all cursor-pointer",
+                viewMode === 'grid'
+                  ? "bg-white dark:bg-zinc-900 text-[#0F766E] dark:text-[#2DD4BF] shadow-2xs font-semibold"
+                  : "text-slate-600 dark:text-zinc-400 hover:text-foreground"
+              )}
             >
               <LayoutGrid className="size-3.5" />
               <span className="hidden sm:inline">Grid</span>
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              className={cn(
-                "h-7.5 px-2.5 gap-1.5 text-xs rounded-lg transition-all",
-                viewMode === 'table' && "bg-card shadow-2xs font-semibold text-blue-600 dark:text-blue-400"
-              )}
+            </button>
+            <button
+              type="button"
               onClick={() => toggleView('table')}
+              className={cn(
+                "inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium rounded-full transition-all cursor-pointer",
+                viewMode === 'table'
+                  ? "bg-white dark:bg-zinc-900 text-[#0F766E] dark:text-[#2DD4BF] shadow-2xs font-semibold"
+                  : "text-slate-600 dark:text-zinc-400 hover:text-foreground"
+              )}
             >
               <List className="size-3.5" />
               <span className="hidden sm:inline">Table</span>
-            </Button>
+            </button>
           </div>
 
           {/* Create Role Button */}
-          <Button 
-            onClick={() => dispatch({ type: 'OPEN_CREATE_DIALOG' })} 
-            className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold h-8.5 sm:h-9 px-3.5 rounded-xl gap-1.5 shadow-xs transition-all shrink-0 cursor-pointer"
+          <Button
+            onClick={() => router.push(`/${slug}/roles/create`)}
+            className="bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold h-9 px-4 rounded-full gap-1.5 shadow-xs transition-all shrink-0 cursor-pointer"
           >
             <Plus className="size-3.5 stroke-[2.5]" />
             <span>Create Role</span>
@@ -366,37 +336,40 @@ export function AdminRoles() {
         </div>
       </div>
 
-      {/* 3. Roles Display */}
+      {/* Roles Display */}
       {displayedRoles.length === 0 ? (
-        <Card className="border-dashed rounded-2xl bg-card/50">
-          <CardContent className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-            <div className="size-12 rounded-2xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-3">
-              <Shield className="size-6 opacity-80" />
+        <Card className="border-dashed rounded-2xl bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800">
+          <CardContent className="flex flex-col items-center justify-center py-14 text-muted-foreground">
+            <div className="size-11 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center mb-3">
+              <Shield className="size-5" />
             </div>
-            <p className="text-base font-bold text-foreground">
+            <p className="text-sm font-bold text-foreground">
               {roleFilter ? "No matching roles found" : "No custom roles yet"}
             </p>
-            <p className="text-xs text-muted-foreground mt-1 max-w-sm text-center">
-              {roleFilter 
-                ? `No roles match your search term "${roleFilter}". Try searching with a different term.`
-                : "Create custom roles to grant specific staff permissions like Finance Manager, Registrar, or Coordinator."}
+            <p className="text-xs text-muted-foreground mt-1 max-w-xs text-center">
+              {roleFilter
+                ? `No roles match "${roleFilter}".`
+                : "Create a role to manage staff access."}
             </p>
             {!roleFilter && (
-              <Button onClick={() => dispatch({ type: 'OPEN_CREATE_DIALOG' })} className="mt-4 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-xl shadow-xs">
-                <Plus className="size-3.5 mr-1.5" /> Create First Role
+              <Button
+                onClick={() => router.push(`/${slug}/roles/create`)}
+                className="mt-4 bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold h-9 px-4 rounded-full shadow-xs cursor-pointer"
+              >
+                <Plus className="size-3.5 mr-1.5" /> Create Role
               </Button>
             )}
           </CardContent>
         </Card>
       ) : viewMode === 'grid' ? (
-        <div className="grid gap-5" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(350px, 1fr))" }}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {displayedRoles.map((role: RoleRecord) => {
             const count = allStaff.filter(u => u.customRole?.id === role.id).length;
             return (
               <RoleCard
                 key={role.id}
                 role={{ ...role, userCount: count }}
-                onEdit={(r) => dispatch({ type: 'OPEN_EDIT_DIALOG', payload: r })}
+                onEdit={(r) => router.push(`/${slug}/roles/${encodeURIComponent(r.id)}/edit`)}
                 onAssign={(r) => dispatch({ type: 'OPEN_ASSIGN_DIALOG', payload: r })}
                 onDelete={handleDeleteRole}
               />
@@ -410,7 +383,7 @@ export function AdminRoles() {
             userCount: allStaff.filter(u => u.customRole?.id === role.id).length
           }))}
           allStaff={allStaff}
-          onEdit={(r) => dispatch({ type: 'OPEN_EDIT_DIALOG', payload: r })}
+          onEdit={(r) => router.push(`/${slug}/roles/${encodeURIComponent(r.id)}/edit`)}
           onAssign={(r) => dispatch({ type: 'OPEN_ASSIGN_DIALOG', payload: r })}
           onDelete={handleDeleteRole}
         />

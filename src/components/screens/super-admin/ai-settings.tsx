@@ -278,20 +278,15 @@ export function SuperAdminAiSettings() {
   };
 
   return (
-    <div className="space-y-8">
-      <div>
-        <div className="flex items-center gap-2.5">
-          <div className="grid size-9 place-items-center rounded-xl bg-brand/10 text-brand">
-            <Sparkles className="size-5" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">
-              AI Providers & Token Quotas
-            </h1>
-            <p className="text-xs text-muted-foreground">
-              Configure platform API keys (Google Gemini, ChatGPT, Claude, Grok) and manage monthly token limits per school.
-            </p>
-          </div>
+    <div className="space-y-5 sm:space-y-6">
+      <div className="flex items-center justify-between gap-3">
+        <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
+          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+            <Sparkles className="size-3.5" />
+          </span>
+          <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
+            AI &amp; Token Quotas
+          </h1>
         </div>
       </div>
 

@@ -7,40 +7,54 @@ interface OfflineGuardProps {
   children: React.ReactNode;
 }
 
+function isLocalEnvironment(): boolean {
+  if (typeof window === "undefined") return false;
+  const host = window.location.hostname;
+  return (
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host === "::1" ||
+    host === "[::1]" ||
+    host.endsWith(".local")
+  );
+}
+
 export function OfflineGuard({ children }: OfflineGuardProps) {
   const [isOffline, setIsOffline] = useState(false);
   const [isChecking, setIsChecking] = useState(false);
 
   useEffect(() => {
-    // Set initial connection state
-    if (typeof window !== "undefined") {
-      setIsOffline(!window.navigator.onLine);
-
-      const handleOnline = () => setIsOffline(false);
-      const handleOffline = () => setIsOffline(true);
-
-      window.addEventListener("online", handleOnline);
-      window.addEventListener("offline", handleOffline);
-
-      return () => {
-        window.removeEventListener("online", handleOnline);
-        window.removeEventListener("offline", handleOffline);
-      };
+    if (typeof window === "undefined") return;
+    // On localhost, turning off Wi-Fi sets navigator.onLine = false even though local servers remain reachable.
+    if (isLocalEnvironment()) {
+      setIsOffline(false);
+      return;
     }
+
+    setIsOffline(!window.navigator.onLine);
+
+    const handleOnline = () => setIsOffline(false);
+    const handleOffline = () => setIsOffline(true);
+
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
   }, []);
 
   const handleRetry = async () => {
     setIsChecking(true);
-    // Simulate connection check or ping server
     try {
       await fetch("/api/ping", { method: "HEAD", cache: "no-store" }).catch(() => {});
       if (typeof window !== "undefined") {
-        setIsOffline(!window.navigator.onLine);
+        setIsOffline(isLocalEnvironment() ? false : !window.navigator.onLine);
       }
     } catch (_) {
       // Ignore
     } finally {
-      // brief delay to show animation
       setTimeout(() => {
         setIsChecking(false);
       }, 500);

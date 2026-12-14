@@ -24,7 +24,7 @@ import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
 import { useFeeCategories, useCreateFeeCategory } from '@/hooks/use-fees';
-import { frequencyConfig } from './config';
+import { frequencyConfig, FeeTabHeader } from './config';
 import type { FeeCategory } from './types';
 
 interface FeeCategoriesTabProps {
@@ -197,44 +197,104 @@ export function FeeCategoriesTab({ canCreate, canEdit, canDelete }: FeeCategorie
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
-        <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-          <Input
-            placeholder="Search categories..."
-            className="pl-9"
-            value={search}
-            onChange={e => dispatch({ type: 'SET_SEARCH', payload: e.target.value })}
-          />
-        </div>
-        <div className="sm:ml-auto">
-          {canCreate && (
-            <Button className="bg-emerald-600 hover:bg-emerald-700 text-white" onClick={() => dispatch({ type: 'SET_ADD_OPEN', payload: true })}>
-              <Plus className="size-4 mr-2" />Add Category
+      <FeeTabHeader
+        icon={<Tag className="size-3.5" />}
+        title="Fee Categories"
+        right={
+          canCreate ? (
+            <Button className="h-9 px-3.5 sm:px-4 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold shadow-2xs gap-1.5" onClick={() => dispatch({ type: 'SET_ADD_OPEN', payload: true })}>
+              <Plus className="size-3.5" />
+              <span className="sm:hidden">Add</span>
+              <span className="hidden sm:inline">Add Category</span>
             </Button>
-          )}
-        </div>
+          ) : undefined
+        }
+      />
+
+      <div className="relative w-full sm:max-w-sm">
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+        <Input
+          placeholder="Search categories..."
+          className="pl-9.5 h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs sm:text-sm shadow-2xs"
+          value={search}
+          onChange={e => dispatch({ type: 'SET_SEARCH', payload: e.target.value })}
+        />
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Fee Categories</CardTitle>
-          <CardDescription>{filtered.length} categories</CardDescription>
+      <Card className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs overflow-hidden py-0 gap-0">
+        <CardHeader className="px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-zinc-800 flex flex-row items-center justify-between space-y-0">
+          <CardTitle className="text-sm sm:text-base font-semibold">Fee Categories</CardTitle>
+          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
+            {filtered.length}
+          </span>
         </CardHeader>
         <CardContent className="p-0">
           {loading ? (
-            <div className="p-6 space-y-3">{[...Array(4)].map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}</div>
+            <div className="p-4 sm:p-6 space-y-3">{[...Array(4)].map((_, i) => <Skeleton key={i} className="h-12 w-full rounded-xl" />)}</div>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+              {/* Mobile 1-per-row Card Grid */}
+              <div className="sm:hidden p-2.5 bg-slate-50/40 dark:bg-zinc-950/30">
+                {filtered.length === 0 ? (
+                  <div className="text-center py-12 text-muted-foreground">
+                    <Tag className="size-10 mx-auto mb-2 opacity-30" />
+                    <p className="text-sm">No categories found</p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 gap-2.5">
+                    {filtered.map(cat => {
+                      const freq = frequencyConfig[cat.frequency] || frequencyConfig.yearly;
+                      return (
+                        <div key={cat.id} className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5 space-y-2.5 shadow-2xs">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="font-semibold text-sm text-foreground truncate">{cat.name}</p>
+                              {cat.description && <p className="text-xs text-muted-foreground truncate mt-0.5">{cat.description}</p>}
+                            </div>
+                            <Badge variant="outline" className={`rounded-full text-[10px] font-semibold border-0 shrink-0 ${cat.status === 'active' ? 'bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300' : 'bg-muted text-muted-foreground'}`}>
+                              {cat.status}
+                            </Badge>
+                          </div>
+                          <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100 dark:border-zinc-800/80">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <Badge variant="outline" className="rounded-full text-[10px]">{cat.code}</Badge>
+                              <Badge variant="outline" className={`rounded-full text-[10px] border-0 ${freq.bg}`}>{freq.label}</Badge>
+                              <span className="text-[11px] text-muted-foreground">{cat.feesCount} fees</span>
+                            </div>
+                            {(canEdit || canDelete) && (
+                              <div className="flex items-center gap-1 shrink-0">
+                                {canEdit && (
+                                  <>
+                                    <Button variant="outline" size="icon" className="size-7 rounded-full text-[#0D9488] border-[#0D9488]/30" onClick={() => handleEdit(cat)} title="Edit"><Pencil className="size-3" /></Button>
+                                    <Button variant="outline" size="icon" className="size-7 rounded-full text-amber-600 border-amber-200" onClick={() => toggleStatus(cat)} title="Toggle status">
+                                      {cat.status === 'active' ? <Ban className="size-3" /> : <CheckCircle2 className="size-3" />}
+                                    </Button>
+                                  </>
+                                )}
+                                {canDelete && (
+                                  <Button variant="outline" size="icon" className="size-7 rounded-full text-red-500 border-red-200" onClick={() => handleDelete(cat.id)} disabled={deleting}><Trash2 className="size-3" /></Button>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden sm:block overflow-x-auto">
               <Table>
-                <TableHeader>
+                <TableHeader className="bg-slate-50/80 dark:bg-zinc-800/40">
                   <TableRow>
-                    <TableHead className="pl-6 h-12">Name</TableHead>
-                    <TableHead className="hidden sm:table-cell h-12">Code</TableHead>
-                    <TableHead className="hidden sm:table-cell h-12">Frequency</TableHead>
-                    <TableHead className="h-12">Status</TableHead>
-                    <TableHead className="hidden md:table-cell h-12">Fees Count</TableHead>
-                    {(canEdit || canDelete) && <TableHead className="w-36 text-center h-12">Actions</TableHead>}
+                    <TableHead className="pl-5 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Name</TableHead>
+                    <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Code</TableHead>
+                    <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Frequency</TableHead>
+                    <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Status</TableHead>
+                    <TableHead className="hidden md:table-cell text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Fees Count</TableHead>
+                    {(canEdit || canDelete) && <TableHead className="w-36 text-center text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Actions</TableHead>}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -247,29 +307,29 @@ export function FeeCategoriesTab({ canCreate, canEdit, canDelete }: FeeCategorie
                   ) : filtered.map(cat => {
                     const freq = frequencyConfig[cat.frequency] || frequencyConfig.yearly;
                     return (
-                      <TableRow key={cat.id} className="hover:bg-emerald-50/50 dark:hover:bg-emerald-900/20 transition-colors">
-                        <TableCell className="pl-6 py-4">
+                      <TableRow key={cat.id} className="hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 transition-colors">
+                        <TableCell className="pl-5 py-3.5">
                           <div className="font-medium text-sm">{cat.name}</div>
                           {cat.description && <div className="text-xs text-muted-foreground truncate max-w-48">{cat.description}</div>}
                         </TableCell>
-                        <TableCell className="hidden sm:table-cell py-4"><Badge variant="outline">{cat.code}</Badge></TableCell>
-                        <TableCell className="hidden sm:table-cell py-4">
-                          <Badge variant="outline" className={`${freq.bg} border-0 font-medium`}>{freq.label}</Badge>
+                        <TableCell className="py-3.5"><Badge variant="outline" className="rounded-full">{cat.code}</Badge></TableCell>
+                        <TableCell className="py-3.5">
+                          <Badge variant="outline" className={`${freq.bg} rounded-full border-0 font-medium`}>{freq.label}</Badge>
                         </TableCell>
-                        <TableCell className="py-4">
-                          <Badge variant="outline" className={cat.status === 'active' ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 border-0' : 'bg-muted text-muted-foreground border-0'}>
+                        <TableCell className="py-3.5">
+                          <Badge variant="outline" className={`rounded-full border-0 ${cat.status === 'active' ? 'bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300' : 'bg-muted text-muted-foreground'}`}>
                             {cat.status === 'active' ? <CheckCircle2 className="size-3 mr-1" /> : <Ban className="size-3 mr-1" />}
                             {cat.status}
                           </Badge>
                         </TableCell>
-                        <TableCell className="hidden md:table-cell text-sm py-4">{cat.feesCount}</TableCell>
+                        <TableCell className="hidden md:table-cell text-sm py-3.5">{cat.feesCount}</TableCell>
                         {(canEdit || canDelete) && (
-                          <TableCell className="text-center py-4">
+                          <TableCell className="text-center py-3.5">
                             <div className="flex items-center justify-center gap-1">
                               {canEdit && (
                                 <>
-                                  <Button variant="ghost" size="icon" className="size-7 text-emerald-500 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-900/30" onClick={() => handleEdit(cat)} title="Edit"><Pencil className="size-3.5" /></Button>
-                                  <Button variant="ghost" size="icon" className="size-7 text-amber-500 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-amber-900/30" onClick={() => toggleStatus(cat)} title="Toggle status">
+                                  <Button variant="ghost" size="icon" className="size-7 rounded-full text-[#0D9488] hover:bg-[#E6F4F1]/60" onClick={() => handleEdit(cat)} title="Edit"><Pencil className="size-3.5" /></Button>
+                                  <Button variant="ghost" size="icon" className="size-7 rounded-full text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-900/30" onClick={() => toggleStatus(cat)} title="Toggle status">
                                     {cat.status === 'active' ? <Ban className="size-3.5" /> : <CheckCircle2 className="size-3.5" />}
                                   </Button>
                                 </>
@@ -277,13 +337,13 @@ export function FeeCategoriesTab({ canCreate, canEdit, canDelete }: FeeCategorie
                               {canDelete && (
                                 <AlertDialog>
                                   <AlertDialogTrigger asChild>
-                                    <Button variant="ghost" size="icon" className="size-7 text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30"><Trash2 className="size-3.5" /></Button>
+                                    <Button variant="ghost" size="icon" className="size-7 rounded-full text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30"><Trash2 className="size-3.5" /></Button>
                                   </AlertDialogTrigger>
-                                  <AlertDialogContent>
+                                  <AlertDialogContent className="rounded-3xl">
                                     <AlertDialogHeader><AlertDialogTitle>Delete Category</AlertDialogTitle><AlertDialogDescription>Delete &quot;{cat.name}&quot;? This will also remove associated structures.</AlertDialogDescription></AlertDialogHeader>
                                     <AlertDialogFooter>
-                                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                      <AlertDialogAction onClick={() => handleDelete(cat.id)} disabled={deleting} className="bg-red-600 hover:bg-red-700">{deleting ? 'Deleting...' : 'Delete'}</AlertDialogAction>
+                                      <AlertDialogCancel className="rounded-full">Cancel</AlertDialogCancel>
+                                      <AlertDialogAction onClick={() => handleDelete(cat.id)} disabled={deleting} className="rounded-full bg-red-600 hover:bg-red-700">{deleting ? 'Deleting...' : 'Delete'}</AlertDialogAction>
                                     </AlertDialogFooter>
                                   </AlertDialogContent>
                                 </AlertDialog>
@@ -296,7 +356,8 @@ export function FeeCategoriesTab({ canCreate, canEdit, canDelete }: FeeCategorie
                   })}
                 </TableBody>
               </Table>
-            </div>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>

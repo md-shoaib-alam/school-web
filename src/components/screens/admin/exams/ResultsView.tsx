@@ -23,6 +23,7 @@ interface ResultsViewProps {
   onBack: () => void;
   onSelectExam: (exam: ExamRecord | null) => void;
   onUpdateMark: (studentId: string, marks: string) => void;
+  onToggleAbsent?: (studentId: string) => void;
   onSave: () => void;
   onPublish: () => void;
   isPublishing: boolean;
@@ -44,6 +45,7 @@ export function ResultsView({
   onBack,
   onSelectExam,
   onUpdateMark,
+  onToggleAbsent,
   onSave,
   onPublish,
   isPublishing,
@@ -109,7 +111,7 @@ export function ResultsView({
       />
 
       {!selectedExam ? (
-        <Card className="rounded-2xl border border-dashed border-slate-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-950/60 shadow-none">
+        <Card className="py-0 gap-0 rounded-2xl border border-dashed border-slate-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-950/60 shadow-none">
           <CardContent className="py-10 sm:py-16 px-4 text-center text-muted-foreground">
             {selectedExamGroup && subjectsInGroup.length === 0 ? (
               <>
@@ -159,6 +161,7 @@ export function ResultsView({
             loadingStudents={loadingStudents}
             resultRows={resultRows}
             onUpdateMark={onUpdateMark}
+            onToggleAbsent={onToggleAbsent}
             onSave={onSave}
             onPublish={onPublish}
             savingResults={savingResults}

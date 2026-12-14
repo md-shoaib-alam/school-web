@@ -21,6 +21,7 @@ import { useStudents } from "@/lib/graphql/hooks/academic.hooks";
 import { useModulePermissions } from "@/hooks/use-permissions";
 
 import { BulkPromotionView } from "./promotions/BulkPromotionView";
+import { GraduationView } from "./promotions/GraduationView";
 import { Pagination } from "./students/Pagination";
 import { StudentSkeleton } from "./students/StudentSkeleton";
 import { ClassChangeTable, type RosterStudent } from "./promotions/ClassChangeTable";
@@ -323,7 +324,13 @@ function AdminClassChangeContent() {
 export function AdminPromotions({ initialTab }: { initialTab?: "individual" | "bulk" | "graduated" }) {
   return (
     <Suspense fallback={<StudentSkeleton />}>
-      {initialTab === "bulk" ? <BulkPromotionView /> : <AdminClassChangeContent />}
+      {initialTab === "bulk" ? (
+        <BulkPromotionView />
+      ) : initialTab === "graduated" ? (
+        <GraduationView />
+      ) : (
+        <AdminClassChangeContent />
+      )}
     </Suspense>
   );
 }

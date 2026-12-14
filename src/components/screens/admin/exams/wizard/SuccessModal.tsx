@@ -2,6 +2,7 @@
 
 import { Check, X, Calendar, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { formatToDdMmYyyy } from '@/lib/date';
 import { CreatedExamSummary } from './wizardTypes';
 
 interface SuccessModalProps {
@@ -22,18 +23,10 @@ export function SuccessModal({ summary, onSuccess }: SuccessModalProps) {
           <X className="size-4" />
         </button>
 
-        {/* Confetti & Success Checkmark Icon */}
-        <div className="relative mx-auto size-24 flex items-center justify-center">
-          <div className="absolute top-1 left-2 size-2 rounded-full bg-blue-500 animate-bounce delay-100" />
-          <div className="absolute top-0 right-4 size-2.5 rounded-sm bg-blue-600 rotate-45" />
-          <div className="absolute bottom-2 left-3 size-2 rounded-full bg-pink-500" />
-          <div className="absolute top-6 right-0 size-2 rounded-full bg-amber-400" />
-          <div className="absolute bottom-1 right-3 size-2 rounded-sm bg-emerald-400 rotate-12" />
-          <div className="absolute -top-1 left-8 size-2 rounded-sm bg-orange-500 rotate-45" />
-
-          {/* Main Green Checkmark Circle */}
-          <div className="size-20 rounded-full bg-emerald-100/90 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shadow-lg shadow-emerald-500/20 ring-8 ring-emerald-50 dark:ring-emerald-950/30">
-            <Check className="size-10 stroke-[3.5]" />
+        {/* Success Checkmark Icon */}
+        <div className="mx-auto flex items-center justify-center pt-1">
+          <div className="size-16 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center ring-8 ring-[#E6F4F1]/50 dark:ring-[#0D9488]/10">
+            <Check className="size-8 stroke-[2.75]" />
           </div>
         </div>
 
@@ -51,50 +44,50 @@ export function SuccessModal({ summary, onSuccess }: SuccessModalProps) {
         </div>
 
         {/* Info Badges Card */}
-        <div className="grid grid-cols-3 gap-2 bg-muted p-3.5 rounded-2xl border  text-left">
-          <div className="space-y-1">
-            <div className="flex items-center gap-1.5 text-blue-600 dark:text-blue-400">
-              <Calendar className="size-3.5 shrink-0" />
-              <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Start Date</span>
+        <div className="grid grid-cols-3 gap-2.5 bg-slate-50/80 dark:bg-zinc-900/70 p-3.5 rounded-2xl border border-slate-200/80 dark:border-zinc-800 text-left">
+          <div className="space-y-1 min-w-0">
+            <div className="flex items-center gap-1 text-[#0D9488] dark:text-[#2DD4BF]">
+              <Calendar className="size-3 shrink-0" />
+              <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider whitespace-nowrap">Start Date</span>
             </div>
-            <p className="text-xs font-bold text-foreground truncate">
-              {summary.startDate}
+            <p className="text-xs font-bold text-foreground tabular-nums truncate">
+              {formatToDdMmYyyy(summary.startDate)}
             </p>
           </div>
 
-          <div className="space-y-1">
-            <div className="flex items-center gap-1.5 text-blue-600 dark:text-blue-400">
-              <Calendar className="size-3.5 shrink-0" />
-              <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">End Date</span>
+          <div className="space-y-1 min-w-0">
+            <div className="flex items-center gap-1 text-[#0D9488] dark:text-[#2DD4BF]">
+              <Calendar className="size-3 shrink-0" />
+              <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider whitespace-nowrap">End Date</span>
             </div>
-            <p className="text-xs font-bold text-foreground truncate">
-              {summary.endDate}
+            <p className="text-xs font-bold text-foreground tabular-nums truncate">
+              {formatToDdMmYyyy(summary.endDate)}
             </p>
           </div>
 
-          <div className="space-y-1">
-            <div className="flex items-center gap-1.5 text-blue-600 dark:text-blue-400">
-              <BookOpen className="size-3.5 shrink-0" />
-              <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Total Subjects</span>
+          <div className="space-y-1 min-w-0">
+            <div className="flex items-center gap-1 text-[#0D9488] dark:text-[#2DD4BF]">
+              <BookOpen className="size-3 shrink-0" />
+              <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider whitespace-nowrap">Subjects</span>
             </div>
-            <p className="text-xs font-bold text-foreground">
+            <p className="text-xs font-bold text-foreground tabular-nums">
               {summary.totalSubjects}
             </p>
           </div>
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-3 pt-2">
+        <div className="flex items-center gap-2.5 pt-1">
           <Button
             variant="outline"
             onClick={onSuccess}
-            className="flex-1 h-11 rounded-xl text-xs sm:text-sm font-medium  text-foreground hover:bg-muted"
+            className="flex-1 h-10 rounded-full text-xs sm:text-sm font-medium text-foreground hover:bg-muted cursor-pointer"
           >
-            View Exam Details
+            View Details
           </Button>
           <Button
             onClick={onSuccess}
-            className="flex-1 h-11 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-500/25"
+            className="flex-1 h-10 rounded-full text-xs sm:text-sm font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-md shadow-[#0D9488]/20 cursor-pointer"
           >
             Go to Exams
           </Button>

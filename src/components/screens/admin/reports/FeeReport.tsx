@@ -132,70 +132,74 @@ export function FeeReport() {
     {
       label: "Total Fees",
       value: `₹${summary.totalFees.toLocaleString()}`,
-      icon: <IndianRupee className="size-5 text-violet-600" />,
-      color:
-        "bg-violet-100 dark:bg-violet-900/30 text-violet-600 dark:text-violet-400",
-      border: "border-violet-200 dark:border-violet-800",
-      sub: `${recordCount} records`,
+      icon: <IndianRupee className="size-4.5 text-[#0D9488] dark:text-teal-300" aria-hidden="true" />,
+      iconBg: "bg-[#E6F4F1] dark:bg-teal-950/60",
+      badgeClass: "bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300",
+      sub: `${recordCount.toLocaleString()} records`,
+      span: "col-span-2 sm:col-span-1",
     },
     {
       label: "Collected",
       value: `₹${summary.collected.toLocaleString()}`,
-      icon: <IndianRupee className="size-5 text-emerald-600" />,
-      color:
-        "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400",
-      border: "border-emerald-200 dark:border-emerald-800",
-      sub: `${collectionPct}% collection rate`,
+      icon: <IndianRupee className="size-4.5 text-[#0D9488] dark:text-teal-300" aria-hidden="true" />,
+      iconBg: "bg-[#E6F4F1] dark:bg-teal-950/60",
+      badgeClass: "bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300",
+      sub: `${collectionPct}% collected`,
+      span: "",
     },
     {
       label: "Pending",
       value: `₹${summary.pending.toLocaleString()}`,
-      icon: <AlertTriangle className="size-5 text-amber-600" />,
-      color:
-        "bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400",
-      border: "border-amber-200 dark:border-amber-800",
+      icon: <AlertTriangle className="size-4.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />,
+      iconBg: "bg-amber-50 dark:bg-amber-950/50",
+      badgeClass: "bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300",
       sub: `${overdueTotal} overdue`,
+      span: "",
     },
   ];
 
   if (error) {
     return (
-      <Card className="border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/30">
-        <CardContent className="p-6 text-center text-red-600 dark:text-red-400">
-          <IndianRupee className="size-8 mx-auto mb-2 opacity-50" />
-          <p className="font-medium">Failed to load fee report</p>
-          <p className="text-sm mt-1">{error}</p>
+      <Card className="py-0 rounded-2xl border border-rose-200 dark:border-rose-900/50 bg-rose-50/70 dark:bg-rose-950/30 shadow-none">
+        <CardContent className="p-6 text-center text-rose-600 dark:text-rose-400">
+          <IndianRupee className="size-8 mx-auto mb-2 opacity-60" aria-hidden="true" />
+          <p className="text-sm font-semibold">Failed to load fee report</p>
+          <p className="text-xs mt-1">{error}</p>
         </CardContent>
       </Card>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div className="space-y-4 sm:space-y-5">
+      {/* KPI Cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
         {loading ? (
           <>
-            <SummaryCardSkeleton />
+            <div className="col-span-2 sm:col-span-1"><SummaryCardSkeleton /></div>
             <SummaryCardSkeleton />
             <SummaryCardSkeleton />
           </>
         ) : (
           summaryCards.map((card) => (
-            <Card key={card.label} className={`border ${card.border}`}>
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs text-muted-foreground">
+            <Card
+              key={card.label}
+              className={`py-0 gap-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-2xs ${card.span}`}
+            >
+              <CardContent className="p-4 sm:p-5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
                       {card.label}
                     </p>
-                    <p className="text-2xl font-bold mt-1">{card.value}</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      {card.sub}
+                    <p className="text-lg sm:text-2xl font-bold mt-1 tabular-nums truncate">
+                      {card.value}
                     </p>
+                    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold mt-2 tabular-nums ${card.badgeClass}`}>
+                      {card.sub}
+                    </span>
                   </div>
-                  <div
-                    className={`size-10 rounded-xl flex items-center justify-center ${card.color}`}
-                  >
+                  <div className={`size-9 sm:size-10 rounded-full flex items-center justify-center shrink-0 ${card.iconBg}`}>
                     {card.icon}
                   </div>
                 </div>
@@ -205,25 +209,42 @@ export function FeeReport() {
         )}
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Fee Breakdown by Type</CardTitle>
-          <CardDescription>
-            Collected vs pending amounts grouped by fee type
-          </CardDescription>
+      {/* Fee Breakdown Chart */}
+      <Card className="py-0 gap-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-2xs overflow-hidden">
+        <CardHeader className="p-4 sm:px-5 sm:py-4 border-b border-slate-100 dark:border-zinc-800">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <CardTitle className="text-sm sm:text-base font-semibold">Fee Breakdown by Type</CardTitle>
+              <CardDescription className="text-xs mt-0.5">
+                Collected vs pending amounts grouped by fee type
+              </CardDescription>
+            </div>
+            <div className="flex items-center gap-3 text-xs font-medium text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-2 rounded-full bg-[#0D9488]" />
+                Collected
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-2 rounded-full bg-amber-500" />
+                Pending
+              </span>
+            </div>
+          </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-4 sm:p-5">
           {loading || !recharts ? (
             <ChartSkeleton />
           ) : typeBreakdown.length === 0 ? (
-            <div className="text-center py-12 text-muted-foreground">
-              <IndianRupee className="size-10 mx-auto mb-2 opacity-30" />
-              <p className="text-sm">No fee data available</p>
+            <div className="text-center py-10 sm:py-12 text-muted-foreground">
+              <div className="size-11 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center mx-auto mb-3">
+                <IndianRupee className="size-5" aria-hidden="true" />
+              </div>
+              <p className="text-sm font-medium text-foreground">No fee data available</p>
             </div>
           ) : (
             <ChartContainer
               config={feeBreakdownConfig}
-              className="h-[300px] w-full"
+              className="h-[250px] sm:h-[300px] w-full"
             >
               {(() => {
                 const { BarChart, Bar, XAxis, YAxis, CartesianGrid } = recharts;
@@ -249,13 +270,13 @@ export function FeeReport() {
                     <Bar
                       dataKey="collected"
                       fill="var(--color-collected)"
-                      radius={[4, 4, 0, 0]}
+                      radius={[6, 6, 0, 0]}
                       maxBarSize={40}
                     />
                     <Bar
                       dataKey="pending"
                       fill="var(--color-pending)"
-                      radius={[4, 4, 0, 0]}
+                      radius={[6, 6, 0, 0]}
                       maxBarSize={40}
                     />
                   </BarChart>
@@ -266,35 +287,40 @@ export function FeeReport() {
         </CardContent>
       </Card>
 
-      <Card className="border-amber-200 dark:border-amber-800">
-        <CardHeader className="bg-amber-50/50 dark:bg-amber-900/10 border-b border-amber-200 dark:border-amber-800">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="space-y-1.5">
-              <CardTitle className="text-base flex items-center gap-2">
-                <AlertTriangle className="size-5 text-amber-600" />
-                Urgent: Overdue Student Fees
-              </CardTitle>
-              <CardDescription className="text-amber-700/70 dark:text-amber-400/70">
-                Records where due date has passed but payment is incomplete
-              </CardDescription>
+      {/* Overdue Student Fees */}
+      <Card className="py-0 gap-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-2xs overflow-hidden">
+        <CardHeader className="p-4 sm:px-5 sm:py-4 border-b border-slate-100 dark:border-zinc-800">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-2.5">
+              <div className="size-9 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <AlertTriangle className="size-4.5" aria-hidden="true" />
+              </div>
+              <div>
+                <CardTitle className="text-sm sm:text-base font-semibold">
+                  Overdue Student Fees
+                </CardTitle>
+                <CardDescription className="text-xs mt-0.5">
+                  Records past due date with incomplete payment
+                </CardDescription>
+              </div>
             </div>
             <Button
               size="sm"
               variant="outline"
-              className="shrink-0 border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300 hover:bg-amber-100/60 dark:hover:bg-amber-900/30"
+              className="h-9 rounded-full px-4 text-xs font-semibold shrink-0 border-amber-300/80 dark:border-amber-800 bg-amber-50/60 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 hover:bg-amber-100/80 dark:hover:bg-amber-900/40 cursor-pointer"
               onClick={sendFeeReminders}
               disabled={sendingReminders || overdueTotal === 0}
             >
               {sendingReminders ? (
-                <Loader2 className="size-4 mr-2 animate-spin" />
+                <Loader2 className="size-3.5 mr-1.5 animate-spin" aria-hidden="true" />
               ) : (
-                <BellRing className="size-4 mr-2" />
+                <BellRing className="size-3.5 mr-1.5" aria-hidden="true" />
               )}
               {sendingReminders
                 ? "Sending…"
                 : confirmReminders
                   ? "Confirm: notify parents"
-                  : "Send payment reminders"}
+                  : "Send reminders"}
             </Button>
           </div>
         </CardHeader>
@@ -307,35 +333,75 @@ export function FeeReport() {
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="overflow-x-auto">
+              {/* Mobile Card List */}
+              <div className="md:hidden divide-y divide-slate-100 dark:divide-zinc-800">
+                {displayedOverdue.map((f) => (
+                  <div key={f.id} className="p-4 flex items-center justify-between gap-3">
+                    <div className="min-w-0 space-y-1">
+                      <p className="text-sm font-semibold text-foreground truncate">{f.studentName}</p>
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                        <Badge variant="outline" className="rounded-full text-[10px] capitalize px-2 py-0">
+                          {f.type}
+                        </Badge>
+                        <span className="text-rose-600 dark:text-rose-400 font-medium">{f.dueDate}</span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="text-sm font-bold tabular-nums text-foreground">
+                        ₹{(f.amount - f.paidAmount).toLocaleString()}
+                      </span>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-8 rounded-full"
+                        aria-label={`View ${f.studentName}'s profile`}
+                        onClick={() =>
+                          router.push(
+                            `/${currentTenantSlug}/students?student=${encodeURIComponent(f.studentId)}`
+                          )
+                        }
+                      >
+                        <Eye className="size-4 text-muted-foreground" aria-hidden="true" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden md:block overflow-x-auto">
                 <Table>
                   <TableHeader>
-                    <TableRow className="bg-amber-50/30 dark:bg-amber-900/5 hover:bg-amber-50/30 dark:hover:bg-amber-900/5">
-                      <TableHead>Student</TableHead>
-                      <TableHead>Fee Type</TableHead>
-                      <TableHead>Due Date</TableHead>
-                      <TableHead className="text-right">Balance</TableHead>
-                      <TableHead />
+                    <TableRow className="border-slate-100 dark:border-zinc-800 hover:bg-transparent">
+                      <TableHead className="px-5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Student</TableHead>
+                      <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Fee Type</TableHead>
+                      <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Due Date</TableHead>
+                      <TableHead className="text-right text-[11px] font-semibold uppercase tracking-wider text-slate-500">Balance</TableHead>
+                      <TableHead className="px-5 w-16" />
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {displayedOverdue.map((f) => (
-                      <TableRow key={f.id} className="border-amber-100 dark:border-amber-900/20">
-                        <TableCell className="font-medium">
+                      <TableRow key={f.id} className="border-slate-100 dark:border-zinc-800 hover:bg-slate-50/70 dark:hover:bg-zinc-900/40">
+                        <TableCell className="px-5 py-3.5 font-semibold">
                           {f.studentName}
                         </TableCell>
-                        <TableCell className="capitalize">{f.type}</TableCell>
-                        <TableCell className="text-red-600 dark:text-red-400 font-medium">
+                        <TableCell>
+                          <Badge variant="outline" className="rounded-full text-[11px] capitalize px-2.5 py-0.5">
+                            {f.type}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-rose-600 dark:text-rose-400 font-medium text-sm">
                           {f.dueDate}
                         </TableCell>
-                        <TableCell className="text-right font-bold">
+                        <TableCell className="text-right font-bold tabular-nums">
                           ₹{(f.amount - f.paidAmount).toLocaleString()}
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="px-5 text-right">
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="size-8 p-0"
+                            className="size-8 rounded-full hover:text-[#0D9488] hover:bg-[#E6F4F1]/70 dark:hover:bg-teal-950/50"
                             aria-label={`View ${f.studentName}'s profile`}
                             onClick={() =>
                               router.push(
@@ -343,7 +409,7 @@ export function FeeReport() {
                               )
                             }
                           >
-                            <Eye className="size-4 opacity-50" />
+                            <Eye className="size-4" aria-hidden="true" />
                           </Button>
                         </TableCell>
                       </TableRow>

@@ -20,39 +20,41 @@ export function AttendanceHeader({
   const isTeacher = activeTab === "teacher";
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <div className="order-1 inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
-        <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
-          <UserCheck className="size-3.5" />
-        </span>
-        <h2 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
-          {isTeacher ? "Teacher Attendance" : "Staff Attendance"}
-        </h2>
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-1.5 w-full sm:w-auto min-w-0">
+        <div className="inline-flex h-9 items-center gap-1.5 sm:gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-2.5 sm:px-3.5 shadow-2xs min-w-0">
+          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+            <UserCheck className="size-3.5" />
+          </span>
+          <h2 className="text-[12px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap truncate">
+            {isTeacher ? "Teacher Attendance" : "Staff Attendance"}
+          </h2>
+        </div>
+
+        <div className="sm:hidden shrink-0">
+          <DatePicker
+            date={selectedDate ? parseISO(selectedDate) : undefined}
+            onChange={(d) => {
+              if (d) {
+                const yyyy = d.getFullYear();
+                const mm = String(d.getMonth() + 1).padStart(2, "0");
+                const dd = String(d.getDate()).padStart(2, "0");
+                onDateChange(`${yyyy}-${mm}-${dd}`);
+              }
+            }}
+            disabled={(date) => {
+              const today = new Date();
+              today.setHours(0, 0, 0, 0);
+              return date > today;
+            }}
+            align="end"
+            className="h-9 w-auto rounded-full border-slate-200/90 dark:border-zinc-800 dark:[color-scheme:dark] bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800/80 px-2.5 text-[11px] font-medium shadow-2xs"
+          />
+        </div>
       </div>
 
-      <div className="order-2 sm:order-3 sm:ml-2">
-        <DatePicker
-          date={selectedDate ? parseISO(selectedDate) : undefined}
-          onChange={(d) => {
-            if (d) {
-              const yyyy = d.getFullYear();
-              const mm = String(d.getMonth() + 1).padStart(2, "0");
-              const dd = String(d.getDate()).padStart(2, "0");
-              onDateChange(`${yyyy}-${mm}-${dd}`);
-            }
-          }}
-          disabled={(date) => {
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            return date > today;
-          }}
-          align="end"
-          className="h-9 w-auto sm:w-[155px] rounded-full border-slate-200/90 dark:border-zinc-800 dark:[color-scheme:dark] bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800/80 text-xs font-medium shadow-2xs"
-        />
-      </div>
-
-      {onOpenQR && (
-        <div className="order-3 sm:order-2 w-full sm:w-auto sm:ml-auto">
+      <div className="flex items-center gap-2 w-full sm:w-auto sm:ml-auto">
+        {onOpenQR && (
           <button
             type="button"
             onClick={onOpenQR}
@@ -61,8 +63,29 @@ export function AttendanceHeader({
             <span className="size-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
             <span className="whitespace-nowrap">Live QR Attendance</span>
           </button>
+        )}
+
+        <div className="hidden sm:block shrink-0">
+          <DatePicker
+            date={selectedDate ? parseISO(selectedDate) : undefined}
+            onChange={(d) => {
+              if (d) {
+                const yyyy = d.getFullYear();
+                const mm = String(d.getMonth() + 1).padStart(2, "0");
+                const dd = String(d.getDate()).padStart(2, "0");
+                onDateChange(`${yyyy}-${mm}-${dd}`);
+              }
+            }}
+            disabled={(date) => {
+              const today = new Date();
+              today.setHours(0, 0, 0, 0);
+              return date > today;
+            }}
+            align="end"
+            className="h-9 w-[155px] rounded-full border-slate-200/90 dark:border-zinc-800 dark:[color-scheme:dark] bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800/80 text-xs font-medium shadow-2xs"
+          />
         </div>
-      )}
+      </div>
     </div>
   );
 }

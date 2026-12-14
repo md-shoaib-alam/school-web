@@ -55,55 +55,115 @@ export function AcademicReport() {
     fetchReport();
   }, []);
 
+  const totalGraded = gradeDistribution.reduce((sum, g) => sum + g.count, 0);
+  const topSubject =
+    subjectAverages.length > 0
+      ? subjectAverages.reduce((best, cur) =>
+          cur.averageMarks / (cur.maxMarks || 1) > best.averageMarks / (best.maxMarks || 1) ? cur : best
+        )
+      : null;
+
   const getPerformanceColor = (avg: number, max: number) => {
-    const pct = (avg / max) * 100;
-    if (pct >= 80) return "text-emerald-600 dark:text-emerald-400";
+    const pct = max > 0 ? (avg / max) * 100 : 0;
+    if (pct >= 80) return "text-[#0D9488] dark:text-teal-300";
     if (pct >= 60) return "text-amber-600 dark:text-amber-400";
-    return "text-red-600 dark:text-red-400";
+    return "text-rose-600 dark:text-rose-400";
+  };
+
+  const getPerformanceBar = (avg: number, max: number) => {
+    const pct = max > 0 ? (avg / max) * 100 : 0;
+    if (pct >= 80) return "bg-[#0D9488]";
+    if (pct >= 60) return "bg-amber-500";
+    return "bg-rose-500";
   };
 
   const getPerformanceBadge = (avg: number, max: number) => {
-    const pct = (avg / max) * 100;
+    const pct = max > 0 ? (avg / max) * 100 : 0;
     if (pct >= 80)
-      return "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400";
+      return "bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 border-[#0D9488]/20";
     if (pct >= 60)
-      return "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400";
-    return "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400";
+      return "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200/80 dark:border-amber-800/60";
+    return "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200/80 dark:border-rose-800/60";
   };
 
   if (error) {
     return (
-      <Card className="border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/30">
-        <CardContent className="p-6 text-center text-red-600 dark:text-red-400">
-          <GraduationCap className="size-8 mx-auto mb-2 opacity-50" />
-          <p className="font-medium">Failed to load academic report</p>
-          <p className="text-sm mt-1">{error}</p>
+      <Card className="py-0 rounded-2xl border border-rose-200 dark:border-rose-900/50 bg-rose-50/70 dark:bg-rose-950/30 shadow-none">
+        <CardContent className="p-6 text-center text-rose-600 dark:text-rose-400">
+          <GraduationCap className="size-8 mx-auto mb-2 opacity-60" aria-hidden="true" />
+          <p className="text-sm font-semibold">Failed to load academic report</p>
+          <p className="text-xs mt-1">{error}</p>
         </CardContent>
       </Card>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Grade Distribution</CardTitle>
-          <CardDescription>
+    <div className="space-y-4 sm:space-y-5">
+      {/* KPI Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+        <Card className="py-0 gap-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-2xs">
+          <CardContent className="p-4 sm:p-5 flex items-start justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">Subjects</p>
+              <p className="text-xl sm:text-2xl font-bold mt-1 tabular-nums">{loading ? "—" : subjectAverages.length}</p>
+            </div>
+            <div className="size-9 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center shrink-0">
+              <GraduationCap className="size-4.5" aria-hidden="true" />
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="py-0 gap-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-2xs">
+          <CardContent className="p-4 sm:p-5 flex items-start justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">Total Graded</p>
+              <p className="text-xl sm:text-2xl font-bold mt-1 tabular-nums">{loading ? "—" : totalGraded.toLocaleString()}</p>
+            </div>
+            <div className="size-9 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center shrink-0">
+              <BarChart3 className="size-4.5" aria-hidden="true" />
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="col-span-2 lg:col-span-1 py-0 gap-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-2xs">
+          <CardContent className="p-4 sm:p-5 flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">Top Subject</p>
+              <p className="text-base sm:text-lg font-bold mt-1 truncate">{loading ? "—" : topSubject?.subject || "—"}</p>
+              {!loading && topSubject && (
+                <p className="text-xs text-muted-foreground mt-0.5 tabular-nums">
+                  Avg {topSubject.averageMarks} / {topSubject.maxMarks}
+                </p>
+              )}
+            </div>
+            <Badge className="rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 border border-[#0D9488]/20 text-[11px] font-semibold shadow-none shrink-0">
+              {topSubject?.highestGrade || "—"}
+            </Badge>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Grade Distribution */}
+      <Card className="py-0 gap-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-2xs overflow-hidden">
+        <CardHeader className="p-4 sm:px-5 sm:py-4 border-b border-slate-100 dark:border-zinc-800">
+          <CardTitle className="text-sm sm:text-base font-semibold">Grade Distribution</CardTitle>
+          <CardDescription className="text-xs mt-0.5">
             Number of students by grade across all subjects
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-4 sm:p-5">
           {loading || !recharts ? (
             <ChartSkeleton />
           ) : subjectAverages.length === 0 ? (
-            <div className="text-center py-12 text-muted-foreground">
-              <GraduationCap className="size-10 mx-auto mb-2 opacity-30" />
-              <p className="text-sm">No grade data available</p>
+            <div className="text-center py-10 sm:py-12 text-muted-foreground">
+              <div className="size-11 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center mx-auto mb-3">
+                <GraduationCap className="size-5" aria-hidden="true" />
+              </div>
+              <p className="text-sm font-medium text-foreground">No grade data available</p>
             </div>
           ) : (
             <ChartContainer
               config={gradeChartConfig}
-              className="h-[300px] w-full"
+              className="h-[250px] sm:h-[300px] w-full"
             >
               {(() => {
                 const { BarChart, Bar, XAxis, YAxis, CartesianGrid } = recharts;
@@ -127,7 +187,7 @@ export function AcademicReport() {
                       dataKey="count"
                       fill="var(--color-count)"
                       radius={[6, 6, 0, 0]}
-                      maxBarSize={52}
+                      maxBarSize={48}
                     />
                   </BarChart>
                 );
@@ -137,12 +197,13 @@ export function AcademicReport() {
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">
+      {/* Subject-wise Performance */}
+      <Card className="py-0 gap-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-2xs overflow-hidden">
+        <CardHeader className="p-4 sm:px-5 sm:py-4 border-b border-slate-100 dark:border-zinc-800">
+          <CardTitle className="text-sm sm:text-base font-semibold">
             Subject-wise Average Performance
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-xs mt-0.5">
             Average marks, student count, and highest grade per subject
           </CardDescription>
         </CardHeader>
@@ -150,67 +211,117 @@ export function AcademicReport() {
           {loading ? (
             <TableSkeleton rows={6} />
           ) : subjectAverages.length === 0 ? (
-            <div className="text-center py-12 text-muted-foreground">
-              <BarChart3 className="size-10 mx-auto mb-2 opacity-30" />
-              <p className="text-sm">No subject data available</p>
+            <div className="text-center py-10 sm:py-12 text-muted-foreground">
+              <div className="size-11 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center mx-auto mb-3">
+                <BarChart3 className="size-5" aria-hidden="true" />
+              </div>
+              <p className="text-sm font-medium text-foreground">No subject data available</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Subject</TableHead>
-                    <TableHead className="text-center hidden sm:table-cell">
-                      Students
-                    </TableHead>
-                    <TableHead className="text-center">Avg. Marks</TableHead>
-                    <TableHead className="text-center hidden sm:table-cell">
-                      Max Marks
-                    </TableHead>
-                    <TableHead className="text-center">Highest Grade</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {subjectAverages.map((row) => (
-                    <TableRow key={row.subject}>
-                      <TableCell className="font-medium">
-                        <div className="flex items-center gap-2">
-                          <div className="size-7 rounded-lg bg-violet-100 dark:bg-violet-900/30 text-violet-600 dark:text-violet-400 flex items-center justify-center">
-                            <GraduationCap className="size-3.5" />
+            <>
+              {/* Mobile Card List */}
+              <div className="md:hidden divide-y divide-slate-100 dark:divide-zinc-800">
+                {subjectAverages.map((row) => {
+                  const pct = row.maxMarks > 0 ? Math.min(100, Math.round((row.averageMarks / row.maxMarks) * 100)) : 0;
+                  return (
+                    <div key={row.subject} className="p-4 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center shrink-0">
+                            <GraduationCap className="size-4" aria-hidden="true" />
                           </div>
-                          {row.subject}
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-foreground truncate">{row.subject}</p>
+                            <p className="text-[11px] text-muted-foreground tabular-nums">{row.studentCount} students</p>
+                          </div>
                         </div>
-                      </TableCell>
-                      <TableCell className="text-center hidden sm:table-cell">
-                        {row.studentCount}
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <span
-                          className={`font-semibold ${getPerformanceColor(row.averageMarks, row.maxMarks)}`}
-                        >
-                          {row.averageMarks}
-                        </span>
-                        <span className="text-xs text-muted-foreground">
-                          {" "}
-                          / {row.maxMarks}
-                        </span>
-                      </TableCell>
-                      <TableCell className="text-center hidden sm:table-cell">
-                        {row.maxMarks}
-                      </TableCell>
-                      <TableCell className="text-center">
                         <Badge
                           variant="outline"
-                          className={`font-medium ${getPerformanceBadge(row.averageMarks, row.maxMarks)}`}
+                          className={`rounded-full font-semibold text-[11px] px-2.5 py-0.5 shrink-0 ${getPerformanceBadge(row.averageMarks, row.maxMarks)}`}
                         >
                           {row.highestGrade}
                         </Badge>
-                      </TableCell>
+                      </div>
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between text-xs tabular-nums">
+                          <span className="text-muted-foreground">Avg. Marks</span>
+                          <span>
+                            <span className={`font-semibold ${getPerformanceColor(row.averageMarks, row.maxMarks)}`}>
+                              {row.averageMarks}
+                            </span>
+                            <span className="text-muted-foreground"> / {row.maxMarks}</span>
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-zinc-800 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${getPerformanceBar(row.averageMarks, row.maxMarks)}`}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden md:block overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="border-slate-100 dark:border-zinc-800 hover:bg-transparent">
+                      <TableHead className="px-5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Subject</TableHead>
+                      <TableHead className="text-center text-[11px] font-semibold uppercase tracking-wider text-slate-500">Students</TableHead>
+                      <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 w-56">Avg. Marks</TableHead>
+                      <TableHead className="px-5 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-500">Highest Grade</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+                  </TableHeader>
+                  <TableBody>
+                    {subjectAverages.map((row) => {
+                      const pct = row.maxMarks > 0 ? Math.min(100, Math.round((row.averageMarks / row.maxMarks) * 100)) : 0;
+                      return (
+                        <TableRow key={row.subject} className="border-slate-100 dark:border-zinc-800 hover:bg-slate-50/70 dark:hover:bg-zinc-900/40">
+                          <TableCell className="px-5 py-3.5 font-semibold">
+                            <div className="flex items-center gap-2.5">
+                              <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center shrink-0">
+                                <GraduationCap className="size-4" aria-hidden="true" />
+                              </div>
+                              <span>{row.subject}</span>
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-center tabular-nums text-sm text-muted-foreground">
+                            {row.studentCount}
+                          </TableCell>
+                          <TableCell>
+                            <div className="space-y-1.5">
+                              <div className="flex items-center justify-between text-xs tabular-nums">
+                                <span className={`font-semibold ${getPerformanceColor(row.averageMarks, row.maxMarks)}`}>
+                                  {row.averageMarks}
+                                </span>
+                                <span className="text-muted-foreground">/ {row.maxMarks} ({pct}%)</span>
+                              </div>
+                              <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-zinc-800 overflow-hidden">
+                                <div
+                                  className={`h-full rounded-full ${getPerformanceBar(row.averageMarks, row.maxMarks)}`}
+                                  style={{ width: `${pct}%` }}
+                                />
+                              </div>
+                            </div>
+                          </TableCell>
+                          <TableCell className="px-5 text-center">
+                            <Badge
+                              variant="outline"
+                              className={`rounded-full font-semibold text-[11px] px-2.5 py-0.5 ${getPerformanceBadge(row.averageMarks, row.maxMarks)}`}
+                            >
+                              {row.highestGrade}
+                            </Badge>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>

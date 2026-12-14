@@ -85,19 +85,35 @@ export function AttendanceTable({
             </TableHeader>
             <TableBody>
               {loading ? (
-                Array(5)
-                  .fill(0)
-                  .map((_, i) => (
-                    <TableRow key={`att-skel-${i}`}>
-                      {Array(5)
-                        .fill(0)
-                        .map((_, j) => (
-                          <TableCell key={`att-skel-cell-${j}`}>
-                            <Skeleton className="h-6 w-full" />
-                          </TableCell>
-                        ))}
-                    </TableRow>
-                  ))
+                Array.from({ length: 5 }).map((_, i) => (
+                  <TableRow key={`att-skel-${i}`}>
+                    <TableCell className="pl-4 sm:pl-6 py-3.5">
+                      <Skeleton className="h-4 w-28 sm:w-36 rounded-full" />
+                    </TableCell>
+                    <TableCell className="hidden sm:table-cell py-3.5">
+                      <Skeleton className="h-5 w-20 rounded-full" />
+                    </TableCell>
+                    {isHistoryMode && (
+                      <TableCell className="hidden sm:table-cell py-3.5">
+                        <Skeleton className="h-4 w-24 rounded-full" />
+                      </TableCell>
+                    )}
+                    {showPeriods && (
+                      <TableCell className="hidden sm:table-cell py-3.5">
+                        <Skeleton className="h-4 w-16 rounded-full" />
+                      </TableCell>
+                    )}
+                    <TableCell className="py-3.5">
+                      <Skeleton className="h-6 w-20 rounded-full" />
+                    </TableCell>
+                    <TableCell className="hidden sm:table-cell py-3.5">
+                      <Skeleton className="h-4 w-16 rounded-full" />
+                    </TableCell>
+                    <TableCell className="pr-4 sm:pr-6 py-3.5 text-right">
+                      <Skeleton className="h-8 w-16 sm:w-24 rounded-full ml-auto" />
+                    </TableCell>
+                  </TableRow>
+                ))
               ) : records.length === 0 ? (
                 <TableRow>
                   <TableCell

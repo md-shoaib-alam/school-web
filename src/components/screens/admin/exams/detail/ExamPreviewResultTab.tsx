@@ -171,88 +171,125 @@ export function ExamPreviewResultTab({ exam, onNavigatePublish }: ExamPreviewRes
 
   return (
     <div className="space-y-4">
-      {/* Title Header with Breadcrumb and Info (Image 3) */}
-      <div className="bg-card border border-border/70 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3.5">
-            <div className="size-11 sm:size-12 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-600/20 shrink-0">
-              <FileSpreadsheet className="size-6" />
-            </div>
-            <div>
-              <h2 className="text-lg sm:text-xl font-bold text-foreground leading-tight">Preview Result</h2>
-              <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-                Review complete result before publishing.
-              </p>
-            </div>
-          </div>
+      {/* Compact Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex h-8.5 items-center rounded-full border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-foreground shadow-2xs">
+            {exam.className}
+          </span>
 
-          <Button
-            onClick={onNavigatePublish}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl gap-2 shadow-sm"
-          >
-            Proceed to Publish <ArrowRight className="size-4" />
-          </Button>
+          <Select value={selectedSection} onValueChange={setSelectedSection}>
+            <SelectTrigger className="w-36 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs font-medium h-8.5 px-3.5 shadow-2xs">
+              <SelectValue placeholder="All Sections" />
+            </SelectTrigger>
+            <SelectContent className="rounded-2xl p-1">
+              <SelectItem value="all" className="rounded-xl text-xs">All Sections</SelectItem>
+              {sections.map((sec) => (
+                <SelectItem key={sec} value={sec} className="rounded-xl text-xs">
+                  Section {sec}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
-        {/* Filter Dropdowns (Image 3) */}
-        <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-border/60">
-          <div className="w-40 sm:w-44">
-            <Select defaultValue="class">
-              <SelectTrigger className="rounded-xl bg-muted border-border/80 text-xs sm:text-sm font-semibold">
-                <SelectValue placeholder="Class 10">{exam.className}</SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="class">{exam.className}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="w-40 sm:w-44">
-            <Select value={selectedSection} onValueChange={setSelectedSection}>
-              <SelectTrigger className="rounded-xl bg-muted border-border/80 text-xs sm:text-sm font-semibold">
-                <SelectValue placeholder="All Sections" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Sections</SelectItem>
-                {sections.map((sec) => (
-                  <SelectItem key={sec} value={sec}>
-                    Section {sec}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
+        <Button
+          size="sm"
+          onClick={onNavigatePublish}
+          className="h-8.5 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold gap-1.5 px-4 shadow-xs text-xs cursor-pointer"
+        >
+          Proceed to Publish <ArrowRight className="size-3.5" />
+        </Button>
       </div>
 
-      {/* Tabulation Matrix Table (Image 3) */}
-      <div className="bg-card border border-border/70 rounded-2xl shadow-sm overflow-hidden">
+      {/* Mobile Card List (< sm) */}
+      <div className="sm:hidden space-y-2.5">
+        {loading ? (
+          Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5">
+              <Skeleton className="h-14 w-full rounded-xl" />
+            </div>
+          ))
+        ) : matrixRows.length === 0 ? (
+          <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-8 text-center text-sm text-muted-foreground">
+            No student records found for this class.
+          </div>
+        ) : (
+          matrixRows.map((row, idx) => (
+            <div
+              key={row.studentId || idx}
+              className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5 shadow-2xs space-y-2.5"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-semibold text-sm text-foreground truncate">{row.studentName}</p>
+                  <p className="text-[11px] text-muted-foreground font-mono mt-0.5">
+                    Roll {row.rollNumber} · Total: {row.total} · {row.percentage === '-' ? '—' : `${row.percentage}%`}
+                  </p>
+                </div>
+                <span
+                  className={`inline-flex items-center justify-center font-bold text-[11px] px-2.5 py-0.5 rounded-full shrink-0 ${
+                    row.grade.startsWith('A')
+                      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
+                      : row.grade.startsWith('B')
+                      ? 'bg-[#E6F4F1] text-[#0F766E] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]'
+                      : row.grade.startsWith('C')
+                      ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
+                      : 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300'
+                  }`}
+                >
+                  {row.grade}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-100 dark:border-zinc-800/80">
+                {distinctSubjects.map((distinctSub) => {
+                  const mark = row.marksBySubject[distinctSub.subjectName];
+                  return (
+                    <div
+                      key={distinctSub.subjectName}
+                      className="flex items-center justify-between gap-1.5 rounded-lg bg-slate-50/80 dark:bg-zinc-800/40 px-2.5 py-1 text-[11px]"
+                    >
+                      <span className="text-muted-foreground truncate">{distinctSub.subjectName}</span>
+                      <span className="font-semibold text-foreground tabular-nums shrink-0">
+                        {mark !== undefined ? mark : '—'}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop Tabulation Matrix Table (>= sm) */}
+      <div className="hidden sm:block bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl shadow-2xs overflow-hidden">
         <div className="overflow-x-auto">
           <Table>
-            <TableHeader className="bg-muted">
-              <TableRow className="border-b border-border/70">
-                <TableHead className="w-20 text-center font-bold text-muted-foreground text-xs py-3.5">
+            <TableHeader className="bg-slate-50/80 dark:bg-zinc-800/40">
+              <TableRow className="border-b border-slate-100 dark:border-zinc-800 hover:bg-transparent">
+                <TableHead className="w-20 text-center font-semibold text-slate-500 dark:text-zinc-400 uppercase text-[11px] tracking-wider py-3.5">
                   Roll No.
                 </TableHead>
-                <TableHead className="font-semibold text-xs sm:text-sm text-foreground py-3.5 pl-3">
+                <TableHead className="font-semibold text-[11px] uppercase tracking-wider text-slate-500 dark:text-zinc-400 py-3.5 pl-3">
                   Student Name
                 </TableHead>
-                {/* Subject Columns — deduplicated: 5 subjects, not 10 papers */}
                 {distinctSubjects.map((distinctSub) => (
                   <TableHead
                     key={distinctSub.subjectName}
-                    className="font-semibold text-xs sm:text-sm text-foreground py-3.5 text-center min-w-20"
+                    className="font-semibold text-[11px] uppercase tracking-wider text-slate-500 dark:text-zinc-400 py-3.5 text-center min-w-20"
                   >
                     {distinctSub.subjectName}
                   </TableHead>
                 ))}
-                <TableHead className="font-bold text-xs sm:text-sm text-foreground py-3.5 text-center min-w-16">
+                <TableHead className="font-semibold text-[11px] uppercase tracking-wider text-slate-500 dark:text-zinc-400 py-3.5 text-center min-w-16">
                   Total
                 </TableHead>
-                <TableHead className="font-bold text-xs sm:text-sm text-foreground py-3.5 text-center min-w-16">
+                <TableHead className="font-semibold text-[11px] uppercase tracking-wider text-slate-500 dark:text-zinc-400 py-3.5 text-center min-w-16">
                   %
                 </TableHead>
-                <TableHead className="font-bold text-xs sm:text-sm text-foreground py-3.5 text-center min-w-16 pr-6">
+                <TableHead className="font-semibold text-[11px] uppercase tracking-wider text-slate-500 dark:text-zinc-400 py-3.5 text-center min-w-16 pr-6">
                   Grade
                 </TableHead>
               </TableRow>
@@ -276,49 +313,49 @@ export function ExamPreviewResultTab({ exam, onNavigatePublish }: ExamPreviewRes
                 matrixRows.map((row, idx) => (
                   <TableRow
                     key={row.studentId || idx}
-                    className="border-b last:border-none border-border/60 hover:bg-blue-50/30 dark:hover:bg-blue-950/10 transition-colors"
+                    className="border-b last:border-none border-slate-100 dark:border-zinc-800/80 hover:bg-slate-50/80 dark:hover:bg-zinc-800/40 transition-colors"
                   >
                     {/* Roll No */}
-                    <TableCell className="text-center font-bold text-foreground/60 text-xs py-4 tabular-nums">
+                    <TableCell className="text-center font-medium text-muted-foreground text-xs py-3.5 tabular-nums">
                       {row.rollNumber}
                     </TableCell>
 
                     {/* Student Name */}
-                    <TableCell className="py-4 pl-3 font-semibold text-sm text-foreground whitespace-nowrap">
+                    <TableCell className="py-3.5 pl-3 font-semibold text-sm text-foreground whitespace-nowrap">
                       {row.studentName}
                     </TableCell>
 
-                    {/* Subject Marks Columns — keyed by subjectName (deduplicated) */}
+                    {/* Subject Marks Columns */}
                     {distinctSubjects.map((distinctSub) => {
                       const mark = row.marksBySubject[distinctSub.subjectName];
                       return (
                         <TableCell
                           key={distinctSub.subjectName}
-                          className="py-4 text-center font-medium text-sm text-foreground tabular-nums"
+                          className="py-3.5 text-center font-medium text-sm text-foreground tabular-nums"
                         >
-                          {mark !== undefined ? mark : '-'}
+                          {mark !== undefined ? mark : '—'}
                         </TableCell>
                       );
                     })}
 
                     {/* Total */}
-                    <TableCell className="py-4 text-center font-bold text-sm text-foreground tabular-nums">
+                    <TableCell className="py-3.5 text-center font-bold text-sm text-foreground tabular-nums">
                       {row.total}
                     </TableCell>
 
                     {/* Percentage */}
-                    <TableCell className="py-4 text-center font-semibold text-sm text-foreground tabular-nums">
-                      {row.percentage}%
+                    <TableCell className="py-3.5 text-center font-semibold text-sm text-foreground tabular-nums">
+                      {row.percentage === '-' ? '—' : `${row.percentage}%`}
                     </TableCell>
 
                     {/* Grade */}
-                    <TableCell className="py-4 text-center pr-6">
+                    <TableCell className="py-3.5 text-center pr-6">
                       <span
-                        className={`inline-flex items-center justify-center font-bold text-xs px-2.5 py-0.5 rounded-md ${
+                        className={`inline-flex items-center justify-center font-bold text-xs px-2.5 py-0.5 rounded-full ${
                           row.grade.startsWith('A')
                             ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
                             : row.grade.startsWith('B')
-                            ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300'
+                            ? 'bg-[#E6F4F1] text-[#0F766E] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]'
                             : row.grade.startsWith('C')
                             ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
                             : 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300'

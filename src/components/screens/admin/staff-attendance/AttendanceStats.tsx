@@ -23,12 +23,12 @@ export function AttendanceStats({
   const interactive = Boolean(onFilterChange);
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="sticky top-0 z-20 bg-background/95 backdrop-blur-md py-2 -mx-4 px-4 lg:-mx-6 lg:px-6 grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
       <button
         type="button"
         onClick={() => onFilterChange?.('all')}
         className={cn(
-          'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] transition-all select-none',
+          'inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-full border px-2 sm:px-3 py-1 text-[11px] sm:text-[12px] transition-all select-none whitespace-nowrap',
           interactive && 'cursor-pointer',
           activeFilter === 'all'
             ? 'border-[#0D9488] bg-[#E6F4F1] dark:bg-teal-950/40 dark:border-teal-500 font-semibold text-[#0D9488] dark:text-teal-200'
@@ -52,14 +52,14 @@ export function AttendanceStats({
         type="button"
         onClick={() => onFilterChange?.(activeFilter === 'present' ? 'all' : 'present')}
         className={cn(
-          'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] transition-all select-none',
+          'inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-full border px-2 sm:px-3 py-1 text-[11px] sm:text-[12px] transition-all select-none whitespace-nowrap',
           interactive && 'cursor-pointer',
           activeFilter === 'present'
             ? 'border-[#0D9488] bg-[#E6F4F1] dark:bg-teal-950/40 dark:border-teal-500 font-semibold text-[#0D9488] dark:text-teal-200'
             : 'border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 font-medium text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800/60',
         )}
       >
-        <span className="size-1.5 rounded-full bg-emerald-500 inline-block" />
+        <span className="size-1.5 rounded-full bg-emerald-500 inline-block shrink-0" />
         <span>Present</span>
         <span
           className={cn(
@@ -77,7 +77,7 @@ export function AttendanceStats({
         type="button"
         onClick={() => onFilterChange?.(activeFilter === 'absent' ? 'all' : 'absent')}
         className={cn(
-          'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] transition-all select-none',
+          'inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-full border px-2 sm:px-3 py-1 text-[11px] sm:text-[12px] transition-all select-none whitespace-nowrap',
           interactive && 'cursor-pointer',
           activeFilter === 'absent'
             ? 'border-[#0D9488] bg-[#E6F4F1] dark:bg-teal-950/40 dark:border-teal-500 font-semibold text-[#0D9488] dark:text-teal-200'

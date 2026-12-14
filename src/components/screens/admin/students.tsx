@@ -738,7 +738,7 @@ function AdminStudentsContent() {
       </div>
 
       {/* Toolbar (sticky on mobile when scrolling) */}
-      <div className="sticky -top-4 z-20 -mx-4 px-4 py-1.5 bg-background/95 backdrop-blur-sm border-b border-border/40 sm:static sm:mx-0 sm:px-0 sm:py-0 sm:bg-transparent sm:backdrop-blur-none sm:border-b-0 flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-2">
+      <div className="sticky -top-4 z-20 -mx-4 px-2 py-1.5 bg-background/95 backdrop-blur-sm border-b border-border/40 sm:static sm:mx-0 sm:px-0 sm:py-0 sm:bg-transparent sm:backdrop-blur-none sm:border-b-0 flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-2">
         <div className="flex items-center gap-2 w-full lg:w-auto shrink-0">
           <SearchInput
             id="search_students"

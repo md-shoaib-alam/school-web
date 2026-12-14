@@ -1,9 +1,9 @@
 "use client";
 
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Search, Plus, X } from "lucide-react";
+import { Search, Plus, X, Megaphone } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface NoticesHeaderProps {
   search: string;
@@ -12,7 +12,15 @@ interface NoticesHeaderProps {
   onPriorityFilterChange: (v: string) => void;
   canCreate: boolean;
   onAddClick: () => void;
+  totalCount?: number;
 }
+
+const PRIORITIES = [
+  { key: "all", label: "All" },
+  { key: "normal", label: "Normal" },
+  { key: "important", label: "Important" },
+  { key: "urgent", label: "Urgent" },
+] as const;
 
 export function NoticesHeader({
   search,
@@ -21,15 +29,66 @@ export function NoticesHeader({
   onPriorityFilterChange,
   canCreate,
   onAddClick,
+  totalCount,
 }: NoticesHeaderProps) {
   return (
-    <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-      <div className="flex flex-col sm:flex-row gap-2.5 w-full sm:w-auto flex-1">
-        <div className="relative flex-1 sm:max-w-sm">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" />
+    <div className="space-y-3">
+      {/* Top Pill Bar */}
+      <div className="flex items-center justify-between gap-2.5">
+        <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
+          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+            <Megaphone className="size-3.5" />
+          </span>
+          <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
+            Notices
+          </h1>
+          {typeof totalCount === "number" && (
+            <span className="rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 px-2 py-0.5 text-[10.5px] font-bold text-[#0F766E] dark:text-[#2DD4BF] tabular-nums">
+              {totalCount}
+            </span>
+          )}
+        </div>
+
+        {canCreate && (
+          <Button
+            size="sm"
+            className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-4 text-xs font-semibold shrink-0 shadow-xs cursor-pointer whitespace-nowrap gap-1.5"
+            onClick={onAddClick}
+          >
+            <Plus className="size-3.5 stroke-[2.5]" />
+            <span>Create Notice</span>
+          </Button>
+        )}
+      </div>
+
+      {/* Filters & Search Row */}
+      <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          {PRIORITIES.map((p) => {
+            const active = priorityFilter === p.key;
+            return (
+              <button
+                key={p.key}
+                type="button"
+                onClick={() => onPriorityFilterChange(p.key)}
+                className={cn(
+                  "h-8 px-3.5 rounded-full text-xs font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer",
+                  active
+                    ? "bg-[#E6F4F1] dark:bg-[#0D9488]/20 border-[#0D9488]/30 text-[#0F766E] dark:text-[#2DD4BF] font-semibold"
+                    : "bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-slate-600 dark:text-zinc-400 hover:text-foreground"
+                )}
+              >
+                {p.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="relative w-full sm:w-64 shrink-0">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-3.5 text-slate-400 pointer-events-none" />
           <Input
             placeholder="Search notices…"
-            className="h-9 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 pl-9.5 pr-9 text-xs shadow-2xs focus-visible:ring-[#0d9488] focus-visible:border-[#0d9488]"
+            className="h-8.5 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 pl-9 pr-8 text-xs shadow-2xs focus-visible:ring-[#0D9488] focus-visible:border-[#0D9488]"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
           />
@@ -38,33 +97,13 @@ export function NoticesHeader({
               type="button"
               aria-label="Clear search"
               onClick={() => onSearchChange("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 size-5 flex items-center justify-center rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:text-zinc-200 dark:hover:bg-zinc-800"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 size-5 flex items-center justify-center rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:text-zinc-200 dark:hover:bg-zinc-800 cursor-pointer"
             >
-              <X className="size-3.5" strokeWidth={2.5} />
+              <X className="size-3" strokeWidth={2.5} />
             </button>
           )}
         </div>
-        <Select value={priorityFilter} onValueChange={onPriorityFilterChange}>
-          <SelectTrigger className="w-full sm:w-40 h-9 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-medium shadow-2xs">
-            <SelectValue placeholder="Priority" />
-          </SelectTrigger>
-          <SelectContent className="rounded-2xl p-1">
-            <SelectItem value="all" className="rounded-xl text-xs">All Priorities</SelectItem>
-            <SelectItem value="normal" className="rounded-xl text-xs">Normal</SelectItem>
-            <SelectItem value="important" className="rounded-xl text-xs">Important</SelectItem>
-            <SelectItem value="urgent" className="rounded-xl text-xs">Urgent</SelectItem>
-          </SelectContent>
-        </Select>
       </div>
-      {canCreate && (
-        <Button
-          className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-4 text-xs font-semibold shrink-0 shadow-2xs cursor-pointer whitespace-nowrap"
-          onClick={onAddClick}
-        >
-          <Plus className="size-3.5 mr-1.5" />
-          Create Notice
-        </Button>
-      )}
     </div>
   );
 }

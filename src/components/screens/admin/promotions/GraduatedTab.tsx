@@ -41,6 +41,7 @@ interface GraduatedTabProps {
   handleGraduate: () => void;
   gradSubmitting: boolean;
   graduations: PromotionRecord[];
+  totalGraduations?: number;
   academicYearOptions?: string[];
 }
 
@@ -59,6 +60,7 @@ export function GraduatedTab({
   handleGraduate,
   gradSubmitting,
   graduations,
+  totalGraduations,
   academicYearOptions = [],
 }: GraduatedTabProps) {
   const yearOptions = academicYearOptions.length > 0
@@ -77,16 +79,16 @@ export function GraduatedTab({
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Quick Graduate Card */}
-      <Card className="rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
-        <CardHeader className="p-4 sm:p-5 pb-3">
-          <CardTitle className="text-base font-semibold flex items-center gap-2.5">
-            <span className="grid size-7 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+      <Card className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
+        <CardHeader className="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
+          <CardTitle className="text-sm sm:text-[15px] font-bold flex items-center gap-2.5">
+            <span className="grid size-7 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] shrink-0">
               <GraduationCap className="size-4" />
             </span>
             Quick Graduate / Pass-Out
           </CardTitle>
         </CardHeader>
-        <CardContent className="p-4 sm:p-5 pt-0 space-y-4 sm:space-y-6">
+        <CardContent className="p-4 sm:p-5 space-y-4 sm:space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Class *</label>
@@ -207,7 +209,7 @@ export function GraduatedTab({
       </Card>
 
       {/* Graduation History */}
-      <GraduationsTable graduations={graduations} />
+      <GraduationsTable graduations={graduations} totalCount={totalGraduations} />
     </div>
   );
 }

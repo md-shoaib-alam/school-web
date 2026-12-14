@@ -24,13 +24,15 @@ export function ViewCardDialog({
 }: ViewCardDialogProps) {
   return (
     <Dialog open={!!card} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[850px] max-h-[95vh] overflow-y-auto bg-zinc-950  p-0">
-        <div className="sticky top-0 z-10 bg-zinc-900/80 backdrop-blur-md border-b  px-6 py-4 flex items-center justify-between">
-          <DialogTitle className="text-white flex items-center gap-2">
-            <div className="size-8 rounded-full bg-amber-500/20 text-amber-500 flex items-center justify-center">
-              <FileText className="size-5" />
+      <DialogContent className="w-[calc(100vw-1.5rem)] sm:max-w-[780px] max-h-[92vh] overflow-y-auto rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 p-0 gap-0">
+        <div className="sticky top-0 z-10 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border-b border-slate-100 dark:border-zinc-800 px-5 py-3.5 flex items-center justify-between gap-3">
+          <DialogTitle className="text-sm sm:text-base font-bold text-foreground flex items-center gap-2.5 min-w-0">
+            <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+              <FileText className="size-4" />
             </div>
-            <span>Admit Card, <span className="text-amber-400">{card?.student.name}</span></span>
+            <span className="truncate">
+              Admit Card · <span className="text-[#0D9488] dark:text-[#2DD4BF]">{card?.student.name}</span>
+            </span>
           </DialogTitle>
           <DialogDescription className="sr-only">
             Preview and print student admit card.
@@ -39,38 +41,39 @@ export function ViewCardDialog({
             variant="ghost"
             size="icon"
             onClick={() => onOpenChange(false)}
-            className="text-muted-foreground hover:text-white hover:bg-zinc-800"
+            className="size-8 rounded-full text-muted-foreground hover:text-foreground hover:bg-slate-100 dark:hover:bg-zinc-800 shrink-0 cursor-pointer"
           >
-            <X className="size-5" />
+            <X className="size-4" />
           </Button>
         </div>
 
         {card && (
-          <div className="p-8 flex flex-col items-center gap-6 bg-zinc-950/50">
-            <div className="scale-[0.8] sm:scale-100 origin-top shadow-2xl shadow-black/50">
-              <div className="bg-white p-4 rounded-lg">
+          <div className="p-4 sm:p-6 flex flex-col items-center gap-5 bg-slate-50/70 dark:bg-zinc-950/60">
+            <div className="w-full overflow-x-auto flex justify-center">
+              <div className="scale-[0.82] sm:scale-100 origin-top shadow-lg rounded-xl overflow-hidden bg-white p-3 sm:p-4 border border-slate-200/70">
                 <AdmitCardVisual card={card} templateId={templateId} />
               </div>
             </div>
             
-            <div className="flex flex-col sm:flex-row gap-4 w-full justify-center max-w-md">
+            <div className="flex items-center gap-2.5 w-full justify-center max-w-sm">
               <Button
+                variant="outline"
                 onClick={onPrint}
-                className="hidden lg:inline-flex flex-1 gap-2 bg-zinc-800 hover:bg-zinc-900 text-white shadow-lg border  px-6 h-12 text-base font-semibold justify-center items-center"
+                className="hidden lg:inline-flex flex-1 gap-2 rounded-full h-10 text-xs sm:text-sm font-semibold border-slate-200 dark:border-zinc-700 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
               >
-                <Printer className="size-5" />
+                <Printer className="size-4" />
                 Print
               </Button>
               
               <Button
                 onClick={onDownload}
                 disabled={downloading}
-                className="flex-1 gap-2 bg-amber-600 hover:bg-amber-700 text-white shadow-lg shadow-amber-900/20 px-6 h-12 text-base font-semibold"
+                className="flex-1 gap-2 rounded-full h-10 bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-sm text-xs sm:text-sm font-semibold cursor-pointer"
               >
                 {downloading ? (
-                  <Loader2 className="size-5 animate-spin" />
+                  <Loader2 className="size-4 animate-spin" />
                 ) : (
-                  <Download className="size-5" />
+                  <Download className="size-4" />
                 )}
                 Download PDF
               </Button>

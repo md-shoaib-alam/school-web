@@ -48,7 +48,7 @@ export function PendingFeesChecklist({
               <p className="font-semibold text-foreground text-base">{selectedStudent.name}</p>
               <p className="text-sm text-muted-foreground">{selectedStudent.className} • Roll: {selectedStudent.rollNumber}</p>
             </div>
-            <Button variant="outline" size="sm" onClick={onChangeStudent} className="hover:bg-accent border-muted-foreground/20">
+            <Button variant="outline" size="sm" onClick={onChangeStudent} className="h-8 rounded-full px-3.5 text-xs font-semibold hover:bg-accent border-slate-200 dark:border-zinc-700">
               Change
             </Button>
           </div>
@@ -100,24 +100,24 @@ export function PendingFeesChecklist({
       )}
 
       {/* Pending Fees */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
+      <Card className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs overflow-hidden">
+        <CardHeader className="p-4 sm:p-5 pb-3">
+          <div className="flex items-center justify-between gap-2">
             <div>
-              <CardTitle className="text-base">Pending Fees</CardTitle>
-              <CardDescription>{pendingFees.length} pending fee(s)</CardDescription>
+              <CardTitle className="text-sm sm:text-base">Pending Fees</CardTitle>
+              <CardDescription className="text-xs">{pendingFees.length} pending fee(s)</CardDescription>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <Button 
                 variant="outline" 
                 size="sm" 
-                className="text-emerald-700 border-emerald-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/20"
+                className="h-8 rounded-full px-3 text-xs font-semibold text-[#0D9488] border-[#0D9488]/30 bg-[#E6F4F1]/50 hover:bg-[#E6F4F1]"
                 onClick={onOpenManualPayment}
               >
                 Add Fee
               </Button>
               {pendingFees.length > 0 && (
-                <Button variant="outline" size="sm" onClick={onToggleAll}>
+                <Button variant="outline" size="sm" className="h-8 rounded-full px-3 text-xs font-semibold" onClick={onToggleAll}>
                   {selectedFeeIds.size === pendingFees.length ? 'Deselect All' : 'Select All'}
                 </Button>
               )}

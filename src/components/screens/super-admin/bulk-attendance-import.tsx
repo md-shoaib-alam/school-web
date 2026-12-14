@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useMemo, useRef } from "react";
-import Image from "next/image";
 import {
   Card,
   CardContent,
@@ -763,69 +762,16 @@ export function SuperAdminBulkAttendance() {
   ];
 
   return (
-    <div className="space-y-5 max-w-7xl mx-auto pb-8">
-      {/* 1. Emerald Hero Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-50/90 via-teal-50/50 to-emerald-50/30 dark:from-slate-900 dark:via-emerald-950/30 dark:to-slate-900 border border-emerald-100/90 dark:border-emerald-900/40 px-4.5 sm:px-6 py-3 sm:py-3.5 shadow-2xs">
-        {/* Background ambient glow */}
-        <div className="absolute top-0 right-1/4 w-80 h-48 bg-emerald-400/15 dark:bg-emerald-600/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-6 right-10 w-48 h-36 bg-teal-300/15 dark:bg-teal-500/10 rounded-full blur-2xl pointer-events-none" />
-
-        {/* Content: Compact Left Headline & Right 3D Graphic */}
-        <div className="relative z-10 flex items-center justify-between gap-3 sm:gap-4">
-          {/* Left Copy */}
-          <div className="max-w-md min-w-0">
-            <div className="inline-flex items-center gap-1 sm:gap-1.5 px-2 py-0.5 rounded-full bg-emerald-100/80 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold uppercase tracking-wider border border-emerald-200/60 dark:border-emerald-800/40 shadow-2xs">
-              <FileSpreadsheet className="size-3 text-emerald-600 dark:text-emerald-400" />
-              <span>Bulk Automation</span>
-            </div>
-
-            <h3 className="text-base sm:text-lg md:text-xl font-bold text-foreground tracking-tight leading-tight mt-1 sm:mt-1.5">
-              Fast. Accurate. Bulk Records.
-            </h3>
-
-            <p className="hidden sm:block text-xs text-muted-foreground mt-0.5 leading-snug font-normal">
-              Batch import spreadsheet templates or automate multi-date attendance entries.
-            </p>
-          </div>
-
-          {/* Right 3D Illustration */}
-          <div className="relative flex items-center justify-end shrink-0 pr-0.5 sm:pr-2">
-            <div className="relative h-14 sm:h-20 md:h-22 aspect-[16/9] overflow-hidden select-none">
-              <Image
-                src="/assets/super-admin/blukattendcetop.avif"
-                alt="Bulk Attendance"
-                fill
-                priority
-                className="object-contain scale-125 drop-shadow-md"
-                sizes="(max-width: 640px) 110px, (max-width: 768px) 160px, 200px"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. Unified Header with Integrated School Context Selector */}
+    <div className="space-y-4 sm:space-y-5 max-w-7xl mx-auto pb-8">
+      {/* Compact Pill Header with School Context Selector */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="hidden sm:flex items-center gap-2.5 min-w-0">
-          <div className="size-8.5 sm:size-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-100/80 dark:border-emerald-900/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
-            <ClipboardList className="size-4 sm:size-4.5" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <h2 className="text-base sm:text-lg font-semibold text-foreground tracking-tight truncate">
-                Bulk Attendance Import
-              </h2>
-              <span className="hidden xs:inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/70 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-900/60">
-                <Shield className="size-2.5 text-emerald-600" />
-                Platform
-              </span>
-            </div>
-            <p className="hidden sm:block text-[11px] sm:text-xs text-muted-foreground mt-0.5 font-normal truncate">
-              {selectedSchool 
-                ? `Active School: ${selectedSchool.name}` 
-                : "Select a school context to begin bulk import"}
-            </p>
-          </div>
+        <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs self-start">
+          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+            <ClipboardList className="size-3.5" />
+          </span>
+          <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
+            Bulk Attendance Import
+          </h1>
         </div>
 
         {/* Integrated School Selector Dropdown */}
