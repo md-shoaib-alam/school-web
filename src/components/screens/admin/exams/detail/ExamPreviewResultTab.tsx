@@ -226,7 +226,7 @@ export function ExamPreviewResultTab({ exam, onNavigatePublish }: ExamPreviewRes
                 <div className="min-w-0">
                   <p className="font-semibold text-sm text-foreground truncate">{row.studentName}</p>
                   <p className="text-[11px] text-muted-foreground font-mono mt-0.5">
-                    Roll {row.rollNumber} · Total: {row.total} · {row.percentage === '-' ? '—' : `${row.percentage}%`}
+                    Roll {row.rollNumber} · Total: {row.total} · {row.percentage === '-' ? '—' : String(row.percentage).endsWith('%') ? row.percentage : `${row.percentage}%`}
                   </p>
                 </div>
                 <span
@@ -347,7 +347,7 @@ export function ExamPreviewResultTab({ exam, onNavigatePublish }: ExamPreviewRes
 
                     {/* Percentage */}
                     <TableCell className="py-3.5 text-center font-semibold text-sm text-foreground tabular-nums">
-                      {row.percentage === '-' ? '—' : `${row.percentage}%`}
+                      {row.percentage === '-' ? '—' : String(row.percentage).endsWith('%') ? row.percentage : `${row.percentage}%`}
                     </TableCell>
 
                     {/* Grade */}
