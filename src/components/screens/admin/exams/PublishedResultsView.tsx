@@ -154,20 +154,16 @@ export function PublishedResultsView({
               </Button>
             </div>
           ) : (
-            <>
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold tracking-tight text-foreground/80">Select a Class to View Published Results</h3>
-              </div>
-              <div className="flex flex-col gap-3 sm:gap-4">
-                {classesWithCompletedExams.map((c: any) => {
-                  const isExpanded = !!expandedClasses[c.id];
-                  const classExams = publishedFiltered.filter(e => e.classId === c.id);
-                  
-                  return (
-                    <Card 
-                      key={c.id} 
-                      className={`rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden transition-all duration-300 hover:shadow-sm bg-card relative py-0 gap-0 ${isExpanded ? 'border-l-4 border-l-[#0D9488]' : ''}`}
-                    >
+            <div className="flex flex-col gap-3 sm:gap-4">
+              {classesWithCompletedExams.map((c: any) => {
+                const isExpanded = !!expandedClasses[c.id];
+                const classExams = publishedFiltered.filter(e => e.classId === c.id);
+                
+                return (
+                  <Card 
+                    key={c.id} 
+                    className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-xs overflow-hidden transition-all duration-300 hover:shadow-sm bg-card relative py-0 gap-0"
+                  >
                       <button 
                         type="button"
                         onClick={() => setExpandedClasses(prev => ({ ...prev, [c.id]: !prev[c.id] }))}
@@ -258,6 +254,7 @@ export function PublishedResultsView({
                                     hideClassFilter={true}
                                     flat={true}
                                     hideSearchAndFilter={true}
+                                    readOnlyPublished={true}
                                   />
                                 </div>
                               </Card>
@@ -268,8 +265,7 @@ export function PublishedResultsView({
                     </Card>
                   );
                 })}
-              </div>
-            </>
+            </div>
           )}
         </div>
       )}

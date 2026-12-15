@@ -35,15 +35,27 @@ export function ViewResultsDialog({
   const printAreaRef = useRef<HTMLDivElement>(null);
   const [downloading, setDownloading] = useState(false);
 
+  const getNormalizedStatus = (r: any): 'pass' | 'fail' | 'absent' | 'pending' => {
+    const raw = String(r?.status || '').toLowerCase();
+    if (raw === 'absent' || r?.isAbsent) return 'absent';
+    if (raw === 'pending' || r?.marksObtained === '-' || r?.marksObtained === '' || r?.marksObtained == null) return 'pending';
+    if (raw === 'pass' || raw === 'passed') return 'pass';
+    if (raw === 'fail' || raw === 'failed') return 'fail';
+    const num = Number(r?.marksObtained);
+    const passing = Number(exam?.passingMarks ?? 0);
+    if (!Number.isNaN(num)) return num >= passing ? 'pass' : 'fail';
+    return 'pending';
+  };
+
   const stats = useMemo(() => {
     if (!results || results.length === 0) return { total: 0, passed: 0, failed: 0, pending: 0, passRate: 0 };
     const total = results.length;
-    const passed = results.filter(r => r.status === 'pass').length;
-    const failed = results.filter(r => r.status === 'fail').length;
-    const pending = results.filter(r => r.status === 'pending').length;
+    const passed = results.filter(r => getNormalizedStatus(r) === 'pass').length;
+    const failed = results.filter(r => getNormalizedStatus(r) === 'fail').length;
+    const pending = results.filter(r => getNormalizedStatus(r) === 'pending').length;
     const passRate = total > 0 ? Math.round((passed / total) * 100) : 0;
     return { total, passed, failed, pending, passRate };
-  }, [results]);
+  }, [results, exam?.passingMarks]);
 
   const handleDownloadPDF = async () => {
     if (!exam || !results.length) return;
@@ -317,7 +329,9 @@ export function ViewResultsDialog({
                         </TableCell>
                       </TableRow>
                     ) : (
-                      results.map((row) => (
+                      results.map((row) => {
+                        const normalizedStatus = getNormalizedStatus(row);
+                        return (
                         <TableRow key={row.studentId} className="hover:bg-transparent border-b">
                           <TableCell className="text-center text-xs font-semibold text-muted-foreground font-mono px-2 sm:px-3">
                             {row.rollNumber || '–'}
@@ -326,7 +340,7 @@ export function ViewResultsDialog({
                             {row.studentName}
                           </TableCell>
                           <TableCell className="text-center font-bold text-xs sm:text-sm text-foreground px-2 sm:px-3 whitespace-nowrap">
-                            {row.status === 'absent' || row.isAbsent ? (
+                            {normalizedStatus === 'absent' ? (
                               <span className="text-xs font-semibold text-slate-400">AB</span>
                             ) : (
                               <>
@@ -335,29 +349,30 @@ export function ViewResultsDialog({
                             )}
                           </TableCell>
                           <TableCell className="text-center px-2 sm:px-3">
-                            {row.status === 'pass' && (
+                            {normalizedStatus === 'pass' && (
                               <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100 border-none px-2.5 py-0.5 h-5 font-bold rounded-full text-[10px]">
                                 <CheckCircle2 className="size-3 mr-1" /> Pass
                               </Badge>
                             )}
-                            {row.status === 'fail' && (
+                            {normalizedStatus === 'fail' && (
                               <Badge className="bg-red-100 text-red-700 hover:bg-red-100 border-none px-2.5 py-0.5 h-5 font-bold rounded-full text-[10px]">
                                 <XCircle className="size-3 mr-1" /> Fail
                               </Badge>
                             )}
-                            {(row.status === 'absent' || row.isAbsent) && (
+                            {normalizedStatus === 'absent' && (
                               <Badge className="bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300 hover:bg-slate-100 border-none px-2.5 py-0.5 h-5 font-bold rounded-full text-[10px]">
                                 Absent
                               </Badge>
                             )}
-                            {row.status === 'pending' && !row.isAbsent && (
+                            {normalizedStatus === 'pending' && (
                               <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100 border-none px-2.5 py-0.5 h-5 font-bold rounded-full text-[10px]">
                                 <AlertCircle className="size-3 mr-1" /> Pending
                               </Badge>
                             )}
                           </TableCell>
                         </TableRow>
-                      ))
+                        );
+                      })
                     )}
                   </TableBody>
                 </Table>
