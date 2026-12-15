@@ -35,15 +35,27 @@ export function ViewResultsDialog({
   const printAreaRef = useRef<HTMLDivElement>(null);
   const [downloading, setDownloading] = useState(false);
 
+  const getNormalizedStatus = (r: any): 'pass' | 'fail' | 'absent' | 'pending' => {
+    const raw = String(r?.status || '').toLowerCase();
+    if (raw === 'absent' || r?.isAbsent) return 'absent';
+    if (raw === 'pending' || r?.marksObtained === '-' || r?.marksObtained === '' || r?.marksObtained == null) return 'pending';
+    if (raw === 'pass' || raw === 'passed') return 'pass';
+    if (raw === 'fail' || raw === 'failed') return 'fail';
+    const num = Number(r?.marksObtained);
+    const passing = Number(exam?.passingMarks ?? 0);
+    if (!Number.isNaN(num)) return num >= passing ? 'pass' : 'fail';
+    return 'pending';
+  };
+
   const stats = useMemo(() => {
     if (!results || results.length === 0) return { total: 0, passed: 0, failed: 0, pending: 0, passRate: 0 };
     const total = results.length;
-    const passed = results.filter(r => r.status === 'pass').length;
-    const failed = results.filter(r => r.status === 'fail').length;
-    const pending = results.filter(r => r.status === 'pending').length;
+    const passed = results.filter(r => getNormalizedStatus(r) === 'pass').length;
+    const failed = results.filter(r => getNormalizedStatus(r) === 'fail').length;
+    const pending = results.filter(r => getNormalizedStatus(r) === 'pending').length;
     const passRate = total > 0 ? Math.round((passed / total) * 100) : 0;
     return { total, passed, failed, pending, passRate };
-  }, [results]);
+  }, [results, exam?.passingMarks]);
 
   const handleDownloadPDF = async () => {
     if (!exam || !results.length) return;
@@ -184,37 +196,40 @@ export function ViewResultsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[85vh] flex flex-col p-0 overflow-hidden rounded-xl border  shadow-2xl">
-        <DialogHeader className="p-5 pb-3 border-b  bg-muted">
-          <div className="flex items-center justify-between pr-8">
-            <div className="space-y-1">
-              <DialogTitle className="text-lg font-bold flex items-center gap-2 text-foreground">
-                <Trophy className="size-5 text-emerald-600 dark:text-emerald-500" />
-                View Published Results
-              </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground">
-                Official marks statement and outcomes for finalized exams.
-              </DialogDescription>
-            </div>
-            <div className="flex items-center gap-2">
+      <DialogContent className="w-[calc(100%-1.5rem)] sm:max-w-3xl max-h-[86dvh] flex flex-col p-0 overflow-hidden rounded-2xl border shadow-2xl">
+        <DialogHeader className="px-4 py-3 sm:px-5 sm:py-4 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/70 text-left">
+          <div className="flex items-center justify-between gap-2 pr-8 sm:pr-9">
+            <DialogTitle className="text-[15px] sm:text-lg font-bold flex items-center gap-2 sm:gap-2.5 text-foreground min-w-0">
+              <span className="size-8 sm:size-9 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center border border-[#0D9488]/20 shrink-0">
+                <Trophy className="size-4 sm:size-4.5" />
+              </span>
+              <span className="truncate sm:hidden">Published Results</span>
+              <span className="hidden sm:inline truncate">View Published Results</span>
+            </DialogTitle>
+            <DialogDescription className="sr-only">
+              Published marks statement for finalized exams.
+            </DialogDescription>
+            <div className="flex items-center gap-2 shrink-0">
               {exam && !loading && (
                 <>
-                  <Button 
+                  <Button
                     onClick={handlePrint}
                     size="sm"
-                    className="hidden sm:flex bg-emerald-600 hover:bg-emerald-700 text-white shrink-0 gap-1.5 shadow-sm rounded-lg h-8 px-3 font-bold text-xs"
+                    variant="outline"
+                    className="hidden sm:flex border-slate-200/90 dark:border-zinc-700 text-foreground hover:bg-slate-100 dark:hover:bg-zinc-800 shrink-0 gap-1.5 rounded-full h-8 px-3.5 font-semibold text-xs cursor-pointer"
                   >
-                    <Printer className="size-3.5" />
+                    <Printer className="size-3.5 text-[#0D9488]" />
                     Print
                   </Button>
-                  <Button 
+                  <Button
                     onClick={handleDownloadPDF}
                     disabled={downloading}
                     size="sm"
-                    className="bg-emerald-600 hover:bg-emerald-700 text-white shrink-0 gap-1.5 shadow-sm rounded-lg h-8 px-3 font-bold text-xs"
+                    className="bg-[#0D9488] hover:bg-[#0F766E] text-white shrink-0 gap-1.5 shadow-xs rounded-full h-8 px-3 sm:px-3.5 font-semibold text-[11px] sm:text-xs cursor-pointer"
                   >
                     {downloading ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}
-                    Download
+                    <span className="sm:hidden">PDF</span>
+                    <span className="hidden sm:inline">Download PDF</span>
                   </Button>
                 </>
               )}
@@ -222,7 +237,7 @@ export function ViewResultsDialog({
           </div>
         </DialogHeader>
 
-        <div className="flex-1 overflow-y-auto p-5 space-y-5">
+        <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-4">
           {loading ? (
             <div className="space-y-4">
               <div className="grid grid-cols-4 gap-3">
@@ -296,14 +311,14 @@ export function ViewResultsDialog({
               </div>
 
               {/* Student Results Table */}
-              <div className="rounded-xl border  overflow-hidden shadow-sm bg-card">
+              <div className="rounded-xl border overflow-x-auto shadow-sm bg-card">
                 <Table>
                   <TableHeader>
                     <TableRow className="bg-muted hover:bg-transparent">
-                      <TableHead className="w-16 text-center font-bold">Roll No</TableHead>
-                      <TableHead className="font-bold">Student Name</TableHead>
-                      <TableHead className="w-36 text-center font-bold">Marks Obtained</TableHead>
-                      <TableHead className="w-24 text-center font-bold">Status</TableHead>
+                      <TableHead className="w-14 sm:w-16 text-center font-bold text-xs px-2 sm:px-3">Roll</TableHead>
+                      <TableHead className="font-bold text-xs px-2 sm:px-3">Student</TableHead>
+                      <TableHead className="w-24 sm:w-36 text-center font-bold text-xs px-2 sm:px-3">Marks</TableHead>
+                      <TableHead className="w-20 sm:w-24 text-center font-bold text-xs px-2 sm:px-3">Status</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -314,36 +329,50 @@ export function ViewResultsDialog({
                         </TableCell>
                       </TableRow>
                     ) : (
-                      results.map((row) => (
-                        <TableRow key={row.studentId} className="hover:bg-transparent border-b ">
-                          <TableCell className="text-center text-xs font-semibold text-muted-foreground font-mono">
+                      results.map((row) => {
+                        const normalizedStatus = getNormalizedStatus(row);
+                        return (
+                        <TableRow key={row.studentId} className="hover:bg-transparent border-b">
+                          <TableCell className="text-center text-xs font-semibold text-muted-foreground font-mono px-2 sm:px-3">
                             {row.rollNumber || '–'}
                           </TableCell>
-                          <TableCell className="font-semibold text-sm text-foreground">
+                          <TableCell className="font-semibold text-xs sm:text-sm text-foreground px-2 sm:px-3">
                             {row.studentName}
                           </TableCell>
-                          <TableCell className="text-center font-bold text-sm text-foreground">
-                            {row.marksObtained} <span className="text-xs text-muted-foreground font-normal">/ {exam.totalMarks}</span>
+                          <TableCell className="text-center font-bold text-xs sm:text-sm text-foreground px-2 sm:px-3 whitespace-nowrap">
+                            {normalizedStatus === 'absent' ? (
+                              <span className="text-xs font-semibold text-slate-400">AB</span>
+                            ) : (
+                              <>
+                                {row.marksObtained} <span className="text-[11px] sm:text-xs text-muted-foreground font-normal">/ {exam.totalMarks}</span>
+                              </>
+                            )}
                           </TableCell>
-                          <TableCell className="text-center">
-                            {row.status === 'pass' && (
+                          <TableCell className="text-center px-2 sm:px-3">
+                            {normalizedStatus === 'pass' && (
                               <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100 border-none px-2.5 py-0.5 h-5 font-bold rounded-full text-[10px]">
                                 <CheckCircle2 className="size-3 mr-1" /> Pass
                               </Badge>
                             )}
-                            {row.status === 'fail' && (
+                            {normalizedStatus === 'fail' && (
                               <Badge className="bg-red-100 text-red-700 hover:bg-red-100 border-none px-2.5 py-0.5 h-5 font-bold rounded-full text-[10px]">
                                 <XCircle className="size-3 mr-1" /> Fail
                               </Badge>
                             )}
-                            {row.status === 'pending' && (
+                            {normalizedStatus === 'absent' && (
+                              <Badge className="bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300 hover:bg-slate-100 border-none px-2.5 py-0.5 h-5 font-bold rounded-full text-[10px]">
+                                Absent
+                              </Badge>
+                            )}
+                            {normalizedStatus === 'pending' && (
                               <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100 border-none px-2.5 py-0.5 h-5 font-bold rounded-full text-[10px]">
                                 <AlertCircle className="size-3 mr-1" /> Pending
                               </Badge>
                             )}
                           </TableCell>
                         </TableRow>
-                      ))
+                        );
+                      })
                     )}
                   </TableBody>
                 </Table>

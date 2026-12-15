@@ -608,6 +608,14 @@ function AdminStudentsContent() {
           onBack={handleCloseView}
           canEdit={canEdit}
           onEdit={(s) => handleOpenEdit(s)}
+          onSelectStudent={(siblingId) => {
+            const found = rows.find((s) => s.id === siblingId);
+            if (found) {
+              handleOpenView(found as unknown as StudentInfo);
+            } else {
+              router.push(profilePathOf(rosterBasePath, siblingId), { scroll: false });
+            }
+          }}
         />
       </div>
     );

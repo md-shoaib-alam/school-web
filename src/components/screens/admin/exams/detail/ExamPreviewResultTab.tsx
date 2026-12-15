@@ -58,10 +58,10 @@ export function ExamPreviewResultTab({ exam, onNavigatePublish }: ExamPreviewRes
         const deduplicatedStudents = Array.from(uniqueStudentsMap.values());
 
         if (!isMounted) return;
-        setStudents(deduplicatedStudents);
 
         // Fetch results for ALL section exam papers concurrently (all 10 if 2 sections)
         const resultsMap: Record<string, Record<string, number>> = {};
+        const resultStudentIds = new Set<string>();
         await Promise.all(
           subjects.map(async (sub) => {
             try {
@@ -72,6 +72,7 @@ export function ExamPreviewResultTab({ exam, onNavigatePublish }: ExamPreviewRes
                 const marksMap: Record<string, number> = {};
                 list.forEach((r: any) => {
                   marksMap[r.studentId] = Number(r.marksObtained);
+                  if (r.studentId) resultStudentIds.add(r.studentId);
                 });
                 resultsMap[sub.id] = marksMap;
               }
@@ -81,7 +82,27 @@ export function ExamPreviewResultTab({ exam, onNavigatePublish }: ExamPreviewRes
           })
         );
 
+        const isLocked =
+          exam.status === 'completed' ||
+          exam.isPublished ||
+          (subjects.length > 0 && subjects.every((s) => s.status === 'completed'));
+        const latestExamDate = subjects.reduce((latest, sub) => {
+          const d = typeof sub.fullExam?.date === 'string' ? sub.fullExam.date.slice(0, 10) : '';
+          return d > latest ? d : latest;
+        }, typeof exam.endDate === 'string' ? exam.endDate.slice(0, 10) : '');
+
+        const eligibleStudents = deduplicatedStudents.filter((s) => {
+          if (resultStudentIds.has(s.id)) return true;
+          if (isLocked && resultStudentIds.size > 0) return false;
+          if (latestExamDate && s.admissionDate) {
+            const adm = String(s.admissionDate).slice(0, 10);
+            if (adm > latestExamDate) return false;
+          }
+          return true;
+        });
+
         if (isMounted) {
+          setStudents(eligibleStudents);
           setSubjectResults(resultsMap);
         }
       } catch (err) {
@@ -226,7 +247,7 @@ export function ExamPreviewResultTab({ exam, onNavigatePublish }: ExamPreviewRes
                 <div className="min-w-0">
                   <p className="font-semibold text-sm text-foreground truncate">{row.studentName}</p>
                   <p className="text-[11px] text-muted-foreground font-mono mt-0.5">
-                    Roll {row.rollNumber} · Total: {row.total} · {row.percentage === '-' ? '—' : `${row.percentage}%`}
+                    Roll {row.rollNumber} · Total: {row.total} · {row.percentage === '-' ? '—' : String(row.percentage).endsWith('%') ? row.percentage : `${row.percentage}%`}
                   </p>
                 </div>
                 <span
@@ -347,7 +368,7 @@ export function ExamPreviewResultTab({ exam, onNavigatePublish }: ExamPreviewRes
 
                     {/* Percentage */}
                     <TableCell className="py-3.5 text-center font-semibold text-sm text-foreground tabular-nums">
-                      {row.percentage === '-' ? '—' : `${row.percentage}%`}
+                      {row.percentage === '-' ? '—' : String(row.percentage).endsWith('%') ? row.percentage : `${row.percentage}%`}
                     </TableCell>
 
                     {/* Grade */}

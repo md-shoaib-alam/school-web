@@ -166,7 +166,7 @@ export function ParentCard({
                 {parent.phone}
               </span>
             )}
-            {parent.email && (
+            {parent.email && !/@(?:student|parent)\.school\.local$/i.test(parent.email) && (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-muted-foreground max-w-full min-w-0">
                 <Mail className="size-3.5 shrink-0" aria-hidden />
                 <span className="truncate">{parent.email}</span>

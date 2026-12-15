@@ -84,6 +84,7 @@ interface StudentProfileViewProps {
   onBack: () => void;
   canEdit?: boolean;
   onEdit?: (student: StudentInfo) => void;
+  onSelectStudent?: (studentId: string) => void;
   isLoading?: boolean;
 }
 
@@ -101,6 +102,7 @@ export function StudentProfileView({
   student,
   onBack,
   canEdit = true,
+  onSelectStudent,
   isLoading = false,
 }: StudentProfileViewProps) {
   const [activeTab, setActiveTab] = useState<"overview" | "academics" | "attendance" | "fees" | "documents" | "more">("overview");
@@ -616,6 +618,7 @@ export function StudentProfileView({
           setEditingSection={setEditingSection}
           formatDate={formatDate}
           calculateAge={calculateAge}
+          onSelectStudent={onSelectStudent}
         />
       ) : activeTab === "documents" ? (
         <div className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-card p-4 sm:p-6 shadow-2xs">

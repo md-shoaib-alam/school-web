@@ -19,8 +19,21 @@ import { SubscriptionExpiredScreen } from "@/components/screens/subscription-exp
 import { SEO_CONFIG } from "@/lib/seo/config";
 
 function LoadingProgress() {
-  const isFetching = useIsFetching();
-  if (isFetching === 0) return null;
+  const isInitialFetching = useIsFetching({
+    predicate: (query) => query.state.status === "pending",
+  });
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (isInitialFetching === 0) {
+      setVisible(false);
+      return;
+    }
+    const timer = setTimeout(() => setVisible(true), 150);
+    return () => clearTimeout(timer);
+  }, [isInitialFetching]);
+
+  if (!visible) return null;
   return <div className="loading-progress-bar" />;
 }
 
@@ -364,7 +377,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     canPullRef.current = false;
     if (pullDistance >= 52 && !isRefreshing) {
       setIsRefreshing(true);
-      setPullDistance(44);
+      setPullDistance(48);
       Promise.allSettled([
         queryClient.invalidateQueries(),
         Promise.resolve(refresh()),
@@ -523,12 +536,25 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               >
                 {(pullDistance > 0 || isRefreshing) && (
                   <div
-                    className="pointer-events-none flex justify-center overflow-hidden transition-all duration-150"
-                    style={{ height: `${pullDistance}px`, marginTop: pullDistance > 0 ? "-8px" : undefined }}
+                    className={cn(
+                      "pointer-events-none relative z-30 flex items-center justify-center transition-all duration-150",
+                      (isRefreshing || pullDistance >= 28) && "mb-2"
+                    )}
+                    style={{
+                      height: `${isRefreshing ? 48 : pullDistance}px`,
+                      opacity: isRefreshing ? 1 : Math.min(1, pullDistance / 32),
+                    }}
                   >
-                    <div className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#0D9488]/25 bg-white/95 dark:bg-zinc-900/95 px-3 text-[11px] font-semibold text-[#0F766E] dark:text-teal-300 shadow-sm self-center">
-                      <RotateCw className={cn("size-3.5 text-[#0D9488]", isRefreshing && "animate-spin")} />
-                      <span>{isRefreshing ? "Refreshing..." : pullDistance >= 52 ? "Release to refresh" : "Pull to refresh"}</span>
+                    <div
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#0D9488]/25 bg-white/95 dark:bg-zinc-900/95 px-3 text-[11px] font-semibold text-[#0F766E] dark:text-teal-300 shadow-sm shrink-0"
+                      style={{
+                        transform: `scale(${isRefreshing ? 1 : Math.min(1, 0.85 + (pullDistance / 52) * 0.15)})`,
+                      }}
+                    >
+                      <RotateCw className={cn("size-3.5 text-[#0D9488] shrink-0", isRefreshing && "animate-spin")} />
+                      <span className="whitespace-nowrap">
+                        {isRefreshing ? "Refreshing..." : pullDistance >= 52 ? "Release to refresh" : "Pull to refresh"}
+                      </span>
                     </div>
                   </div>
                 )}

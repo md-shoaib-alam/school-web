@@ -36,6 +36,7 @@ interface ExamTableProps {
   hideClassFilter?: boolean;
   flat?: boolean;
   hideSearchAndFilter?: boolean;
+  readOnlyPublished?: boolean;
 }
 
 export function ExamTable({
@@ -59,6 +60,7 @@ export function ExamTable({
   hideClassFilter = false,
   flat = false,
   hideSearchAndFilter = false,
+  readOnlyPublished = false,
 }: ExamTableProps) {
   const Container = flat ? 'div' : Card;
   const containerProps = flat 
@@ -116,7 +118,95 @@ export function ExamTable({
       
       {/* @ts-ignore */}
       <ContentContainer {...contentProps}>
-        <div className="overflow-x-auto w-full">
+        {/* Mobile Card List (< sm) */}
+        <div className="sm:hidden divide-y divide-slate-100 dark:divide-zinc-800">
+          {loading ? (
+            <div className="p-4 space-y-3">
+              {[...Array(3)].map((_, i) => (
+                <div key={i} className="h-20 bg-muted/50 rounded-xl animate-pulse" />
+              ))}
+            </div>
+          ) : exams.length === 0 ? (
+            <div className="py-8 px-4 text-center text-xs text-muted-foreground">
+              No exams found matching your criteria.
+            </div>
+          ) : (
+            exams.map((exam) => {
+              const isReadOnly =
+                readOnlyPublished ||
+                Boolean(exam.isPublished) ||
+                exam.status === 'completed' ||
+                exam.status === 'published';
+              return (
+                <div key={exam.id} className="p-3.5 space-y-2.5 bg-card">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="font-semibold text-sm text-foreground truncate">
+                          {exam.subjectName || exam.name}
+                        </span>
+                        {getExamTypeBadge(exam.examType)}
+                      </div>
+                      {exam.subjectName && exam.name !== exam.subjectName && (
+                        <p className="text-[11px] text-muted-foreground truncate mt-0.5">
+                          {exam.name}
+                        </p>
+                      )}
+                    </div>
+                    <div className="shrink-0">{getStatusBadge(exam.status)}</div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground pt-1.5 border-t border-slate-100 dark:border-zinc-800/70">
+                    <div className="flex items-center gap-2 min-w-0 truncate">
+                      <span className="inline-flex items-center gap-1 shrink-0">
+                        <Calendar className="size-3 text-[#0D9488]" />
+                        {formatDate(exam.date)}
+                      </span>
+                      <span className="truncate">
+                        {formatTime(exam.startTime)} – {formatTime(exam.endTime)}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {onViewResults && (
+                        <button
+                          type="button"
+                          onClick={() => onViewResults(exam)}
+                          className="inline-flex items-center gap-1 h-7 px-3 rounded-full text-[11px] font-semibold bg-[#E6F4F1] hover:bg-[#D1EDE7] text-[#0F766E] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] transition-colors cursor-pointer"
+                        >
+                          <Eye className="size-3" />
+                          View Results
+                        </button>
+                      )}
+                      {!isReadOnly && (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" className="size-7 rounded-full">
+                              <MoreVertical className="size-3.5" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-[150px]">
+                            <DropdownMenuItem onClick={() => onOpenEdit(exam)} className="cursor-pointer text-amber-600">
+                              <Pencil className="mr-2 h-3.5 w-3.5" />
+                              <span>Edit Exam</span>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => onDelete(exam.id)} className="cursor-pointer text-red-600">
+                              <Trash2 className="mr-2 h-3.5 w-3.5" />
+                              <span>Delete Exam</span>
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop Table (>= sm) */}
+        <div className="hidden sm:block overflow-x-auto w-full">
           <Table className="w-full min-w-[700px]">
             <TableHeader>
               <TableRow className="bg-muted/30 hover:bg-transparent">
@@ -189,6 +279,20 @@ export function ExamTable({
                     <TableCell className="text-center px-2 hidden sm:table-cell whitespace-nowrap">{getStatusBadge(exam.status)}</TableCell>
                     <TableCell className="text-right px-2 sm:px-4 whitespace-nowrap w-[1%]">
                       <div className="flex items-center justify-end gap-1">
+                        {readOnlyPublished ? (
+                          onViewResults && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => onViewResults(exam)}
+                              className="h-7.5 px-3 rounded-full text-[11px] font-semibold border-[#0D9488]/30 bg-[#E6F4F1]/60 hover:bg-[#E6F4F1] text-[#0F766E] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] gap-1.5 cursor-pointer"
+                            >
+                              <Eye className="size-3.5" />
+                              View Results
+                            </Button>
+                          )
+                        ) : (
+                        <>
                         {/* Desktop Actions (xl and above) */}
                         <div className="hidden xl:flex items-center gap-1">
                           {onViewResults && (exam.status === 'completed' || exam.status === 'published') && (
@@ -202,45 +306,49 @@ export function ExamTable({
                               <Eye className="size-4" />
                             </Button>
                           )}
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="size-8 text-amber-500 hover:text-amber-700 hover:bg-amber-50"
-                            onClick={() => onOpenEdit(exam)}
-                            title="Edit Exam"
-                          >
-                            <Pencil className="size-4" />
-                          </Button>
-                          <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="size-8 text-red-400 hover:text-red-600 hover:bg-red-50"
-                                title="Delete Exam"
-                              >
-                                <Trash2 className="size-4" />
-                              </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                              <AlertDialogHeader>
-                                <AlertDialogTitle>Delete Exam</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                  Are you sure you want to delete "{exam.name}"? This will also delete all student results for this exam.
-                                </AlertDialogDescription>
-                              </AlertDialogHeader>
-                              <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                <AlertDialogAction
-                                  onClick={() => onDelete(exam.id)}
-                                  disabled={deleting}
-                                  className="bg-red-600 hover:bg-red-700"
+                          {!exam.isPublished && exam.status !== 'completed' && exam.status !== 'published' && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="size-8 text-amber-500 hover:text-amber-700 hover:bg-amber-50"
+                              onClick={() => onOpenEdit(exam)}
+                              title="Edit Exam"
+                            >
+                              <Pencil className="size-4" />
+                            </Button>
+                          )}
+                          {!exam.isPublished && exam.status !== 'completed' && exam.status !== 'published' && (
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="size-8 text-red-400 hover:text-red-600 hover:bg-red-50"
+                                  title="Delete Exam"
                                 >
-                                  {deleting ? 'Deleting...' : 'Delete Permanently'}
-                                </AlertDialogAction>
-                              </AlertDialogFooter>
-                            </AlertDialogContent>
-                          </AlertDialog>
+                                  <Trash2 className="size-4" />
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>Delete Exam</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    Are you sure you want to delete "{exam.name}"? This will also delete all student results for this exam.
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                  <AlertDialogAction
+                                    onClick={() => onDelete(exam.id)}
+                                    disabled={deleting}
+                                    className="bg-red-600 hover:bg-red-700"
+                                  >
+                                    {deleting ? 'Deleting...' : 'Delete Permanently'}
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          )}
                         </div>
 
                         {/* Mobile/Tablet Actions (below xl) */}
@@ -259,41 +367,47 @@ export function ExamTable({
                                   <span>View Results</span>
                                 </DropdownMenuItem>
                               )}
-                              <DropdownMenuItem onClick={() => onOpenEdit(exam)} className="cursor-pointer text-amber-600 focus:text-amber-600 focus:bg-amber-50">
-                                <Pencil className="mr-2 h-4 w-4" />
-                                <span>Edit Exam</span>
-                              </DropdownMenuItem>
-                              <AlertDialog>
-                                <AlertDialogTrigger asChild>
-                                  <div 
-                                    className="relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/20 dark:hover:text-red-400 text-red-600"
-                                  >
-                                    <Trash2 className="mr-2 h-4 w-4" />
-                                    <span>Delete Exam</span>
-                                  </div>
-                                </AlertDialogTrigger>
-                                <AlertDialogContent>
-                                  <AlertDialogHeader>
-                                    <AlertDialogTitle>Delete Exam</AlertDialogTitle>
-                                    <AlertDialogDescription>
-                                      Are you sure you want to delete "{exam.name}"? This will also delete all student results for this exam.
-                                    </AlertDialogDescription>
-                                  </AlertDialogHeader>
-                                  <AlertDialogFooter>
-                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                    <AlertDialogAction
-                                      onClick={() => onDelete(exam.id)}
-                                      disabled={deleting}
-                                      className="bg-red-600 hover:bg-red-700"
+                              {!exam.isPublished && exam.status !== 'completed' && exam.status !== 'published' && (
+                                <DropdownMenuItem onClick={() => onOpenEdit(exam)} className="cursor-pointer text-amber-600 focus:text-amber-600 focus:bg-amber-50">
+                                  <Pencil className="mr-2 h-4 w-4" />
+                                  <span>Edit Exam</span>
+                                </DropdownMenuItem>
+                              )}
+                              {!exam.isPublished && exam.status !== 'completed' && exam.status !== 'published' && (
+                                <AlertDialog>
+                                  <AlertDialogTrigger asChild>
+                                    <div 
+                                      className="relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/20 dark:hover:text-red-400 text-red-600"
                                     >
-                                      {deleting ? 'Deleting...' : 'Delete Permanently'}
-                                    </AlertDialogAction>
-                                  </AlertDialogFooter>
-                                </AlertDialogContent>
-                              </AlertDialog>
+                                      <Trash2 className="mr-2 h-4 w-4" />
+                                      <span>Delete Exam</span>
+                                    </div>
+                                  </AlertDialogTrigger>
+                                  <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                      <AlertDialogTitle>Delete Exam</AlertDialogTitle>
+                                      <AlertDialogDescription>
+                                        Are you sure you want to delete "{exam.name}"? This will also delete all student results for this exam.
+                                      </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                      <AlertDialogAction
+                                        onClick={() => onDelete(exam.id)}
+                                        disabled={deleting}
+                                        className="bg-red-600 hover:bg-red-700"
+                                      >
+                                        {deleting ? 'Deleting...' : 'Delete Permanently'}
+                                      </AlertDialogAction>
+                                    </AlertDialogFooter>
+                                  </AlertDialogContent>
+                                </AlertDialog>
+                              )}
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </div>
+                        </>
+                        )}
                       </div>
                     </TableCell>
                   </TableRow>

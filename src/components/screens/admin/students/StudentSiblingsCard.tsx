@@ -53,7 +53,11 @@ export function StudentSiblingsCard({ siblings, onSelectStudent, dimmed }: Stude
                     {sib.name}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {sib.gender === "female" ? "Sister" : "Brother"}
+                    {sib.gender?.toLowerCase() === "female"
+                      ? "Sister"
+                      : sib.gender?.toLowerCase() === "male"
+                        ? "Brother"
+                        : "Sibling"}
                   </p>
                 </div>
               </div>

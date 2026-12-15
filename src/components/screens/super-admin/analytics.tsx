@@ -584,8 +584,8 @@ export function SuperAdminAnalytics() {
               <span className="font-mono font-bold text-foreground uppercase">{server?.platform || "Unknown"}</span>
             </div>
             <div className="flex justify-between items-center px-4 py-2.5 text-xs">
-              <span className="font-mono text-[11px] text-slate-500 dark:text-zinc-400">node</span>
-              <span className="font-mono font-bold text-foreground">{server?.nodeVersion || "N/A"}</span>
+              <span className="font-mono text-[11px] text-slate-500 dark:text-zinc-400">runtime</span>
+              <span className="font-mono font-bold text-foreground">{server?.runtime || server?.nodeVersion || "N/A"}</span>
             </div>
             <div className="flex justify-between items-center px-4 py-2.5 text-xs">
               <span className="font-mono text-[11px] text-slate-500 dark:text-zinc-400">env</span>

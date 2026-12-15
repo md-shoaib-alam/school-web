@@ -104,17 +104,17 @@ export function ExamSubjectsTab({ exam, onEnterMarks, onViewResults }: ExamSubje
   return (
     <div className="space-y-4">
       {/* Compact Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <span className="inline-flex h-8.5 items-center rounded-full border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-medium text-muted-foreground shadow-2xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <span className="inline-flex h-8.5 items-center self-start sm:self-auto rounded-full border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-medium text-muted-foreground shadow-2xs">
           {isMultiSection
             ? `${distinctSubjects.length} subjects · ${availableSections.length} sections · ${allSubjects.length} papers`
             : `${subjects.length} subject${subjects.length !== 1 ? 's' : ''}`}
         </span>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
           {isMultiSection && availableSections.length > 1 && (
             <Select value={selectedSection} onValueChange={setSelectedSection}>
-              <SelectTrigger className="w-36 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs font-medium h-8.5 px-3.5 shadow-2xs">
+              <SelectTrigger className="flex-1 sm:flex-none sm:w-36 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs font-medium h-8.5 px-3.5 shadow-2xs">
                 <SelectValue placeholder="All Sections" />
               </SelectTrigger>
               <SelectContent className="rounded-2xl p-1">
@@ -128,7 +128,7 @@ export function ExamSubjectsTab({ exam, onEnterMarks, onViewResults }: ExamSubje
           <Button
             size="sm"
             onClick={handleGlobalEnterMarks}
-            className="h-8.5 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold gap-1.5 px-4 shadow-xs text-xs cursor-pointer"
+            className="flex-1 sm:flex-none h-8.5 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold gap-1.5 px-4 shadow-xs text-xs cursor-pointer"
           >
             <Pencil className="size-3.5" />
             Enter Marks
@@ -167,7 +167,7 @@ export function ExamSubjectsTab({ exam, onEnterMarks, onViewResults }: ExamSubje
                         )}
                       </div>
                       <p className="text-[11px] text-muted-foreground truncate mt-0.5">
-                        {sub.teacherName || 'Assigned Teacher'} · {sub.marksEnteredCount ?? 0}/{sub.totalStudents ?? 0} marks
+                        {sub.teacherName || 'Assigned Teacher'}
                       </p>
                     </div>
                   </div>
@@ -186,7 +186,10 @@ export function ExamSubjectsTab({ exam, onEnterMarks, onViewResults }: ExamSubje
                   )}
                 </div>
 
-                <div className="flex justify-end pt-2 border-t border-slate-100 dark:border-zinc-800/80">
+                <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-zinc-800/80">
+                  <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
+                    <strong className="text-foreground font-semibold">{sub.marksEnteredCount ?? 0}</strong> / {sub.totalStudents ?? 0} marks
+                  </span>
                   <button
                     type="button"
                     onClick={() => (isCompleted ? onViewResults(sub.fullExam) : onEnterMarks(sub.fullExam))}

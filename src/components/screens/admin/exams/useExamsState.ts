@@ -12,6 +12,41 @@ import {
 } from './types';
 import { emptyExamForm } from './utils';
 
+function filterEligibleExamStudents(students: any[], results: any[], exam: ExamRecord) {
+  const resultMap = new Map<string, any>();
+  results.forEach((r: any) => {
+    if (r?.studentId) resultMap.set(r.studentId, r);
+  });
+
+  const isLocked = exam.status === 'completed' || exam.status === 'published' || exam.isPublished;
+  const examDate = typeof exam.date === 'string' ? exam.date.slice(0, 10) : '';
+
+  const filtered = students.filter((s: any) => {
+    if (resultMap.has(s.id)) return true;
+    if (isLocked && resultMap.size > 0) return false;
+    if (examDate && s.admissionDate) {
+      const adm = String(s.admissionDate).slice(0, 10);
+      if (adm > examDate) return false;
+    }
+    return true;
+  });
+
+  // Preserve students who already have exam results even if later transferred/inactive
+  const seenIds = new Set(filtered.map((s: any) => s.id));
+  results.forEach((r: any) => {
+    if (r?.studentId && !seenIds.has(r.studentId)) {
+      seenIds.add(r.studentId);
+      filtered.push({
+        id: r.studentId,
+        name: r.studentName || 'Student',
+        rollNumber: r.rollNumber || '',
+      });
+    }
+  });
+
+  return filtered;
+}
+
 export function useExamsState(initialTab = 'exams', options?: { skipListFetch?: boolean }) {
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -340,8 +375,9 @@ export function useExamsState(initialTab = 'exams', options?: { skipListFetch?: 
         apiFetch(`/api/exams/results?examId=${exam.id}`)
       ]);
       const results = (await rRes.json()).results || [];
+      const eligibleStudents = filterEligibleExamStudents(students, results, exam);
       
-      setResultRows(students.map((s: any) => {
+      setResultRows(eligibleStudents.map((s: any) => {
         const res = results.find((r: any) => r.studentId === s.id);
         const marksStr = res ? String(res.marksObtained) : '';
         const passThreshold = exam.passingMarks || 40;
@@ -375,8 +411,9 @@ export function useExamsState(initialTab = 'exams', options?: { skipListFetch?: 
         apiFetch(`/api/exams/results?examId=${exam.id}`)
       ]);
       const results = (await rRes.json()).results || [];
+      const eligibleStudents = filterEligibleExamStudents(students, results, exam);
       
-      setViewResultsData(students.map((s: any) => {
+      setViewResultsData(eligibleStudents.map((s: any) => {
         const res = results.find((r: any) => r.studentId === s.id);
         return {
           studentId: s.id,
