@@ -74,31 +74,31 @@ export function ExamDetailView({
   return (
     <div className="space-y-5 animate-in fade-in-50 duration-200">
       {/* Top Breadcrumb Pill Bar */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex items-center gap-1.5 sm:gap-2 flex-nowrap min-w-0">
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs hover:bg-slate-50 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer group shrink-0"
+          className="inline-flex h-8 sm:h-9 items-center gap-1 sm:gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-2.5 sm:px-3.5 text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs hover:bg-slate-50 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer group shrink-0"
           title="Back to all exams"
         >
           <ArrowLeft className="size-3.5 text-[#0D9488] transition-transform group-hover:-translate-x-0.5" />
           <span>Back</span>
         </button>
 
-        <div className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 px-3.5 text-xs text-slate-400 min-w-0">
+        <div className="inline-flex h-8 sm:h-9 items-center gap-1 sm:gap-1.5 rounded-full border border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 px-2.5 sm:px-3.5 text-[11px] sm:text-xs text-slate-400 min-w-0 overflow-x-auto no-scrollbar whitespace-nowrap">
           <button
             type="button"
             onClick={onBack}
-            className="hover:text-foreground transition-colors cursor-pointer"
+            className="hover:text-foreground transition-colors cursor-pointer shrink-0"
           >
             Exams
           </button>
-          <ChevronRight className="size-3.5 shrink-0" />
+          <ChevronRight className="size-3 sm:size-3.5 shrink-0" />
           <button
             ref={(el) => { tabRefs.current['overview'] = el; }}
             type="button"
             onClick={() => setActiveTab('overview')}
-            className={`truncate max-w-[140px] cursor-pointer ${
+            className={`truncate max-w-[90px] sm:max-w-[140px] cursor-pointer shrink-0 ${
               activeTab === 'overview' ? 'font-semibold text-slate-700 dark:text-zinc-200' : 'hover:text-foreground'
             }`}
           >
@@ -106,8 +106,8 @@ export function ExamDetailView({
           </button>
           {activeTab !== 'overview' && (
             <>
-              <ChevronRight className="size-3.5 shrink-0" />
-              <span className="font-semibold text-slate-700 dark:text-zinc-200 whitespace-nowrap">
+              <ChevronRight className="size-3 sm:size-3.5 shrink-0" />
+              <span className="font-semibold text-slate-700 dark:text-zinc-200 whitespace-nowrap shrink-0">
                 {activeTab === 'subjects' ? 'Subjects' : activeTab === 'preview' ? 'Preview Result' : 'Publish'}
               </span>
             </>
@@ -116,8 +116,8 @@ export function ExamDetailView({
       </div>
 
       {/* Main Header Card */}
-      <div className="flex items-center justify-between gap-2.5 sm:gap-3.5 bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-3.5 sm:p-5 shadow-2xs">
-        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+      <div className="flex items-start sm:items-center justify-between gap-2.5 sm:gap-3.5 bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-3.5 sm:p-5 shadow-2xs">
+        <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
           <div className="size-9 sm:size-11 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center border border-[#0D9488]/20 shrink-0">
             <FileText className="size-4 sm:size-5" />
           </div>
@@ -146,33 +146,35 @@ export function ExamDetailView({
                 </span>
               )}
             </div>
-            <p className="text-xs text-muted-foreground mt-0.5 truncate">
+            <p className="text-[11px] sm:text-xs text-muted-foreground mt-1 sm:mt-0.5 leading-snug sm:truncate">
               {exam.className} · {formatMockupDate(exam.startDate)} – {formatMockupDate(exam.endDate)}
             </p>
           </div>
         </div>
 
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() =>
-            onEditExam({
-              ...primaryFullExam,
-              name: exam.name,
-              rawIds: exam.rawIds,
-              subjects: exam.subjects,
-              subjectCount: exam.subjectCount,
-              className: exam.className,
-              classSection: exam.classSection || '',
-              cleanName: exam.name,
-            } as any)
-          }
-          className="h-8 sm:h-8.5 rounded-full border-slate-200/90 dark:border-zinc-800 text-foreground font-medium gap-1.5 px-3 sm:px-3.5 text-xs shadow-2xs hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] hover:border-[#0D9488]/30 shrink-0 cursor-pointer"
-        >
-          <Pencil className="size-3.5 text-[#0D9488]" />
-          <span className="sm:hidden">Edit</span>
-          <span className="hidden sm:inline">Edit Exam</span>
-        </Button>
+        {exam.status !== 'completed' && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() =>
+              onEditExam({
+                ...primaryFullExam,
+                name: exam.name,
+                rawIds: exam.rawIds,
+                subjects: exam.subjects,
+                subjectCount: exam.subjectCount,
+                className: exam.className,
+                classSection: exam.classSection || '',
+                cleanName: exam.name,
+              } as any)
+            }
+            className="h-8 sm:h-8.5 rounded-full border-slate-200/90 dark:border-zinc-800 text-foreground font-medium gap-1.5 px-3 sm:px-3.5 text-xs shadow-2xs hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] hover:border-[#0D9488]/30 shrink-0 cursor-pointer"
+          >
+            <Pencil className="size-3.5 text-[#0D9488]" />
+            <span className="sm:hidden">Edit</span>
+            <span className="hidden sm:inline">Edit Exam</span>
+          </Button>
+        )}
       </div>
 
       {/* Sub-Navigation Pill Tabs */}

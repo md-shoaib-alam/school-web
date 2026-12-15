@@ -184,25 +184,25 @@ export function ViewResultsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[85vh] flex flex-col p-0 overflow-hidden rounded-xl border  shadow-2xl">
-        <DialogHeader className="p-5 pb-3 border-b  bg-muted">
-          <div className="flex items-center justify-between pr-8">
-            <div className="space-y-1">
-              <DialogTitle className="text-lg font-bold flex items-center gap-2 text-foreground">
-                <Trophy className="size-5 text-emerald-600 dark:text-emerald-500" />
-                View Published Results
+      <DialogContent className="w-[calc(100%-1.5rem)] sm:max-w-3xl max-h-[86dvh] flex flex-col p-0 overflow-hidden rounded-2xl border shadow-2xl">
+        <DialogHeader className="p-4 sm:p-5 pb-3 border-b bg-muted/40 text-left">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pr-7 sm:pr-8">
+            <div className="space-y-1 min-w-0">
+              <DialogTitle className="text-base sm:text-lg font-bold flex items-center gap-2 text-foreground">
+                <Trophy className="size-4.5 sm:size-5 text-emerald-600 dark:text-emerald-500 shrink-0" />
+                <span className="truncate">View Published Results</span>
               </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground">
+              <DialogDescription className="text-xs text-muted-foreground text-left">
                 Official marks statement and outcomes for finalized exams.
               </DialogDescription>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               {exam && !loading && (
                 <>
                   <Button 
                     onClick={handlePrint}
                     size="sm"
-                    className="hidden sm:flex bg-emerald-600 hover:bg-emerald-700 text-white shrink-0 gap-1.5 shadow-sm rounded-lg h-8 px-3 font-bold text-xs"
+                    className="hidden sm:flex bg-emerald-600 hover:bg-emerald-700 text-white shrink-0 gap-1.5 shadow-sm rounded-full h-8 px-3.5 font-bold text-xs cursor-pointer"
                   >
                     <Printer className="size-3.5" />
                     Print
@@ -211,10 +211,10 @@ export function ViewResultsDialog({
                     onClick={handleDownloadPDF}
                     disabled={downloading}
                     size="sm"
-                    className="bg-emerald-600 hover:bg-emerald-700 text-white shrink-0 gap-1.5 shadow-sm rounded-lg h-8 px-3 font-bold text-xs"
+                    className="bg-emerald-600 hover:bg-emerald-700 text-white shrink-0 gap-1.5 shadow-sm rounded-full h-8 px-3.5 font-bold text-xs cursor-pointer"
                   >
                     {downloading ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}
-                    Download
+                    Download PDF
                   </Button>
                 </>
               )}
@@ -222,7 +222,7 @@ export function ViewResultsDialog({
           </div>
         </DialogHeader>
 
-        <div className="flex-1 overflow-y-auto p-5 space-y-5">
+        <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-4">
           {loading ? (
             <div className="space-y-4">
               <div className="grid grid-cols-4 gap-3">
@@ -296,14 +296,14 @@ export function ViewResultsDialog({
               </div>
 
               {/* Student Results Table */}
-              <div className="rounded-xl border  overflow-hidden shadow-sm bg-card">
+              <div className="rounded-xl border overflow-x-auto shadow-sm bg-card">
                 <Table>
                   <TableHeader>
                     <TableRow className="bg-muted hover:bg-transparent">
-                      <TableHead className="w-16 text-center font-bold">Roll No</TableHead>
-                      <TableHead className="font-bold">Student Name</TableHead>
-                      <TableHead className="w-36 text-center font-bold">Marks Obtained</TableHead>
-                      <TableHead className="w-24 text-center font-bold">Status</TableHead>
+                      <TableHead className="w-14 sm:w-16 text-center font-bold text-xs px-2 sm:px-3">Roll</TableHead>
+                      <TableHead className="font-bold text-xs px-2 sm:px-3">Student</TableHead>
+                      <TableHead className="w-24 sm:w-36 text-center font-bold text-xs px-2 sm:px-3">Marks</TableHead>
+                      <TableHead className="w-20 sm:w-24 text-center font-bold text-xs px-2 sm:px-3">Status</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -315,17 +315,17 @@ export function ViewResultsDialog({
                       </TableRow>
                     ) : (
                       results.map((row) => (
-                        <TableRow key={row.studentId} className="hover:bg-transparent border-b ">
-                          <TableCell className="text-center text-xs font-semibold text-muted-foreground font-mono">
+                        <TableRow key={row.studentId} className="hover:bg-transparent border-b">
+                          <TableCell className="text-center text-xs font-semibold text-muted-foreground font-mono px-2 sm:px-3">
                             {row.rollNumber || '–'}
                           </TableCell>
-                          <TableCell className="font-semibold text-sm text-foreground">
+                          <TableCell className="font-semibold text-xs sm:text-sm text-foreground px-2 sm:px-3">
                             {row.studentName}
                           </TableCell>
-                          <TableCell className="text-center font-bold text-sm text-foreground">
-                            {row.marksObtained} <span className="text-xs text-muted-foreground font-normal">/ {exam.totalMarks}</span>
+                          <TableCell className="text-center font-bold text-xs sm:text-sm text-foreground px-2 sm:px-3 whitespace-nowrap">
+                            {row.marksObtained} <span className="text-[11px] sm:text-xs text-muted-foreground font-normal">/ {exam.totalMarks}</span>
                           </TableCell>
-                          <TableCell className="text-center">
+                          <TableCell className="text-center px-2 sm:px-3">
                             {row.status === 'pass' && (
                               <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100 border-none px-2.5 py-0.5 h-5 font-bold rounded-full text-[10px]">
                                 <CheckCircle2 className="size-3 mr-1" /> Pass

@@ -167,7 +167,7 @@ export function ExamSubjectsTab({ exam, onEnterMarks, onViewResults }: ExamSubje
                         )}
                       </div>
                       <p className="text-[11px] text-muted-foreground truncate mt-0.5">
-                        {sub.teacherName || 'Assigned Teacher'} · {sub.marksEnteredCount ?? 0}/{sub.totalStudents ?? 0} marks
+                        {sub.teacherName || 'Assigned Teacher'}
                       </p>
                     </div>
                   </div>
@@ -186,7 +186,10 @@ export function ExamSubjectsTab({ exam, onEnterMarks, onViewResults }: ExamSubje
                   )}
                 </div>
 
-                <div className="flex justify-end pt-2 border-t border-slate-100 dark:border-zinc-800/80">
+                <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-zinc-800/80">
+                  <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
+                    <strong className="text-foreground font-semibold">{sub.marksEnteredCount ?? 0}</strong> / {sub.totalStudents ?? 0} marks
+                  </span>
                   <button
                     type="button"
                     onClick={() => (isCompleted ? onViewResults(sub.fullExam) : onEnterMarks(sub.fullExam))}
