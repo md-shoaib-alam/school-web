@@ -185,33 +185,34 @@ export function ViewResultsDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="w-[calc(100%-1.5rem)] sm:max-w-3xl max-h-[86dvh] flex flex-col p-0 overflow-hidden rounded-2xl border shadow-2xl">
-        <DialogHeader className="p-4 sm:p-5 pb-3 border-b bg-muted/40 text-left">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pr-7 sm:pr-8">
-            <div className="space-y-1 min-w-0">
-              <DialogTitle className="text-base sm:text-lg font-bold flex items-center gap-2 text-foreground">
-                <Trophy className="size-4.5 sm:size-5 text-emerald-600 dark:text-emerald-500 shrink-0" />
-                <span className="truncate">View Published Results</span>
-              </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground text-left">
-                Official marks statement and outcomes for finalized exams.
-              </DialogDescription>
-            </div>
+        <DialogHeader className="px-4 py-3.5 sm:px-5 sm:py-4 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/70 text-left">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pr-7 sm:pr-8">
+            <DialogTitle className="text-base sm:text-lg font-bold flex items-center gap-2.5 text-foreground min-w-0">
+              <span className="size-8 sm:size-9 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center border border-[#0D9488]/20 shrink-0">
+                <Trophy className="size-4 sm:size-4.5" />
+              </span>
+              <span className="truncate">View Published Results</span>
+            </DialogTitle>
+            <DialogDescription className="sr-only">
+              Published marks statement for finalized exams.
+            </DialogDescription>
             <div className="flex items-center gap-2 shrink-0">
               {exam && !loading && (
                 <>
-                  <Button 
+                  <Button
                     onClick={handlePrint}
                     size="sm"
-                    className="hidden sm:flex bg-emerald-600 hover:bg-emerald-700 text-white shrink-0 gap-1.5 shadow-sm rounded-full h-8 px-3.5 font-bold text-xs cursor-pointer"
+                    variant="outline"
+                    className="hidden sm:flex border-slate-200/90 dark:border-zinc-700 text-foreground hover:bg-slate-100 dark:hover:bg-zinc-800 shrink-0 gap-1.5 rounded-full h-8 px-3.5 font-semibold text-xs cursor-pointer"
                   >
-                    <Printer className="size-3.5" />
+                    <Printer className="size-3.5 text-[#0D9488]" />
                     Print
                   </Button>
-                  <Button 
+                  <Button
                     onClick={handleDownloadPDF}
                     disabled={downloading}
                     size="sm"
-                    className="bg-emerald-600 hover:bg-emerald-700 text-white shrink-0 gap-1.5 shadow-sm rounded-full h-8 px-3.5 font-bold text-xs cursor-pointer"
+                    className="bg-[#0D9488] hover:bg-[#0F766E] text-white shrink-0 gap-1.5 shadow-xs rounded-full h-8 px-3.5 font-semibold text-xs cursor-pointer"
                   >
                     {downloading ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}
                     Download PDF
@@ -323,7 +324,13 @@ export function ViewResultsDialog({
                             {row.studentName}
                           </TableCell>
                           <TableCell className="text-center font-bold text-xs sm:text-sm text-foreground px-2 sm:px-3 whitespace-nowrap">
-                            {row.marksObtained} <span className="text-[11px] sm:text-xs text-muted-foreground font-normal">/ {exam.totalMarks}</span>
+                            {row.status === 'absent' || row.isAbsent ? (
+                              <span className="text-xs font-semibold text-slate-400">AB</span>
+                            ) : (
+                              <>
+                                {row.marksObtained} <span className="text-[11px] sm:text-xs text-muted-foreground font-normal">/ {exam.totalMarks}</span>
+                              </>
+                            )}
                           </TableCell>
                           <TableCell className="text-center px-2 sm:px-3">
                             {row.status === 'pass' && (
@@ -336,7 +343,12 @@ export function ViewResultsDialog({
                                 <XCircle className="size-3 mr-1" /> Fail
                               </Badge>
                             )}
-                            {row.status === 'pending' && (
+                            {(row.status === 'absent' || row.isAbsent) && (
+                              <Badge className="bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300 hover:bg-slate-100 border-none px-2.5 py-0.5 h-5 font-bold rounded-full text-[10px]">
+                                Absent
+                              </Badge>
+                            )}
+                            {row.status === 'pending' && !row.isAbsent && (
                               <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100 border-none px-2.5 py-0.5 h-5 font-bold rounded-full text-[10px]">
                                 <AlertCircle className="size-3 mr-1" /> Pending
                               </Badge>
