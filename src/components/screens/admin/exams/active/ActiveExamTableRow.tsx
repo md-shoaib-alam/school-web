@@ -144,56 +144,60 @@ export function ActiveExamMobileCard({
         </div>
 
         <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-8 rounded-full text-muted-foreground hover:text-[#0D9488] hover:bg-[#E6F4F1]"
-            onClick={() =>
-              onEdit({
-                ...matchingFullExam,
-                name: exam.name,
-                rawIds: exam.rawIds,
-                subjects: exam.subjects,
-                subjectCount: exam.subjectCount,
-                className: exam.className,
-                classSection: exam.classSection || '',
-                cleanName: exam.name,
-              } as any)
-            }
-            title="Edit Exam"
-          >
-            <Pencil className="size-3.5" />
-          </Button>
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-8 rounded-full text-muted-foreground hover:text-rose-600 hover:bg-rose-50"
-                title="Delete Exam"
-              >
-                <Trash2 className="size-3.5" />
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent className="rounded-3xl">
-              <AlertDialogHeader>
-                <AlertDialogTitle>Delete Exam</AlertDialogTitle>
-                <AlertDialogDescription>
-                  Delete <strong>{exam.name}</strong>? This action cannot be undone.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel className="rounded-full">Cancel</AlertDialogCancel>
-                <AlertDialogAction
-                  disabled={deleting}
-                  onClick={() => onDelete(exam.rawIds.length ? exam.rawIds : [exam.id])}
-                  className="rounded-full bg-rose-600 hover:bg-rose-700 text-white"
+          {exam.status !== 'completed' && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8 rounded-full text-muted-foreground hover:text-[#0D9488] hover:bg-[#E6F4F1]"
+              onClick={() =>
+                onEdit({
+                  ...matchingFullExam,
+                  name: exam.name,
+                  rawIds: exam.rawIds,
+                  subjects: exam.subjects,
+                  subjectCount: exam.subjectCount,
+                  className: exam.className,
+                  classSection: exam.classSection || '',
+                  cleanName: exam.name,
+                } as any)
+              }
+              title="Edit Exam"
+            >
+              <Pencil className="size-3.5" />
+            </Button>
+          )}
+          {exam.status !== 'completed' && (
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-8 rounded-full text-muted-foreground hover:text-rose-600 hover:bg-rose-50"
+                  title="Delete Exam"
                 >
-                  Delete
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+                  <Trash2 className="size-3.5" />
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent className="rounded-3xl">
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Delete Exam</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Delete <strong>{exam.name}</strong>? This action cannot be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel className="rounded-full">Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    disabled={deleting}
+                    onClick={() => onDelete(exam.rawIds.length ? exam.rawIds : [exam.id])}
+                    className="rounded-full bg-rose-600 hover:bg-rose-700 text-white"
+                  >
+                    Delete
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          )}
         </div>
       </div>
 
@@ -308,57 +312,61 @@ export function ActiveExamTableRow({
             >
               <Eye className="size-4" />
             </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-8 text-muted-foreground hover:text-blue-600"
-              onClick={() =>
-                onEdit({
-                  ...matchingFullExam,
-                  name: exam.name,
-                  rawIds: exam.rawIds,
-                  subjects: exam.subjects,
-                  subjectCount: exam.subjectCount,
-                  className: exam.className,
-                  classSection: exam.classSection || '',
-                  cleanName: exam.name,
-                } as any)
-              }
-              title="Edit Exam"
-            >
-              <Pencil className="size-4" />
-            </Button>
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="size-8 text-muted-foreground hover:text-red-600"
-                  title="Delete Exam"
-                >
-                  <Trash2 className="size-4" />
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent className="rounded-2xl">
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Delete Exam</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Are you sure you want to delete &quot;{exam.name}&quot;? This action cannot be
-                    undone.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel className="rounded-xl">Cancel</AlertDialogCancel>
-                  <AlertDialogAction
-                    onClick={() => onDelete(exam.rawIds)}
-                    disabled={deleting}
-                    className="bg-red-600 hover:bg-red-700 text-white rounded-xl"
+            {exam.status !== 'completed' && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8 text-muted-foreground hover:text-blue-600"
+                onClick={() =>
+                  onEdit({
+                    ...matchingFullExam,
+                    name: exam.name,
+                    rawIds: exam.rawIds,
+                    subjects: exam.subjects,
+                    subjectCount: exam.subjectCount,
+                    className: exam.className,
+                    classSection: exam.classSection || '',
+                    cleanName: exam.name,
+                  } as any)
+                }
+                title="Edit Exam"
+              >
+                <Pencil className="size-4" />
+              </Button>
+            )}
+            {exam.status !== 'completed' && (
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="size-8 text-muted-foreground hover:text-red-600"
+                    title="Delete Exam"
                   >
-                    {deleting ? 'Deleting...' : 'Delete'}
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+                    <Trash2 className="size-4" />
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent className="rounded-2xl">
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Delete Exam</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Are you sure you want to delete &quot;{exam.name}&quot;? This action cannot be
+                      undone.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel className="rounded-xl">Cancel</AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={() => onDelete(exam.rawIds)}
+                      disabled={deleting}
+                      className="bg-red-600 hover:bg-red-700 text-white rounded-xl"
+                    >
+                      {deleting ? 'Deleting...' : 'Delete'}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            )}
           </div>
 
           {/* Mobile/Tablet Actions (below xl) */}
@@ -378,52 +386,58 @@ export function ActiveExamTableRow({
                   <Eye className="size-4 text-blue-600" />
                   View Details
                 </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() =>
-                    onEdit({
-                      ...matchingFullExam,
-                      name: exam.name,
-                      rawIds: exam.rawIds,
-                      subjects: exam.subjects,
-                      subjectCount: exam.subjectCount,
-                      className: exam.className,
-                      classSection: exam.classSection || '',
-                      cleanName: exam.name,
-                    } as any)
-                  }
-                  className="cursor-pointer gap-2 font-medium"
-                >
-                  <Pencil className="size-4 text-blue-600" />
-                  <span>Edit Exam</span>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <button className="w-full flex items-center gap-2 px-2 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-sm">
-                      <Trash2 className="size-4" />
-                      Delete
-                    </button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent className="rounded-2xl">
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Delete Exam</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        Are you sure you want to delete &quot;{exam.name}&quot;? This action cannot
-                        be undone.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel className="rounded-xl">Cancel</AlertDialogCancel>
-                      <AlertDialogAction
-                        onClick={() => onDelete(exam.rawIds)}
-                        disabled={deleting}
-                        className="bg-red-600 hover:bg-red-700 text-white rounded-xl"
-                      >
-                        {deleting ? 'Deleting...' : 'Delete'}
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
+                {exam.status !== 'completed' && (
+                  <DropdownMenuItem
+                    onClick={() =>
+                      onEdit({
+                        ...matchingFullExam,
+                        name: exam.name,
+                        rawIds: exam.rawIds,
+                        subjects: exam.subjects,
+                        subjectCount: exam.subjectCount,
+                        className: exam.className,
+                        classSection: exam.classSection || '',
+                        cleanName: exam.name,
+                      } as any)
+                    }
+                    className="cursor-pointer gap-2 font-medium"
+                  >
+                    <Pencil className="size-4 text-blue-600" />
+                    <span>Edit Exam</span>
+                  </DropdownMenuItem>
+                )}
+                {exam.status !== 'completed' && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <button className="w-full flex items-center gap-2 px-2 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-sm">
+                          <Trash2 className="size-4" />
+                          Delete
+                        </button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent className="rounded-2xl">
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Delete Exam</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Are you sure you want to delete &quot;{exam.name}&quot;? This action cannot
+                            be undone.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel className="rounded-xl">Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={() => onDelete(exam.rawIds)}
+                            disabled={deleting}
+                            className="bg-red-600 hover:bg-red-700 text-white rounded-xl"
+                          >
+                            {deleting ? 'Deleting...' : 'Delete'}
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           </div>

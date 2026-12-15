@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+import { useParams, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -42,6 +44,24 @@ export function SidebarFooter({
   isMinimal = false,
 }: SidebarFooterProps) {
   const showAskAi = currentUser.role !== "parent" && currentUser.role !== "student";
+  const router = useRouter();
+  const params = useParams();
+  const tenantSlug = (typeof params?.slug === "string" ? params.slug : "") || currentUser?.tenantSlug || "";
+
+  const preloadAi = () => {
+    if (!showAskAi) return;
+    if (tenantSlug) {
+      router.prefetch(`/${tenantSlug}/ai`);
+    }
+    void import("@/components/screens/admin/ai-chat");
+  };
+
+  useEffect(() => {
+    if (!showAskAi) return;
+    const timer = window.setTimeout(preloadAi, 1200);
+    return () => window.clearTimeout(timer);
+  }, [showAskAi, tenantSlug]);
+
   const supportTarget = isSuperAdmin
     ? "settings"
     : currentUser.role === "admin"
@@ -161,6 +181,8 @@ export function SidebarFooter({
                 <Button
                   variant="default"
                   size="sm"
+                  onMouseEnter={preloadAi}
+                  onTouchStart={preloadAi}
                   onClick={() => onNavigate("ai")}
                   className="w-full h-8 px-2 text-[11px] font-semibold rounded-xl bg-brand hover:bg-brand/90 text-brand-foreground gap-1 shadow-2xs cursor-pointer focus-visible:ring-2 focus-visible:ring-brand/50"
                 >

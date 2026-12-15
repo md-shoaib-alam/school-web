@@ -54,9 +54,16 @@ export function ExamsHeader({
           </h1>
         </div>
 
-        {/* Mobile Settings + New Exam right next to each other */}
+        {/* Mobile New Exam + Settings right next to each other */}
         {activeTab === 'exams' && (
           <div className="flex sm:hidden items-center gap-1.5 shrink-0">
+            <Button
+              onClick={onNewExamClick}
+              className="bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold h-9 px-3.5 rounded-full gap-1.5 shadow-2xs shrink-0 cursor-pointer text-xs"
+            >
+              <Plus className="size-3.5 stroke-[2.5]" />
+              <span>New Exam</span>
+            </Button>
             <Button
               type="button"
               variant="outline"
@@ -67,13 +74,6 @@ export function ExamsHeader({
               className="size-9 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 hover:bg-[#E6F4F1]/60 hover:text-[#0D9488] hover:border-[#0D9488]/30 shadow-2xs shrink-0 cursor-pointer"
             >
               <Settings className="size-4" />
-            </Button>
-            <Button
-              onClick={onNewExamClick}
-              className="bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold h-9 px-3.5 rounded-full gap-1.5 shadow-2xs shrink-0 cursor-pointer text-xs"
-            >
-              <Plus className="size-3.5 stroke-[2.5]" />
-              <span>New Exam</span>
             </Button>
           </div>
         )}
@@ -120,6 +120,14 @@ export function ExamsHeader({
             </SelectContent>
           </Select>
 
+          <Button 
+            onClick={onNewExamClick} 
+            className="hidden sm:inline-flex bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold h-9 px-4 rounded-full gap-1.5 shadow-2xs shrink-0 cursor-pointer text-xs"
+          >
+            <Plus className="size-3.5 stroke-[2.5]" />
+            <span>New Exam</span>
+          </Button>
+
           <Button
             type="button"
             variant="outline"
@@ -130,14 +138,6 @@ export function ExamsHeader({
             className="hidden sm:inline-flex size-9 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 hover:bg-[#E6F4F1]/60 hover:text-[#0D9488] hover:border-[#0D9488]/30 shadow-2xs shrink-0 cursor-pointer"
           >
             <Settings className="size-4" />
-          </Button>
-
-          <Button 
-            onClick={onNewExamClick} 
-            className="hidden sm:inline-flex bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold h-9 px-4 rounded-full gap-1.5 shadow-2xs shrink-0 cursor-pointer text-xs"
-          >
-            <Plus className="size-3.5 stroke-[2.5]" />
-            <span>New Exam</span>
           </Button>
         </div>
       )}

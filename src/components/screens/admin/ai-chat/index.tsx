@@ -275,10 +275,10 @@ export function AdminAiChat() {
     },
   });
 
-  // Fetch conversations strictly scoped to currentTenantId + currentUser
+  // Fetch conversations only when sidebar is open (avoids background history fetch on mobile initial load)
   const { data: conversations = [] } = useQuery<AiConversationItem[]>({
     queryKey: ["ai-chat-conversations", currentTenantId, currentUser?.id],
-    enabled: Boolean(currentTenantId && currentUser?.id),
+    enabled: Boolean(currentTenantId && currentUser?.id && open),
     queryFn: async () => {
       const res = await apiFetch("/api/ai-chat/conversations");
       if (!res.ok) return [];
