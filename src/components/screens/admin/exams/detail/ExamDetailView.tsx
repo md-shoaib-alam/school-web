@@ -116,41 +116,39 @@ export function ExamDetailView({
       </div>
 
       {/* Main Header Card */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-3.5 sm:p-5 shadow-2xs">
-        <div className="flex items-center justify-between gap-2.5 min-w-0 flex-1">
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-            <div className="size-9 sm:size-11 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center border border-[#0D9488]/20 shrink-0">
-              <FileText className="size-4 sm:size-5" />
+      <div className="flex items-start sm:items-center justify-between gap-2.5 sm:gap-4 bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-3.5 sm:p-5 shadow-2xs">
+        <div className="flex items-start sm:items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
+          <div className="size-9 sm:size-11 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center border border-[#0D9488]/20 shrink-0">
+            <FileText className="size-4 sm:size-5" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <h1 className="text-base sm:text-xl font-bold text-foreground leading-tight truncate">{exam.name}</h1>
+              {exam.isPublished ? (
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#E6F4F1] text-[#0F766E] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] border border-[#0D9488]/20">
+                  Published
+                </span>
+              ) : exam.status === 'completed' ? (
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                  Completed
+                </span>
+              ) : exam.status === 'in_progress' ? (
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#E6F4F1] text-[#0F766E] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] border border-[#0D9488]/20">
+                  In Progress
+                </span>
+              ) : exam.status === 'upcoming' ? (
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                  Upcoming
+                </span>
+              ) : (
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-zinc-800 text-foreground border border-slate-200 dark:border-zinc-700">
+                  Draft
+                </span>
+              )}
             </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <h1 className="text-base sm:text-xl font-bold text-foreground leading-tight truncate">{exam.name}</h1>
-                {exam.isPublished ? (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#E6F4F1] text-[#0F766E] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] border border-[#0D9488]/20">
-                    Published
-                  </span>
-                ) : exam.status === 'completed' ? (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                    Completed
-                  </span>
-                ) : exam.status === 'in_progress' ? (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#E6F4F1] text-[#0F766E] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] border border-[#0D9488]/20">
-                    In Progress
-                  </span>
-                ) : exam.status === 'upcoming' ? (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-                    Upcoming
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-zinc-800 text-foreground border border-slate-200 dark:border-zinc-700">
-                    Draft
-                  </span>
-                )}
-              </div>
-              <p className="text-[11px] sm:text-xs text-muted-foreground mt-0.5 leading-snug sm:truncate">
-                {exam.className} · {formatMockupDate(exam.startDate)} – {formatMockupDate(exam.endDate)}
-              </p>
-            </div>
+            <p className="text-[11px] sm:text-xs text-muted-foreground mt-1 sm:mt-0.5 leading-snug sm:truncate">
+              {exam.className} · {formatMockupDate(exam.startDate)} – {formatMockupDate(exam.endDate)}
+            </p>
           </div>
         </div>
 
@@ -170,10 +168,11 @@ export function ExamDetailView({
                 cleanName: exam.name,
               } as any)
             }
-            className="w-full sm:w-auto justify-center h-8.5 rounded-full border-slate-200/90 dark:border-zinc-800 text-foreground font-medium gap-1.5 px-3.5 text-xs shadow-2xs hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] hover:border-[#0D9488]/30 shrink-0 cursor-pointer"
+            className="h-8 sm:h-9 rounded-full border-slate-200/90 dark:border-zinc-800 text-foreground font-semibold gap-1.5 px-3 sm:px-4 text-xs shadow-2xs hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] hover:border-[#0D9488]/30 shrink-0 cursor-pointer"
           >
             <Pencil className="size-3.5 text-[#0D9488]" />
-            <span>Edit Exam</span>
+            <span className="sm:hidden">Edit</span>
+            <span className="hidden sm:inline">Edit Exam</span>
           </Button>
         )}
       </div>
