@@ -185,13 +185,14 @@ export function ViewResultsDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="w-[calc(100%-1.5rem)] sm:max-w-3xl max-h-[86dvh] flex flex-col p-0 overflow-hidden rounded-2xl border shadow-2xl">
-        <DialogHeader className="px-4 py-3.5 sm:px-5 sm:py-4 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/70 text-left">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pr-7 sm:pr-8">
-            <DialogTitle className="text-base sm:text-lg font-bold flex items-center gap-2.5 text-foreground min-w-0">
+        <DialogHeader className="px-4 py-3 sm:px-5 sm:py-4 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/70 text-left">
+          <div className="flex items-center justify-between gap-2 pr-8 sm:pr-9">
+            <DialogTitle className="text-[15px] sm:text-lg font-bold flex items-center gap-2 sm:gap-2.5 text-foreground min-w-0">
               <span className="size-8 sm:size-9 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center border border-[#0D9488]/20 shrink-0">
                 <Trophy className="size-4 sm:size-4.5" />
               </span>
-              <span className="truncate">View Published Results</span>
+              <span className="truncate sm:hidden">Published Results</span>
+              <span className="hidden sm:inline truncate">View Published Results</span>
             </DialogTitle>
             <DialogDescription className="sr-only">
               Published marks statement for finalized exams.
@@ -212,10 +213,11 @@ export function ViewResultsDialog({
                     onClick={handleDownloadPDF}
                     disabled={downloading}
                     size="sm"
-                    className="bg-[#0D9488] hover:bg-[#0F766E] text-white shrink-0 gap-1.5 shadow-xs rounded-full h-8 px-3.5 font-semibold text-xs cursor-pointer"
+                    className="bg-[#0D9488] hover:bg-[#0F766E] text-white shrink-0 gap-1.5 shadow-xs rounded-full h-8 px-3 sm:px-3.5 font-semibold text-[11px] sm:text-xs cursor-pointer"
                   >
                     {downloading ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}
-                    Download PDF
+                    <span className="sm:hidden">PDF</span>
+                    <span className="hidden sm:inline">Download PDF</span>
                   </Button>
                 </>
               )}
