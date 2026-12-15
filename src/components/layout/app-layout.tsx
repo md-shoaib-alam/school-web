@@ -19,8 +19,21 @@ import { SubscriptionExpiredScreen } from "@/components/screens/subscription-exp
 import { SEO_CONFIG } from "@/lib/seo/config";
 
 function LoadingProgress() {
-  const isFetching = useIsFetching();
-  if (isFetching === 0) return null;
+  const isInitialFetching = useIsFetching({
+    predicate: (query) => query.state.status === "pending",
+  });
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (isInitialFetching === 0) {
+      setVisible(false);
+      return;
+    }
+    const timer = setTimeout(() => setVisible(true), 150);
+    return () => clearTimeout(timer);
+  }, [isInitialFetching]);
+
+  if (!visible) return null;
   return <div className="loading-progress-bar" />;
 }
 
