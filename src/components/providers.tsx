@@ -75,7 +75,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       dehydrateOptions: {
         // Subscription/tenant status must never be restored from a stale offline
         // copy; it is refetched fresh on every mount so renewals show immediately.
-        shouldDehydrateQuery: (query) => !query.queryKey.includes("tenant-resolution"),
+        shouldDehydrateQuery: (query) => !query.queryKey.includes("tenant-resolution") && !query.queryKey.includes("report-roster") && !["fees", "fee-receipts"].includes(String(query.queryKey[0])),
       },
     });
 

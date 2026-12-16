@@ -15,7 +15,7 @@ function PageTracker() {
   const searchParams = useSearchParams()
 
   useEffect(() => {
-    if (pathname && posthog) {
+    if (pathname && !pathname.startsWith("/verify/fees/") && posthog) {
       let url = window.origin + pathname
       if (searchParams.toString()) {
         url = url + `?${searchParams.toString()}`

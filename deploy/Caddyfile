@@ -1,0 +1,34 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:{$PORT:3000} {
+	bind {$EDGE_HOST:0.0.0.0}
+	# Only anonymous document requests can use the pre-rendered guest page.
+	# Route Next router requests, cookies, preview and query variants to Next.
+	@guest {
+		method GET HEAD
+		path /
+		not header Cookie *
+		not header RSC *
+		not header Next-Router-State-Tree *
+		not header Next-Router-Prefetch *
+		not header Next-Router-Segment-Prefetch *
+		not header Authorization *
+		expression `{http.request.uri} == "/"`
+	}
+	handle @guest {
+		root * {$GUEST_DIR:/app/guest}
+		header Cache-Control "private, no-cache"
+		header Vary "Cookie, RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch, Accept-Encoding"
+		rewrite * /login.html
+		file_server {
+			precompressed gzip
+		}
+	}
+	handle {
+		reverse_proxy 127.0.0.1:{$NEXT_INTERNAL_PORT:3100}
+	}
+}

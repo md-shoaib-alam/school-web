@@ -19,11 +19,14 @@ interface SidebarSearchProps {
  */
 export function SidebarSearch({ value, onChange, sidebarOpen, onSubmit }: SidebarSearchProps) {
   const box = useRef<HTMLInputElement>(null);
-  const [wantsFocus, setWantsFocus] = useState(false);
+  const wantsFocus = useRef(false);
 
   const reveal = () => {
     useAppStore.getState().setSidebarOpen(true);
-    setWantsFocus(true);
+    if (box.current) {
+      box.current.focus();
+      box.current.select();
+    } else wantsFocus.current = true;
   };
 
   useEffect(() => {
@@ -37,11 +40,11 @@ export function SidebarSearch({ value, onChange, sidebarOpen, onSubmit }: Sideba
   }, []);
 
   useEffect(() => {
-    if (!wantsFocus || !sidebarOpen) return;
+    if (!wantsFocus.current || !sidebarOpen) return;
     box.current?.focus();
     box.current?.select();
-    setWantsFocus(false);
-  }, [wantsFocus, sidebarOpen]);
+    wantsFocus.current = false;
+  }, [sidebarOpen]);
 
   if (!sidebarOpen) {
     return (

@@ -10,79 +10,79 @@ import { ScreenSkeleton } from "@/components/ui/full-page-skeleton";
 
 const LoadingScreen = () => <ScreenSkeleton />;
 
-const ParentHomework = dynamic(() => import('@/components/screens/parent/homework').then(m => m.ParentHomework), { loading: LoadingScreen });
-const UserProfileScreen = dynamic(() => import('@/components/screens/profile').then(m => m.UserProfileScreen), { loading: LoadingScreen });
-const TeacherDashboard = dynamic(() => import('@/components/screens/teacher/dashboard').then(m => m.TeacherDashboard));
-const StudentDashboard = dynamic(() => import('@/components/screens/student/dashboard').then(m => m.StudentDashboard));
-const ParentDashboard = dynamic(() => import('@/components/screens/parent/dashboard').then(m => m.ParentDashboard));
-const StaffDashboard = dynamic(() => import('@/components/screens/staff/dashboard').then(m => m.StaffDashboard));
-const AdminDashboard = dynamic(() => import('@/components/screens/admin/dashboard').then(m => m.AdminDashboard));
-const SuperAdminDashboard = dynamic(() => import('@/components/screens/super-admin/dashboard').then(m => m.SuperAdminDashboard));
-const AdminStudents = dynamic(() => import('@/components/screens/admin/students').then(m => m.AdminStudents), { loading: LoadingScreen });
-const AdminTeachers = dynamic(() => import('@/components/screens/admin/teachers').then(m => m.AdminTeachers), { loading: LoadingScreen });
-const AdminParents = dynamic(() => import('@/components/screens/admin/parents').then(m => m.AdminParents), { loading: LoadingScreen });
-const AdminClasses = dynamic(() => import('@/components/screens/admin/classes').then(m => m.AdminClasses), { loading: LoadingScreen });
-const AdminSubjects = dynamic(() => import('@/components/screens/admin/subjects').then(m => m.AdminSubjects), { loading: LoadingScreen });
-const AdminAttendance = dynamic(() => import('@/components/screens/admin/attendance').then(m => m.AdminAttendance), { loading: LoadingScreen });
-const AdminFees = dynamic(() => import('@/components/screens/admin/fees').then(m => m.AdminFees), { loading: LoadingScreen });
-const AdminNotices = dynamic(() => import('@/components/screens/admin/notices').then(m => m.AdminNotices), { loading: LoadingScreen });
-const AdminTimetable = dynamic(() => import('@/components/screens/admin/timetable').then(m => m.AdminTimetable), { loading: LoadingScreen });
-const AdminCalendar = dynamic(() => import('@/components/screens/admin/calendar').then(m => m.AdminCalendar), { loading: LoadingScreen });
-const AdminReports = dynamic(() => import('@/components/screens/admin/reports').then(m => m.AdminReports), { loading: LoadingScreen });
-const AdminRoles = dynamic(() => import('@/components/screens/admin/roles').then(m => m.AdminRoles), { loading: LoadingScreen });
-const AdminStaff = dynamic(() => import('@/components/screens/admin/staff').then(m => m.AdminStaff), { loading: LoadingScreen });
-const AdminTickets = dynamic(() => import('@/components/screens/admin/tickets').then(m => m.AdminTickets), { loading: LoadingScreen });
-const AdminSchoolSettings = dynamic(() => import('@/components/screens/admin/school-settings').then(m => m.AdminSchoolSettings), { loading: LoadingScreen });
-const AdminPromotions = dynamic(() => import('@/components/screens/admin/promotions').then(m => m.AdminPromotions), { loading: LoadingScreen });
-const AdminCertificates = dynamic(() => import('@/components/screens/admin/certificates').then(m => m.AdminCertificates), { loading: LoadingScreen });
-const AdminLeaves = dynamic(() => import('@/components/screens/admin/leaves').then(m => m.AdminLeaves), { loading: LoadingScreen });
-const StaffAttendance = dynamic(() => import('@/components/screens/admin/staff-attendance').then(m => m.StaffAttendance), { loading: LoadingScreen });
-const AdminExams = dynamic(() => import('@/components/screens/admin/exams').then(m => m.AdminExams), { loading: LoadingScreen });
-const AdminPrintMarksheet = dynamic(() => import('@/components/screens/admin/print-marksheet').then(m => m.AdminPrintMarksheet), { loading: LoadingScreen });
-const AdminAdmitCards = dynamic(() => import('@/components/screens/admin/admit-cards').then(m => m.AdminAdmitCards), { loading: LoadingScreen });
-const AcademicYearsScreen = dynamic(() => import('@/components/screens/admin/academic-years').then(m => m.AcademicYearsScreen), { loading: LoadingScreen });
-const ExpensesScreen = dynamic(() => import('@/components/screens/admin/expenses').then(m => m.ExpensesScreen), { loading: LoadingScreen });
-const AdminSubscription = dynamic(() => import('@/components/screens/admin/subscription').then(m => m.SchoolSubscriptionScreen), { loading: LoadingScreen });
-const ManagePlanScreen = dynamic(() => import('@/components/screens/admin/manage-plan').then(m => m.ManagePlanScreen), { loading: LoadingScreen });
-const AdminAiChat = dynamic(() => import('@/components/screens/admin/ai-chat').then(m => m.AdminAiChat), { loading: LoadingScreen });
-const AdminAiConnect = dynamic(() => import('@/components/screens/admin/ai-connect').then(m => m.AdminAiConnect), { loading: LoadingScreen });
+const ParentHomework = dynamic(() => import('@/features/academics/parent/homework').then(m => m.ParentHomework), { loading: LoadingScreen });
+const UserProfileScreen = dynamic(() => import('@/features/identity/shared/profile').then(m => m.UserProfileScreen), { loading: LoadingScreen });
+const TeacherDashboard = dynamic(() => import('@/features/dashboard/teacher/dashboard').then(m => m.TeacherDashboard));
+const StudentDashboard = dynamic(() => import('@/features/dashboard/student/dashboard').then(m => m.StudentDashboard));
+const ParentDashboard = dynamic(() => import('@/features/dashboard/parent/dashboard').then(m => m.ParentDashboard));
+const StaffDashboard = dynamic(() => import('@/features/dashboard/staff/dashboard').then(m => m.StaffDashboard));
+const AdminDashboard = dynamic(() => import('@/features/dashboard/admin/dashboard').then(m => m.AdminDashboard));
+const SuperAdminDashboard = dynamic(() => import('@/features/dashboard/super-admin/dashboard').then(m => m.SuperAdminDashboard));
+const AdminStudents = dynamic(() => import('@/features/students/admin/students').then(m => m.AdminStudents), { loading: LoadingScreen });
+const AdminTeachers = dynamic(() => import('@/features/people/admin/teachers').then(m => m.AdminTeachers), { loading: LoadingScreen });
+const AdminParents = dynamic(() => import('@/features/students/admin/parents').then(m => m.AdminParents), { loading: LoadingScreen });
+const AdminClasses = dynamic(() => import('@/features/academics/admin/classes').then(m => m.AdminClasses), { loading: LoadingScreen });
+const AdminSubjects = dynamic(() => import('@/features/academics/admin/subjects').then(m => m.AdminSubjects), { loading: LoadingScreen });
+const AdminAttendance = dynamic(() => import('@/features/attendance/admin/attendance').then(m => m.AdminAttendance), { loading: LoadingScreen });
+const AdminFees = dynamic(() => import('@/features/fees/admin/fees').then(m => m.AdminFees), { loading: LoadingScreen });
+const AdminNotices = dynamic(() => import('@/features/communication/admin/notices').then(m => m.AdminNotices), { loading: LoadingScreen });
+const AdminTimetable = dynamic(() => import('@/features/academics/admin/timetable').then(m => m.AdminTimetable), { loading: LoadingScreen });
+const AdminCalendar = dynamic(() => import('@/features/communication/admin/calendar').then(m => m.AdminCalendar), { loading: LoadingScreen });
+const AdminReports = dynamic(() => import('@/features/reports/admin/reports').then(m => m.AdminReports), { loading: LoadingScreen });
+const AdminRoles = dynamic(() => import('@/features/identity/admin/roles').then(m => m.AdminRoles), { loading: LoadingScreen });
+const AdminStaff = dynamic(() => import('@/features/people/admin/staff').then(m => m.AdminStaff), { loading: LoadingScreen });
+const AdminTickets = dynamic(() => import('@/features/communication/admin/tickets').then(m => m.AdminTickets), { loading: LoadingScreen });
+const AdminSchoolSettings = dynamic(() => import('@/features/platform/admin/school-settings').then(m => m.AdminSchoolSettings), { loading: LoadingScreen });
+const AdminPromotions = dynamic(() => import('@/features/students/admin/promotions').then(m => m.AdminPromotions), { loading: LoadingScreen });
+const AdminCertificates = dynamic(() => import('@/features/exams/admin/certificates').then(m => m.AdminCertificates), { loading: LoadingScreen });
+const AdminLeaves = dynamic(() => import('@/features/attendance/admin/leaves').then(m => m.AdminLeaves), { loading: LoadingScreen });
+const StaffAttendance = dynamic(() => import('@/features/attendance/admin/staff-attendance').then(m => m.StaffAttendance), { loading: LoadingScreen });
+const AdminExams = dynamic(() => import('@/features/exams/admin/exams').then(m => m.AdminExams), { loading: LoadingScreen });
+const AdminPrintMarksheet = dynamic(() => import('@/features/exams/admin/print-marksheet').then(m => m.AdminPrintMarksheet), { loading: LoadingScreen });
+const AdminAdmitCards = dynamic(() => import('@/features/exams/admin/admit-cards').then(m => m.AdminAdmitCards), { loading: LoadingScreen });
+const AcademicYearsScreen = dynamic(() => import('@/features/academics/admin/academic-years').then(m => m.AcademicYearsScreen), { loading: LoadingScreen });
+const ExpensesScreen = dynamic(() => import('@/features/fees/admin/expenses').then(m => m.ExpensesScreen), { loading: LoadingScreen });
+const AdminSubscription = dynamic(() => import('@/features/billing/admin/subscription').then(m => m.SchoolSubscriptionScreen), { loading: LoadingScreen });
+const ManagePlanScreen = dynamic(() => import('@/features/billing/admin/manage-plan').then(m => m.ManagePlanScreen), { loading: LoadingScreen });
+const AdminAiChat = dynamic(() => import('@/features/ai/admin/ai-chat').then(m => m.AdminAiChat), { loading: LoadingScreen });
+const AdminAiConnect = dynamic(() => import('@/features/ai/admin/ai-connect').then(m => m.AdminAiConnect), { loading: LoadingScreen });
 
-const TeacherClasses = dynamic(() => import('@/components/screens/teacher/my-classes').then(m => m.TeacherClasses), { loading: LoadingScreen });
-const TeacherSubjects = dynamic(() => import('@/components/screens/teacher/my-subjects').then(m => m.TeacherSubjects), { loading: LoadingScreen });
-const TeacherAttendance = dynamic(() => import('@/components/screens/teacher/take-attendance').then(m => m.TeacherAttendance), { loading: LoadingScreen });
-const TeacherMyAttendance = dynamic(() => import('@/components/screens/teacher/my-attendance').then(m => m.TeacherMyAttendance), { loading: LoadingScreen });
-const TeacherGrades = dynamic(() => import('@/components/screens/teacher/grade-management').then(m => m.TeacherGrades), { loading: LoadingScreen });
-const TeacherExamsEntry = dynamic(() => import('@/components/screens/teacher/exams-entry').then(m => m.TeacherExamsEntry), { loading: LoadingScreen });
-const TeacherAssignments = dynamic(() => import('@/components/screens/teacher/homework').then(m => m.TeacherAssignments), { loading: LoadingScreen });
-const TeacherTimetable = dynamic(() => import('@/components/screens/teacher/timetable').then(m => m.TeacherTimetable), { loading: LoadingScreen });
-const TeacherCalendar = dynamic(() => import('@/components/screens/teacher/calendar').then(m => m.TeacherCalendar), { loading: LoadingScreen });
-const TeacherNotices = dynamic(() => import('@/components/screens/teacher/notices').then(m => m.TeacherNotices), { loading: LoadingScreen });
-const TeacherLeaves = dynamic(() => import('@/components/screens/teacher/leaves').then(m => m.TeacherLeaves), { loading: LoadingScreen });
-const TeacherTickets = dynamic(() => import('@/components/screens/teacher/tickets').then(m => m.TeacherTickets), { loading: LoadingScreen });
+const TeacherClasses = dynamic(() => import('@/features/academics/teacher/my-classes').then(m => m.TeacherClasses), { loading: LoadingScreen });
+const TeacherSubjects = dynamic(() => import('@/features/academics/teacher/my-subjects').then(m => m.TeacherSubjects), { loading: LoadingScreen });
+const TeacherAttendance = dynamic(() => import('@/features/attendance/teacher/take-attendance').then(m => m.TeacherAttendance), { loading: LoadingScreen });
+const TeacherMyAttendance = dynamic(() => import('@/features/attendance/teacher/my-attendance').then(m => m.TeacherMyAttendance), { loading: LoadingScreen });
+const TeacherGrades = dynamic(() => import('@/features/exams/teacher/grade-management').then(m => m.TeacherGrades), { loading: LoadingScreen });
+const TeacherExamsEntry = dynamic(() => import('@/features/exams/teacher/exams-entry').then(m => m.TeacherExamsEntry), { loading: LoadingScreen });
+const TeacherAssignments = dynamic(() => import('@/features/academics/teacher/homework').then(m => m.TeacherAssignments), { loading: LoadingScreen });
+const TeacherTimetable = dynamic(() => import('@/features/academics/teacher/timetable').then(m => m.TeacherTimetable), { loading: LoadingScreen });
+const TeacherCalendar = dynamic(() => import('@/features/communication/teacher/calendar').then(m => m.TeacherCalendar), { loading: LoadingScreen });
+const TeacherNotices = dynamic(() => import('@/features/communication/teacher/notices').then(m => m.TeacherNotices), { loading: LoadingScreen });
+const TeacherLeaves = dynamic(() => import('@/features/attendance/teacher/leaves').then(m => m.TeacherLeaves), { loading: LoadingScreen });
+const TeacherTickets = dynamic(() => import('@/features/communication/teacher/tickets').then(m => m.TeacherTickets), { loading: LoadingScreen });
 
-const StudentClasses = dynamic(() => import('@/components/screens/student/my-classes').then(m => m.StudentClasses), { loading: LoadingScreen });
-const StudentGrades = dynamic(() => import('@/components/screens/student/my-grades').then(m => m.StudentGrades), { loading: LoadingScreen });
-const StudentAttendance = dynamic(() => import('@/components/screens/student/my-attendance').then(m => m.StudentAttendance), { loading: LoadingScreen });
-const StudentAssignments = dynamic(() => import('@/components/screens/student/homework').then(m => m.StudentHomework), { loading: LoadingScreen });
-const StudentTimetable = dynamic(() => import('@/components/screens/student/timetable').then(m => m.StudentTimetable), { loading: LoadingScreen });
-const StudentCalendar = dynamic(() => import('@/components/screens/student/calendar').then(m => m.StudentCalendar), { loading: LoadingScreen });
-const StudentNotices = dynamic(() => import('@/components/screens/student/notices').then(m => m.StudentNotices), { loading: LoadingScreen });
-const StudentFees = dynamic(() => import('@/components/screens/student/fees').then(m => m.StudentFees), { loading: LoadingScreen });
-const StudentTickets = dynamic(() => import('@/components/screens/student/tickets').then(m => m.StudentTickets), { loading: LoadingScreen });
-const StudentLeaves = dynamic(() => import('@/components/screens/student/leaves').then(m => m.StudentLeaves), { loading: LoadingScreen });
-const StudentMarksheet = dynamic(() => import('@/components/screens/student/marksheet').then(m => m.StudentMarksheet), { loading: LoadingScreen });
+const StudentClasses = dynamic(() => import('@/features/academics/student/my-classes').then(m => m.StudentClasses), { loading: LoadingScreen });
+const StudentGrades = dynamic(() => import('@/features/exams/student/my-grades').then(m => m.StudentGrades), { loading: LoadingScreen });
+const StudentAttendance = dynamic(() => import('@/features/attendance/student/my-attendance').then(m => m.StudentAttendance), { loading: LoadingScreen });
+const StudentAssignments = dynamic(() => import('@/features/academics/student/homework').then(m => m.StudentHomework), { loading: LoadingScreen });
+const StudentTimetable = dynamic(() => import('@/features/academics/student/timetable').then(m => m.StudentTimetable), { loading: LoadingScreen });
+const StudentCalendar = dynamic(() => import('@/features/communication/student/calendar').then(m => m.StudentCalendar), { loading: LoadingScreen });
+const StudentNotices = dynamic(() => import('@/features/communication/student/notices').then(m => m.StudentNotices), { loading: LoadingScreen });
+const StudentFees = dynamic(() => import('@/features/fees/student/fees').then(m => m.StudentFees), { loading: LoadingScreen });
+const StudentTickets = dynamic(() => import('@/features/communication/student/tickets').then(m => m.StudentTickets), { loading: LoadingScreen });
+const StudentLeaves = dynamic(() => import('@/features/attendance/student/leaves').then(m => m.StudentLeaves), { loading: LoadingScreen });
+const StudentMarksheet = dynamic(() => import('@/features/exams/student/marksheet').then(m => m.StudentMarksheet), { loading: LoadingScreen });
 
-const ParentChildren = dynamic(() => import('@/components/screens/parent/children').then(m => m.ParentChildren), { loading: LoadingScreen });
-const ParentGrades = dynamic(() => import('@/components/screens/parent/grades').then(m => m.ParentGrades), { loading: LoadingScreen });
-const ParentAttendance = dynamic(() => import('@/components/screens/parent/attendance').then(m => m.ParentAttendance), { loading: LoadingScreen });
-const ParentFees = dynamic(() => import('@/components/screens/parent/fees').then(m => m.ParentFees), { loading: LoadingScreen });
-const ParentNotices = dynamic(() => import('@/components/screens/parent/notices').then(m => m.ParentNotices), { loading: LoadingScreen });
-const ParentSubscription = dynamic(() => import('@/components/screens/parent/subscription').then(m => m.ParentSubscription), { loading: LoadingScreen });
-const ParentCalendar = dynamic(() => import('@/components/screens/parent/calendar').then(m => m.ParentCalendar), { loading: LoadingScreen });
-const ParentTimetable = dynamic(() => import('@/components/screens/parent/timetable').then(m => m.ParentTimetable), { loading: LoadingScreen });
-const ParentTickets = dynamic(() => import('@/components/screens/parent/tickets').then(m => m.ParentTickets), { loading: LoadingScreen });
+const ParentChildren = dynamic(() => import('@/features/students/parent/children').then(m => m.ParentChildren), { loading: LoadingScreen });
+const ParentGrades = dynamic(() => import('@/features/exams/parent/grades').then(m => m.ParentGrades), { loading: LoadingScreen });
+const ParentAttendance = dynamic(() => import('@/features/attendance/parent/attendance').then(m => m.ParentAttendance), { loading: LoadingScreen });
+const ParentFees = dynamic(() => import('@/features/fees/parent/fees').then(m => m.ParentFees), { loading: LoadingScreen });
+const ParentNotices = dynamic(() => import('@/features/communication/parent/notices').then(m => m.ParentNotices), { loading: LoadingScreen });
+const ParentSubscription = dynamic(() => import('@/features/billing/parent/subscription').then(m => m.ParentSubscription), { loading: LoadingScreen });
+const ParentCalendar = dynamic(() => import('@/features/communication/parent/calendar').then(m => m.ParentCalendar), { loading: LoadingScreen });
+const ParentTimetable = dynamic(() => import('@/features/academics/parent/timetable').then(m => m.ParentTimetable), { loading: LoadingScreen });
+const ParentTickets = dynamic(() => import('@/features/communication/parent/tickets').then(m => m.ParentTickets), { loading: LoadingScreen });
 
-const NotFoundScreen = dynamic(() => import('@/components/screens/error/not-found').then(m => m.NotFoundScreen));
+const NotFoundScreen = dynamic(() => import('@/features/errors/shared/error/not-found').then(m => m.NotFoundScreen));
 
 const emptySubscribe = () => () => {};
 function useHydrated() {
@@ -98,6 +98,11 @@ const STAFF_EXTRA_PERMISSIONS: Record<string, string> = {
   parents: 'parents',
   staff: 'staff',
   leaves: 'leaves',
+  'fee-status': 'fees',
+  'fee-categories': 'fees',
+  'fee-concessions': 'fees',
+  'transport-students': 'fees',
+  'check-receipt': 'fees',
 };
 
 /**
@@ -111,8 +116,8 @@ const STAFF_SCREEN_MODULES: Record<string, string> = (() => {
     const groupModule = item.permModule ?? undefined;
     if (groupModule) map[item.key] = groupModule;
     for (const child of item.children ?? []) {
-      const module = child.permModule ?? groupModule;
-      if (module) map[child.key] = module;
+      const childModule = child.permModule ?? groupModule;
+      if (childModule) map[child.key] = childModule;
     }
   }
   return Object.assign(map, STAFF_EXTRA_PERMISSIONS);
@@ -122,7 +127,7 @@ const STAFF_SCREEN_MODULES: Record<string, string> = (() => {
  * Admin-only screens with no grantable module, so no permission could ever
  * open them for staff.
  */
-const STAFF_FORBIDDEN_SCREENS = new Set(['roles', 'school-settings']);
+const STAFF_FORBIDDEN_SCREENS = new Set(['roles', 'school-settings', 'daily-cash', 'refunds', 'transport-billing', 'transport-rides', 'payment-settings']);
 
 export default function TenantScreenDispatcherClient() {
   const { slug, screen: rawScreen, detail: rawDetail } = useParams();
@@ -159,6 +164,7 @@ export default function TenantScreenDispatcherClient() {
     return <LoadingScreen />;
   }
   
+  if (['ai-connect','ai-permissions'].includes(screen) && currentUser.role !== 'admin') redirect(`/${slug}/dashboard`);
   if (currentUser.role === 'super_admin' || currentUser.role === 'admin' || currentUser.role === 'staff') {
     // Permission guard for staff users
     if (currentUser.role === 'staff') {
@@ -191,8 +197,14 @@ export default function TenantScreenDispatcherClient() {
       case 'check-receipt':
       case 'fee-status':
       case 'check-payments':
+      case 'daily-cash':
+      case 'refunds':
+      case 'transport-billing':
+      case 'payment-settings':
+      case 'transport-rides':
+      case 'transport-students':
       case 'transport-fee':
-        return <AdminFees />;
+        return <AdminFees screen={screen} />;
       case 'notices': return <AdminNotices />;
       case 'timetable': return <AdminTimetable />;
       case 'calendar': return <AdminCalendar />;

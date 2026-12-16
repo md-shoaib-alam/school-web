@@ -1,0 +1,122 @@
+import { DocumentPreview } from "../receipts/DocumentPreview";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { DollarSign, Receipt } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { allPages } from '@/lib/all-pages';
+import { receiptStatusConfig, paymentMethodIcons } from '../config';
+import type { FeeReceipt } from '../types';
+
+export function StudentFeeHistory({ studentId, expanded = false }: { studentId: string; expanded?: boolean }) {
+  const { data: receipts = [], isError, isLoading, refetch } = useQuery({
+    queryKey: ['fee-receipts', 'student-history', studentId],
+    queryFn: ({ signal }) => allPages<FeeReceipt>(`/api/fee-receipts?studentId=${studentId}`, signal),
+  });
+  if (isError) {
+    return (
+      <div className="py-4 text-center">
+        <Button type="button" variant="outline" size="sm" className="rounded-full text-xs" onClick={() => refetch()}>
+          Unable to load receipts. Retry
+        </Button>
+      </div>
+    );
+  }
+  if (isLoading) {
+    return (
+      <div className="space-y-2.5">
+        {[...Array(2)].map((_, i) => (
+          <Skeleton key={i} className="h-24 w-full rounded-2xl" />
+        ))}
+      </div>
+    );
+  }
+  if (!receipts.length) {
+    return expanded ? (
+      <div className="py-8 text-center space-y-2">
+        <div className="mx-auto grid size-10 place-items-center rounded-full bg-muted text-muted-foreground">
+          <Receipt className="size-5" aria-hidden="true" />
+        </div>
+        <p className="text-xs text-muted-foreground">No receipts issued for this student.</p>
+      </div>
+    ) : null;
+  }
+  if (expanded) {
+    return (
+      <div className="space-y-2.5">
+        {receipts.map(r => (
+          <article
+            key={r.id}
+            className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50 p-3.5 sm:p-4 space-y-2.5 text-sm shadow-2xs"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <strong className="font-mono text-xs sm:text-sm font-semibold text-foreground break-all">
+                {r.receiptNumber}
+              </strong>
+              <Badge
+                variant="outline"
+                className={`${(receiptStatusConfig[r.status] || receiptStatusConfig.completed).bg} border-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize shrink-0`}
+              >
+                {r.status}
+              </Badge>
+            </div>
+            <p className="flex items-center gap-1.5 text-xs text-muted-foreground capitalize">
+              <span className="text-[#0D9488] dark:text-teal-300 shrink-0" aria-hidden="true">
+                {paymentMethodIcons[r.paymentMethod] || <DollarSign className="size-3.5" />}
+              </span>
+              <span>{r.paidDate} · {r.paymentMethod}</span>
+            </p>
+            {!!r.feeItems?.length && (
+              <div className="space-y-1 pt-0.5 text-xs sm:text-sm">
+                {r.feeItems.map((item, i) => (
+                  <div key={i} className="flex items-center justify-between gap-3">
+                    <span className="text-foreground/90 break-words">{item.feeCategoryName || item.type}</span>
+                    <span className="tabular-nums font-medium shrink-0">
+                      ₹{item.paidAmount.toLocaleString("en-IN")}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="flex items-center justify-between border-t border-slate-200/70 dark:border-zinc-800 pt-2.5 text-xs sm:text-sm font-semibold">
+              <span className="text-muted-foreground">Amount paid</span>
+              <span className="text-[#0D9488] dark:text-teal-300 tabular-nums">
+                ₹{r.paidAmount.toLocaleString("en-IN")}
+              </span>
+            </div>
+            <DocumentPreview receipt={r} />
+          </article>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">Recent Payments</CardTitle>
+        <CardDescription>{receipts.length} receipt(s)</CardDescription>
+      </CardHeader>
+      <CardContent className="p-0">
+        <div className="divide-y">
+          {receipts.slice(0, 5).map(r => (
+            <div key={r.id} className="flex items-center gap-3 p-3 hover:bg-emerald-50/50 dark:hover:bg-emerald-900/20 transition-colors">
+              <div className="size-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                {paymentMethodIcons[r.paymentMethod] || <DollarSign className="size-5" />}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-mono text-xs font-semibold">{r.receiptNumber}</p>
+                <p className="text-xs text-muted-foreground">{r.paidDate} • {r.paymentMethod}</p>
+              </div>
+              <div className="text-right">
+                <p className="font-semibold text-sm text-emerald-600 dark:text-emerald-400">₹{r.paidAmount.toLocaleString()}</p>
+                <Badge variant="outline" className={`${(receiptStatusConfig[r.status] || receiptStatusConfig.completed).bg} border-0 text-xs capitalize`}>{r.status}</Badge>
+              </div>
+              <DocumentPreview receipt={r} />
+            </div>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

@@ -261,17 +261,14 @@ function useOrbColor(
   override?: string
 ): string | undefined {
   const [color, setColor] = useState<string | undefined>(undefined);
-  const read = useCallback(() => {
-    if (host.current) {
-      setColor(
-        resolveTokens(override ? [override] : TONE_TOKENS[tone], host.current)
-      );
-    }
-  }, [host, override, tone]);
   useEffect(() => {
-    read();
-    return subscribeTheme(read);
-  }, [read]);
+    const read = () => {
+      if (host.current) setColor(resolveTokens(override ? [override] : TONE_TOKENS[tone], host.current));
+    };
+    const frame = requestAnimationFrame(read);
+    const unsubscribe = subscribeTheme(read);
+    return () => { cancelAnimationFrame(frame); unsubscribe(); };
+  }, [host, override, tone]);
   return color;
 }
 
@@ -305,8 +302,13 @@ export type AiOrbProps = Omit<
 /** `true` once a resting state has lasted `settleMs`; any state change starts over. */
 function useSettled(state: AiOrbState, settles: boolean, settleMs: number) {
   const [settledState, setSettledState] = useState<AiOrbState | null>(null);
-  useEffect(() => {
+  const key = `${state}:${settles}:${settleMs}`;
+  const [previous, setPrevious] = useState(key);
+  if (previous !== key) {
+    setPrevious(key);
     setSettledState(null);
+  }
+  useEffect(() => {
     if (!settles) {
       return;
     }

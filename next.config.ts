@@ -13,18 +13,27 @@ const nextConfig: NextConfig = {
     ],
   },
   async rewrites() {
-    return [
-      {
-        // Proxy API requests to avoid CORS preflights on 3G
-        source: '/api/proxy/:path*',
-        destination: `${process.env.NEXT_PUBLIC_API_URL}/:path*`,
-      },
-      {
-        // Proxy GraphQL requests
-        source: '/graphql-proxy',
-        destination: `${process.env.NEXT_PUBLIC_API_URL}/graphql`,
-      },
-    ];
+    return {
+      // Select a public, pre-rendered shell without passing cookie values to the page.
+      beforeFiles: [{
+        source: '/',
+        has: [{ type: 'cookie', key: 'school_token', value: '.+' }],
+        destination: '/session-loading',
+      }],
+      afterFiles: [
+        {
+          // Proxy API requests to avoid CORS preflights on 3G
+          source: '/api/proxy/:path*',
+          destination: `${process.env.NEXT_PUBLIC_API_URL}/:path*`,
+        },
+        {
+          // Proxy GraphQL requests
+          source: '/graphql-proxy',
+          destination: `${process.env.NEXT_PUBLIC_API_URL}/graphql`,
+        },
+      ],
+      fallback: [],
+    };
   },
 };
 

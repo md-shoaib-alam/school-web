@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useSyncExternalStore, useReducer } from "react";
-import { useRouter, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { useAppStore } from "@/store/use-app-store";
 import { apiFetch } from "@/lib/api";
-import { LoginScreen } from "@/components/screens/login";
-import { MaintenanceScreen } from "@/components/screens/error/maintenance";
+import { LoginScreen } from "@/features/identity/shared/login";
+import { MaintenanceScreen } from "@/features/errors/shared/error/maintenance";
 import { FullPageSkeleton } from "@/components/ui/full-page-skeleton";
 
 // Prevents hydration mismatch: returns false on server, true on client
@@ -39,8 +39,10 @@ function maintenanceReducer(state: MaintenanceState, action: MaintenanceAction):
 }
 
 export default function HomeClient({ initialHasToken }: { initialHasToken: boolean }) {
-  const { isLoggedIn, currentUser, currentScreen, currentTenantId } =
-    useAppStore();
+  const isLoggedIn = useAppStore(state => state.isLoggedIn);
+  const currentUser = useAppStore(state => state.currentUser);
+  const currentScreen = useAppStore(state => state.currentScreen);
+  const currentTenantId = useAppStore(state => state.currentTenantId);
   const mounted = useHydrated();
   
   const [maintenance, dispatchMaintenance] = useReducer(maintenanceReducer, {
@@ -58,8 +60,8 @@ export default function HomeClient({ initialHasToken }: { initialHasToken: boole
     const isSuperAdmin = currentUser.role === "super_admin";
     const expectedPrefix = currentUser.tenantSlug || currentUser.tenantId || currentTenantId;
 
-    // Only redirect if we are literally at the root "/"
-    if (parts.length === 0 && (expectedPrefix || isSuperAdmin)) {
+    // The loading shell normally appears at / via an internal rewrite.
+    if ((parts.length === 0 || window.location.pathname === "/session-loading") && (expectedPrefix || isSuperAdmin)) {
       const url = !expectedPrefix
         ? `/${currentScreen}`
         : currentScreen === "dashboard"

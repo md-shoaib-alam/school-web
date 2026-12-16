@@ -17,7 +17,7 @@ export default function AdmissionFormPage() {
   const autoDownload = searchParams.get("download") === "1";
   const paperRef = useRef<HTMLDivElement>(null);
   const autoDownloadedRef = useRef(false);
-  const [assetsReady, setAssetsReady] = useState(false);
+  const [readyRecord, setReadyRecord] = useState<AdmissionRecord | null>(null);
   const [downloading, setDownloading] = useState(false);
   const [generatedAt] = useState(() => new Date().toLocaleString("en-GB", {
     day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
@@ -39,16 +39,17 @@ export default function AdmissionFormPage() {
   useEffect(() => {
     if (!student) return;
     let cancelled = false;
-    setAssetsReady(false);
+
     document.title = `Admission-Form-${student.username || student.rollNumber || "Student"}`.replace(/[/\\?%*:|"<>]/g, "-");
     const images = Array.from(paperRef.current?.querySelectorAll("img") ?? []);
     Promise.all([
       document.fonts.ready,
       ...images.map(image => image.decode().catch(() => undefined)),
-    ]).then(() => { if (!cancelled) setAssetsReady(true); });
+    ]).then(() => { if (!cancelled) setReadyRecord(student); });
     return () => { cancelled = true; };
   }, [student]);
 
+  const assetsReady = readyRecord === student;
   const handleDownload = async () => {
     const sheet = paperRef.current?.querySelector<HTMLElement>(".af-sheet");
     if (!sheet || downloading) return;
@@ -85,7 +86,6 @@ export default function AdmissionFormPage() {
       autoDownloadedRef.current = true;
       handleDownload();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoDownload, assetsReady, student]);
 
   return (

@@ -1,19 +1,24 @@
-import { useState, useEffect } from "react";
+import { useSyncExternalStore } from "react";
 
-export function useViewMode(key: string, defaultMode: "grid" | "table" = "grid") {
-  const [viewMode, setViewMode] = useState<"grid" | "table">(defaultMode);
-
-  useEffect(() => {
-    const saved = localStorage.getItem(`view-mode-${key}`);
-    if (saved === "grid" || saved === "table") {
-      setViewMode(saved);
-    }
-  }, [key]);
-
-  const toggleViewMode = (mode: "grid" | "table") => {
-    setViewMode(mode);
-    localStorage.setItem(`view-mode-${key}`, mode);
+type Mode = "grid" | "table";
+function subscribe(update: () => void) {
+  window.addEventListener("storage", update);
+  window.addEventListener("view-mode-change", update);
+  return () => {
+    window.removeEventListener("storage", update);
+    window.removeEventListener("view-mode-change", update);
   };
+}
 
-  return [viewMode, toggleViewMode] as const;
+export function useViewMode(key: string, defaultMode: Mode = "grid") {
+  const storageKey = `view-mode-${key}`;
+  const mode = useSyncExternalStore(subscribe, () => {
+    const saved = localStorage.getItem(storageKey);
+    return saved === "grid" || saved === "table" ? saved : defaultMode;
+  }, () => defaultMode);
+  const toggle = (next: Mode) => {
+    localStorage.setItem(storageKey, next);
+    window.dispatchEvent(new Event("view-mode-change"));
+  };
+  return [mode, toggle] as const;
 }

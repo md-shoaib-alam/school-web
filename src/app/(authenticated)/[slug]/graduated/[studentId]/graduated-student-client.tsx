@@ -7,9 +7,9 @@ import { apiFetch } from '@/lib/api';
 import { useAppStore } from '@/store/use-app-store';
 import { hasPermission } from '@/lib/permissions';
 import { ScreenSkeleton } from '@/components/ui/full-page-skeleton';
-import { StudentProfileView } from '@/components/screens/admin/students/StudentProfileView';
-import { StudentProfileSkeleton } from '@/components/screens/admin/students/StudentProfileSkeleton';
-import type { StudentInfo } from '@/components/screens/admin/students/types';
+import { StudentProfileView } from '@/features/students/admin/students/StudentProfileView';
+import { StudentProfileSkeleton } from '@/features/students/admin/students/StudentProfileSkeleton';
+import type { StudentInfo } from '@/features/students/admin/students/types';
 
 const emptySubscribe = () => () => {};
 function useHydrated() {

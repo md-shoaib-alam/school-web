@@ -75,26 +75,14 @@ export function ResultPublishedBanner({ studentId, className: classNameProp }: R
   const slug = typeof params?.slug === "string" ? params.slug : "";
 
   const [publishedExams, setPublishedExams] = useState<PublishedExam[]>(() => getCache()?.data ?? []);
-  const [dismissed, setDismissed] = useState<string[]>([]);
+  const [dismissed, setDismissed] = useState<string[]>(getDismissed);
   const [loading, setLoading] = useState(() => getCache() === null); // skip loading if cache hit
 
   useEffect(() => {
-    setDismissed(getDismissed());
-  }, []);
-
-  useEffect(() => {
-    // Serve from cache if still fresh — zero network cost
-    const cached = getCache();
-    if (cached) {
-      setPublishedExams(cached.data);
-      setLoading(false);
-      return;
-    }
-
+    if (!loading) return;
     // Cache miss or expired → fetch from API and cache the result
     async function fetchPublishedExams() {
       try {
-        setLoading(true);
         const res = await apiFetch("/api/exams?status=completed&limit=10");
         if (!res.ok) return;
         const json = await res.json();

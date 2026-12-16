@@ -98,6 +98,7 @@ export interface AssignmentInfo {
 }
 
 export interface FeeRecord {
+  concession?: number;
   id: string;
   studentId: string;
   studentName: string;

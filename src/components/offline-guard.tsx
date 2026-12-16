@@ -19,38 +19,26 @@ function isLocalEnvironment(): boolean {
   );
 }
 
+function subscribeOnline(update: () => void) {
+  window.addEventListener("online", update);
+  window.addEventListener("offline", update);
+  return () => {
+    window.removeEventListener("online", update);
+    window.removeEventListener("offline", update);
+  };
+}
+
 export function OfflineGuard({ children }: OfflineGuardProps) {
-  const [isOffline, setIsOffline] = useState(false);
+  const isOffline = React.useSyncExternalStore(subscribeOnline,
+    () => !isLocalEnvironment() && !navigator.onLine, () => false);
   const [isChecking, setIsChecking] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    // On localhost, turning off Wi-Fi sets navigator.onLine = false even though local servers remain reachable.
-    if (isLocalEnvironment()) {
-      setIsOffline(false);
-      return;
-    }
-
-    setIsOffline(!window.navigator.onLine);
-
-    const handleOnline = () => setIsOffline(false);
-    const handleOffline = () => setIsOffline(true);
-
-    window.addEventListener("online", handleOnline);
-    window.addEventListener("offline", handleOffline);
-
-    return () => {
-      window.removeEventListener("online", handleOnline);
-      window.removeEventListener("offline", handleOffline);
-    };
-  }, []);
 
   const handleRetry = async () => {
     setIsChecking(true);
     try {
       await fetch("/api/ping", { method: "HEAD", cache: "no-store" }).catch(() => {});
       if (typeof window !== "undefined") {
-        setIsOffline(isLocalEnvironment() ? false : !window.navigator.onLine);
+        if (window.navigator.onLine) window.dispatchEvent(new Event("online"));
       }
     } catch (_) {
       // Ignore

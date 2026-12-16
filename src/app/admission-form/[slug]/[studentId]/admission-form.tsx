@@ -1,4 +1,4 @@
-import type { StudentInfo } from "@/components/screens/admin/students/types";
+import type { StudentInfo } from "@/features/students/admin/students/types";
 
 export interface AdmissionRecord extends StudentInfo {
   parentOccupation?: string | null;

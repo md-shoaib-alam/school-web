@@ -66,7 +66,7 @@ function AbsencePushCard({
 
   // Callbacks change identity on every parent render; keep the timers stable.
   const dismissRef = useRef(onDismiss);
-  dismissRef.current = onDismiss;
+  useEffect(() => { dismissRef.current = onDismiss; }, [onDismiss]);
 
   const dismiss = useCallback(() => {
     setLeaving(true);
@@ -83,7 +83,6 @@ function AbsencePushCard({
       clearTimeout(ringTimer);
       clearTimeout(autoTimer);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -154,7 +153,6 @@ function AbsencePushCard({
         <div className="mb-3.5 flex items-center gap-3">
           <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border bg-secondary">
             {avatar ? (
-              // eslint-disable-next-line @next/next/no-img-element
               <img src={avatar} alt={studentName} className="size-full object-cover" />
             ) : (
               <span className="text-base font-bold text-foreground">{initials}</span>
@@ -217,11 +215,8 @@ export function AbsencePushBanner({
   const [backdropIn, setBackdropIn] = useState(false);
 
   useEffect(() => {
-    if (notices.length > 0) {
-      const raf = requestAnimationFrame(() => setBackdropIn(true));
-      return () => cancelAnimationFrame(raf);
-    }
-    setBackdropIn(false);
+    const frame = requestAnimationFrame(() => setBackdropIn(notices.length > 0));
+    return () => cancelAnimationFrame(frame);
   }, [notices.length]);
 
   useEffect(() => {
