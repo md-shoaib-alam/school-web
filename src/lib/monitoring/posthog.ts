@@ -2,7 +2,7 @@ import posthog from 'posthog-js';
 
 import { env } from '../env';
 
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/verify/fees/')) {
   posthog.init(env.NEXT_PUBLIC_POSTHOG_KEY, {
     api_host: env.NEXT_PUBLIC_POSTHOG_HOST,
     person_profiles: 'identified_only',

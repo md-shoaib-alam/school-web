@@ -1,5 +1,7 @@
 # School SaaS Frontend Web App 🎨
 
+[Project structure and testing guide](docs/project-structure.md)
+
 A highly interactive, beautiful, and responsive multi-tenant **School Management System Frontend** built using **Next.js 16 (App Router)**, **TypeScript**, **Tailwind CSS v4**, and **Shadcn UI**.
 
 This repository houses the entire user interface and logic for students, teachers, parents, administrators, and super-admins.

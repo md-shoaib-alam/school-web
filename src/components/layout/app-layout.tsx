@@ -1,5 +1,8 @@
 "use client";
 
+import {useAiAccess} from "@/features/ai/hooks/use-ai-access";
+import {Sparkles as ChatIcon} from "lucide-react";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useState, useEffect, useCallback, useMemo, useRef, type TouchEvent } from "react";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { useAppStore } from "@/store/use-app-store";
@@ -15,23 +18,22 @@ import { RotateCw } from "lucide-react";
 import { getCookie } from "@/lib/cookies";
 import { NotificationProvider } from "@/components/providers/notification-provider";
 import { PlatformNoticeBar } from "./platform-notice-bar";
-import { SubscriptionExpiredScreen } from "@/components/screens/subscription-expired";
+import { SubscriptionExpiredScreen } from "@/features/billing/shared/subscription-expired";
 import { SEO_CONFIG } from "@/lib/seo/config";
 
 function LoadingProgress() {
   const isInitialFetching = useIsFetching({
     predicate: (query) => query.state.status === "pending",
   });
-  const [visible, setVisible] = useState(false);
+  return isInitialFetching ? <DelayedProgress /> : null;
+}
 
+function DelayedProgress() {
+  const [visible, setVisible] = useState(false);
   useEffect(() => {
-    if (isInitialFetching === 0) {
-      setVisible(false);
-      return;
-    }
     const timer = setTimeout(() => setVisible(true), 150);
     return () => clearTimeout(timer);
-  }, [isInitialFetching]);
+  }, []);
 
   if (!visible) return null;
   return <div className="loading-progress-bar" />;
@@ -230,7 +232,7 @@ function useCookieAuthGuard(currentUser: any) {
           redirectPending = setTimeout(() => {
             redirectPending = null;
             if (!getCookie("school_token")) {
-              window.location.href = "/";
+              window.location.replace("/");
             }
           }, 2000);
         }
@@ -322,7 +324,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const { push, refresh } = useRouter();
   const queryClient = useQueryClient();
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
-  const [isMounted, setIsMounted] = useState(false);
+  const isMounted = useHydrated();
 
   // Pull-to-refresh across all modules inside the scrollable <main> container
   const mainRef = useRef<HTMLElement>(null);
@@ -399,9 +401,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   useTenantSync(resolvedTenant, currentTenantSlug, currentTenantId, setCurrentTenant);
   useCookieAuthGuard(currentUser);
 
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
+
 
   // Refresh permissions from DB on mount
   useEffect(() => {
@@ -446,9 +446,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   }, [isSuperAdmin, resolvedTenant?.name, currentTenantName, pathname]);
 
   // Filter nav items based on permissions
+  const {allowed:canChat}=useAiAccess();
   const items = useMemo(() => {
-    return getFilteredNavItems(currentUser);
-  }, [currentUser]);
+    const visible=getFilteredNavItems(currentUser);
+    if(currentUser?.role==="admin") return visible;
+    const result=visible.filter(item=>item.key!=="ai-group" && item.key!=="ai");
+    if(canChat)result.push({key:"ai",label:"Ask AI",icon:<ChatIcon className="size-4"/>});
+    return result;
+  }, [currentUser,canChat]);
 
   // --- SUBSCRIPTION CHECK LOGIC ---
   const isExpired = useMemo(() => {

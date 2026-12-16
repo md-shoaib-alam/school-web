@@ -49,7 +49,10 @@ function typeTint(type: string): { icon: React.ReactNode; cls: string } {
 
 export function NotificationBell() {
   const currentUser = useAppStore((s) => s.currentUser);
-  const currentUserId = currentUser?.id;
+  return currentUser?.id ? <UserBell key={currentUser.id} currentUserId={currentUser.id} /> : null;
+}
+
+function UserBell({ currentUserId }: { currentUserId: string }) {
 
   const [unread, setUnread] = useState(0);
   const [items, setItems] = useState<NotificationItem[]>([]);
@@ -95,11 +98,6 @@ export function NotificationBell() {
   // the tab is visible only — 60s with unreads, 5min when at zero, zero
   // requests for backgrounded tabs.
   useEffect(() => {
-    if (!currentUserId) {
-      setUnread(0);
-      setItems([]);
-      return;
-    }
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -111,9 +109,10 @@ export function NotificationBell() {
       }, unreadRef.current === 0 ? SLOW_POLL_MS : FAST_POLL_MS);
     };
 
-    void refreshCount().then(() => {
+    timer = setTimeout(async () => {
+      await refreshCount();
       if (!cancelled) scheduleNext();
-    });
+    }, 0);
 
     const onVisibility = () => {
       if (document.visibilityState === "visible") void refreshCount();

@@ -1,5 +1,6 @@
 "use client";
 
+import { useAiAccess } from "@/features/ai/hooks/use-ai-access";
 import { useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -43,7 +44,7 @@ export function SidebarFooter({
   onPasswordChange,
   isMinimal = false,
 }: SidebarFooterProps) {
-  const showAskAi = currentUser.role !== "parent" && currentUser.role !== "student";
+  const {allowed:showAskAi} = useAiAccess();
   const router = useRouter();
   const params = useParams();
   const tenantSlug = (typeof params?.slug === "string" ? params.slug : "") || currentUser?.tenantSlug || "";
@@ -53,7 +54,7 @@ export function SidebarFooter({
     if (tenantSlug) {
       router.prefetch(`/${tenantSlug}/ai`);
     }
-    void import("@/components/screens/admin/ai-chat");
+    void import("@/features/ai/admin/ai-chat");
   };
 
   useEffect(() => {

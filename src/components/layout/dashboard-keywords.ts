@@ -39,14 +39,18 @@ export const actionKeywords: Record<string, string[]> = {
   "certificates": ["tc", "transfer certificate", "bonafide", "diploma"],
 
   // --- Fees Group ---
-  "fees": ["fee setup", "fee structure", "pricing", "fees cost"],
+  "fees": ["concessions", "discount", "scholarship", "fee waiver", "payment settings", "fee categories", "fee types", "fee groups", "set fees", "fee setup", "fee structure", "pricing", "fees cost"],
   "fee-categories": ["fee types", "fee groups"],
-  "fee-concessions": ["discount", "scholarship", "fee waiver", "rebate"],
-  "make-payment": ["pay online", "invoice", "bill", "fee pay"],
+  "fee-concessions": ["add concession","discount", "scholarship", "fee waiver", "rebate"],
+  "make-payment": ["fee status", "make payment", "dues", "outstanding", "defaulters", "paid fees", "pay online", "invoice", "bill", "fee pay"],
   "check-receipt": ["invoice", "receipt", "bill", "payment check"],
   "fee-status": ["dues", "defaulters", "outstanding", "paid fees"],
-  "check-payments": ["payment history", "transactions", "ledger"],
-  "transport-fee": ["bus fee", "van fee", "vehicle fee", "ride fee"],
+  "check-payments": ["payments & receipts", "daily cash", "register", "refunds", "check receipt", "check payments", "payment check", "invoice", "payment history", "transactions", "ledger"],
+  "daily-cash": ["register", "cash count", "reconciliation"],
+  "refunds": ["return", "refund approval", "payout"],
+  "transport-billing": ["monthly", "rides", "bus tracking", "schedule"],
+  "payment-settings": ["UPI", "Razorpay", "WhatsApp", "reminders", "notifications"],
+  "transport-fee": ["transport fee", "transport billing", "students", "routes", "ride updates", "boarded", "drop off", "bus tracking", "bus fee", "van fee", "vehicle fee", "ride fee"],
 
   // --- School Expenses ---
   "expenses": ["spending", "payouts", "purchases", "expenditure", "bills", "invoice"],

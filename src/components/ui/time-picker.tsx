@@ -29,7 +29,9 @@ export function TimePicker({ value, onChange, className }: TimePickerProps) {
   const [minute, setMinute] = React.useState('00');
   const [period, setPeriod] = React.useState<'AM' | 'PM'>('AM');
 
-  React.useEffect(() => {
+  const [previousValue, setPreviousValue] = React.useState(undefined as string | undefined);
+  if (previousValue !== (value)) {
+    setPreviousValue(value);
     if (value) {
       const [h24, m] = value.split(':');
       const hInt = parseInt(h24 || '9');
@@ -41,7 +43,7 @@ export function TimePicker({ value, onChange, className }: TimePickerProps) {
       setMinute(m || '00');
       setPeriod(p);
     }
-  }, [value]);
+  }
 
   const update24h = (h12: string, m: string, p: 'AM' | 'PM', shouldClose = false) => {
     let h24 = parseInt(h12);

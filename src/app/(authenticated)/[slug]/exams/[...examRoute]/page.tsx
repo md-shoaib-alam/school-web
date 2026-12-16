@@ -6,7 +6,6 @@ import { ExamRouteClient } from './exam-route-client';
 
 type Props = {
   params: Promise<{ slug: string; examRoute: string[] }>;
-  searchParams: Promise<{ tab?: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -23,11 +22,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function ExamDetailRoutePage({ params, searchParams }: Props) {
+export default async function ExamDetailRoutePage({ params }: Props) {
   const { examRoute } = await params;
-  const sp = await searchParams;
   const rawSlug = examRoute?.[0] ? decodeURIComponent(examRoute[0]) : '';
-  const rawTab = (sp?.tab || examRoute?.[1] || 'overview').toLowerCase();
+  const rawTab = (examRoute?.[1] || 'overview').toLowerCase();
   const validTab =
     rawTab === 'subjects' || rawTab === 'preview' || rawTab === 'publish'
       ? rawTab

@@ -1,12 +1,32 @@
 name: Build and Push Frontend to GHCR
 
 on:
+  pull_request:
+    branches: [main]
   push:
     branches:
       - main # Triggers the build when you push to main branch
 
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run test
+      - run: bunx --no-install playwright install --with-deps chromium
+      - run: bun run test:browser
+      - run: bun run lint
+
   build-and-push:
+    needs: verify
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read

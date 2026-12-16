@@ -38,11 +38,13 @@ export function DatePicker({
   // Sync visible month state when popover opens or when memoizedDate changes
   const [month, setMonth] = React.useState<Date | undefined>(date);
 
-  React.useEffect(() => {
+  const [previousMonthInput, setPreviousMonthInput] = React.useState(open ? dateTime ?? null : false);
+  if (previousMonthInput !== (open ? dateTime ?? null : false)) {
+    setPreviousMonthInput(open ? dateTime ?? null : false);
     if (open) {
       setMonth(memoizedDate || new Date());
     }
-  }, [open, memoizedDate]);
+  }
 
   return (
     <Popover open={open} onOpenChange={setOpen}>

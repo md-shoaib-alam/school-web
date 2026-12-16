@@ -1,19 +1,15 @@
 'use client';
 
 import { useAppStore } from '@/store/use-app-store';
-import { LoginScreen } from '@/components/screens/login';
+import { LoginScreen } from '@/features/identity/shared/login';
 import { AppLayout } from '@/components/layout/app-layout';
-import { useSyncExternalStore, useState, useEffect } from 'react';
 import { apiFetch } from '@/lib/api';
-import { MaintenanceScreen } from '@/components/screens/error/maintenance';
+import { MaintenanceScreen } from '@/features/errors/shared/error/maintenance';
 import { FullPageSkeleton } from '@/components/ui/full-page-skeleton';
 import { AccountSwitchOverlay } from '@/components/shared/account-switch-overlay';
 
-// Prevents hydration mismatch
-const emptySubscribe = () => () => { };
-function useHydrated() {
-  return useSyncExternalStore(emptySubscribe, () => true, () => false);
-}
+import { useHydrated } from "@/hooks/use-hydrated";
+import { useQuery } from "@tanstack/react-query";
 
 export default function AuthenticatedLayout({
   children,
@@ -22,42 +18,19 @@ export default function AuthenticatedLayout({
 }) {
   const { isLoggedIn, currentUser } = useAppStore();
   const hydrated = useHydrated();
-  const [maintenanceActive, setMaintenanceActive] = useState(false);
-  const [maintenanceMessage, setMaintenanceMessage] = useState("");
-  const [maintenanceLoading, setMaintenanceLoading] = useState(true);
-
-  // Check maintenance mode for non-super_admin users
-  useEffect(() => {
-    if (!isLoggedIn || !currentUser || currentUser.role === "super_admin") {
-      setMaintenanceLoading(false);
-      return;
-    }
-    
-    setMaintenanceLoading(true);
-    let cancelled = false;
-    
-    apiFetch("/api/platform-settings")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!cancelled && Array.isArray(data)) {
-          const modeSetting = data.find((s: any) => s.key === "maintenance_mode");
-          const msgSetting = data.find((s: any) => s.key === "maintenance_message");
-          setMaintenanceActive(modeSetting?.value === "true");
-          if (msgSetting?.value) {
-            setMaintenanceMessage(msgSetting.value);
-          }
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (!cancelled) setMaintenanceLoading(false);
-      });
-      
-    return () => {
-      cancelled = true;
-    };
-  }, [isLoggedIn, currentUser?.role]);
-
+  const { data: settings, isLoading: maintenanceLoading } = useQuery({
+    queryKey: ["platform-settings", "maintenance", currentUser?.id],
+    enabled: Boolean(isLoggedIn && currentUser && currentUser.role !== "super_admin"),
+    retry: false,
+    staleTime: 0,
+    queryFn: async ({ signal }) => {
+      const res = await apiFetch("/api/platform-settings", { signal });
+      const items = res.ok ? await res.json() : [];
+      return Array.isArray(items) ? items : [];
+    },
+  });
+  const maintenanceActive = settings?.find(item => item.key === "maintenance_mode")?.value === "true";
+  const maintenanceMessage = settings?.find(item => item.key === "maintenance_message")?.value ?? "";
   const isSuperAdmin = currentUser?.role === "super_admin";
   // The shell is on screen and the maintenance check is done: what the switch overlay waits for.
   const ready = hydrated && isLoggedIn && (isSuperAdmin || !maintenanceLoading);

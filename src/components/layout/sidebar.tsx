@@ -4,6 +4,7 @@ import { useAppStore } from "@/store/use-app-store";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { roleColors, roleLabels, type NavItem } from "./nav-config";
+import { feeGroup } from "../../features/fees/admin/fees/navigation";
 import { firstNavMatch } from "./nav-sections";
 import { useState, useEffect } from "react";
 
@@ -23,7 +24,7 @@ interface SidebarProps {
 
 export function Sidebar({ 
   items, 
-  resolvedScreen, 
+  resolvedScreen: screen,
   navigateTo, 
   setIsChangePasswordOpen,
   layoutPref = "comprehensive"
@@ -36,6 +37,7 @@ export function Sidebar({
     toggleSidebar,
     logout,
   } = useAppStore();
+  const resolvedScreen = screen === "fee-status" ? "make-payment" : feeGroup(screen)?.[0].id ?? screen;
   const { replace } = useRouter();
 
   // What the rail's search holds; the list filters on it, and Enter goes to the first match.
@@ -50,14 +52,16 @@ export function Sidebar({
     return activeParent ? [activeParent.key] : [];
   });
 
-  useEffect(() => {
+  const [previousScreen, setPreviousScreen] = useState(resolvedScreen);
+  if (previousScreen !== resolvedScreen) {
+    setPreviousScreen(resolvedScreen);
     const activeParent = items.find(item => 
       item.children?.some(child => child.key === resolvedScreen)
     );
     if (activeParent) {
       setExpandedKeys(prev => prev.includes(activeParent.key) ? prev : [...prev, activeParent.key]);
     }
-  }, [resolvedScreen, items]);
+  }
 
   if (!currentUser) return null;
 

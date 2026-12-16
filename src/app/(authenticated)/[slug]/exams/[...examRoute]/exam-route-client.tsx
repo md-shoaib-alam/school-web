@@ -6,11 +6,11 @@ import dynamic from 'next/dynamic';
 import { useAppStore } from '@/store/use-app-store';
 import { hasPermission } from '@/lib/permissions';
 import { ScreenSkeleton } from '@/components/ui/full-page-skeleton';
-import type { DetailTabType } from '@/components/screens/admin/exams/detail/ExamDetailView';
+import type { DetailTabType } from '@/features/exams/admin/exams/detail/ExamDetailView';
 
 const LoadingScreen = () => <ScreenSkeleton />;
 const AdminExams = dynamic(
-  () => import('@/components/screens/admin/exams').then((m) => m.AdminExams),
+  () => import('@/features/exams/admin/exams').then((m) => m.AdminExams),
   { loading: LoadingScreen }
 );
 

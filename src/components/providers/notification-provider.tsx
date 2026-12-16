@@ -142,12 +142,12 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     window.history.replaceState(null, "", window.location.pathname + (clean ? `?${clean}` : ""));
     try {
       const data = JSON.parse(raw);
-      addNotice({
+      queueMicrotask(() => addNotice({
         id: data.studentId ? `absence_${data.studentId}` : `${Date.now()}`,
         title: data.studentName || data.title || "Attendance Alert",
         body: data.body || "Marked absent today.",
         data,
-      });
+      }));
     } catch {
       // Malformed payload — nothing to show.
     }

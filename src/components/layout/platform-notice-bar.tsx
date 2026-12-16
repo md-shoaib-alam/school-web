@@ -1,5 +1,6 @@
 "use client";
 
+import { usePreference } from "@/hooks/use-preference";
 import { useQuery } from "@tanstack/react-query";
 import { graphqlQuery, ACTIVE_PLATFORM_NOTICE } from "@/lib/graphql/hooks";
 import { AlertCircle, X, Megaphone } from "lucide-react";
@@ -9,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 export function PlatformNoticeBar() {
   const [isVisible, setIsVisible] = useState(true);
-  const [dismissedId, setDismissedId] = useState<string | null>(null);
+  const dismissedId = usePreference("dismissed_platform_notice", "notice-dismissed", "");
 
   const { data: noticeData } = useQuery({
     queryKey: ["active-platform-notice"],
@@ -18,13 +19,6 @@ export function PlatformNoticeBar() {
   });
 
   const notice = noticeData;
-
-  useEffect(() => {
-    const stored = localStorage.getItem("dismissed_platform_notice");
-    if (stored) {
-      setDismissedId(stored);
-    }
-  }, []);
 
   if (!notice || !isVisible || dismissedId === notice.id) return null;
 

@@ -52,7 +52,6 @@ export function SearchInput({
       }
     }, delay);
     return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [local, delay]);
 
   const handleClear = () => {

@@ -39,7 +39,7 @@ export function GlobalErrorBoundary({ children }: Props) {
 
                 <button
                   type="button"
-                  onClick={() => (window.location.href = '/')}
+                  onClick={() => (window.location.replace("/"))}
                   className="w-full h-10 px-6 rounded-xl bg-card hover:bg-accent text-foreground font-semibold text-sm border border-border transition-colors"
                 >
                   Go to Homepage

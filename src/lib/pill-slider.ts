@@ -1,4 +1,4 @@
-import { useRef, type RefObject } from "react";
+import { useCallback, useRef, type RefObject } from "react";
 import { MOVE, prefersReducedMotion, timing } from "./motion";
 
 type Box = { x: number; y: number; w: number; h: number };
@@ -15,7 +15,11 @@ export function usePillSlider(container: RefObject<HTMLElement | null>) {
   const boxes = useRef(new Map<HTMLElement, Box>());
 
   /** Moves `pill` onto `target` — or hides it. `instant` skips the spring, for pure re-layouts. */
-  return function place(pill: HTMLElement | null, target: HTMLElement | null, instant = false) {
+  return useCallback(function place(
+    pill: HTMLElement | null,
+    target: HTMLElement | null,
+    instant = false,
+  ) {
     const box = container.current;
     if (!pill || !box) return;
     if (!target || !target.isConnected) {
@@ -57,5 +61,5 @@ export function usePillSlider(container: RefObject<HTMLElement | null>) {
       ],
       timing(MOVE),
     );
-  };
+  }, [container]);
 }
