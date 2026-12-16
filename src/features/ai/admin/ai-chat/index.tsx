@@ -26,7 +26,7 @@ import {
   Trash2,
   Square,
 } from "lucide-react";
-import { AiOrb, AI_ORB_LABELS, orbStateFor, type AgentActivity } from "@/components/ui/ai-orb";
+import { AiOrb, AI_ORB_LABELS, orbStateFor } from "@/components/ui/ai-orb";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -102,19 +102,12 @@ function Chat() {
   const { currentTenantId, currentTenantName, currentUser } = useAppStore();
 
   const admin = currentUser?.role === "admin";
-  const aiBasePath = (() => {
-    const clean = (pathname || "").replace(/\/+$/, "");
-    const idx = clean.indexOf("/ai");
-    return idx >= 0 ? clean.slice(0, idx + "/ai".length) : clean;
-  })();
-
-  const routeConversationId = (() => {
-    const clean = (pathname || "").replace(/\/+$/, "");
-    if (!clean.startsWith(aiBasePath + "/")) return null;
-    const rest = clean.slice(aiBasePath.length + 1).split("/")[0];
-    return rest || null;
-  })();
-
+  const path = (pathname || "").replace(/\/+$/, "");
+  const aiIndex = path.indexOf("/ai");
+  const aiBasePath = aiIndex < 0 ? path : path.slice(0, aiIndex + "/ai".length);
+  const routeConversationId = path.startsWith(aiBasePath + "/")
+    ? path.slice(aiBasePath.length + 1).split("/")[0] || null
+    : null;
   const connectHref = aiBasePath.replace(/\/ai$/, "/ai-connect");
 
   const [open, setOpen] = useState(() => typeof window !== "undefined" && window.innerWidth >= 1024);
@@ -189,7 +182,6 @@ function Chat() {
   const [promptInput, setPromptInput] = useState("");
   const [isSending, setIsSending] = useState(false);
   const sendingRef = useRef(false);
-  const [agentActivity, setAgentActivity] = useState<AgentActivity | undefined>(undefined);
   const [optimisticMessages, setOptimisticMessages] = useState<AiMessageItem[]>([]);
   const [deleteTarget, setDeleteTarget] = useState<AiConversationItem | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -319,7 +311,6 @@ function Chat() {
 
   const orbState = orbStateFor({
     status: isSending ? "submitted" : "ready",
-    activity: agentActivity,
     hasDraft: Boolean(promptInput.trim()),
     hasAnswered: messages.length > 0,
   });
@@ -353,7 +344,6 @@ function Chat() {
 
     sendingRef.current = true;
     setIsSending(true);
-    setAgentActivity(undefined);
     setPromptInput("");
 
     const tempUserMsg: AiMessageItem = {
@@ -474,7 +464,7 @@ function Chat() {
     return (
       <div
         key={conv.id}
-        onClick={() => handleSelectConversation(conv.id)}
+        onClick={() => openChat(conv.id)}
         className={`group flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
           isActive
             ? "bg-sidebar-accent text-foreground"
@@ -512,26 +502,20 @@ function Chat() {
     );
   };
 
-  const handleNewChat = () => {
-    if (isSending) return;
-    pending.current?.abort();
-    setError("");
-    activeConversationIdRef.current = null;
-    setActiveConversationId(null);
-    setOptimisticMessages([]);
-    setPromptInput("");
-    router.push(aiBasePath, { scroll: false });
-    inputRef.current?.focus();
-  };
-
-  const handleSelectConversation = (id: string) => {
+  const openChat = (id: string | null) => {
     pending.current?.abort();
     setError("");
     setPromptInput("");
     activeConversationIdRef.current = id;
     setOptimisticMessages([]);
     setActiveConversationId(id);
-    router.push(`${aiBasePath}/${id}`, { scroll: false });
+    router.push(id === null ? aiBasePath : `${aiBasePath}/${id}`, { scroll: false });
+  };
+
+  const handleNewChat = () => {
+    if (isSending) return;
+    openChat(null);
+    inputRef.current?.focus();
   };
 
   const showWelcome = !activeConversationId && messages.length === 0 && !isSending;

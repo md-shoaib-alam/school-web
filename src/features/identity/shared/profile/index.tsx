@@ -265,17 +265,20 @@ export function UserProfileScreen() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           <Tabs value={section} onValueChange={selectSection} className="w-full">
-            <TabsList className="grid w-full grid-cols-2 bg-muted p-1.5 rounded-2xl border  backdrop-blur-md h-12 shadow-sm">
+            <TabsList
+              pillClassName="rounded-xl bg-white dark:bg-zinc-950 shadow-md"
+              className="grid w-full grid-cols-2 bg-muted p-1.5 rounded-2xl border  backdrop-blur-md h-12 shadow-sm"
+            >
               <TabsTrigger 
                 value="overview" 
-                className="rounded-xl font-bold text-xs sm:text-sm gap-2 transition-all duration-200 hover:text-emerald-600 dark:hover:text-emerald-400 data-[state=active]:bg-white dark:data-[state=active]:bg-zinc-950 data-[state=active]:text-emerald-600 dark:data-[state=active]:text-emerald-400 data-[state=active]:shadow-md hover:scale-[1.01] active:scale-[0.99]"
+                className="rounded-xl font-bold text-xs sm:text-sm gap-2 transition-all duration-200 hover:text-emerald-600 dark:hover:text-emerald-400 data-[state=active]:text-emerald-600 dark:data-[state=active]:text-emerald-400 hover:scale-[1.01] active:scale-[0.99]"
               >
                 <User className="size-4" />
                 Overview
               </TabsTrigger>
               <TabsTrigger 
                 value="settings" 
-                className="rounded-xl font-bold text-xs sm:text-sm gap-2 transition-all duration-200 hover:text-emerald-600 dark:hover:text-emerald-400 data-[state=active]:bg-white dark:data-[state=active]:bg-zinc-950 data-[state=active]:text-emerald-600 dark:data-[state=active]:text-emerald-400 data-[state=active]:shadow-md hover:scale-[1.01] active:scale-[0.99]"
+                className="rounded-xl font-bold text-xs sm:text-sm gap-2 transition-all duration-200 hover:text-emerald-600 dark:hover:text-emerald-400 data-[state=active]:text-emerald-600 dark:data-[state=active]:text-emerald-400 hover:scale-[1.01] active:scale-[0.99]"
               >
                 <Palette className="size-4" />
                 Security & Themes

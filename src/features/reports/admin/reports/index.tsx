@@ -24,24 +24,27 @@ export function AdminReports() {
           </h1>
         </div>
 
-        <TabsList className="grid grid-cols-3 md:inline-flex w-full md:w-fit h-auto rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-1 shadow-2xs gap-1">
+        <TabsList
+          pillClassName="rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 shadow-none"
+          className="grid grid-cols-3 md:inline-flex w-full md:w-fit h-auto rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-1 shadow-2xs gap-1"
+        >
           <TabsTrigger
             value="attendance"
-            className="md:flex-none rounded-full px-2.5 sm:px-4 py-1.5 text-xs font-semibold text-slate-600 dark:text-zinc-400 data-[state=active]:bg-[#E6F4F1] dark:data-[state=active]:bg-teal-950/60 data-[state=active]:text-[#0D9488] dark:data-[state=active]:text-teal-300 data-[state=active]:shadow-none transition-all cursor-pointer min-w-0"
+            className="md:flex-none rounded-full px-2.5 sm:px-4 py-1.5 text-xs font-semibold text-slate-600 dark:text-zinc-400 data-[state=active]:text-[#0D9488] dark:data-[state=active]:text-teal-300 data-[state=active]:shadow-none transition-all cursor-pointer min-w-0"
           >
             <TrendingUp className="size-3.5 mr-1.5 shrink-0" aria-hidden="true" />
             <span className="truncate">Attendance</span>
           </TabsTrigger>
           <TabsTrigger
             value="academic"
-            className="md:flex-none rounded-full px-2.5 sm:px-4 py-1.5 text-xs font-semibold text-slate-600 dark:text-zinc-400 data-[state=active]:bg-[#E6F4F1] dark:data-[state=active]:bg-teal-950/60 data-[state=active]:text-[#0D9488] dark:data-[state=active]:text-teal-300 data-[state=active]:shadow-none transition-all cursor-pointer min-w-0"
+            className="md:flex-none rounded-full px-2.5 sm:px-4 py-1.5 text-xs font-semibold text-slate-600 dark:text-zinc-400 data-[state=active]:text-[#0D9488] dark:data-[state=active]:text-teal-300 data-[state=active]:shadow-none transition-all cursor-pointer min-w-0"
           >
             <GraduationCap className="size-3.5 mr-1.5 shrink-0" aria-hidden="true" />
             <span className="truncate">Academic</span>
           </TabsTrigger>
           <TabsTrigger
             value="fees"
-            className="md:flex-none rounded-full px-2.5 sm:px-4 py-1.5 text-xs font-semibold text-slate-600 dark:text-zinc-400 data-[state=active]:bg-[#E6F4F1] dark:data-[state=active]:bg-teal-950/60 data-[state=active]:text-[#0D9488] dark:data-[state=active]:text-teal-300 data-[state=active]:shadow-none transition-all cursor-pointer min-w-0"
+            className="md:flex-none rounded-full px-2.5 sm:px-4 py-1.5 text-xs font-semibold text-slate-600 dark:text-zinc-400 data-[state=active]:text-[#0D9488] dark:data-[state=active]:text-teal-300 data-[state=active]:shadow-none transition-all cursor-pointer min-w-0"
           >
             <IndianRupee className="size-3.5 mr-1.5 shrink-0" aria-hidden="true" />
             <span className="truncate">Finances</span>

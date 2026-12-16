@@ -34,13 +34,16 @@ export function TicketFilters({
   setCategoryFilter,
 }: TicketFiltersProps) {
   const triggerClass =
-    "rounded-full data-[state=active]:bg-[#E6F4F1] data-[state=active]:text-[#0D9488] dark:data-[state=active]:bg-teal-950/60 dark:data-[state=active]:text-teal-300 data-[state=active]:shadow-none text-slate-500 hover:text-slate-800 dark:text-zinc-400 font-semibold cursor-pointer transition-colors px-3.5 h-8 text-xs whitespace-nowrap";
+    "rounded-full data-[state=active]:text-[#0D9488] dark:data-[state=active]:text-teal-300 data-[state=active]:shadow-none text-slate-500 hover:text-slate-800 dark:text-zinc-400 font-semibold cursor-pointer transition-colors px-3.5 h-8 text-xs whitespace-nowrap";
 
   return (
     <div className="space-y-3">
       <div className="overflow-x-auto no-scrollbar max-w-full">
         <Tabs value={statusFilter} onValueChange={setStatusFilter}>
-          <TabsList className="inline-flex items-center gap-1 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-1 h-10 shadow-2xs">
+          <TabsList
+            pillClassName="rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 shadow-none"
+            className="inline-flex items-center gap-1 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-1 h-10 shadow-2xs"
+          >
             <TabsTrigger value="all" className={triggerClass}>All</TabsTrigger>
             <TabsTrigger value="open" className={triggerClass}>Open</TabsTrigger>
             <TabsTrigger value="in_progress" className={triggerClass}>In Progress</TabsTrigger>

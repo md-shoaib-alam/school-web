@@ -65,17 +65,20 @@ export function StaffAttendance({ initialTab }: StaffAttendanceProps) {
           onValueChange={setActiveTab}
           className="w-full"
         >
-          <TabsList className="grid w-full grid-cols-2 max-w-md bg-muted p-1 rounded-2xl h-12">
+          <TabsList
+            pillClassName="rounded-xl bg-white dark:bg-zinc-800 shadow-sm"
+            className="grid w-full grid-cols-2 max-w-md bg-muted p-1 rounded-2xl h-12"
+          >
             <TabsTrigger
               value="teacher"
-              className="rounded-xl data-[state=active]:bg-white dark:data-[state=active]:bg-zinc-800 data-[state=active]:shadow-sm font-bold flex items-center gap-2"
+              className="rounded-xl font-bold flex items-center gap-2"
             >
               <GraduationCap className="size-4" />
               Teachers
             </TabsTrigger>
             <TabsTrigger
               value="staff"
-              className="rounded-xl data-[state=active]:bg-white dark:data-[state=active]:bg-zinc-800 data-[state=active]:shadow-sm font-bold flex items-center gap-2"
+              className="rounded-xl font-bold flex items-center gap-2"
             >
               <Briefcase className="size-4" />
               Staff
