@@ -25,12 +25,42 @@ export function StudentFeeHistory({ studentId, expanded = false, fees = [] }: { 
     );
   }
   if (isLoading) {
+    if (expanded) {
+      return (
+        <div className="space-y-2.5" aria-busy="true">
+          {[...Array(2)].map((_, i) => (
+            <Skeleton key={i} className="h-24 w-full rounded-2xl" />
+          ))}
+        </div>
+      );
+    }
     return (
-      <div className="space-y-2.5">
-        {[...Array(2)].map((_, i) => (
-          <Skeleton key={i} className="h-24 w-full rounded-2xl" />
-        ))}
-      </div>
+      <Card className="gap-0 overflow-hidden py-0" aria-busy="true">
+        <CardHeader className="border-b px-4 py-3">
+          <CardTitle className="text-base">Payment history</CardTitle>
+        </CardHeader>
+        <CardContent className="divide-y p-0">
+          {[...Array(2)].map((_, i) => (
+            <div key={i} className="flex flex-col gap-2.5 p-3 sm:flex-row sm:items-center sm:gap-3">
+              <div className="flex items-start gap-3 flex-1 min-w-0">
+                <Skeleton className="size-9 sm:size-10 rounded-xl shrink-0" />
+                <div className="flex-1 space-y-1.5">
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-3 w-44" />
+                  <Skeleton className="h-3 w-28" />
+                </div>
+              </div>
+              <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5 dark:border-zinc-800/80 sm:border-0 sm:pt-0 sm:gap-3">
+                <div className="flex items-center gap-2">
+                  <Skeleton className="h-5 w-14" />
+                  <Skeleton className="h-5 w-16 rounded-full" />
+                </div>
+                <Skeleton className="h-8 w-20 rounded-full" />
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
     );
   }
   const linked = new Set(receipts.flatMap(r => [
@@ -103,29 +133,33 @@ export function StudentFeeHistory({ studentId, expanded = false, fees = [] }: { 
       <CardHeader className="border-b px-4 py-3">
         <CardTitle className="text-base">Payment history</CardTitle>
       </CardHeader>
-      <CardContent className="max-h-96 overflow-y-auto p-0">
+      <CardContent className="@container max-h-96 overflow-y-auto p-0">
         <div className="divide-y">
           {unmatched.map(f => (
-            <div key={f.id} className="flex justify-between gap-2 px-4 py-3 text-sm">
-              <span>{f.feeCategoryName || f.type} · {f.dueDate}</span>
-              <span className="capitalize">{feeStatus(f) === "waived" ? "Waived" : `₹${f.paidAmount.toLocaleString("en-IN")} paid`}</span>
+            <div key={f.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
+              <span className="min-w-0 break-words">{f.feeCategoryName || f.type} · {f.dueDate}</span>
+              <span className="capitalize shrink-0">{feeStatus(f) === "waived" ? "Waived" : `₹${f.paidAmount.toLocaleString("en-IN")} paid`}</span>
             </div>
           ))}
           {receipts.map(r => (
-            <div key={r.id} className="flex items-center gap-3 p-3 hover:bg-emerald-50/50 dark:hover:bg-emerald-900/20 transition-colors">
-              <div className="size-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                {paymentMethodIcons[r.paymentMethod] || <DollarSign className="size-5" />}
+            <div key={r.id} className="flex flex-col gap-3 p-3.5 hover:bg-emerald-50/50 dark:hover:bg-emerald-900/20 transition-colors @min-[32rem]:flex-row @min-[32rem]:items-center @min-[32rem]:gap-3">
+              <div className="flex items-start gap-3 flex-1 min-w-0">
+                <div className="size-9 @min-[32rem]:size-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                  {paymentMethodIcons[r.paymentMethod] || <DollarSign className="size-4 @min-[32rem]:size-5" />}
+                </div>
+                <div className="flex-1 min-w-0 space-y-0.5">
+                  <p className="text-sm font-semibold leading-snug break-words">{r.feeItems?.map(item => item.feeCategoryName || item.type).filter(Boolean).join(", ") || "Payment"}</p>
+                  <p className="[overflow-wrap:anywhere] font-mono text-xs text-muted-foreground">{r.receiptNumber}</p>
+                  <p className="text-xs text-muted-foreground capitalize">{r.paidDate} · {r.paymentMethod}</p>
+                </div>
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold">{r.feeItems?.map(item => item.feeCategoryName || item.type).filter(Boolean).join(", ") || "Payment"}</p>
-                <p className="break-all font-mono text-xs text-muted-foreground">{r.receiptNumber}</p>
-                <p className="text-xs text-muted-foreground">{r.paidDate} • {r.paymentMethod}</p>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 dark:border-zinc-800/80 @min-[32rem]:border-0 @min-[32rem]:pt-0 @min-[32rem]:flex-nowrap @min-[32rem]:justify-end @min-[32rem]:gap-3 shrink-0">
+                <div className="flex items-center gap-2 @min-[32rem]:block @min-[32rem]:text-right">
+                  <p className="font-semibold text-sm text-emerald-600 dark:text-emerald-400 tabular-nums">₹{r.paidAmount.toLocaleString("en-IN")}</p>
+                  <Badge variant="outline" className={`${(receiptStatusConfig[r.status] || receiptStatusConfig.completed).bg} border-0 text-xs capitalize`}>{r.status}</Badge>
+                </div>
+                <DocumentPreview receipt={r} />
               </div>
-              <div className="text-right">
-                <p className="font-semibold text-sm text-emerald-600 dark:text-emerald-400">₹{r.paidAmount.toLocaleString()}</p>
-                <Badge variant="outline" className={`${(receiptStatusConfig[r.status] || receiptStatusConfig.completed).bg} border-0 text-xs capitalize`}>{r.status}</Badge>
-              </div>
-              <DocumentPreview receipt={r} />
             </div>
           ))}
         </div>

@@ -373,7 +373,7 @@ export function AdminDashboard() {
       category: "Fees & Finance",
     },
     {
-      label: "Payment Settings",
+      label: "Fee Settings",
       icon: <Settings className="size-5" />,
       screen: "payment-settings",
       color: "bg-teal-600 hover:bg-teal-700",

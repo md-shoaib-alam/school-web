@@ -540,7 +540,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 onTouchMove={handleMainTouchMove}
                 onTouchEnd={handleMainTouchEnd}
                 onTouchCancel={handleMainTouchEnd}
-                className="flex-1 overflow-y-auto p-4 lg:p-6 overscroll-contain"
+                className="flex-1 overflow-y-auto no-scrollbar p-2.5 sm:p-4 lg:p-6 overscroll-contain"
               >
                 {(pullDistance > 0 || isRefreshing) && (
                   <div

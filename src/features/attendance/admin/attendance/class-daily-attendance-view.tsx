@@ -862,7 +862,7 @@ export function ClassDailyAttendanceView({
       </div>
 
       {/* 4. Floating bottom capsule */}
-      <div className="sticky bottom-2 z-30 mx-auto w-full sm:w-fit max-w-full flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2 sm:gap-3 rounded-2xl sm:rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md p-2.5 sm:px-3 sm:py-2 shadow-lg">
+      <div className="sticky bottom-2 z-30 mx-auto w-full sm:w-fit max-w-full flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-1.5 sm:gap-3 rounded-2xl sm:rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md p-2 sm:px-3 sm:py-2 shadow-lg">
         {/* Left Status counts */}
         <div className="flex items-center justify-center gap-2 sm:gap-2.5 min-w-0">
           {/* If all unmarked */}
@@ -872,7 +872,7 @@ export function ClassDailyAttendanceView({
               <span>— {tallies.unmarked}</span>
             </div>
           ) : (
-            <div className="inline-flex flex-wrap sm:flex-nowrap items-center justify-center gap-x-2.5 gap-y-1 px-3 py-1 rounded-2xl sm:rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-[11px] sm:text-xs font-medium text-slate-600 dark:text-zinc-300">
+            <div className="inline-flex w-full sm:w-auto flex-wrap sm:flex-nowrap items-center justify-center gap-x-2 gap-y-0.5 sm:gap-2.5 px-2.5 sm:px-3 py-1 rounded-xl sm:rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-[11px] sm:text-xs font-medium text-slate-600 dark:text-zinc-300 tabular-nums">
               <div className="flex items-center gap-1.5">
                 <span className="size-1.5 rounded-full bg-emerald-500 inline-block" />
                 <span className="font-semibold text-slate-700 dark:text-zinc-200">Present {tallies.present}</span>
@@ -889,6 +889,13 @@ export function ClassDailyAttendanceView({
                 <div className="flex items-center gap-1.5">
                   <span className="size-1.5 rounded-full bg-amber-500 inline-block" />
                   <span>Late {tallies.late}</span>
+                </div>
+              )}
+
+              {tallies.halfDay > 0 && (
+                <div className="flex items-center gap-1.5">
+                  <span className="size-1.5 rounded-full bg-blue-500 inline-block" />
+                  <span>Half Day {tallies.halfDay}</span>
                 </div>
               )}
 
@@ -910,10 +917,10 @@ export function ClassDailyAttendanceView({
         </div>
 
         {/* Right Save / Saved button */}
-        <div className="w-full sm:w-auto">
+        <div className="w-full sm:w-auto shrink-0">
           {unsavedCount === 0 ? (
-            <div className="inline-flex w-full sm:w-auto items-center justify-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold bg-[#4ca69a] text-white select-none cursor-default shadow-xs">
-              <Check className="size-3.5" />
+            <div className="inline-flex w-full sm:w-auto h-8 sm:h-8.5 items-center justify-center gap-1.5 px-3.5 sm:px-4 rounded-full text-[11px] sm:text-xs font-semibold bg-[#4ca69a] text-white select-none cursor-default shadow-xs whitespace-nowrap">
+              <Check className="size-3.5 shrink-0" />
               <span>All saved</span>
             </div>
           ) : (
@@ -922,7 +929,7 @@ export function ClassDailyAttendanceView({
               size="sm"
               disabled={isSaving}
               onClick={handleSaveAll}
-              className="w-full sm:w-auto h-9 sm:h-8.5 px-4 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold gap-1.5 shadow-xs transition-all cursor-pointer"
+              className="w-full sm:w-auto h-8 sm:h-8.5 px-3.5 sm:px-4 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-[11px] sm:text-xs font-semibold gap-1.5 shadow-xs transition-all cursor-pointer whitespace-nowrap"
             >
               <Check className="size-3.5" />
               <span>{isSaving ? "Saving..." : `Save ${unsavedCount} ${unsavedCount === 1 ? "change" : "changes"}`}</span>

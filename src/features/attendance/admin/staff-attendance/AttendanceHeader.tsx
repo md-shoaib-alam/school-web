@@ -20,7 +20,7 @@ export function AttendanceHeader({
   const isTeacher = activeTab === "teacher";
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <div className="-mt-1 sm:-mt-2 lg:-mt-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
       <div className="flex items-center justify-between gap-1.5 w-full sm:w-auto min-w-0">
         <div className="inline-flex h-9 items-center gap-1.5 sm:gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-2.5 sm:px-3.5 shadow-2xs min-w-0">
           <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">

@@ -44,7 +44,7 @@ const DEFAULT_QR_TTL_SECONDS = 120;
 export function LiveAttendanceQRModal({
   open,
   onOpenChange,
-  title = 'Live Attendance QR Code',
+  title = 'Attendance QR',
 }: LiveAttendanceQRModalProps) {
   const { currentTenantId } = useAppStore();
   const queryClient = useQueryClient();
@@ -297,21 +297,26 @@ export function LiveAttendanceQRModal({
       <DialogContent
         showCloseButton={false}
         className={cn(
-          'p-0 overflow-hidden border  shadow-2xl bg-card transition-[width,height,max-width,max-height,border-radius] duration-300 ease-out',
+          'p-0 sm:p-0 overflow-hidden border  shadow-2xl bg-card transition-[width,height,max-width,max-height,border-radius] duration-300 ease-out',
           isFullscreen
-            ? '!fixed !z-50 !w-screen !h-screen !max-w-none !max-h-none !rounded-none flex flex-col justify-between overflow-y-auto'
-            : 'sm:max-w-md md:max-w-lg max-h-[92vh] flex flex-col rounded-3xl'
+            ? '!fixed !inset-0 !top-0 !left-0 !translate-x-0 !translate-y-0 !z-50 !w-full !h-[100dvh] !max-w-none !max-h-none !rounded-none flex flex-col justify-between overflow-y-auto'
+            : 'sm:max-w-md md:max-w-lg max-h-[90dvh] flex flex-col rounded-3xl'
         )}
       >
         {/* Top Header */}
-        <div className="p-3.5 sm:p-5 pb-3 sm:pb-3.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white relative shrink-0">
+        <div
+          className={cn(
+            'p-3.5 sm:px-5 sm:py-4 bg-card border-b border-slate-100 dark:border-zinc-800 relative shrink-0',
+            isFullscreen && 'pt-[max(0.875rem,env(safe-area-inset-top))]'
+          )}
+        >
           <div className="flex items-center justify-between gap-2 sm:gap-3">
             <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-              <div className="size-8 sm:size-9 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/20 shrink-0">
-                <QrCode className="size-4 sm:size-5 text-white" />
+              <div className="size-8 sm:size-9 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center shrink-0">
+                <QrCode className="size-4 sm:size-5" />
               </div>
               <div className="min-w-0">
-                <DialogTitle className="text-sm sm:text-base md:text-lg font-bold text-white leading-tight truncate">
+                <DialogTitle className="text-sm sm:text-base font-bold text-foreground leading-tight truncate">
                   <span className="hidden sm:inline">{title}</span>
                   <span className="sm:hidden">Attendance QR</span>
                 </DialogTitle>
@@ -321,32 +326,35 @@ export function LiveAttendanceQRModal({
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div className="flex items-center gap-2 shrink-0">
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 size="sm"
                 onClick={toggleFullscreen}
-                className="text-white hover:bg-white/20 h-7.5 sm:h-8 w-7.5 sm:w-auto p-0 sm:px-2.5 rounded-xl text-xs gap-1.5 cursor-pointer border border-white/20 bg-white/10 shrink-0"
+                className="h-8 w-8 sm:w-auto p-0 sm:px-3 rounded-full text-xs font-semibold gap-1.5 cursor-pointer border-slate-200/90 dark:border-zinc-700 bg-background shrink-0"
                 title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
+                aria-label={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
               >
                 {isFullscreen ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
-                <span className="hidden sm:inline">{isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}</span>
+                <span className="hidden sm:inline">{isFullscreen ? 'Exit' : 'Fullscreen'}</span>
               </Button>
 
-              <Badge className="bg-white/15 hover:bg-white/20 text-white border-white/20 text-[10px] sm:text-[11px] font-semibold gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 shrink-0">
-                <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="hidden sm:inline">Live Kiosk</span>
-                <span className="sm:hidden">Live</span>
+              <Badge
+                variant="outline"
+                className="h-8 inline-flex items-center bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300 border-0 rounded-full text-[11px] font-semibold gap-1.5 px-2.5 sm:px-3 shrink-0"
+              >
+                <span className="size-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                <span>Live</span>
               </Badge>
 
               <button
                 type="button"
                 onClick={() => onOpenChange(false)}
-                className="size-7.5 sm:size-8 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer border border-white/20 shrink-0"
+                className="size-8 rounded-full bg-muted/70 hover:bg-muted active:scale-95 text-muted-foreground hover:text-foreground flex items-center justify-center transition-all cursor-pointer shrink-0"
                 aria-label="Close dialog"
               >
-                <X className="size-3.5 sm:size-4" />
+                <X className="size-4" />
               </button>
             </div>
           </div>
@@ -358,10 +366,10 @@ export function LiveAttendanceQRModal({
             {/* QR Card Container */}
             <div className="relative p-3 sm:p-4 rounded-2xl sm:rounded-3xl bg-muted border-2  shadow-inner flex flex-col items-center justify-center">
               {/* Corner Accents */}
-              <div className="absolute top-2 left-2 size-3.5 border-t-2 border-l-2 border-blue-600 dark:border-blue-400 rounded-tl-lg pointer-events-none" />
-              <div className="absolute top-2 right-2 size-3.5 border-t-2 border-r-2 border-blue-600 dark:border-blue-400 rounded-tr-lg pointer-events-none" />
-              <div className="absolute bottom-2 left-2 size-3.5 border-b-2 border-l-2 border-blue-600 dark:border-blue-400 rounded-bl-lg pointer-events-none" />
-              <div className="absolute bottom-2 right-2 size-3.5 border-b-2 border-r-2 border-blue-600 dark:border-blue-400 rounded-br-lg pointer-events-none" />
+              <div className="absolute top-2.5 left-2.5 size-3.5 border-t-2 border-l-2 border-[#0D9488] dark:border-teal-400 rounded-tl-lg pointer-events-none" />
+              <div className="absolute top-2.5 right-2.5 size-3.5 border-t-2 border-r-2 border-[#0D9488] dark:border-teal-400 rounded-tr-lg pointer-events-none" />
+              <div className="absolute bottom-2.5 left-2.5 size-3.5 border-b-2 border-l-2 border-[#0D9488] dark:border-teal-400 rounded-bl-lg pointer-events-none" />
+              <div className="absolute bottom-2.5 right-2.5 size-3.5 border-b-2 border-r-2 border-[#0D9488] dark:border-teal-400 rounded-br-lg pointer-events-none" />
 
               {/* QR Image Box */}
               <div
@@ -374,7 +382,7 @@ export function LiveAttendanceQRModal({
               >
                 {loading && !qrSvg ? (
                   <div className="flex flex-col items-center gap-2 text-muted-foreground">
-                    <RotateCw className="size-7 animate-spin text-blue-600" />
+                    <RotateCw className="size-7 animate-spin text-[#0D9488] dark:text-teal-400" />
                     <span className="text-xs font-semibold">Generating Token...</span>
                   </div>
                 ) : (
@@ -390,14 +398,14 @@ export function LiveAttendanceQRModal({
                 <div className="relative size-5 shrink-0">
                   <svg className="size-full -rotate-90" viewBox="0 0 36 36">
                     <path
-                      className="text-muted-foreground"
+                      className="text-muted-foreground/30"
                       strokeWidth="4"
                       stroke="currentColor"
                       fill="none"
                       d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                     />
                     <path
-                      className={secondsLeft <= 5 ? 'text-rose-500' : 'text-blue-600'}
+                      className={secondsLeft <= 5 ? 'text-rose-500' : 'text-[#0D9488] dark:text-teal-400'}
                       strokeDasharray={`${progressPercent}, 100`}
                       strokeWidth="4"
                       strokeLinecap="round"
@@ -408,13 +416,13 @@ export function LiveAttendanceQRModal({
                   </svg>
                 </div>
                 <span className="text-xs font-bold text-foreground">
-                  Auto-rotates in <strong className="text-blue-600 dark:text-blue-400">{secondsLeft}s</strong>
+                  Auto-rotates in <strong className="text-[#0D9488] dark:text-teal-400 tabular-nums">{secondsLeft}s</strong>
                 </span>
               </div>
             </div>
 
             {/* 6-Digit Manual Backup Code */}
-            <div className="mt-2.5 flex items-center gap-2 p-1.5 px-3 rounded-xl bg-muted border ">
+            <div className="mt-3 flex items-center gap-2 py-1.5 px-3.5 rounded-full bg-muted border">
               <span className="text-xs font-medium text-muted-foreground">
                 Backup Code:
               </span>
@@ -468,7 +476,7 @@ export function LiveAttendanceQRModal({
               size="sm"
               onClick={() => fetchActiveQR(true)}
               disabled={loading}
-              className="rounded-xl text-xs font-semibold gap-1.5 h-8 px-3"
+              className="rounded-full border-[#0D9488]/30 text-[#0D9488] hover:bg-[#E6F4F1]/60 dark:text-teal-300 dark:hover:bg-teal-950/40 text-xs font-semibold gap-1.5 h-8 px-3.5 cursor-pointer"
             >
               <RotateCw className={loading ? 'size-3.5 animate-spin' : 'size-3.5'} />
               <span>Regenerate</span>

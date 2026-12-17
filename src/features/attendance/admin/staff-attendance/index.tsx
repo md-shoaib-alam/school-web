@@ -54,7 +54,7 @@ export function StaffAttendance({ initialTab }: StaffAttendanceProps) {
       <LiveAttendanceQRModal
         open={qrModalOpen}
         onOpenChange={setQrModalOpen}
-        title={activeTab === 'teacher' ? 'Live Teachers Attendance QR' : 'Live Staff Attendance QR'}
+        title="Attendance QR"
       />
 
       {/* Tabs shown only when not locked by initialTab (e.g. generic attendance screen) */}

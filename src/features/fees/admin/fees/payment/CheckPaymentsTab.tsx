@@ -24,7 +24,7 @@ import {
 } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { DateRange } from 'react-day-picker';
-import { Search, CircleDollarSign, TrendingUp, Percent, DollarSign, Eye, Calendar as CalendarIcon, X, BarChart3, ArrowLeft } from 'lucide-react';
+import { Search, CircleDollarSign, TrendingUp, Percent, DollarSign, Eye, Calendar as CalendarIcon, X, BarChart3, ArrowLeft, ChevronRight } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { useQuery } from '@tanstack/react-query';
 import { allPages } from '@/lib/all-pages';
@@ -495,26 +495,26 @@ export function CheckPaymentsTab() {
             </button>
           )}
         </div>
-        <div className="flex flex-row gap-2 w-full lg:w-auto">
+        <div className="grid grid-cols-2 lg:flex lg:flex-row gap-2 w-full lg:w-auto">
           <Select value={methodFilter} onValueChange={(v) => update({ method: v === "all" ? "" : v })}>
-            <SelectTrigger className="flex-1 lg:w-40 h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 px-3.5 text-xs font-medium shadow-2xs"><SelectValue placeholder="Method" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Methods</SelectItem>
-              <SelectItem value="cash">Cash</SelectItem>
-              <SelectItem value="cheque">Cheque</SelectItem>
-              <SelectItem value="online">Online</SelectItem>
-              <SelectItem value="upi">UPI</SelectItem>
-              <SelectItem value="card">Card</SelectItem>
+            <SelectTrigger className="w-full lg:w-40 h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 px-3 sm:px-3.5 text-xs font-medium shadow-2xs min-w-0"><SelectValue placeholder="Method" /></SelectTrigger>
+            <SelectContent className="rounded-2xl">
+              <SelectItem value="all" className="rounded-xl text-xs">All Methods</SelectItem>
+              <SelectItem value="cash" className="rounded-xl text-xs">Cash</SelectItem>
+              <SelectItem value="cheque" className="rounded-xl text-xs">Cheque</SelectItem>
+              <SelectItem value="online" className="rounded-xl text-xs">Online</SelectItem>
+              <SelectItem value="upi" className="rounded-xl text-xs">UPI</SelectItem>
+              <SelectItem value="card" className="rounded-xl text-xs">Card</SelectItem>
             </SelectContent>
           </Select>
           <Select value={dateFilter} onValueChange={v => update({ period: v === "today" ? "" : v, fromDate: "", toDate: "" })}>
-            <SelectTrigger className="flex-1 lg:w-36 h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 px-3.5 text-xs font-medium shadow-2xs"><SelectValue placeholder="Period" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Time</SelectItem>
-              <SelectItem value="today">Today</SelectItem>
-              <SelectItem value="week">This Week</SelectItem>
-              <SelectItem value="month">This Month</SelectItem>
-              <SelectItem value="custom">Custom Range</SelectItem>
+            <SelectTrigger className="w-full lg:w-36 h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 px-3 sm:px-3.5 text-xs font-medium shadow-2xs min-w-0"><SelectValue placeholder="Period" /></SelectTrigger>
+            <SelectContent className="rounded-2xl">
+              <SelectItem value="all" className="rounded-xl text-xs">All Time</SelectItem>
+              <SelectItem value="today" className="rounded-xl text-xs">Today</SelectItem>
+              <SelectItem value="week" className="rounded-xl text-xs">This Week</SelectItem>
+              <SelectItem value="month" className="rounded-xl text-xs">This Month</SelectItem>
+              <SelectItem value="custom" className="rounded-xl text-xs">Custom Range</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -581,8 +581,8 @@ export function CheckPaymentsTab() {
             </div>
           ) : (
             <>
-              {/* Mobile Compact Rows */}
-              <div className="sm:hidden divide-y divide-slate-100 dark:divide-zinc-800/80">
+              {/* Mobile Card Rows */}
+              <div className="sm:hidden p-3 bg-slate-50/40 dark:bg-zinc-950/30 space-y-2.5">
                 {filtered.map(p => {
                   const cfg = paymentMethodConfig[p.paymentMethod] || paymentMethodConfig.cash;
                   const stCfg = receiptStatusConfig[p.status] || receiptStatusConfig.completed;
@@ -591,31 +591,40 @@ export function CheckPaymentsTab() {
                       key={p.id}
                       type="button"
                       onClick={() => openPayment(p)}
-                      className="w-full text-left p-3.5 space-y-2 hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 active:bg-slate-100/80 transition-colors cursor-pointer block"
+                      className="w-full text-left rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5 shadow-2xs space-y-2.5 hover:border-[#0D9488]/30 active:scale-[0.99] transition-all cursor-pointer block"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center text-xs font-semibold shrink-0">
+                          <div className="size-9 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center text-xs font-bold shrink-0">
                             {p.studentName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
                           </div>
                           <div className="min-w-0">
                             <p className="font-semibold text-sm text-foreground truncate">
                               <HighlightText text={p.studentName} query={search} />
                             </p>
-                            <p className="font-mono text-[10.5px] text-muted-foreground truncate">
+                            <p className="font-mono text-[11px] text-muted-foreground truncate">
                               <HighlightText text={p.receiptNumber} query={search} />
                             </p>
                           </div>
                         </div>
-                        <Badge variant="outline" className={`${stCfg.bg} rounded-full border-0 font-semibold capitalize text-[10px] shrink-0`}>{p.status}</Badge>
+                        <Badge variant="outline" className={`${stCfg.bg} rounded-full border-0 font-semibold capitalize text-[10.5px] px-2.5 py-0.5 shrink-0`}>
+                          {p.status}
+                        </Badge>
                       </div>
-                      <div className="flex items-center justify-between gap-2 pl-10">
-                        <div className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium capitalize ${cfg.color}`}>
-                          {cfg.icon}{p.paymentMethod}
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-zinc-800/80">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium capitalize shrink-0 ${cfg.color}`}>
+                            {cfg.icon}{p.paymentMethod}
+                          </span>
+                          <span className="text-[11px] text-muted-foreground tabular-nums truncate">
+                            {p.paidDate}
+                          </span>
                         </div>
-                        <div className="text-right">
-                          <span className="font-bold text-sm text-[#0D9488] tabular-nums">₹{p.paidAmount.toLocaleString()}</span>
-                          <span className="text-[10.5px] text-muted-foreground ml-1.5">{p.paidDate}</span>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <span className="font-bold text-sm text-[#0D9488] dark:text-teal-300 tabular-nums">
+                            ₹{p.paidAmount.toLocaleString("en-IN")}
+                          </span>
+                          <ChevronRight className="size-4 text-muted-foreground/70" aria-hidden="true" />
                         </div>
                       </div>
                     </button>
