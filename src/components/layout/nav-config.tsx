@@ -503,6 +503,7 @@ export const navItems: Record<UserRole, NavItem[]> = {
       label: "Timetable",
       icon: <Clock className="size-4" />,
     },
+    { key: "transport-location", label: "Transport Location", icon: <Bus className="size-4" /> },
     {
       key: "subscription",
       label: "Subscription",

@@ -23,10 +23,10 @@ const build = await Bun.build({
       const {feeId,receiptNumber}=JSON.parse(init.body);
       const kind=receiptNumber==="R1" ? "receipts" : feeId==="due" ? "invoices" : "invalid";
       return Promise.resolve(Response.json({pdfPath:"/public/"+kind+"/doc/pdf",token:"a".repeat(64)+"."+"b".repeat(43),reference:"R1",issued:"2026-01-01"}));};
-    export const api={get:(path,o)=>fetch(path+"?"+new URLSearchParams(o.params)).then(r=>r.json()),
+    export const api={get:(path,o)=>fetch(path+"?"+new URLSearchParams(o?.params)).then(r=>r.json()),
      post:(path,data)=>fetch(path,{method:"POST",body:JSON.stringify(data)}).then(r=>r.json())}
    `
-            : `export const useAppStore=()=>({currentUser:{id:"admin",role:"admin"},currentTenantId:"t"})`,
+            : `export const useAppStore=()=>({currentUser:{id:"admin",role:location.search ? "parent" : "admin"},currentTenantId:"t"})`,
         }));
       },
     },
@@ -48,12 +48,16 @@ const server = Bun.serve({
       events.push(await req.json());
       return Response.json({ success: true });
     }
+    if (url.pathname === "/family-transport")
+      return Response.json([{ id: "ride", name: "Pupil", route: "East Route", vehicle: "Bus 11",
+        last: "boarded", position: { lat: 12, lng: 77, time: Date.now() } }]);
     if (url.pathname === "/family-billing")
       return Response.json({
         school: "Fixture",
+        canDownloadPdf: !req.headers.get("referer")?.includes("?basic"),
         rides: [],
         mode: "upi",
-        items: [],
+        items: [{ id: "due", balance: 25, url: "upi://pay?am=25" }],
         receipts: [{ number: "R1", amount: 25, date: "2026-01-01", method: "cash", status: "completed" }],
       });
     switch (url.searchParams.get("view")) {
@@ -73,6 +77,7 @@ const server = Bun.serve({
           gateway:{connected:true,mode:"test",recent:[]},
           notices: [],
           school: "Fixture",
+        canDownloadPdf: !req.headers.get("referer")?.includes("?basic"),
           items: [{ id: "fee", name: "Student", balance: 50, type: "Tuition", due: "2026-01-01" }],
         });
     }
@@ -126,22 +131,25 @@ try {
   assert.equal(events.filter(e=>e.kind==="review").length,0);
   await click("Approve and record");
   await click("Record refund");
-  for(const [label,kind] of [["Invoice","invoices"],["Receipt","receipts"]]) {
-    const [request] = await Promise.all([
-      page.context().waitForEvent("request",{predicate:req=>req.url()===server.url.origin+"/api/public/"+kind+"/doc/pdf",timeout:6000}),
-      page.getByRole("button",{name:label,exact:true}).click()
-    ]);
-    assert.equal(request.method(),"GET");
+  await page.goto(server.url.href + "?basic");
+  await page.getByText(/downloads require an active Standard or Premium/).waitFor();
+  for (const name of ["Invoice", "Receipt"]) {
+    assert.ok(await page.getByRole("button", { name, exact: true }).isDisabled());
   }
-  await page.getByText(/Recent receipt PDFs/).click();
-  const [file] = await Promise.all([page.waitForEvent("download"), click("Download R1")]);
-  assert.equal(file.suggestedFilename(), "R1.pdf");
-  assert.equal(
-    await Bun.file(await file.path())
-      .slice(0, 4)
-      .text(),
-    "%PDF",
-  );
+  await page.goto(server.url.href + "?parent");
+  await page.getByText("Pupil · East Route").waitFor({ timeout: 5000 });
+  assert.equal(await page.getByRole("link", { name: /View position/ }).getAttribute("href"), "https://maps.google.com/?q=12,77");
+  await page.getByRole("link", { name: "Pay via UPI" }).waitFor();
+  assert.equal(await page.getByRole("link", { name: "Pay via UPI" }).count(), 1);
+  assert.equal(await page.getByText(/Other receipts/).count(), 0);
+  for (const [label, filename] of [["Invoice", "Invoice-due.pdf"], ["Receipt", "R1.pdf"]]) {
+    const [file] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("button", { name: label, exact: true }).click(),
+    ]);
+    assert.equal(file.suggestedFilename(), filename);
+    assert.equal(await Bun.file(await file.path()).slice(0, 4).text(), "%PDF");
+  }
   assert.deepEqual(
     events.map((e) => e.kind),
     ["settings", "settings", "checkout", "count", "plan", "request", "review"],

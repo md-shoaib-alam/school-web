@@ -75,6 +75,7 @@ const StudentMarksheet = dynamic(() => import('@/features/exams/student/markshee
 const ParentChildren = dynamic(() => import('@/features/students/parent/children').then(m => m.ParentChildren), { loading: LoadingScreen });
 const ParentGrades = dynamic(() => import('@/features/exams/parent/grades').then(m => m.ParentGrades), { loading: LoadingScreen });
 const ParentAttendance = dynamic(() => import('@/features/attendance/parent/attendance').then(m => m.ParentAttendance), { loading: LoadingScreen });
+const ParentTransport = dynamic(() => import('@/features/transport/ParentTransport'), { loading: LoadingScreen });
 const ParentFees = dynamic(() => import('@/features/fees/parent/fees').then(m => m.ParentFees), { loading: LoadingScreen });
 const ParentNotices = dynamic(() => import('@/features/communication/parent/notices').then(m => m.ParentNotices), { loading: LoadingScreen });
 const ParentSubscription = dynamic(() => import('@/features/billing/parent/subscription').then(m => m.ParentSubscription), { loading: LoadingScreen });
@@ -318,6 +319,7 @@ export default function TenantScreenDispatcherClient() {
       case 'school-exams': return <ParentGrades initialTab="exams" key="school-exams" />;
       case 'assessments': return <ParentGrades initialTab="assessments" key="assessments" />;
       case 'attendance': return <ParentAttendance />;
+      case 'transport-location': return <ParentTransport />;
       case 'fees': return <ParentFees />;
       case 'notices': return <ParentNotices />;
       case 'timetable': return <ParentTimetable />;

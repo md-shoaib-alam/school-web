@@ -12,6 +12,7 @@ import { hasPermission, isRootAdmin } from "@/lib/permissions";
 import { ChangePasswordModal } from "@/components/modals/change-password-modal";
 import { Sidebar } from "./sidebar";
 import { Header } from "./header";
+import { useFamilyTransport } from "@/features/transport/use-family-transport";
 import { navItems } from "./nav-config";
 import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import { RotateCw } from "lucide-react";
@@ -447,13 +448,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   // Filter nav items based on permissions
   const {allowed:canChat}=useAiAccess();
+  const { data: rides } = useFamilyTransport();
   const items = useMemo(() => {
     const visible=getFilteredNavItems(currentUser);
     if(currentUser?.role==="admin") return visible;
-    const result=visible.filter(item=>item.key!=="ai-group" && item.key!=="ai");
+    const result=visible.filter(item=>(item.key !== "transport-location" || !!rides?.length) && item.key!=="ai-group" && item.key!=="ai");
     if(canChat)result.push({key:"ai",label:"Ask AI",icon:<ChatIcon className="size-4"/>});
     return result;
-  }, [currentUser,canChat]);
+  }, [currentUser,canChat,rides]);
 
   // --- SUBSCRIPTION CHECK LOGIC ---
   const isExpired = useMemo(() => {
