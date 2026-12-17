@@ -10,7 +10,7 @@ import { actionKeywords } from "./dashboard-keywords";
 const SECTIONS: Partial<Record<UserRole, { label: string; keys: string[] }[]>> = {
   super_admin: [
     { label: "Overview", keys: ["dashboard"] },
-    { label: "Schools", keys: ["tenants", "deleted-tenants", "bulk-attendance-import"] },
+    { label: "Schools", keys: ["tenants", "fee-pdfs", "deleted-tenants", "bulk-attendance-import"] },
     { label: "People", keys: ["users", "staff"] },
     { label: "Billing", keys: ["billing", "school-subscriptions", "subscriptions"] },
     {

@@ -233,26 +233,27 @@ export function Step3Teachers({
       </div>
 
       {/* Action Buttons */}
-      <div className="flex items-center justify-between gap-3 pt-4 border-t ">
+      <div className="flex items-center justify-between gap-2.5 sm:gap-3 pt-4 border-t ">
         <Button
           variant="outline"
           onClick={onBack}
-          className="h-10 px-5 rounded-xl  gap-2 shrink-0 flex-1 sm:flex-initial"
+          className="h-10 px-4 sm:px-5 rounded-full gap-2 shrink-0 whitespace-nowrap"
         >
-          <ArrowLeft className="size-4" />
+          <ArrowLeft className="size-4 shrink-0" />
           <span>Back</span>
         </Button>
-        <div className="flex items-center gap-2 flex-1 sm:flex-initial justify-end">
-          <Button variant="outline" onClick={onCancel} className="hidden sm:inline-flex h-10 px-5 rounded-xl ">
+        <div className="flex items-center gap-2 flex-1 sm:flex-initial justify-end min-w-0">
+          <Button variant="outline" onClick={onCancel} className="hidden sm:inline-flex h-10 px-5 rounded-full">
             Cancel
           </Button>
           <Button
             onClick={onNext}
-            className="bg-[#0D9488] hover:bg-[#0F766E] text-white h-10 px-6 rounded-xl font-medium gap-2 shadow-sm shadow-[#0D9488]/20 flex-1 sm:flex-initial justify-center"
+            className="bg-[#0D9488] hover:bg-[#0F766E] text-white h-10 px-5 sm:px-6 rounded-full font-semibold gap-2 shadow-sm shadow-[#0D9488]/20 flex-1 sm:flex-initial justify-center whitespace-nowrap"
           >
-            <span>Next</span>
-            <span className="hidden xs:inline">: Review & Create</span>
-            <ArrowRight className="size-4" />
+            <span>
+              Next<span className="hidden sm:inline">: Review &amp; Create</span>
+            </span>
+            <ArrowRight className="size-4 shrink-0" />
           </Button>
         </div>
       </div>

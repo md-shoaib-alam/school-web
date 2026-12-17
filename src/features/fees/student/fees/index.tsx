@@ -2,7 +2,7 @@
 
 
 import { allPages } from "@/lib/all-pages";
-import { feeSummary } from "@/features/fees/lib/fee-balances";
+import { feeSummary, feeStatus } from "@/features/fees/lib/fee-balances";
 import { apiFetch } from "@/lib/api";
 import { useQuery } from "@tanstack/react-query";
 import { useState, useMemo } from "react";
@@ -32,6 +32,7 @@ const statusConfig: Record<
   string,
   { bg: string; text: string; icon: React.ReactNode }
 > = {
+  waived: { bg: "bg-muted text-muted-foreground", text: "Waived", icon: null },
   paid: {
     bg: "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800",
     text: "Paid",
@@ -227,7 +228,7 @@ export function StudentFees() {
                 ) : (
                   paginatedFees.map((fee) => {
                     const config =
-                      statusConfig[fee.status] || statusConfig.pending;
+                      statusConfig[feeStatus(fee)] || statusConfig.pending;
                     return (
                       <TableRow
                         key={fee.id}

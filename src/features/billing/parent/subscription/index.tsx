@@ -433,36 +433,76 @@ export function ParentSubscription() {
       </div>
 
       {/* Compare Plans Table */}
-      <section className="border border-border rounded-2xl p-6 bg-card">
-        <h2 className="text-base font-semibold mb-4">Compare plans</h2>
-        <div className="overflow-x-auto">
+      <section className="border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-4 sm:p-6 bg-white dark:bg-zinc-900 shadow-2xs">
+        <div className="mb-4">
+          <h2 className="text-base font-bold text-foreground">Compare plans</h2>
+          <p className="text-xs text-muted-foreground mt-0.5">See what is included in each plan</p>
+        </div>
+
+        {/* Mobile Feature Cards (< sm) */}
+        <div className="sm:hidden space-y-2.5">
+          {COMPARE_ROWS.map(([label, ...vals]) => (
+            <div
+              key={label}
+              className="rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/60 p-3 space-y-2.5"
+            >
+              <p className="text-xs font-semibold text-foreground">{label}</p>
+              <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200/60 dark:border-zinc-800/80">
+                {PLANS.map((plan, idx) => {
+                  const val = vals[idx];
+                  return (
+                    <div key={plan.id} className="flex flex-col items-center text-center gap-1 min-w-0">
+                      <span className="text-[10px] font-medium text-muted-foreground truncate max-w-full">
+                        {plan.name.replace(" Plan", "")}
+                      </span>
+                      {typeof val === "boolean" ? (
+                        val ? (
+                          <span className="inline-flex size-5 items-center justify-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
+                            <Check className="size-3 stroke-[3]" aria-hidden />
+                          </span>
+                        ) : (
+                          <span className="text-xs text-muted-foreground/40 leading-5">–</span>
+                        )
+                      ) : (
+                        <span className="text-[11px] font-semibold text-foreground leading-5">{val}</span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop Comparison Table (>= sm) */}
+        <div className="hidden sm:block overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-muted-foreground">
-                <th className="py-2 pr-4 font-medium">Feature</th>
+              <tr className="text-left text-xs uppercase tracking-wider text-slate-500 dark:text-zinc-400 border-b border-slate-100 dark:border-zinc-800">
+                <th className="py-3 pr-4 font-semibold">Feature</th>
                 {PLANS.map((p) => (
-                  <th key={p.id} className="py-2 px-3 font-semibold text-foreground text-center">
+                  <th key={p.id} className="py-3 px-3 font-semibold text-foreground text-center">
                     {p.name}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/80">
               {COMPARE_ROWS.map(([label, ...vals]) => (
-                <tr key={label} className="border-t border-border">
-                  <td className="py-3 pr-4 text-foreground font-medium">{label}</td>
+                <tr key={label} className="hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 transition-colors">
+                  <td className="py-3.5 pr-4 text-foreground font-medium">{label}</td>
                   {vals.map((val, idx) => (
-                    <td key={idx} className="py-3 px-3 text-center">
+                    <td key={idx} className="py-3.5 px-3 text-center">
                       {typeof val === "boolean" ? (
                         val ? (
-                          <span className="inline-flex size-5 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                          <span className="inline-flex size-5 items-center justify-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
                             <Check className="size-3 stroke-[3]" aria-hidden />
                           </span>
                         ) : (
                           <span className="text-muted-foreground/40">–</span>
                         )
                       ) : (
-                        <span className="text-xs font-medium text-muted-foreground">{val}</span>
+                        <span className="text-xs font-semibold text-muted-foreground">{val}</span>
                       )}
                     </td>
                   ))}
@@ -474,8 +514,11 @@ export function ParentSubscription() {
       </section>
 
       {/* Invoices Section (Exact match with school admin manage-plan.tsx) */}
-      <section className="border border-border rounded-2xl p-6 bg-card">
-        <h2 className="text-base font-semibold mb-4">Invoices</h2>
+      <section className="border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-4 sm:p-6 bg-white dark:bg-zinc-900 shadow-2xs">
+        <div className="mb-4">
+          <h2 className="text-base font-bold text-foreground">Invoices</h2>
+          <p className="text-xs text-muted-foreground mt-0.5">Payment history and downloadable receipts</p>
+        </div>
         <HistoryTable subscriptions={allSubscriptions} slug={slug} />
       </section>
 

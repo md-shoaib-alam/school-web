@@ -3,7 +3,8 @@
 import { DocumentPreview } from "../receipts/DocumentPreview";
 import { allPages } from '@/lib/all-pages';
 import { feeSummary } from '@/features/fees/lib/fee-balances';
-import { useState, useMemo, useRef } from 'react';
+import { usePaymentStudent, useUrlSearch } from "@/hooks/use-url-search";
+import { useEffect, useState, useMemo, useRef } from 'react';
 import { StudentFeeHistory } from './StudentFeeHistory';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -26,13 +27,32 @@ interface MakePaymentTabProps {
 }
 
 export function MakePaymentTab({ canCreate }: MakePaymentTabProps) {
+  const [studentId, selectStudent] = usePaymentStudent();
+  const [year] = useUrlSearch("feeYear");
+  return <PaymentView key={JSON.stringify([studentId, year])} canCreate={canCreate} studentId={studentId} selectStudent={selectStudent} />;
+}
+
+function PaymentView({ canCreate, studentId, selectStudent }: MakePaymentTabProps & {
+  studentId: string;
+  selectStudent: (id: string) => void;
+}) {
   const retry = useRef<{ signature: string; id: string } | null>(null);
   const loadVersion = useRef(0);
   const [loadFailed, setLoadFailed] = useState(false);
   const createReceipt = useCreateFeeReceipt();
 
   const [selectedStudent, setSelectedStudent] = useState<StudentOption | null>(null);
-  const [fees, setFees] = useState<FeeItem[]>([]);
+  const [charges, setFees] = useState<FeeItem[]>([]);
+  const [skipped, setSkipped] = useState<Set<string>>(new Set());
+  const [year, setYear] = useUrlSearch("feeYear");
+  const currentYear = charges[0]?.currentYear;
+  const years = Array.from(new Set([currentYear, ...charges.map(f => f.academicYear)]
+    .filter((value): value is string => !!value))).sort().reverse();
+  const selectedYear = years.includes(year) ? year : "";
+  const fees = useMemo(() => charges.filter(f => !selectedYear || f.academicYear === selectedYear ||
+    (selectedYear === currentYear && f.carriedForward)).map(f =>
+    skipped.has(f.id) ? { ...f, concession: 0 } : f
+  ), [charges, skipped, selectedYear, currentYear]);
   const { data: concessions = [] } = useFeeConcessions(selectedStudent?.id);
   const [selectedFeeIds, setSelectedFeeIds] = useState<Set<string>>(new Set());
   const [paymentMethod, setPaymentMethod] = useState('cash');
@@ -54,35 +74,31 @@ export function MakePaymentTab({ canCreate }: MakePaymentTabProps) {
 
   const [siblings, setSiblings] = useState<{ id: string; name: string; className: string }[]>([]);
 
-  const handleSelectSibling = async (siblingId: string) => {
-    const version = ++loadVersion.current;
-    setLoadingFees(true);
-    try {
-      const res = await apiFetch(`/api/students/${siblingId}`);
-      if (res.ok) {
-        const fullSib = await res.json();
-        const sibOption: StudentOption = {
-          id: fullSib.id,
-          name: fullSib.name,
-          className: fullSib.className,
-          classId: fullSib.classId,
-          rollNumber: fullSib.rollNumber,
-          phone: fullSib.phone || '',
-        };
-        if (version === loadVersion.current) await handleSelectStudent(sibOption);
-      } else {
-        toast.error("Failed to load sibling profile");
-      }
-    } catch (err) {
-      console.error(err);
-      toast.error("Failed to switch to sibling");
-    } finally {
-      if (version === loadVersion.current) setLoadingFees(false);
-    }
-  };
+  const [lookupAttempt, setLookupAttempt] = useState(0);
+  useEffect(() => {
+    if (!studentId) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const params = new URLSearchParams({ mode: "student-balances", studentId, page: "1", limit: "1" });
+    setLoadFailed(false);
+    apiFetch("/api/fees?" + params, { signal })
+      .then(async res => {
+        if (!res.ok) throw new Error();
+        const { items } = await res.json();
+        const student = items?.[0];
+        if (student?.id !== studentId) throw new Error();
+        if (!signal.aborted) await handleSelectStudent(student);
+      })
+      .catch(() => { if (!signal.aborted) setLoadFailed(true); });
+    return () => {
+      controller.abort();
+      loadVersion.current++;
+    };
+  }, [studentId, lookupAttempt]);
 
   const handleSelectStudent = async (student: StudentOption) => {
     const version = ++loadVersion.current;
+    setSkipped(new Set());
     setFees([]);
     setLoadFailed(false);
     setSelectedStudent(student);
@@ -162,6 +178,7 @@ export function MakePaymentTab({ canCreate }: MakePaymentTabProps) {
         studentId: selectedStudent.id,
         feeIds: Array.from(selectedFeeIds).sort(),
         paidAmount: finalPaidAmount,
+        skipConcessionIds: selectedFees.filter(f => skipped.has(f.id)).map(f => f.id).sort(),
         expectedBalance: calculation.payable,
         paymentMethod,
       };
@@ -172,6 +189,7 @@ export function MakePaymentTab({ canCreate }: MakePaymentTabProps) {
       if (version !== loadVersion.current) { toast.success(`Receipt ${data.receiptNumber} saved`); return; }
       setReceiptNumber(data.receiptNumber);
       setSuccessAmount(finalPaidAmount);
+      setSkipped(new Set());
       setShowSuccess(true);
       setCustomPaidAmount(null);
       
@@ -189,6 +207,18 @@ export function MakePaymentTab({ canCreate }: MakePaymentTabProps) {
     finally { setPaying(false); }
   };
 
+  if (studentId && !selectedStudent) {
+    return (
+      <div className="flex flex-wrap items-center gap-3">
+        <Button variant="outline" onClick={() => selectStudent("")}>Back to list</Button>
+        {loadFailed ? <>
+          <span role="alert">Unable to open this student for this school.</span>
+          <Button onClick={() => setLookupAttempt(n => n + 1)}>Retry</Button>
+        </> : <span role="status">Loading student…</span>}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4 sm:space-y-6">
       {selectedStudent && (
@@ -197,12 +227,19 @@ export function MakePaymentTab({ canCreate }: MakePaymentTabProps) {
             variant="outline"
             size="sm"
             className="h-9 px-3.5 rounded-full text-xs font-semibold border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] hover:border-[#0D9488]/30 shadow-2xs gap-1.5 cursor-pointer"
-            onClick={() => { loadVersion.current++; setSelectedStudent(null); setFees([]); setSelectedFeeIds(new Set<string>()); setSiblings([]); }}
+            onClick={() => selectStudent("")}
           >
             <ArrowLeft className="size-3.5 text-[#0D9488]" aria-hidden="true" />
             <span>Back to list</span>
           </Button>
-          {!loadingFees && !loadFailed && pendingFees.length > 0 && (
+          {!loadingFees && !loadFailed && years.length > 1 && (
+            <select aria-label="Academic year" className="ml-2 max-w-[45%] rounded-lg border bg-card px-2 py-2 text-xs"
+              value={selectedYear} disabled={paying} onChange={e => setYear(e.target.value)}>
+              <option value="">All years</option>
+              {years.map(y => <option key={y} value={y}>{y}{y === currentYear ? " · Current + prior dues" : ""}</option>)}
+            </select>
+          )}
+          {!loadingFees && !loadFailed && charges.some(f => f.amount - f.concession > f.paidAmount) && (
             <div className="ml-auto"><DocumentPreview key={selectedStudent.id} student={selectedStudent} /></div>
           )}
         </div>
@@ -215,14 +252,25 @@ export function MakePaymentTab({ canCreate }: MakePaymentTabProps) {
         amount={successAmount}
       />
 
-      <StudentSelector visible={!selectedStudent} canCreate={canCreate} classes={classes} onSelectStudent={handleSelectStudent} />
+      <StudentSelector visible={!selectedStudent} canCreate={canCreate} classes={classes} onSelectStudent={student => selectStudent(student.id)} />
       {selectedStudent && (
         <div className="space-y-4" inert={paying}>
           {loadFailed ? <div role="alert">Unable to load balances. <Button onClick={() => handleSelectStudent(selectedStudent)}>Retry</Button></div> : <PendingFeesChecklist
             selectedStudent={selectedStudent}
             canCreate={canCreate}
             fees={fees}
+            selectedYear={selectedYear}
             concessions={concessions}
+            charges={charges}
+            onToggleConcession={id => {
+              setCustomPaidAmount(null);
+              setSkipped(prev => {
+                const next = new Set(prev);
+                if (next.has(id)) next.delete(id);
+                else next.add(id);
+                return next;
+              });
+            }}
             pendingFees={pendingFees}
             loadingFees={loadingFees}
             selectedFeeIds={selectedFeeIds}
@@ -230,7 +278,7 @@ export function MakePaymentTab({ canCreate }: MakePaymentTabProps) {
             onToggleAll={toggleAll}
             onOpenManualPayment={() => setManualPayOpen(true)}
             siblings={siblings}
-            onSelectSibling={handleSelectSibling}
+            onSelectSibling={selectStudent}
           />}
 
           {canCreate && !loadingFees && selectedFeeIds.size > 0 && (
@@ -247,7 +295,7 @@ export function MakePaymentTab({ canCreate }: MakePaymentTabProps) {
               paying={paying}
             />
           )}
-          <StudentFeeHistory studentId={selectedStudent.id} />
+          <StudentFeeHistory studentId={selectedStudent.id} fees={charges} />
           {canCreate && (
             <AddManualFeeDialog 
               open={manualPayOpen}

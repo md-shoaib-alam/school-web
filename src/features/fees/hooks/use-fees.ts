@@ -130,6 +130,7 @@ function useExecuteFeeAssign() {
     mutationFn: (data: any) => api.post<any>('/fee-assign', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['fee-assign'] });
+      queryClient.invalidateQueries({ queryKey: ['fees'] });
       toast.success('Fee assignment updated!');
     },
     onError: (err: any) => toast.error(err.message || 'Assignment failed')

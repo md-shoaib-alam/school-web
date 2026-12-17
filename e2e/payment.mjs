@@ -13,7 +13,7 @@ const build = await Bun.build({
       export const API_BASE="/api";
       export const apiFetch = (path, options) => fetch(path, options);
       export const api = {
-        get: path => fetch('/api'+path).then(r => r.json()),
+        get: (path, options) => fetch('/api'+path+'?'+new URLSearchParams(options?.params)).then(r => r.json()),
         post: async (path, data) => {
           const res = await fetch('/api'+path, {method:'POST',body:JSON.stringify(data)});
           if(!res.ok) throw Error('Try again');
@@ -37,6 +37,7 @@ if (port) {
 }
 let liveReceipt;
 const failures = [];
+let scholarship = false;
 const receipts = [];
 const manual = [];
 const students = Array.from({ length: 101 }, (_, i) => ({id: String(i), name: 'Pupil '+i, rollNumber: String(i), className:'Grade 5', classId:'c'}));
@@ -58,13 +59,15 @@ const server = Bun.serve({ hostname: "127.0.0.1", port: 0, async fetch(req) {
     }
     return new Response(await res.arrayBuffer(),{status:res.status,headers:{"content-type":"application/json"}});
   }
-  if(url.pathname.startsWith("/api/public/")) return new Response("PDF preview fixture");
+  if(url.pathname.startsWith("/api/public/")) return new Response("%PDF preview fixture", {headers:{"content-type":"application/pdf"}});
   switch (url.pathname) {
+    case "/check-payments":
+    case "/check-receipt":
     case "/": return new Response('<div id="root"></div><script src="/bundle.js"></script>', {headers:{'content-type':'text/html'}});
     case "/bundle.js": return new Response(build.outputs[0]);
     case "/api/classes": return json([{id:'c', name:'Grade 5', section:'A'}]);
     case "/api/students": {
-      const offset = (Number(url.searchParams.get('page')) - 1) * 100;
+      const offset = (Number(url.searchParams.get('page') || 1) - 1) * 100;
       return json({total:101,items:students.slice(offset,offset+100)});
     }
     case "/api/fee-documents": {
@@ -77,7 +80,7 @@ const server = Bun.serve({ hostname: "127.0.0.1", port: 0, async fetch(req) {
         const rows = students.map((s,i) => ({
           ...s, admissionNo: "ADM"+i, billed: 100, paid: i === 100 ? paid : 100,
           due: i === 100 ? 100 - paid : 0, status: i === 100 ? "partial" : "paid"
-        })).filter(s => (!url.searchParams.get("status") || s.status === url.searchParams.get("status")) &&
+        })).filter(s => (!url.searchParams.get("studentId") || s.id === url.searchParams.get("studentId")) && (!url.searchParams.get("status") || s.status === url.searchParams.get("status")) &&
           (s.name + " " + s.admissionNo).includes(url.searchParams.get("search") || ""));
         const offset = (Number(url.searchParams.get("page")) - 1) * 25;
         return json({items: rows.slice(offset,offset+25),total:rows.length,
@@ -87,11 +90,12 @@ const server = Bun.serve({ hostname: "127.0.0.1", port: 0, async fetch(req) {
         manual.push(await req.json());
         return json({paidAmount:90, concession:10, receiptNumber:'R2'});
       }
+      if (scholarship) return json({total:1,items:[{id:"tuition",studentId:"100",amount:400,concession:60,paidAmount:0,type:"Tuition",dueDate:"2026-05-10",status:"pending"}]});
       return json({total:1,items:[{id:'f', studentId:'100', amount:110, concession:10,
         paidAmount:receipts.length > 1 ? 60.25 : 20, type:'Books', dueDate:'2026-04-01',status:'partially_paid'}]});
     case "/api/fee-receipts":
       if(req.method !== 'POST') return json({total:1,items:[{
-        id:'previous',receiptNumber:'PREVIOUS',paidDate:'2026-03-01',paymentMethod:'cash',paidAmount:20,status:'completed',
+        id:'previous',studentId:'7',studentName:'Pupil 7',totalAmount:20,concessionTotal:0,feeItems:[],receiptNumber:'PREVIOUS',paidDate:'2026-03-01',paymentMethod:'cash',paidAmount:20,status:'completed',
       }]});
       receipts.push(await req.json());
       return receipts.length === 1 ? new Response(null,{status:503}) : json({receiptNumber:'R1',studentId:'100',studentName:'Pupil 100',paidAmount:40.25,
@@ -123,15 +127,19 @@ try {
     await row.getByText(readonly ? "View Details" : "Collect Payment").click();
   };
   await selectStudent();
+  await page.getByText("Back to list").waitFor();
+  assert.equal(new URL(page.url()).searchParams.get("studentId"), port ? "live" : "100");
+  await page.reload();
+  await page.getByText("Add Fee", {exact:true}).waitFor();
   if (!port) {
     await page.getByText("PREVIOUS", {exact:true}).waitFor();
     assert.equal(new URL(page.url()).searchParams.get("search"),"ADM100");
-    const [pdf] = await Promise.all([page.waitForEvent("popup"), page.getByRole("button",{name:"Invoice",exact:true}).click()]);
-    await pdf.waitForURL("**/public/invoices/doc/pdf?**");
-    await pdf.close();
+    await page.getByTitle("Preview invoice PDF").last().click();
+    await page.locator('iframe[title="Invoice PDF"]').waitFor();
+    await page.getByRole("dialog").filter({hasText:"Download PDF"}).getByRole("button",{name:"Close"}).click();
     await page.locator("dd").filter({hasText:/^₹80$/}).waitFor();
   }
-  await page.getByText("Select All", {exact:true}).click();
+  await page.getByText(/^Due:/).first().click();
   const input = page.getByRole("spinbutton");
   assert.equal(await input.inputValue(), "80");
   await input.fill('40.25');
@@ -140,9 +148,9 @@ try {
   await pay.click();
   await page.getByText(port ? liveReceipt : 'R1', {exact:true}).waitFor();
   if (!port) {
-    const [pdf] = await Promise.all([page.waitForEvent("popup"), page.getByRole("dialog").getByRole("button",{name:"Receipt",exact:true}).click()]);
-    await pdf.waitForURL("**/public/receipts/doc/pdf?**");
-    await pdf.close();
+    await page.getByTitle("Preview receipt PDF").last().click();
+    await page.locator('iframe[title="Receipt PDF"]').waitFor();
+    await page.getByRole("dialog").filter({hasText:"Download PDF"}).getByRole("button",{name:"Close"}).click();
   }
   assert.equal(receipts.length, 2);
   assert.deepEqual(receipts[0],receipts[1]);
@@ -162,6 +170,7 @@ try {
   assert.equal(receipts.length,2);
   if (!port) {
     await page.getByText("Back to list").click();
+    assert.equal(new URL(page.url()).searchParams.has("studentId"), false);
     await page.getByRole("row").filter({hasText:"Pupil 100"}).getByText("₹39.75").waitFor();
     assert.equal(await page.getByLabel("Fee status").innerText(),"Part paid");
     await page.setViewportSize({width:390,height:820});
@@ -171,6 +180,50 @@ try {
     await page.getByText("PREVIOUS", {exact:true}).waitFor();
     assert.equal(await page.getByRole("checkbox").count(), 0);
     assert.equal(await page.getByRole("button", {name:/Add Fee|Select All|Pay ₹/}).count(), 0);
+  }
+  if (!port) {
+    await page.goto(server.url.href + "?studentId=missing");
+    await page.getByText("Unable to open this student for this school.").waitFor();
+    assert.equal(await page.getByText("Add Fee").count(), 0);
+    scholarship = true;
+    await page.goto(server.url.href);
+    await selectStudent();
+    await page.getByText("Add Fee", {exact:true}).waitFor();
+    await page.goBack();
+    await page.getByRole("row").filter({hasText:"Pupil 100"}).waitFor();
+    await page.goForward();
+    await page.getByRole("button", {name:/Tuition/}).click();
+    assert.equal(await input.inputValue(), "340");
+    await page.getByText("Skip concession").click();
+    assert.equal(await input.inputValue(), "400");
+    await page.getByText("Apply concession").click();
+    assert.equal(await input.inputValue(), "340");
+  }
+  if (!port) {
+    await page.goto(server.url.origin + "/check-payments?period=all&method=cash&search=Pupil");
+    await page.getByRole("button", {name:/PREVIOUS/}).first().click();
+    await page.getByRole("dialog").waitFor();
+    assert.equal(new URL(page.url()).searchParams.get("studentId"), "7");
+    await page.reload();
+    await page.getByRole("dialog").getByText("Pupil 7").waitFor();
+    await page.keyboard.press("Escape");
+    assert.equal(new URL(page.url()).searchParams.has("paymentId"), false);
+    assert.equal(new URL(page.url()).searchParams.get("method"), "cash");
+    await page.goto(server.url.origin + "/check-receipt?classId=c&fromDate=2026-01-01&search=Pupil");
+    await page.getByRole("combobox").nth(1).click();
+    await page.getByRole("option", { name: "Pupil 7", exact:true }).click();
+    assert.equal(new URL(page.url()).searchParams.get("studentId"), "7");
+    const restored = page.waitForRequest(r => r.url().includes("/fee-receipts?") && r.url().includes("studentId=7"));
+    await page.reload();
+    const params = new URL((await restored).url()).searchParams;
+    assert.equal(params.get("classId"), "c");
+    assert.equal(params.get("fromDate"), "2026-01-01");
+    assert.equal(params.get("search"), "Pupil");
+    await page.getByRole("combobox").nth(1).getByText("Pupil 7").waitFor();
+    await page.goto(page.url() + "&page=2");
+    await page.getByText("PREVIOUS", {exact:true}).first().waitFor();
+    await page.waitForTimeout(600);
+    assert.equal(new URL(page.url()).searchParams.get("page"), "2");
   }
   assert.deepEqual(failures, []);
   console.log('Chrome payment flow passed including pagination, partial payment retry and manual entry.');

@@ -1,6 +1,6 @@
 "use client";
 
-import { useUrlSearch } from "@/hooks/use-url-search";
+import { useRosterSearch, useUrlSearch } from "@/hooks/use-url-search";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Banknote, Plus, Search, Users } from "lucide-react";
@@ -33,10 +33,9 @@ export function StudentSelector({ classes, canCreate, onSelectStudent, visible }
   onSelectStudent: (student: StudentOption) => void;
   visible: boolean;
 }) {
-  const [search, setSearch] = useUrlSearch();
-  const [classId, setClass] = useState("");
-  const [status, setStatus] = useState("");
-  const [page, setPage] = useState(1);
+  const { search, setSearch, currentPage: page, updateUrlParams: setPage } = useRosterSearch();
+  const [classId, setClass] = useUrlSearch("classId");
+  const [status, setStatus] = useUrlSearch("status");
   const [receipt, setReceipt] = useState<Row | null>(null);
   const term = useDebounce(search.trim(), 250);
   const { data, isError, refetch } = useQuery<Results>({
@@ -97,13 +96,13 @@ export function StudentSelector({ classes, canCreate, onSelectStudent, visible }
                 className="h-9 pl-9.5 rounded-full bg-background border-slate-200/90 dark:border-zinc-800 text-xs sm:text-sm shadow-2xs"
                 placeholder="Search by name, admission or roll no."
                 value={search}
-                onChange={e => { setSearch(e.target.value); setPage(1); }}
+                onChange={e => { setSearch(e.target.value); }}
               />
             </div>
             <div className="grid grid-cols-2 sm:flex items-center gap-2 shrink-0">
               <Select
                 value={classId || "all"}
-                onValueChange={(v) => { setClass(v === "all" ? "" : v); setPage(1); }}
+                onValueChange={(v) => { setClass(v === "all" ? "" : v); }}
               >
                 <SelectTrigger
                   aria-label="Class"
@@ -122,7 +121,7 @@ export function StudentSelector({ classes, canCreate, onSelectStudent, visible }
               </Select>
               <Select
                 value={status || "all"}
-                onValueChange={(v) => { setStatus(v === "all" ? "" : v); setPage(1); }}
+                onValueChange={(v) => { setStatus(v === "all" ? "" : v); }}
               >
                 <SelectTrigger
                   aria-label="Fee status"

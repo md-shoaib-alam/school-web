@@ -56,25 +56,30 @@ export function useAcademicYears() {
     queryFn: () => graphqlQuery<{ academicYears: any[] }>(GET_ACADEMIC_YEARS),
   });
 
+  const refreshYears = () => Promise.all([
+    queryClient.invalidateQueries({ queryKey: ['academic-years'] }),
+    queryClient.invalidateQueries({ queryKey: ['fees'] }),
+  ]);
+
   const createMutation = useMutation({
     mutationFn: (input: any) => graphqlMutate(CREATE_ACADEMIC_YEAR, { input }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['academic-years'] }),
+    onSuccess: refreshYears,
   });
 
   const updateMutation = useMutation({
     mutationFn: ({ id, input }: { id: string; input: any }) =>
       graphqlMutate(UPDATE_ACADEMIC_YEAR, { id, input }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['academic-years'] }),
+    onSuccess: refreshYears,
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => graphqlMutate(DELETE_ACADEMIC_YEAR, { id }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['academic-years'] }),
+    onSuccess: refreshYears,
   });
 
   const setCurrentMutation = useMutation({
     mutationFn: (id: string) => graphqlMutate(SET_CURRENT_ACADEMIC_YEAR, { id }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['academic-years'] }),
+    onSuccess: refreshYears,
   });
 
   return {

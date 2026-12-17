@@ -1,3 +1,4 @@
+import { addMonths, format, parseISO } from "date-fns";
 import { PRICE_LOOKUP } from "@/features/billing/parent/subscription/constants";
 import { DatePicker } from "@/components/ui/date-picker";
 import {
@@ -30,6 +31,10 @@ import {
 } from "@/components/ui/select";
 import { CalendarClock, Crown, Loader2, Star } from "lucide-react";
 import { SubscriptionRecord } from "./types";
+
+function termEnd(period: string) {
+  return format(addMonths(new Date(), period === "monthly" ? 1 : period === "quarterly" ? 3 : 12), "yyyy-MM-dd");
+}
 
 interface SubscriptionDialogsProps {
   // Create
@@ -238,12 +243,14 @@ export function SubscriptionDialogs({
               <div className="space-y-2">
                 <Label>Plan Name</Label>
                 <Select
-                  value={editForm.planName.toLowerCase().replace(" plan", "")}
+                  value={editForm.planName.trim().toLowerCase().split(" ")[0]}
                   onValueChange={(val) => {
                     const currentPeriod = editForm.period || "monthly";
                     const selectedPrice = PRICE_LOOKUP[currentPeriod]?.[val];
                     setEditForm((p: any) => ({
                       ...p,
+                      status: "active",
+                      endDate: termEnd(currentPeriod),
                       planId: val,
                       planName: val.charAt(0).toUpperCase() + val.slice(1) + " Plan",
                       amount: selectedPrice || 0,
@@ -265,22 +272,15 @@ export function SubscriptionDialogs({
                 <Select
                   value={editForm.period || "monthly"}
                   onValueChange={(val) => {
-                    const currentPlanId = editForm.planName.toLowerCase().replace(" plan", "");
+                    const currentPlanId = editForm.planName.trim().toLowerCase().split(" ")[0];
                     const selectedPrice = PRICE_LOOKUP[val]?.[currentPlanId];
-                        
-                    const now = new Date();
-                    const startDate = editOpen?.startDate ? new Date(editOpen.startDate) : now;
-                    const baseDate = startDate < now ? now : startDate;
-                    const newEnd = new Date(baseDate);
-                    if (val === "monthly") newEnd.setMonth(newEnd.getMonth() + 1);
-                    else if (val === "quarterly") newEnd.setMonth(newEnd.getMonth() + 3);
-                    else newEnd.setFullYear(newEnd.getFullYear() + 1);
                         
                     setEditForm((p: any) => ({
                       ...p,
                       period: val,
                       amount: selectedPrice || p.amount,
-                      endDate: newEnd.toISOString().split('T')[0],
+                      status: "active",
+                      endDate: termEnd(val),
                     }));
                   }}
                 >
@@ -315,7 +315,11 @@ export function SubscriptionDialogs({
                 <Select
                   value={editForm.status}
                   onValueChange={(val) =>
-                    setEditForm((p: any) => ({ ...p, status: val }))
+                    setEditForm((p: any) => ({
+                      ...p, status: val,
+                      endDate: val === "active" && (!p.endDate || p.endDate < format(new Date(), "yyyy-MM-dd"))
+                        ? termEnd(p.period) : p.endDate,
+                    }))
                   }
                 >
                   <SelectTrigger>
@@ -334,11 +338,11 @@ export function SubscriptionDialogs({
               <div className="space-y-2">
                 <Label>Expiry Date</Label>
                 <DatePicker
-                  date={editForm.endDate ? new Date(editForm.endDate) : undefined}
+                  date={editForm.endDate ? parseISO(editForm.endDate) : undefined}
                   onChange={(date) =>
                     setEditForm((p: any) => ({
                       ...p,
-                      endDate: date ? date.toISOString().split('T')[0] : "",
+                      endDate: date ? format(date, "yyyy-MM-dd") : "",
                     }))
                   }
                   className="w-full h-10 rounded-xl "

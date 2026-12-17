@@ -16,6 +16,7 @@ export const STATUS_CONFIG: Record<
   string,
   { bg: string; text: string; icon: React.ReactNode }
 > = {
+  waived: { bg: "bg-muted text-muted-foreground", text: "Waived", icon: null },
   paid: {
     bg: "bg-[#dcf5ea] dark:bg-emerald-950/40 text-[#0b8a5f] dark:text-emerald-400",
     text: "Paid",

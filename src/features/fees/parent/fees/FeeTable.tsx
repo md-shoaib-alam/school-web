@@ -15,7 +15,8 @@ import { toast } from "sonner";
 import { STATUS_CONFIG, getFeeTypeIcon } from "./constants";
 import type { FeeRecord } from "@/types";
 import { useState } from "react";
-import { requestFeePdf } from "../../verification";
+import { feeBalance, feeStatus } from "../../lib/fee-balances";
+import { loadFeePdf } from "../../verification";
 import { cn } from "@/lib/utils";
 
 interface FeeTableProps {
@@ -55,7 +56,7 @@ export function FeeTable({ studentId, fees }: FeeTableProps) {
   const [busy, setBusy] = useState("");
   const receiptOwners = new Map<string, string>();
   for (const fee of fees) {
-    if (fee.status === "paid" && fee.receiptNumber) receiptOwners.set(fee.receiptNumber, fee.id);
+    if (feeStatus(fee) === "paid" && fee.receiptNumber) receiptOwners.set(fee.receiptNumber, fee.id);
   }
   const otherReceipts = data?.receipts.filter(r => !receiptOwners.has(r.number)) ?? [];
 
@@ -63,11 +64,9 @@ export function FeeTable({ studentId, fees }: FeeTableProps) {
     if (!canDownload || busy) return;
     setBusy(id);
     try {
-      const url = await requestFeePdf(receipt ? { studentId, receiptNumber: id } : { studentId, feeId: id });
-      const response = await fetch(url, { credentials: "omit", cache: "no-store" });
-      if (!response.ok || !response.headers.get("content-type")?.includes("application/pdf")) throw new Error();
+      const pdf = await loadFeePdf(receipt ? { studentId, receiptNumber: id } : { studentId, feeId: id });
       const link = document.createElement("a");
-      link.href = URL.createObjectURL(await response.blob());
+      link.href = URL.createObjectURL(pdf);
       link.download = (receipt ? id : "Invoice-" + id) + ".pdf";
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 60000);
@@ -91,14 +90,10 @@ export function FeeTable({ studentId, fees }: FeeTableProps) {
 
   const [filter, setFilter] = useState<"all" | "unpaid" | "paid">("all");
   const totalCount = fees.length;
-  const paidCount = fees.filter((f) => f.status === "paid").length;
-  const unpaidCount = fees.filter((f) => f.status !== "paid").length;
-
-  const filteredFees = fees.filter((fee) => {
-    if (filter === "paid") return fee.status === "paid";
-    if (filter === "unpaid") return fee.status !== "paid";
-    return true;
-  });
+  const unpaidCount = fees.filter(f => feeBalance(f) > 0).length;
+  const paidCount = totalCount - unpaidCount;
+  const hasWaivers = fees.some(f => feeStatus(f) === "waived");
+  const filteredFees = fees.filter(fee => filter === "all" || (filter === "paid") === (feeBalance(fee) === 0));
 
   return (
     <div className="rounded-[18px] border border-border bg-card shadow-xs overflow-hidden font-manrope">
@@ -142,7 +137,7 @@ export function FeeTable({ studentId, fees }: FeeTableProps) {
               : "text-[#6a6f83] dark:text-muted-foreground hover:bg-muted/50"
           )}
         >
-          Paid
+          {hasWaivers ? "Settled" : "Paid"}
           <span className="text-xs font-semibold opacity-75">{paidCount}</span>
         </button>
       </div>
@@ -160,8 +155,116 @@ export function FeeTable({ studentId, fees }: FeeTableProps) {
           Invoice and receipt PDF downloads require an active Standard or Premium subscription.
         </p>
       )}
-      {/* Table Content */}
-      <div className="overflow-x-auto">
+      {/* Mobile Grid Cards (< md) */}
+      <div className="md:hidden p-3 sm:p-4">
+        {filteredFees.length === 0 ? (
+          <div className="text-center py-10 text-muted-foreground">
+            <IndianRupee className="size-10 mx-auto mb-2 opacity-30" />
+            <p className="text-sm font-medium">
+              {filter === "unpaid"
+                ? "No unpaid fee records found"
+                : filter === "paid"
+                ? "No paid fee records found"
+                : "No fee records found"}
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {filteredFees.map((fee) => {
+              const status = feeStatus(fee);
+              const config = STATUS_CONFIG[status];
+              const FeeIcon = getFeeTypeIcon(fee.type);
+              const isPaid = status === "paid";
+              const balance = feeBalance(fee);
+              const item = data?.items.find((item) => item.id === fee.id);
+              const receipt = fee.receiptNumber;
+              const record = data?.receipts.find((r) => r.number === receipt);
+              const hasPayAction = !isPaid && balance > 0 && item && data?.mode !== "offline";
+              const hasReceiptAction = isPaid && receipt && receiptOwners.get(receipt) === fee.id;
+              const hasInvoiceAction = !isPaid && balance > 0;
+
+              return (
+                <div
+                  key={fee.id}
+                  className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/40 dark:bg-zinc-900/60 p-3.5 space-y-3 flex flex-col justify-between"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="size-9 rounded-xl bg-[#ebeafd] dark:bg-indigo-950/50 text-[#4f46e5] dark:text-indigo-400 flex items-center justify-center shrink-0">
+                        <FeeIcon className="size-4.5" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-bold text-sm text-foreground capitalize truncate">
+                          {fee.type}
+                        </p>
+                        <p className="text-[11px] text-muted-foreground truncate">
+                          Due {formatDate(fee.dueDate)}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {fee.carriedForward && "Carried from "}{fee.academicYear}
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0",
+                        config.bg,
+                      )}
+                    >
+                      {config.icon}
+                      <span>{config.text}</span>
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-slate-200/60 dark:border-zinc-800/80">
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        Amount
+                      </p>
+                      <p className="text-sm font-extrabold text-foreground tabular-nums mt-0.5">
+                        ₹{(fee.amount - (fee.concession ?? 0)).toLocaleString("en-IN")}
+                      </p>
+                    </div>
+                    <div className="min-w-0 text-right">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        Balance
+                      </p>
+                      <p className="text-sm font-bold text-foreground tabular-nums mt-0.5">
+                        ₹{balance.toLocaleString("en-IN")}
+                      </p>
+                    </div>
+                  </div>
+
+                  {(hasPayAction || hasReceiptAction || hasInvoiceAction) && (
+                    <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-200/60 dark:border-zinc-800/80">
+                      {hasPayAction &&
+                        (item.url && !isError && item.balance === balance ? (
+                          <a
+                            href={item.url}
+                            rel="noreferrer"
+                            className="inline-flex items-center justify-center rounded-full bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground"
+                          >
+                            Pay via {data?.mode === "upi" ? "UPI" : "Razorpay"}
+                          </a>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">Contact school for a link</span>
+                        ))}
+                      {hasReceiptAction &&
+                        (record && record.status.toLowerCase() !== "completed"
+                          ? <span className="text-xs text-muted-foreground capitalize">{record.status}</span>
+                          : pdfButton(receipt, true))}
+                      {hasInvoiceAction && pdfButton(fee.id, false)}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Desktop Table Content (>= md) */}
+      <div className="hidden md:block overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow className="border-b border-border hover:bg-transparent">
@@ -201,11 +304,11 @@ export function FeeTable({ studentId, fees }: FeeTableProps) {
               </TableRow>
             ) : (
               filteredFees.map((fee) => {
-                const config = STATUS_CONFIG[fee.status] || STATUS_CONFIG.pending;
+                const status = feeStatus(fee);
+                const config = STATUS_CONFIG[status];
                 const FeeIcon = getFeeTypeIcon(fee.type);
-                const isPaid = fee.status === "paid";
-                const balance = Math.max(0, Math.round(fee.amount * 100)
-                  - Math.round((fee.concession ?? 0) * 100) - Math.round(fee.paidAmount * 100)) / 100;
+                const isPaid = status === "paid";
+                const balance = feeBalance(fee);
                 const item = data?.items.find(item => item.id === fee.id);
                 const receipt = fee.receiptNumber;
                 const record = data?.receipts.find(r => r.number === receipt);
@@ -219,6 +322,7 @@ export function FeeTable({ studentId, fees }: FeeTableProps) {
                         </div>
                         <span className="font-bold text-[15px] text-foreground capitalize">
                           {fee.type}
+                          <small className="block text-xs font-normal text-muted-foreground normal-case">{fee.carriedForward && "Carried from "}{fee.academicYear}</small>
                         </span>
                       </div>
                     </TableCell>

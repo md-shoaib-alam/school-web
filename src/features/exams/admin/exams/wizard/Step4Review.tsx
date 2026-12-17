@@ -160,19 +160,19 @@ export function Step4Review({
       </div>
 
       {/* Action Buttons */}
-      <div className="flex items-center justify-between gap-3 pt-4 border-t ">
+      <div className="flex items-center justify-between gap-2.5 sm:gap-3 pt-4 border-t ">
         {/* Back Button */}
         <Button
           variant="outline"
           onClick={onBack}
           disabled={submitting}
-          className="h-10 px-5 rounded-full gap-2 shrink-0 bg-card hover:bg-muted font-medium text-foreground"
+          className="h-10 px-4 sm:px-5 rounded-full gap-2 shrink-0 bg-card hover:bg-muted font-medium text-foreground whitespace-nowrap"
         >
-          <ArrowLeft className="size-4" />
+          <ArrowLeft className="size-4 shrink-0" />
           <span>Back</span>
         </Button>
 
-        <div className="flex items-center gap-2 flex-1 sm:flex-initial justify-end">
+        <div className="flex items-center gap-2 flex-1 sm:flex-initial justify-end min-w-0">
           {/* Cancel button: Desktop only */}
           <Button
             variant="outline"
@@ -187,17 +187,18 @@ export function Step4Review({
           <Button
             onClick={onSubmit}
             disabled={submitting}
-            className="flex-1 sm:flex-initial bg-[#0D9488] hover:bg-[#0F766E] text-white h-10 px-5 sm:px-7 rounded-full font-semibold gap-2 shadow-md shadow-[#0D9488]/20 justify-center cursor-pointer"
+            className="flex-1 sm:flex-initial bg-[#0D9488] hover:bg-[#0F766E] text-white h-10 px-4 sm:px-7 rounded-full font-semibold gap-2 shadow-md shadow-[#0D9488]/20 justify-center whitespace-nowrap cursor-pointer"
           >
             {submitting ? (
               <>
-                <Loader2 className="size-4 animate-spin" />
+                <Loader2 className="size-4 animate-spin shrink-0" />
                 <span>{isEdit ? 'Updating...' : 'Creating...'}</span>
               </>
             ) : (
               <>
-                <Sparkles className="size-4 fill-white/20" />
-                <span>{isEdit ? 'Save Changes' : 'Create Exam Schedule'}</span>
+                <Sparkles className="size-4 fill-white/20 shrink-0" />
+                <span className="sm:hidden">{isEdit ? 'Save' : 'Create Exam'}</span>
+                <span className="hidden sm:inline">{isEdit ? 'Save Changes' : 'Create Exam Schedule'}</span>
               </>
             )}
           </Button>

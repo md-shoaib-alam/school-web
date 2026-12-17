@@ -29,6 +29,7 @@ const SuperAdminSchoolSubscriptions = dynamic(() => import("@/features/billing/s
 const SuperAdminPlatformNotices = dynamic(() => import("@/features/communication/super-admin/platform-notices").then((m) => m.SuperAdminPlatformNotices), { loading: LoadingScreen });
 const SuperAdminReports = dynamic(() => import("@/features/reports/super-admin/reports").then((m) => m.SuperAdminReports), { loading: LoadingScreen });
 const SuperAdminBulkAttendance = dynamic(() => import("@/features/attendance/super-admin/bulk-attendance-import").then((m) => m.SuperAdminBulkAttendance), { loading: LoadingScreen });
+const FeePdfSettings = dynamic(() => import("@/features/platform/super-admin/fee-pdfs"), { loading: LoadingScreen });
 const SuperAdminQueueStatus = dynamic(() => import("@/features/operations/super-admin/queue-status").then((m) => m.SuperAdminQueueStatus), { loading: LoadingScreen });
 const SuperAdminAiSettings = dynamic(() => import("@/features/ai/super-admin/ai-settings").then((m) => m.SuperAdminAiSettings), { loading: LoadingScreen });
 
@@ -103,6 +104,7 @@ export default function GenericSlugDispatcherClient() {
       case "school-subscriptions": return <SuperAdminSchoolSubscriptions />;
       case "platform-notices": return <SuperAdminPlatformNotices />;
       case "reports": return <SuperAdminReports />;
+      case "fee-pdfs": return <FeePdfSettings />;
       case "queue-status": return <SuperAdminQueueStatus />;
       default: {
         // If super admin is at a school slug, it's handled by isTenantContext above

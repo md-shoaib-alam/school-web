@@ -80,6 +80,12 @@ export const navItems: Record<UserRole, NavItem[]> = {
       permModule: "tenants",
     },
     {
+      key: "fee-pdfs",
+      label: "Fee PDFs",
+      icon: <FileText className="size-4" />,
+      permModule: "tenants",
+    },
+    {
       key: "deleted-tenants",
       label: "Deleted Schools",
       icon: <Trash2 className="size-4" />,

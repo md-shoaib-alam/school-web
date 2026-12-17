@@ -351,7 +351,8 @@ export function SuperAdminSubscriptions() {
               ...editForm,
             }),
           });
-          if (!res.ok) throw new Error("Failed to update subscription");
+          const result = await res.json();
+          if (!res.ok || !result.success) throw new Error(result.error || "Failed to update subscription");
           invalidate();
           dispatch({ type: 'SET_EDIT_DIALOG_OPEN', payload: null });
           return "Subscription updated successfully";
