@@ -70,7 +70,7 @@ const SECTIONS: Partial<Record<UserRole, { label: string; keys: string[] }[]>> =
     { label: "Overview", keys: ["dashboard"] },
     { label: "Children", keys: ["children", "homework", "grades-group", "attendance"] },
     { label: "Schedule", keys: ["timetable", "calendar"] },
-    { label: "Fees & Support", keys: ["fees", "subscription", "notices", "tickets"] },
+    { label: "Fees & Support", keys: ["fees", "transport-location", "subscription", "notices", "tickets"] },
   ],
 };
 

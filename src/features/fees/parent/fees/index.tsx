@@ -1,7 +1,6 @@
-import { FamilyBilling } from "./FamilyBilling";
 import { useSelectedChild } from "@/features/students/hooks/use-selected-child";
 import { useQuery } from "@tanstack/react-query";
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
 import { allPages } from "@/lib/all-pages";
 import { feeSummary } from "@/features/fees/lib/fee-balances";
 import { useAppStore } from "@/store/use-app-store";
@@ -20,11 +19,6 @@ export function ParentFees() {
   const { currentUser } = useAppStore();
   const { data, isPending, isError } = useParentDashboard(currentUser?.name || "");
   const students = (data?.children || []) as unknown as StudentInfo[];
-  const isPremium = Boolean(
-    data?.subscriptionPlan && 
-    (data.subscriptionPlan.toLowerCase().includes('premium') || data.subscriptionPlan.toLowerCase().includes('standard'))
-  );
-
   const [activeTab, handleTabChange] = useSelectedChild(students);
 
   const selectedStudent = students.find(s => s.id === activeTab) ?? students[0];
@@ -73,7 +67,7 @@ export function ParentFees() {
         </div>
       </div>
 
-      {selectedStudent && <FamilyBilling studentId={selectedStudent.id} name={selectedStudent.name} />}
+
       <FeeSummary 
         total={summary.total}
         paid={summary.paid}
@@ -84,9 +78,8 @@ export function ParentFees() {
       {selectedStudent && (
         <div className="mt-6 animate-in fade-in duration-300">
           <FeeTable key={selectedStudent.id}
-            studentName={selectedStudent.name}
+            studentId={selectedStudent.id}
             fees={studentFees}
-            isPremium={isPremium}
           />
         </div>
       )}

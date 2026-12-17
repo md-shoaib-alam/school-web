@@ -8,23 +8,27 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { 
-  IndianRupee, 
-  ArrowDownToLine, 
-  Lock, 
-  School 
-} from "lucide-react";
+import { IndianRupee, ArrowDownToLine, Lock } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api";
+import { toast } from "sonner";
 import { STATUS_CONFIG, getFeeTypeIcon } from "./constants";
 import type { FeeRecord } from "@/types";
 import { useState } from "react";
-import { openFeePdf } from "../../verification";
+import { requestFeePdf } from "../../verification";
 import { cn } from "@/lib/utils";
 
 interface FeeTableProps {
-  studentName: string;
+  studentId: string;
   fees: FeeRecord[];
-  isPremium?: boolean;
 }
+
+type Billing = {
+  canDownloadPdf: boolean;
+  mode: string;
+  items: { id: string; url: string | null; balance: number }[];
+  receipts: { number: string; status: string; date: string; amount: number }[];
+};
 
 const formatDate = (dateStr: string) => {
   if (!dateStr) return "";
@@ -41,7 +45,50 @@ const formatDate = (dateStr: string) => {
   }
 };
 
-export function FeeTable({ studentName, fees, isPremium }: FeeTableProps) {
+export function FeeTable({ studentId, fees }: FeeTableProps) {
+  const { data, isError, refetch } = useQuery<Billing>({
+    queryKey: ["family-billing", studentId],
+    queryFn: () => api.get("/family-billing", { params: { studentId } }),
+    refetchInterval: 30000,
+  });
+  const canDownload = !isError && data?.canDownloadPdf === true;
+  const [busy, setBusy] = useState("");
+  const receiptOwners = new Map<string, string>();
+  for (const fee of fees) {
+    if (fee.status === "paid" && fee.receiptNumber) receiptOwners.set(fee.receiptNumber, fee.id);
+  }
+  const otherReceipts = data?.receipts.filter(r => !receiptOwners.has(r.number)) ?? [];
+
+  async function download(id: string, receipt: boolean) {
+    if (!canDownload || busy) return;
+    setBusy(id);
+    try {
+      const url = await requestFeePdf(receipt ? { studentId, receiptNumber: id } : { studentId, feeId: id });
+      const response = await fetch(url, { credentials: "omit", cache: "no-store" });
+      if (!response.ok || !response.headers.get("content-type")?.includes("application/pdf")) throw new Error();
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(await response.blob());
+      link.download = (receipt ? id : "Invoice-" + id) + ".pdf";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    } catch {
+      toast.error("Unable to download the PDF. Please retry.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  function pdfButton(id: string, receipt: boolean) {
+    return (
+      <button type="button" disabled={!canDownload || !!busy} onClick={() => download(id, receipt)}
+        title={!canDownload ? "Standard or Premium subscription required" : receipt ? "Download receipt PDF" : "Download invoice PDF"}
+        className="inline-flex items-center gap-1 rounded-lg border px-3 py-2 text-sm font-semibold text-primary disabled:opacity-50">
+        {canDownload ? <ArrowDownToLine className="size-4" /> : <Lock className="size-4" />}
+        {busy === id ? "Downloading…" : receipt ? "Receipt" : "Invoice"}
+      </button>
+    );
+  }
+
   const [filter, setFilter] = useState<"all" | "unpaid" | "paid">("all");
   const totalCount = fees.length;
   const paidCount = fees.filter((f) => f.status === "paid").length;
@@ -100,6 +147,19 @@ export function FeeTable({ studentName, fees, isPremium }: FeeTableProps) {
         </button>
       </div>
 
+      {isError ? (
+        <button className="p-4 text-sm" onClick={() => refetch()}>Payment options unavailable. Retry</button>
+      ) : !!data?.items.length && (
+        <p className="border-b px-4 py-3 text-sm text-muted-foreground">
+          {data.mode === "offline" ? "Pay at the school office." : "Verify the school and amount before paying. The office will confirm payment."}
+        </p>
+      )}
+      {!isError && data && !canDownload && (
+        <p className="flex items-center gap-2 border-b px-4 py-3 text-sm text-muted-foreground">
+          <Lock className="size-4 shrink-0" />
+          Invoice and receipt PDF downloads require an active Standard or Premium subscription.
+        </p>
+      )}
       {/* Table Content */}
       <div className="overflow-x-auto">
         <Table>
@@ -115,7 +175,7 @@ export function FeeTable({ studentName, fees, isPremium }: FeeTableProps) {
                 Due date
               </TableHead>
               <TableHead className="text-left py-3 px-4 text-[13px] font-semibold text-[#6a6f83] dark:text-muted-foreground">
-                Paid
+                Balance
               </TableHead>
               <TableHead className="text-left py-3 px-4 text-[13px] font-semibold text-[#6a6f83] dark:text-muted-foreground">
                 Status
@@ -144,9 +204,11 @@ export function FeeTable({ studentName, fees, isPremium }: FeeTableProps) {
                 const config = STATUS_CONFIG[fee.status] || STATUS_CONFIG.pending;
                 const FeeIcon = getFeeTypeIcon(fee.type);
                 const isPaid = fee.status === "paid";
-                const isOverdue = fee.status === "overdue";
-                const isPending = fee.status === "pending";
-
+                const balance = Math.max(0, Math.round(fee.amount * 100)
+                  - Math.round((fee.concession ?? 0) * 100) - Math.round(fee.paidAmount * 100)) / 100;
+                const item = data?.items.find(item => item.id === fee.id);
+                const receipt = fee.receiptNumber;
+                const record = data?.receipts.find(r => r.number === receipt);
                 return (
                   <TableRow key={fee.id} className="border-b border-border hover:bg-muted/40 transition-colors">
                     {/* Fee type with 36x36 icon */}
@@ -166,34 +228,14 @@ export function FeeTable({ studentName, fees, isPremium }: FeeTableProps) {
                       ₹{(fee.amount - (fee.concession ?? 0)).toLocaleString("en-IN")}
                     </TableCell>
 
-                    {/* Due date with optional Overdue / Due soon badge */}
+                    {/* Due date */}
                     <TableCell className="py-3.5 px-4 text-left">
                       <span className="text-[14px] text-muted-foreground block">
                         {formatDate(fee.dueDate)}
                       </span>
-                      {isOverdue && (
-                        <span className="block text-[12px] font-bold text-[#c42f3b] dark:text-red-400 mt-0.5">
-                          Overdue
-                        </span>
-                      )}
-                      {isPending && (
-                        <span className="block text-[12px] font-bold text-[#a16200] dark:text-amber-500 mt-0.5">
-                          Due soon
-                        </span>
-                      )}
                     </TableCell>
-
-                    {/* Paid Amount */}
-                    <TableCell className="py-3.5 px-4 text-left tabular-nums text-[15px]">
-                      {fee.paidAmount > 0 ? (
-                        <span className="font-extrabold text-[#0b8a5f] dark:text-emerald-400">
-                          ₹{fee.paidAmount.toLocaleString("en-IN")}
-                        </span>
-                      ) : (
-                        <span className="font-semibold text-muted-foreground">
-                          ₹0
-                        </span>
-                      )}
+                    <TableCell className="px-4 tabular-nums">
+                      ₹{balance.toLocaleString("en-IN")}
                     </TableCell>
 
                     {/* Status Pill Chip */}
@@ -208,37 +250,18 @@ export function FeeTable({ studentName, fees, isPremium }: FeeTableProps) {
                     </TableCell>
 
                     <TableCell className="py-3.5 px-4 text-right">
-                      <div className="flex justify-end">
-                        {(isPaid ? fee.receiptNumber : fee.amount > (fee.concession ?? 0) + fee.paidAmount) ? (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (isPremium) void openFeePdf(isPaid && fee.receiptNumber ? {studentId:fee.studentId,receiptNumber:fee.receiptNumber} : {studentId:fee.studentId,feeId:fee.id});
-                            }}
-                            disabled={!isPremium}
-                            title={isPremium ? (isPaid ? "Open receipt PDF" : "Open invoice PDF") : "Subscription required to download"}
-                            className={cn(
-                              "inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3.5 rounded-[10px] font-bold text-[13px] transition-colors border",
-                              isPremium
-                                ? "border-[#0b8a5f] text-[#0b8a5f] dark:text-emerald-400 hover:bg-[#dcf5ea]/40 dark:hover:bg-emerald-950/30 cursor-pointer"
-                                : "opacity-40 cursor-not-allowed border-border text-muted-foreground bg-muted"
-                            )}
-                          >
-                            {isPremium ? (
-                              <ArrowDownToLine className="size-3.5 stroke-[2.2]" />
-                            ) : (
-                              <Lock className="size-3.5 stroke-[2.2]" />
-                            )}
-                            {isPaid ? "Receipt" : "Invoice"}
-                          </button>
-                        ) : (
-                          <div
-                            className="inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3.5 rounded-[10px] border border-border text-foreground font-bold text-[13px] bg-transparent select-none cursor-default"
-                          >
-                            <School className="size-3.5 text-muted-foreground stroke-[2]" />
-                            {isPaid ? "Paid" : "Pay at school"}
-                          </div>
+                      <div className="flex items-center justify-end gap-2">
+                        {!isPaid && balance > 0 && item && data?.mode !== "offline" && (
+                          item.url && !isError && item.balance === balance ? (
+                            <a href={item.url} rel="noreferrer" className="rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground">
+                              Pay via {data?.mode === "upi" ? "UPI" : "Razorpay"}
+                            </a>
+                          ) : <span className="text-xs">Contact school for a link</span>
                         )}
+                        {isPaid && receipt && receiptOwners.get(receipt) === fee.id && (
+                          record && record.status.toLowerCase() !== "completed" ? record.status : pdfButton(receipt, true)
+                        )}
+                        {!isPaid && balance > 0 && pdfButton(fee.id, false)}
                       </div>
                     </TableCell>
                   </TableRow>
@@ -248,6 +271,17 @@ export function FeeTable({ studentName, fees, isPremium }: FeeTableProps) {
           </TableBody>
         </Table>
       </div>
+      {!!otherReceipts.length && (
+        <details className="border-t p-4 text-sm">
+          <summary className="cursor-pointer font-semibold">Other receipts ({otherReceipts.length})</summary>
+          {otherReceipts.map(r => (
+            <div key={r.number} className="mt-3 flex items-center justify-between gap-2">
+              <span>{r.number} · {formatDate(r.date)} · ₹{r.amount}</span>
+              {r.status.toLowerCase() === "completed" ? pdfButton(r.number, true) : r.status}
+            </div>
+          ))}
+        </details>
+      )}
     </div>
   );
 }

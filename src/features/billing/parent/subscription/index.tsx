@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { usePillSlider } from "@/lib/pill-slider";
-import { Shield, Clock, TrendingUp, Users, TriangleAlert, Check } from "lucide-react";
+import { Shield, Clock, TrendingUp, Users, TriangleAlert, Check, Sparkles } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -283,12 +283,28 @@ export function ParentSubscription() {
       />
 
       {/* Page Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-border">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Parent Subscription</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Choose a plan to track attendance, grades, report cards, and parent tools.
-          </p>
+      <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-6 shadow-2xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+          <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
+            <div className="size-10 sm:size-11 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center shrink-0">
+              <Sparkles className="size-5" />
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-lg sm:text-2xl font-bold tracking-tight text-foreground leading-tight">
+                Parent Subscription
+              </h1>
+              <p className="text-xs sm:text-sm text-muted-foreground mt-0.5 leading-relaxed">
+                Choose a plan to track attendance, grades, report cards, and parent tools.
+              </p>
+            </div>
+          </div>
+
+          <Badge
+            variant="outline"
+            className="self-start sm:self-center shrink-0 rounded-full border-[#0D9488]/25 bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 px-3 py-1 text-xs font-semibold capitalize"
+          >
+            Current: {activeSubscription?.planName || `${currentPlanId} Plan`}
+          </Badge>
         </div>
       </div>
 
@@ -304,7 +320,7 @@ export function ParentSubscription() {
       <div className="flex justify-center">
         <div
           ref={cycleContainerRef}
-          className="relative flex items-center p-1 rounded-xl bg-muted/80 border border-border/70 w-full max-w-md select-none"
+          className="relative grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 rounded-full bg-slate-100/90 dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 w-full sm:w-fit shadow-2xs select-none"
           onPointerOver={(event) => {
             const target = (event.target as HTMLElement).closest<HTMLElement>("[data-cycle]");
             place(hoverPill.current, target && target.dataset.cycle !== billingCycle ? target : null);
@@ -313,18 +329,18 @@ export function ParentSubscription() {
             place(hoverPill.current, null);
           }}
         >
-          {/* Hover Pill (subtle accent from sidebar) */}
+          {/* Hover Pill */}
           <div
             ref={hoverPill}
             aria-hidden="true"
-            className="pointer-events-none absolute left-0 top-0 z-0 rounded-lg bg-accent/60 opacity-0 will-change-transform"
+            className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-white/60 dark:bg-zinc-800/60 opacity-0 will-change-transform"
           />
 
-          {/* Active Pill (the exact sliding spring animation as the sidebar) */}
+          {/* Active Pill */}
           <div
             ref={activePill}
             aria-hidden="true"
-            className="pointer-events-none absolute left-0 top-0 z-0 rounded-lg bg-card text-foreground shadow-sm opacity-0 will-change-transform border border-border/80"
+            className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-white dark:bg-zinc-800 text-foreground shadow-sm opacity-0 will-change-transform border border-slate-200/70 dark:border-zinc-700"
           />
 
           {/* Monthly */}
@@ -333,7 +349,7 @@ export function ParentSubscription() {
             data-cycle="monthly"
             onClick={() => setBillingCycle("monthly")}
             className={cn(
-              "relative z-10 flex-1 py-1.5 px-3 text-xs sm:text-sm font-medium transition-colors text-center rounded-lg cursor-pointer",
+              "relative z-10 h-9 sm:h-10 px-2 sm:px-5 text-xs sm:text-sm font-medium transition-colors text-center rounded-full inline-flex items-center justify-center whitespace-nowrap cursor-pointer",
               billingCycle === "monthly"
                 ? "text-foreground font-semibold"
                 : "text-muted-foreground hover:text-foreground"
@@ -348,15 +364,16 @@ export function ParentSubscription() {
             data-cycle="quarterly"
             onClick={() => setBillingCycle("quarterly")}
             className={cn(
-              "relative z-10 flex-1 py-1.5 px-3 text-xs sm:text-sm font-medium transition-colors text-center rounded-lg inline-flex items-center justify-center gap-1.5 cursor-pointer",
+              "relative z-10 h-9 sm:h-10 px-2 sm:px-5 text-xs sm:text-sm font-medium transition-colors text-center rounded-full inline-flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap cursor-pointer min-w-0",
               billingCycle === "quarterly"
                 ? "text-foreground font-semibold"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
-            <span>Quarterly</span>
-            <span className="text-[10px] bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold px-2 py-0.5 rounded-full border border-emerald-500/20">
-              Save 14%
+            <span className="truncate">Quarterly</span>
+            <span className="text-[10px] sm:text-[11px] bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 font-semibold px-1.5 sm:px-2 py-0.5 rounded-full border border-[#0D9488]/20 whitespace-nowrap shrink-0">
+              <span className="sm:hidden">-14%</span>
+              <span className="hidden sm:inline">Save 14%</span>
             </span>
           </button>
 
@@ -366,15 +383,16 @@ export function ParentSubscription() {
             data-cycle="yearly"
             onClick={() => setBillingCycle("yearly")}
             className={cn(
-              "relative z-10 flex-1 py-1.5 px-3 text-xs sm:text-sm font-medium transition-colors text-center rounded-lg inline-flex items-center justify-center gap-1.5 cursor-pointer",
+              "relative z-10 h-9 sm:h-10 px-2 sm:px-5 text-xs sm:text-sm font-medium transition-colors text-center rounded-full inline-flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap cursor-pointer min-w-0",
               billingCycle === "yearly"
                 ? "text-foreground font-semibold"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
-            <span>Yearly</span>
-            <span className="text-[10px] bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold px-2 py-0.5 rounded-full border border-emerald-500/20">
-              Save 35%
+            <span className="truncate">Yearly</span>
+            <span className="text-[10px] sm:text-[11px] bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 font-semibold px-1.5 sm:px-2 py-0.5 rounded-full border border-[#0D9488]/20 whitespace-nowrap shrink-0">
+              <span className="sm:hidden">-35%</span>
+              <span className="hidden sm:inline">Save 35%</span>
             </span>
           </button>
         </div>
