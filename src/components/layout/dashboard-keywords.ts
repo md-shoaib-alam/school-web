@@ -49,7 +49,7 @@ export const actionKeywords: Record<string, string[]> = {
   "daily-cash": ["register", "cash count", "reconciliation"],
   "refunds": ["return", "refund approval", "payout"],
   "transport-billing": ["monthly", "rides", "bus tracking", "schedule"],
-  "payment-settings": ["UPI", "Razorpay", "WhatsApp", "reminders", "notifications"],
+  "payment-settings": ["UPI", "Razorpay", "school code", "invoice numbering", "receipt numbering"],
   "transport-fee": ["transport fee", "transport billing", "students", "routes", "ride updates", "boarded", "drop off", "bus tracking", "bus fee", "van fee", "vehicle fee", "ride fee"],
 
   // --- School Expenses ---

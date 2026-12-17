@@ -8,7 +8,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { IndianRupee, ArrowDownToLine, Lock } from "lucide-react";
+import { IndianRupee, ArrowDownToLine, Lock, Building2, ShieldCheck } from "lucide-react";
+import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { toast } from "sonner";
@@ -52,6 +53,36 @@ export function FeeTable({ studentId, fees }: FeeTableProps) {
     queryFn: () => api.get("/family-billing", { params: { studentId } }),
     refetchInterval: 30000,
   });
+  const [paying, setPaying] = useState<string | null>(null);
+  function paymentAction(item: Billing["items"][number], balance: number) {
+    if (isError || Math.round(item.balance * 100) !== Math.round(balance * 100))
+      return <span className="text-xs">Refresh your balance before paying.</span>;
+    const style = "inline-flex items-center justify-center rounded-full bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-60";
+    if (data?.mode === "upi" && item.url)
+      return <a href={item.url} rel="noreferrer" className={style}>Pay via UPI</a>;
+    if (data?.mode !== "razorpay" || balance < 1)
+      return <span className="text-xs">Contact the school office.</span>;
+    return (
+      <button type="button" disabled={!!paying} className={style} onClick={async () => {
+        setPaying(item.id);
+        try {
+          const {url} = await api.post<{url:string}>("/family-checkout", {
+            studentId, feeId: item.id, amountPaise: Math.round(balance * 100),
+          });
+          if (!/^https:\/\/(rzp\.io|rzp\.io\.in|razorpay\.com|pages\.razorpay\.com)\//i.test(url))
+            throw new Error("Invalid checkout destination");
+          window.location.assign(url);
+        } catch (error) {
+          toast.error(error instanceof Error ? error.message : "Checkout unavailable");
+          void refetch();
+        } finally {
+          setPaying(null);
+        }
+      }}>
+        {paying === item.id ? "Opening…" : "Pay via Razorpay"}
+      </button>
+    );
+  }
   const canDownload = !isError && data?.canDownloadPdf === true;
   const [busy, setBusy] = useState("");
   const receiptOwners = new Map<string, string>();
@@ -97,56 +128,74 @@ export function FeeTable({ studentId, fees }: FeeTableProps) {
 
   return (
     <div className="rounded-[18px] border border-border bg-card shadow-xs overflow-hidden font-manrope">
-      {/* Tabs Row (Matching Fee Details HTML / Reference UI) */}
-      <div className="flex items-center gap-1.5 p-3 border-b border-border overflow-x-auto bg-card">
-        <button
-          type="button"
-          onClick={() => setFilter("all")}
-          className={cn(
-            "px-3.5 py-1.5 rounded-full font-bold text-sm transition-all cursor-pointer flex items-center gap-1 whitespace-nowrap",
-            filter === "all"
-              ? "bg-[#ebeafd] dark:bg-indigo-950/60 text-[#4f46e5] dark:text-indigo-400"
-              : "text-[#6a6f83] dark:text-muted-foreground hover:bg-muted/50"
-          )}
+      {/* Tabs Row */}
+      <div className="flex items-center p-3 border-b border-slate-100 dark:border-zinc-800 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden bg-card">
+        <div
+          role="tablist"
+          aria-label="Filter fee records"
+          className="inline-flex items-center gap-1 rounded-full bg-slate-100/80 dark:bg-zinc-900 p-1 border border-slate-200/70 dark:border-zinc-800"
         >
-          All
-          <span className="text-xs font-semibold opacity-75">{totalCount}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setFilter("unpaid")}
-          className={cn(
-            "px-3.5 py-1.5 rounded-full font-bold text-sm transition-all cursor-pointer flex items-center gap-1 whitespace-nowrap",
-            filter === "unpaid"
-              ? "bg-[#ebeafd] dark:bg-indigo-950/60 text-[#4f46e5] dark:text-indigo-400"
-              : "text-[#6a6f83] dark:text-muted-foreground hover:bg-muted/50"
-          )}
-        >
-          Unpaid
-          <span className="text-xs font-semibold opacity-75">{unpaidCount}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setFilter("paid")}
-          className={cn(
-            "px-3.5 py-1.5 rounded-full font-bold text-sm transition-all cursor-pointer flex items-center gap-1 whitespace-nowrap",
-            filter === "paid"
-              ? "bg-[#ebeafd] dark:bg-indigo-950/60 text-[#4f46e5] dark:text-indigo-400"
-              : "text-[#6a6f83] dark:text-muted-foreground hover:bg-muted/50"
-          )}
-        >
-          {hasWaivers ? "Settled" : "Paid"}
-          <span className="text-xs font-semibold opacity-75">{paidCount}</span>
-        </button>
+          {([
+            ["all", "All", totalCount],
+            ["unpaid", "Unpaid", unpaidCount],
+            ["paid", hasWaivers ? "Settled" : "Paid", paidCount],
+          ] as const).map(([key, label, count]) => {
+            const active = filter === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setFilter(key)}
+                className={cn(
+                  "relative px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap",
+                  active
+                    ? "text-[#0F766E] dark:text-teal-300"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="parent-fee-filter-pill"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-full bg-white dark:bg-zinc-800 shadow-2xs ring-1 ring-slate-200/80 dark:ring-zinc-700"
+                  />
+                )}
+                <span className="relative z-10">{label}</span>
+                <span
+                  className={cn(
+                    "relative z-10 rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums leading-none",
+                    active
+                      ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/70 dark:text-teal-300"
+                      : "bg-slate-200/70 text-muted-foreground dark:bg-zinc-800"
+                  )}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {isError ? (
-        <button className="p-4 text-sm" onClick={() => refetch()}>Payment options unavailable. Retry</button>
+        <button className="p-4 text-sm text-destructive hover:underline" onClick={() => refetch()}>
+          Payment options unavailable. Retry
+        </button>
       ) : !!data?.items.length && (
-        <p className="border-b px-4 py-3 text-sm text-muted-foreground">
-          {data.mode === "offline" ? "Pay at the school office." : "Verify the school and amount before paying. The office will confirm payment."}
+        <p className="flex items-center gap-2 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/40 px-4 py-2.5 text-xs sm:text-sm text-muted-foreground">
+          {data.mode === "offline" ? (
+            <>
+              <Building2 className="size-4 text-[#0D9488] dark:text-teal-300 shrink-0" aria-hidden="true" />
+              <span>Pay at the school office.</span>
+            </>
+          ) : (
+            <>
+              <ShieldCheck className="size-4 text-[#0D9488] dark:text-teal-300 shrink-0" aria-hidden="true" />
+              <span>Verify the school and amount before paying. {data.mode === "razorpay" ? "Return here for your receipt after Razorpay confirms payment." : "The office will confirm payment."}</span>
+            </>
+          )}
         </p>
       )}
       {!isError && data && !canDownload && (
@@ -237,18 +286,7 @@ export function FeeTable({ studentId, fees }: FeeTableProps) {
 
                   {(hasPayAction || hasReceiptAction || hasInvoiceAction) && (
                     <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-200/60 dark:border-zinc-800/80">
-                      {hasPayAction &&
-                        (item.url && !isError && item.balance === balance ? (
-                          <a
-                            href={item.url}
-                            rel="noreferrer"
-                            className="inline-flex items-center justify-center rounded-full bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground"
-                          >
-                            Pay via {data?.mode === "upi" ? "UPI" : "Razorpay"}
-                          </a>
-                        ) : (
-                          <span className="text-xs text-muted-foreground">Contact school for a link</span>
-                        ))}
+                      {hasPayAction && item && paymentAction(item, balance)}
                       {hasReceiptAction &&
                         (record && record.status.toLowerCase() !== "completed"
                           ? <span className="text-xs text-muted-foreground capitalize">{record.status}</span>
@@ -355,13 +393,7 @@ export function FeeTable({ studentId, fees }: FeeTableProps) {
 
                     <TableCell className="py-3.5 px-4 text-right">
                       <div className="flex items-center justify-end gap-2">
-                        {!isPaid && balance > 0 && item && data?.mode !== "offline" && (
-                          item.url && !isError && item.balance === balance ? (
-                            <a href={item.url} rel="noreferrer" className="rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground">
-                              Pay via {data?.mode === "upi" ? "UPI" : "Razorpay"}
-                            </a>
-                          ) : <span className="text-xs">Contact school for a link</span>
-                        )}
+                        {!isPaid && balance > 0 && item && data?.mode !== "offline" && paymentAction(item, balance)}
                         {isPaid && receipt && receiptOwners.get(receipt) === fee.id && (
                           record && record.status.toLowerCase() !== "completed" ? record.status : pdfButton(receipt, true)
                         )}

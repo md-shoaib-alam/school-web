@@ -949,7 +949,7 @@ export function TeacherAttendance() {
 
       {/* Floating bottom capsule (matching School Admin UI) */}
       {students.length > 0 && (
-        <div className="sticky bottom-2 z-30 mx-auto w-full sm:w-fit max-w-full flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2 sm:gap-3 rounded-2xl sm:rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md p-2.5 sm:px-3 sm:py-2 shadow-lg">
+        <div className="sticky bottom-2 z-30 mx-auto w-full sm:w-fit max-w-full flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-1.5 sm:gap-3 rounded-2xl sm:rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md p-2 sm:px-3 sm:py-2 shadow-lg">
           {/* Left Status counts */}
           <div className="flex items-center justify-center gap-2 sm:gap-2.5 min-w-0">
             {!isOnline ? (
@@ -963,7 +963,7 @@ export function TeacherAttendance() {
                 <span>— {unmarkedCount}</span>
               </div>
             ) : (
-              <div className="inline-flex flex-wrap sm:flex-nowrap items-center justify-center gap-x-2.5 gap-y-1 px-3 py-1 rounded-2xl sm:rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-[11px] sm:text-xs font-medium text-slate-600 dark:text-zinc-300 tabular-nums">
+              <div className="inline-flex w-full sm:w-auto flex-wrap sm:flex-nowrap items-center justify-center gap-x-2 gap-y-0.5 sm:gap-2.5 px-2.5 sm:px-3 py-1 rounded-xl sm:rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-[11px] sm:text-xs font-medium text-slate-600 dark:text-zinc-300 tabular-nums">
                 <div className="flex items-center gap-1.5">
                   <span className="size-1.5 rounded-full bg-emerald-500 inline-block" />
                   <span className="font-semibold text-slate-700 dark:text-zinc-200">Present {presentCount}</span>
@@ -1008,10 +1008,10 @@ export function TeacherAttendance() {
           </div>
 
           {/* Right Save / Saved button */}
-          <div className="w-full sm:w-auto">
+          <div className="w-full sm:w-auto shrink-0">
             {isAlreadySaved ? (
-              <div className="inline-flex w-full sm:w-auto items-center justify-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold bg-[#4ca69a] text-white select-none cursor-default shadow-xs">
-                <Check className="size-3.5" />
+              <div className="inline-flex w-full sm:w-auto h-8 sm:h-8.5 items-center justify-center gap-1.5 px-3.5 sm:px-4 rounded-full text-[11px] sm:text-xs font-semibold bg-[#4ca69a] text-white select-none cursor-default shadow-xs whitespace-nowrap">
+                <Check className="size-3.5 shrink-0" />
                 <span>All saved</span>
               </div>
             ) : (
@@ -1025,7 +1025,7 @@ export function TeacherAttendance() {
                   }
                 }}
                 className={cn(
-                  "w-full sm:w-auto h-9 sm:h-8.5 px-4 rounded-full text-xs font-semibold gap-1.5 shadow-xs transition-all",
+                  "w-full sm:w-auto h-8 sm:h-8.5 px-3.5 sm:px-4 rounded-full text-[11px] sm:text-xs font-semibold gap-1.5 shadow-xs transition-all whitespace-nowrap",
                   canSubmit
                     ? "bg-[#0D9488] hover:bg-[#0F766E] text-white cursor-pointer"
                     : "bg-muted text-muted-foreground cursor-not-allowed opacity-60"

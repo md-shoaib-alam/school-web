@@ -1,5 +1,6 @@
 "use client";
 
+import { formatReceiptNumber } from "./receipt-number";
 import { useState } from "react";
 import { Receipt, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,7 +15,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { fields, money, panel, primary, row, type Send } from "../forms";
+import { fields, money, type Send } from "../forms";
 import { feeStatusConfig, receiptStatusConfig } from "../../config";
 
 type Refund = {
@@ -30,104 +31,191 @@ export function Refunds({ requests, send, userId }: { requests: Refund[]; send: 
   const pending = requests.filter((item) => item.request.status === "pending").length;
   return (
     <>
-      <section className={panel}>
-        <h2 className="flex items-center gap-2 font-semibold">
-          <RotateCcw className="size-4 text-teal-600" />
-          Request a refund
-        </h2>
-        <p className="text-muted-foreground">
-          Refunds cover the full receipt. A second administrator must confirm the money was returned through
-          the original payment method.
-        </p>
-        <form
-          className={row}
-          onSubmit={(e) => {
-            const f = fields(e);
-            send({ kind: "request", number: f.get("number"), reason: f.get("reason") });
-          }}
-        >
-          <label>
-            Receipt number
-            <Input name="number" required maxLength={200} placeholder="RCPT-2026-0001" />
-          </label>
-          <label>
-            Reason
-            <Input name="reason" required maxLength={200} placeholder="Why is a refund needed?" />
-          </label>
-          <Button className={primary}>Request full refund</Button>
-        </form>
-      </section>
-      <section className={panel}>
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 font-semibold">
-            <Receipt className="size-4 text-teal-600" />
-            Refund requests
-          </h2>
-          <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium">{pending} pending</span>
-        </div>
-        {!requests.length && <p className="text-muted-foreground">No refund requests yet.</p>}
-        {requests.map(({ request: r, number, amount, method }) => (
-          <article key={r.id} className="space-y-2 border-t pt-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <strong className="break-all">{number}</strong>
-              <span className="flex items-center gap-2 font-semibold tabular-nums">
-                {money(amount)}
-                <span
-                  className={
-                    "rounded-full px-2.5 py-1 text-xs capitalize " +
-                    (r.status === "pending"
-                      ? feeStatusConfig.pending.bg
-                      : r.status === "refunded"
-                        ? receiptStatusConfig.completed.bg
-                        : receiptStatusConfig.cancelled.bg)
-                  }
-                >
-                  {r.status}
-                </span>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+        {/* Right column on desktop: Request a refund */}
+        <section className="lg:col-span-5 lg:order-2 min-w-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-card p-4 sm:p-5 shadow-2xs space-y-4">
+          <div className="flex items-center gap-2.5">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
+              <RotateCcw className="size-4" aria-hidden="true" />
+            </span>
+            <h2 className="text-sm sm:text-base font-semibold tracking-tight text-foreground">
+              Request a refund
+            </h2>
+          </div>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            Refunds cover the full receipt. A second administrator must confirm the money was returned through
+            the original payment method.
+          </p>
+          <form
+            className="space-y-3"
+            onSubmit={(e) => {
+              const f = fields(e);
+              send({ kind: "request", number: f.get("number"), reason: f.get("reason") });
+            }}
+          >
+            <label className="grid gap-1.5 text-xs font-medium text-muted-foreground min-w-0">
+              Receipt number
+              <Input
+                name="number" required maxLength={200} placeholder="RCPT-2026-0001"
+                autoCapitalize="characters" spellCheck={false} autoCorrect="off"
+                className="h-10 sm:h-9 rounded-full bg-background px-3.5 text-sm text-foreground font-mono"
+                onChange={(event) => {
+                  const input = event.currentTarget;
+                  const raw = input.value;
+                  const end = input.selectionStart ?? raw.length;
+                  const deleting = (event.nativeEvent as InputEvent).inputType?.startsWith("delete");
+                  const formatted = formatReceiptNumber(raw, deleting);
+                  if (formatted === raw) return;
+                  const caret = formatReceiptNumber(raw.slice(0, end), deleting).length;
+                  input.value = formatted;
+                  input.setSelectionRange(caret, caret);
+                }}
+              />
+            </label>
+            <label className="grid gap-1.5 text-xs font-medium text-muted-foreground min-w-0">
+              Reason
+              <Input
+                name="reason"
+                required
+                maxLength={200}
+                placeholder="Why is a refund needed?"
+                className="h-10 sm:h-9 rounded-full bg-background px-3.5 text-sm text-foreground"
+              />
+            </label>
+            <Button className="h-10 sm:h-9 w-full rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold cursor-pointer">
+              Request full refund
+            </Button>
+          </form>
+        </section>
+
+        {/* Left column on desktop: Refund requests */}
+        <section className="lg:col-span-7 lg:order-1 min-w-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-card shadow-2xs overflow-hidden">
+          <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
+                <Receipt className="size-4" aria-hidden="true" />
               </span>
+              <h2 className="text-sm sm:text-base font-semibold tracking-tight text-foreground truncate">
+                Refund requests
+              </h2>
             </div>
-            <p className="break-words text-muted-foreground">
-              <span className="capitalize">{method}</span> · {r.reason}
-            </p>
-            {r.reference && (
-              <p className="break-words">
-                {r.status === "rejected" ? "Rejection reason" : "Payout reference"} · {r.reference}
+            <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground tabular-nums shrink-0">
+              {pending} pending
+            </span>
+          </div>
+
+          {!requests.length ? (
+            <div className="py-12 px-4 text-center space-y-2">
+              <div className="mx-auto grid size-10 place-items-center rounded-full bg-muted text-muted-foreground">
+                <Receipt className="size-5" aria-hidden="true" />
+              </div>
+              <p className="text-sm font-medium text-foreground">No refund requests yet.</p>
+              <p className="text-xs text-muted-foreground">
+                Submitted refund requests will appear here for review.
               </p>
-            )}
-            {r.status === "pending" &&
-              (r.requestedBy === userId ? (
-                <p className="text-xs text-muted-foreground">Awaiting review by another administrator.</p>
-              ) : (
-                <form
-                  className={row}
-                  onSubmit={(e) => {
-                    const f = fields(e);
-                    const intent = (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value");
-                    if (intent === "approve" || intent === "reject")
-                      setReview({
-                        id: r.id,
-                        number,
-                        amount,
-                        approve: intent === "approve",
-                        reference: String(f.get("reference")).trim(),
-                      });
-                  }}
+            </div>
+          ) : (
+            <div className="p-3 sm:p-4 bg-slate-50/40 dark:bg-zinc-950/30 space-y-2.5">
+              {requests.map(({ request: r, number, amount, method }) => (
+                <article
+                  key={r.id}
+                  className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5 sm:p-4 shadow-2xs space-y-2.5"
                 >
-                  <label>
-                    Payout reference or rejection reason
-                    <Input name="reference" required maxLength={200} pattern={".*\\S.*"} />
-                  </label>
-                  <Button className={primary} value="approve">
-                    Approve and record
-                  </Button>
-                  <Button variant="outline" value="reject">
-                    Reject
-                  </Button>
-                </form>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <strong className="font-mono text-sm font-bold text-[#0D9488] dark:text-teal-300 break-all">
+                      {number}
+                    </strong>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="font-bold text-sm text-foreground tabular-nums">
+                        {money(amount)}
+                      </span>
+                      <span
+                        className={
+                          "rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize " +
+                          (r.status === "pending"
+                            ? feeStatusConfig.pending.bg
+                            : r.status === "refunded"
+                              ? receiptStatusConfig.completed.bg
+                              : receiptStatusConfig.cancelled.bg)
+                        }
+                      >
+                        {r.status}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-muted-foreground">
+                    <span className="rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 px-2.5 py-0.5 text-[11px] font-medium capitalize shrink-0">
+                      {method}
+                    </span>
+                    <span className="break-words">{r.reason}</span>
+                  </div>
+
+                  {r.reference && (
+                    <div className="rounded-xl bg-slate-50 dark:bg-zinc-800/60 px-3 py-2 text-xs text-muted-foreground break-words">
+                      <span className="font-semibold text-foreground">
+                        {r.status === "rejected" ? "Rejection reason: " : "Payout reference: "}
+                      </span>
+                      {r.reference}
+                    </div>
+                  )}
+
+                  {r.status === "pending" && (
+                    <div className="pt-2 border-t border-slate-100 dark:border-zinc-800/80">
+                      {r.requestedBy === userId ? (
+                        <p className="text-xs text-muted-foreground">
+                          Awaiting review by another administrator.
+                        </p>
+                      ) : (
+                        <form
+                          className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-end"
+                          onSubmit={(e) => {
+                            const f = fields(e);
+                            const intent = (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value");
+                            if (intent === "approve" || intent === "reject")
+                              setReview({
+                                id: r.id,
+                                number,
+                                amount,
+                                approve: intent === "approve",
+                                reference: String(f.get("reference")).trim(),
+                              });
+                          }}
+                        >
+                          <label className="sm:col-span-3 grid gap-1.5 text-xs font-medium text-muted-foreground min-w-0">
+                            Payout reference or rejection reason
+                            <Input
+                              name="reference"
+                              required
+                              maxLength={200}
+                              pattern={".*\\S.*"}
+                              placeholder="Enter reference ID or reason"
+                              className="h-10 sm:h-9 rounded-full bg-background px-3.5 text-sm text-foreground"
+                            />
+                          </label>
+                          <Button
+                            className="sm:col-span-2 h-10 sm:h-9 w-full rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold cursor-pointer"
+                            value="approve"
+                          >
+                            Approve and record
+                          </Button>
+                          <Button
+                            variant="outline"
+                            className="h-10 sm:h-9 w-full rounded-full text-xs font-semibold cursor-pointer"
+                            value="reject"
+                          >
+                            Reject
+                          </Button>
+                        </form>
+                      )}
+                    </div>
+                  )}
+                </article>
               ))}
-          </article>
-        ))}
-      </section>
+            </div>
+          )}
+        </section>
+      </div>
       <AlertDialog
         open={!!review}
         onOpenChange={(open) => {
@@ -152,9 +240,9 @@ export function Refunds({ requests, send, userId }: { requests: Refund[]; send: 
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="rounded-full">Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className={primary}
+              className="rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold"
               onClick={() => {
                 if (review)
                   send({

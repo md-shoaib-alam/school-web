@@ -58,7 +58,7 @@ export function PendingFeesChecklist({
     <div className="space-y-4">
       {/* Student Header */}
       <Card className="py-0 gap-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs">
-        <CardContent className="p-3.5 sm:p-4">
+        <CardContent className="p-3 sm:p-4">
           <div className="flex items-center gap-3 sm:gap-4">
             <div className="size-10 sm:size-12 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center text-sm sm:text-base font-bold shrink-0">
               {selectedStudent.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
@@ -70,13 +70,13 @@ export function PendingFeesChecklist({
           </div>
 
           {!loadingFees && (
-            <dl className="mt-3 grid grid-cols-2 gap-3 rounded-xl bg-muted/50 p-3 sm:grid-cols-4">
+            <dl className="mt-3 grid grid-cols-2 gap-2.5 rounded-xl bg-muted/50 p-2.5 sm:grid-cols-4 sm:gap-3 sm:p-3">
               {metrics.map(([label, value, color]) => (
-                <div key={label}>
-                  <dt className="text-xs text-muted-foreground">{label}</dt>
-                  <dd className={`text-lg font-bold tabular-nums ${color}`}>₹{value.toLocaleString("en-IN")}</dd>
+                <div key={label} className="min-w-0">
+                  <dt className="text-[11px] sm:text-xs text-muted-foreground">{label}</dt>
+                  <dd className={`text-base sm:text-lg font-bold tabular-nums break-words ${color}`}>₹{value.toLocaleString("en-IN")}</dd>
                   {label === "Outstanding" && overdue > 0 && (
-                    <dd className="text-xs text-rose-600 dark:text-rose-400">₹{overdue.toLocaleString("en-IN")} overdue</dd>
+                    <dd className="text-[11px] sm:text-xs text-rose-600 dark:text-rose-400">₹{overdue.toLocaleString("en-IN")} overdue</dd>
                   )}
                 </div>
               ))}
@@ -142,8 +142,8 @@ export function PendingFeesChecklist({
 
       {/* Pending Fees */}
       <Card className="py-0 gap-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs overflow-hidden">
-        <CardHeader className="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
-          <div className="flex items-center justify-between gap-2">
+        <CardHeader className="px-3.5 py-3 sm:px-5 sm:py-3.5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
               <CardTitle className="text-sm sm:text-base">Pending fees ({pendingFees.length})</CardTitle>
 
@@ -182,7 +182,7 @@ export function PendingFeesChecklist({
                   key={fee.id} 
                   role={canCreate ? "button" : undefined}
                   aria-pressed={canCreate ? selectedFeeIds.has(fee.id) : undefined}
-                  className="w-full flex items-center gap-3 px-4 py-3 sm:px-5 sm:py-3.5 hover:bg-[#E6F4F1]/40 dark:hover:bg-teal-950/20 transition-colors [&[role=button]]:cursor-pointer text-left"
+                  className="w-full flex items-center gap-2.5 sm:gap-3 px-3.5 py-3 sm:px-5 sm:py-3.5 hover:bg-[#E6F4F1]/40 dark:hover:bg-teal-950/20 transition-colors [&[role=button]]:cursor-pointer text-left"
                   onClick={() => canCreate && onToggleFee(fee.id)}
                   tabIndex={canCreate ? 0 : undefined}
                   onKeyDown={(e) => {
@@ -195,14 +195,14 @@ export function PendingFeesChecklist({
                 >
                   {canCreate && <Checkbox tabIndex={-1} aria-hidden checked={selectedFeeIds.has(fee.id)} />}
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium text-sm">{fee.feeCategoryName || fee.type}</p>
+                    <p className="font-medium text-sm break-words">{fee.feeCategoryName || fee.type}</p>
                     <p className="text-xs text-muted-foreground">Due: {fee.dueDate}</p>
                     {fee.academicYear && <span className="mr-2 text-xs font-medium text-teal-700 dark:text-teal-300">
                       {fee.carriedForward ? "Carried from " : "Year "}{fee.academicYear}
                     </span>}
                     {feeStatus(fee) === "overdue" && <span className="text-xs text-rose-600">Overdue</span>}
                   </div>
-                  <div className="text-right">
+                  <div className="text-right shrink-0">
                     <p className="text-sm font-semibold tabular-nums">₹{feeBalance(fee).toLocaleString("en-IN")} due</p>
                     {(fee.paidAmount > 0 || fee.concession > 0) && (
                       <p className="text-xs text-muted-foreground">₹{fee.amount.toLocaleString("en-IN")} original{fee.paidAmount > 0 && ` · ₹${fee.paidAmount.toLocaleString("en-IN")} paid`}</p>

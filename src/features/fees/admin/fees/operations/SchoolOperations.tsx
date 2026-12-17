@@ -1,5 +1,4 @@
 "use client";
-import { useUrlSearch } from "@/hooks/use-url-search";
 import { useState } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -9,17 +8,17 @@ import { useAppStore } from "@/store/use-app-store";
 import { toast } from "sonner";
 import { today } from "./forms";
 import { Wallet, RotateCcw, Settings, CalendarDays } from "lucide-react";
-import { FeeTabHeader } from "../config";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CashRegister } from "./cash/CashRegister";
 import { Refunds } from "./refunds/Refunds";
 import { TransportOperations } from "./TransportOperations";
+import { ReceiptGenerator } from "./ReceiptGenerator";
 import { CollectionSettings } from "./CollectionSettings";
 
 const screens = {
   cash: ["Daily Cash", Wallet],
   refunds: ["Refunds", RotateCcw],
-  collection: ["Payment Settings", Settings],
+  collection: ["Fee Settings", Settings],
   rides: ["Ride Updates", CalendarDays],
   transport: ["Transport Billing", CalendarDays],
 } as const;
@@ -29,20 +28,20 @@ export default function SchoolOperations({ view, children }: { view: keyof typeo
   const source = view === "refunds" ? "cash" : view === "rides" ? "transport" : view;
   const { currentUser, currentTenantId } = useAppStore();
   const [date, setDate] = useState(today);
-  const [term, setSearch] = useUrlSearch();
-  const search = view === "collection" ? term : "";
   const client = useQueryClient();
   const admin = currentUser?.role === "admin" || currentUser?.role === "super_admin";
   const query = useQuery({
-    queryKey: ["school-operations", currentTenantId, currentUser?.id, source, date, search],
+    queryKey: ["school-operations", currentTenantId, currentUser?.id, source, date],
     enabled: admin && !!date,
-    queryFn: () => api.get("/school-operations", { params: { view: source, date, search } }),
+    queryFn: () => api.get("/school-operations", { params: { view: source, date } }),
   });
+  const [receiptVersion, setReceiptVersion] = useState(0);
   const action = useMutation({
     mutationFn: (data: Record<string, unknown>) => api.post("/school-operations", data),
-    onSuccess: async (result) => {
+    onSuccess: async (result, input) => {
       toast.success(result.created === undefined ? "Saved" : result.created + " charges created");
       await client.invalidateQueries();
+      if (input.kind === "receipt-rule") setReceiptVersion(n => n + 1);
     },
     onError: (error: Error) => toast.error(error.message),
   });
@@ -50,23 +49,25 @@ export default function SchoolOperations({ view, children }: { view: keyof typeo
   return (
     <section className="space-y-4 sm:space-y-6">
       {view === "cash" && (
-        <FeeTabHeader
-          title={title}
-          icon={<Icon className="size-3.5" />}
-          right={
-            view === "cash" && (
-              <Input
-                aria-label="Register date"
-                type="date"
-                required
-                max={today()}
-                value={date}
-                className="h-9 w-36 rounded-full bg-card text-xs shadow-2xs"
-                onChange={(e) => setDate(e.target.value)}
-              />
-            )
-          }
-        />
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+          <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs min-w-0">
+            <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+              <Icon className="size-3.5" aria-hidden="true" />
+            </span>
+            <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap truncate">
+              {title}
+            </h1>
+          </div>
+          <Input
+            aria-label="Register date"
+            type="date"
+            required
+            max={today()}
+            value={date}
+            className="h-9 w-36 sm:w-40 rounded-full bg-card text-xs shadow-2xs"
+            onChange={(e) => setDate(e.target.value)}
+          />
+        </div>
       )}
       {children}
       <fieldset disabled={action.isPending} className="min-w-0 space-y-4 text-sm disabled:opacity-70">
@@ -85,13 +86,18 @@ export default function SchoolOperations({ view, children }: { view: keyof typeo
         ) : view === "transport" || view === "rides" ? (
           <TransportOperations ridesOnly={view === "rides"} data={query.data} send={action.mutate} />
         ) : (
+          <div className="mx-auto max-w-3xl space-y-6">
           <CollectionSettings
-            key={JSON.stringify(query.data.settings)}
+            key={JSON.stringify({...query.data.settings, receiptRule:undefined})}
             data={query.data}
             send={action.mutate}
-            term={search}
-            search={setSearch}
           />
+          <ReceiptGenerator
+            key={JSON.stringify([currentTenantId, query.data.settings?.receiptRule, receiptVersion])}
+            saved={query.data.settings?.receiptRule} academicYear={query.data.academicYear}
+            code={query.data.settings?.receiptCode} send={action.mutate}
+          />
+          </div>
         )}
       </fieldset>
     </section>

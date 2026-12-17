@@ -93,8 +93,8 @@ export function FeeSectionTabs({
   return (
     <div
       className={`sticky ${
-        belowHeader ? "top-8 lg:top-6" : "-top-4 lg:-top-6 -mt-2.5 lg:-mt-4"
-      } z-20 -mx-4 px-4 lg:-mx-6 lg:px-6 py-1.5 bg-background/95 backdrop-blur-md sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-3`}
+        belowHeader ? "top-8 lg:top-6" : "-top-2.5 sm:-top-4 lg:-top-6 -mt-1.5 sm:-mt-2.5 lg:-mt-4"
+      } z-20 -mx-2.5 px-2.5 sm:-mx-4 sm:px-4 lg:-mx-6 lg:px-6 py-1.5 bg-background/95 backdrop-blur-md sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-3`}
     >
       <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
         <div

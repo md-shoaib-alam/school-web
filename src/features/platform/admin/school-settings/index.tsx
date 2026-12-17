@@ -3,7 +3,8 @@
 import { apiFetch } from "@/lib/api";
 import React, { useEffect, useCallback, useReducer } from "react";
 import { Button } from "@/components/ui/button";
-import { Loader2, Save, CheckCircle2 } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Loader2, Save, CheckCircle2, Settings } from "lucide-react";
 import { toast } from "sonner";
 import { useAppStore } from "@/store/use-app-store";
 
@@ -127,68 +128,76 @@ export function AdminSchoolSettings() {
 
   if (state.loading) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="size-8 animate-spin text-emerald-500" />
-        <span className="ml-3 text-muted-foreground">
-          Loading settings...
-        </span>
+      <div className="space-y-4 sm:space-y-5" aria-busy="true">
+        <span className="sr-only" role="status">Loading school settings…</span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Skeleton className="h-9 w-44 rounded-full" />
+          <Skeleton className="h-9 w-36 rounded-full" />
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {[...Array(6)].map((_, i) => (
+            <Skeleton key={i} className="h-48 w-full rounded-2xl" />
+          ))}
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-4 sm:space-y-6">
+    <div className="space-y-4 sm:space-y-5">
       {/* Page Header */}
-      <div>
-        <h2 className="text-xl sm:text-2xl font-semibold text-foreground">
-          School Settings
-        </h2>
-        <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+        <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
+          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+            <Settings className="size-3.5" aria-hidden="true" />
+          </span>
+          <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
+            School Settings
+          </h1>
+        </div>
+        <p className="text-xs text-muted-foreground hidden sm:block">
           Configure school preferences and template defaults
         </p>
       </div>
 
-      <AttendanceSettingsCard key={currentTenantId} />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+        <AttendanceSettingsCard key={currentTenantId} />
 
-      {/* Working Days Card */}
-      <WorkingDaysSettingsCard
-        workingDays={state.workingDays}
-        onToggleDay={toggleDay}
-        onQuickSelect={quickSelect}
-      />
+        <WorkingDaysSettingsCard
+          workingDays={state.workingDays}
+          onToggleDay={toggleDay}
+          onQuickSelect={quickSelect}
+        />
 
-      {/* Marksheet Settings Card */}
-      <MarksheetSettingsCard
-        defaultMarksheetTemplateId={state.defaultMarksheetTemplateId}
-        enableModalMarksheetPreview={state.enableModalMarksheetPreview}
-        onTemplateChange={handleTemplateChange}
-        onToggleMarksheetPreview={handleToggleMarksheetPreview}
-      />
+        <MarksheetSettingsCard
+          defaultMarksheetTemplateId={state.defaultMarksheetTemplateId}
+          enableModalMarksheetPreview={state.enableModalMarksheetPreview}
+          onTemplateChange={handleTemplateChange}
+          onToggleMarksheetPreview={handleToggleMarksheetPreview}
+        />
 
-      {/* Print Sheet Settings Card */}
-      <PrintSheetSettingsCard
-        enableModalTabulationPreview={state.enableModalTabulationPreview}
-        onToggleTabulationPreview={handleToggleTabulationPreview}
-      />
+        <ClassSettingsCard
+          enableGradeSelection={state.enableGradeSelection}
+          onToggleGradeSelection={handleToggleGradeSelection}
+        />
 
-      {/* Admit Card Settings Card */}
-      <AdmitCardSettingsCard
-        enableModalAdmitCardPreview={state.enableModalAdmitCardPreview}
-        onToggleAdmitCardPreview={handleToggleAdmitCardPreview}
-      />
+        <PrintSheetSettingsCard
+          enableModalTabulationPreview={state.enableModalTabulationPreview}
+          onToggleTabulationPreview={handleToggleTabulationPreview}
+        />
 
-      {/* Class Settings Card */}
-      <ClassSettingsCard
-        enableGradeSelection={state.enableGradeSelection}
-        onToggleGradeSelection={handleToggleGradeSelection}
-      />
+        <AdmitCardSettingsCard
+          enableModalAdmitCardPreview={state.enableModalAdmitCardPreview}
+          onToggleAdmitCardPreview={handleToggleAdmitCardPreview}
+        />
+      </div>
 
-      {/* Summary and Save - Dashboard Page Level Footer */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-5 bg-card border  rounded-xl shadow-sm">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+      {/* Summary and Save Footer */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3.5 sm:p-4 bg-card border border-slate-200/80 dark:border-zinc-800 rounded-2xl shadow-2xs">
+        <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground">
           <CheckCircle2
-            className={`size-4 ${
-              state.hasChanges ? "text-amber-500" : "text-emerald-500"
+            className={`size-4 shrink-0 ${
+              state.hasChanges ? "text-amber-500" : "text-[#0D9488] dark:text-teal-300"
             }`}
           />
           {state.hasChanges ? (
@@ -201,16 +210,16 @@ export function AdminSchoolSettings() {
         <Button
           onClick={handleSave}
           disabled={state.saving || !state.hasChanges}
-          className="bg-emerald-600 hover:bg-emerald-700 text-white min-w-[140px]"
+          className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold px-5 w-full sm:w-auto cursor-pointer"
         >
           {state.saving ? (
             <>
-              <Loader2 className="size-4 mr-2 animate-spin" />
+              <Loader2 className="size-3.5 mr-1.5 animate-spin" />
               Saving…
             </>
           ) : (
             <>
-              <Save className="size-4 mr-2" />
+              <Save className="size-3.5 mr-1.5" />
               Save Changes
             </>
           )}

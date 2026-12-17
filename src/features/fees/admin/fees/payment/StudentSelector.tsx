@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Skeleton } from "@/components/ui/skeleton";
 import { apiFetch } from "@/lib/api";
 import { useDebounce } from "@/hooks/use-debounce";
 import { FeeTabHeader } from "../config";
@@ -72,7 +73,7 @@ export function StudentSelector({ classes, canCreate, onSelectStudent, visible }
         }
       />
 
-      <PaymentSummaryCards totals={data} />
+      <PaymentSummaryCards totals={data} loading={!data && !isError} />
 
       <Card className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs overflow-hidden py-0 gap-0">
         <CardHeader className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-4 sm:p-5 border-b border-slate-100 dark:border-zinc-800">
@@ -150,9 +151,44 @@ export function StudentSelector({ classes, canCreate, onSelectStudent, visible }
               </Button>
             </div>
           ) : !data ? (
-            <p className="p-6 text-center text-sm text-muted-foreground" role="status">
-              Loading balances…
-            </p>
+            <div aria-busy="true">
+              <span className="sr-only" role="status">Loading student fee balances…</span>
+              <div className="space-y-2.5 bg-slate-50/40 p-3 dark:bg-zinc-950/30 lg:hidden">
+                {[...Array(5)].map((_, i) => (
+                  <div
+                    key={i}
+                    className="grid grid-cols-3 items-center gap-2.5 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5 shadow-2xs"
+                  >
+                    <div className="col-span-2 space-y-1.5">
+                      <Skeleton className="h-4 w-32" />
+                      <Skeleton className="h-3 w-20" />
+                    </div>
+                    <Skeleton className="ml-auto h-3.5 w-14" />
+                    <Skeleton className="h-7 w-16" />
+                    <Skeleton className="h-7 w-16" />
+                    <Skeleton className="h-7 w-16" />
+                    <Skeleton className="h-5 w-16 rounded-full" />
+                    <Skeleton className="col-span-2 h-9 w-full rounded-full" />
+                  </div>
+                ))}
+              </div>
+              <div className="hidden divide-y divide-slate-100 dark:divide-zinc-800 lg:block">
+                {[...Array(6)].map((_, i) => (
+                  <div key={i} className="grid grid-cols-7 items-center gap-4 px-5 py-3.5">
+                    <div className="space-y-1.5">
+                      <Skeleton className="h-4 w-28" />
+                      <Skeleton className="h-3 w-16" />
+                    </div>
+                    <Skeleton className="h-3.5 w-16" />
+                    <Skeleton className="h-4 w-16" />
+                    <Skeleton className="h-4 w-16" />
+                    <Skeleton className="h-4 w-16" />
+                    <Skeleton className="h-5 w-16 rounded-full" />
+                    <Skeleton className="ml-auto h-8 w-28 rounded-full" />
+                  </div>
+                ))}
+              </div>
+            </div>
           ) : !data.items.length ? (
             <div className="p-10 text-center space-y-2">
               <p className="text-sm font-medium text-foreground">No matching students.</p>
@@ -185,7 +221,7 @@ export function StudentSelector({ classes, canCreate, onSelectStudent, visible }
                       return (
                         <tr
                           key={row.id}
-                          className="grid grid-cols-3 items-center gap-3 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5 shadow-2xs lg:table-row lg:rounded-none lg:border-0 lg:border-t lg:border-slate-100 dark:lg:border-zinc-800 lg:bg-transparent lg:p-0 lg:shadow-none lg:hover:bg-slate-50/70 dark:lg:hover:bg-zinc-800/30 transition-colors"
+                          className="grid grid-cols-3 items-center gap-2 sm:gap-3 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3 sm:p-3.5 shadow-2xs lg:table-row lg:rounded-none lg:border-0 lg:border-t lg:border-slate-100 dark:lg:border-zinc-800 lg:bg-transparent lg:p-0 lg:shadow-none lg:hover:bg-slate-50/70 dark:lg:hover:bg-zinc-800/30 transition-colors"
                         >
                           <td className="col-span-2 min-w-0 lg:pl-5 lg:pr-3 lg:py-3.5">
                             <button
@@ -198,27 +234,27 @@ export function StudentSelector({ classes, canCreate, onSelectStudent, visible }
                               {row.admissionNo || "Roll " + row.rollNumber}
                             </div>
                           </td>
-                          <td className="text-right lg:text-left text-xs text-muted-foreground lg:px-3 lg:py-3.5">
+                          <td className="min-w-0 truncate text-right lg:text-left text-xs text-muted-foreground lg:px-3 lg:py-3.5">
                             {row.className}
                           </td>
                           {([["Total fees", row.billed], ["Paid", row.paid], ["Due", row.due]] as const).map(([title, value]) => (
-                            <td key={title} className="tabular-nums lg:px-3 lg:py-3.5">
+                            <td key={title} className="min-w-0 tabular-nums lg:px-3 lg:py-3.5">
                               <span className="block text-[11px] text-muted-foreground lg:hidden">{title}</span>
-                              <span className={title === "Due" ? "font-bold text-foreground" : "text-sm"}>
+                              <span className={title === "Due" ? "font-bold text-xs sm:text-sm text-foreground" : "text-xs sm:text-sm"}>
                                 {money(value)}
                               </span>
                             </td>
                           ))}
-                          <td className="lg:px-3 lg:py-3.5">
-                            <span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${color}`}>
+                          <td className="min-w-0 lg:px-3 lg:py-3.5">
+                            <span className={`inline-flex whitespace-nowrap rounded-full px-2 sm:px-2.5 py-0.5 text-[11px] font-semibold ${color}`}>
                               {label}
                             </span>
                           </td>
-                          <td className="col-span-2 lg:pl-3 lg:pr-5 lg:py-3.5 lg:text-right">
+                          <td className="col-span-2 min-w-0 lg:pl-3 lg:pr-5 lg:py-3.5 lg:text-right">
                             <Button
                               size="sm"
                               variant={collect ? "default" : "outline"}
-                              className={`w-full lg:w-auto h-9 lg:h-8 px-4 rounded-full text-xs font-semibold cursor-pointer ${
+                              className={`w-full lg:w-auto h-9 lg:h-8 px-3 sm:px-4 rounded-full text-xs font-semibold cursor-pointer ${
                                 collect
                                   ? "bg-[#0D9488] text-white hover:bg-[#0F766E]"
                                   : "border-[#0D9488]/30 text-[#0D9488] hover:bg-[#E6F4F1]/60 dark:text-teal-300 dark:hover:bg-teal-950/40"

@@ -222,7 +222,7 @@ function PaymentView({ canCreate, studentId, selectStudent }: MakePaymentTabProp
   return (
     <div className="space-y-4 sm:space-y-6">
       {selectedStudent && (
-        <div className="sticky -top-4 lg:-top-6 z-20 -mx-4 px-4 lg:-mx-6 lg:px-6 -mt-2.5 lg:-mt-4 py-1.5 bg-background/95 backdrop-blur-md flex items-center justify-start">
+        <div className="sticky -top-2.5 sm:-top-4 lg:-top-6 z-20 -mx-2.5 px-2.5 sm:-mx-4 sm:px-4 lg:-mx-6 lg:px-6 -mt-1.5 sm:-mt-2.5 lg:-mt-4 py-1.5 bg-background/95 backdrop-blur-md flex flex-wrap items-center justify-start gap-2">
           <Button
             variant="outline"
             size="sm"
