@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import type { StaffAttendanceItem } from "./types";
+import { useAppStore } from "@/store/use-app-store";
 import QRCode from 'qrcode';
 import {
   Dialog,
@@ -26,7 +28,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { CopyButton } from '@/components/ui/copy-button';
-import { apiFetch, getValidTokenOrRefresh } from '@/lib/api';
+import { apiFetch } from '@/lib/api';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -44,6 +46,7 @@ export function LiveAttendanceQRModal({
   onOpenChange,
   title = 'Live Attendance QR Code',
 }: LiveAttendanceQRModalProps) {
+  const { currentTenantId } = useAppStore();
   const queryClient = useQueryClient();
   const [qrSvg, setQrSvg] = useState<string>('');
   const [code, setCode] = useState<string>('');
@@ -88,6 +91,7 @@ export function LiveAttendanceQRModal({
       gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
+      osc.onended = () => { void audioCtx.close(); };
       osc.start();
       osc.stop(audioCtx.currentTime + 0.35);
     } catch {
@@ -165,25 +169,31 @@ export function LiveAttendanceQRModal({
         playScanDing();
         toast.success(`${data.lastScan.userName} marked ${data.lastScan.action} at ${data.lastScan.time}`);
 
-        // Instantly refresh the admin table in the background so marked status turns green!
-        queryClient.invalidateQueries({ queryKey: ['staff-attendance'] });
+        // Patch cached rows without fetching the entire staff directory on each scan.
+        const scan = data.lastScan;
+        if (currentTenantId && scan.date) {
+          queryClient.setQueriesData<StaffAttendanceItem[]>(
+            { queryKey: ['staff-attendance', currentTenantId, scan.date] },
+            rows => rows?.map(row => row.id === scan.userId ? {...row, status:"present"} : row)
+          );
+        }
 
         // The token was burned by the teacher — mint a fresh one right away.
         if (!rotatingRef.current) {
           rotatingRef.current = true;
-          fetchActiveQR(true).finally(() => {
+          fetchActiveQR().finally(() => {
             rotatingRef.current = false;
           });
         }
       }
     },
-    [playScanDing, fetchActiveQR, queryClient]
+    [playScanDing, fetchActiveQR, queryClient, currentTenantId]
   );
 
-  // Long-poll: each request parks on the server until a teacher scans (or ~20s passes),
-  // so a scan is seen instantly with a fraction of the requests.
-  // `session` guarantees a stale loop (React StrictMode remount) can't keep polling.
+  // Fetch supports our bearer token and tenant headers. Fall back to long polling
+  // when a proxy or older deployment does not stream events.
   const statusLoop = useCallback(async (session: number) => {
+    let stream = true;
     while (openRef.current && sessionRef.current === session) {
       // Never hold a request open for a screen nobody is looking at
       if (typeof document !== 'undefined' && document.visibilityState !== 'visible') {
@@ -193,29 +203,40 @@ export function LiveAttendanceQRModal({
 
       const controller = new AbortController();
       abortRef.current = controller;
-      const url = `/api/staff-attendance/qr/status?since=${lastScanTimestampRef.current}&wait=20`;
-
+      const query = stream ? "stream=1" :
+        `since=${lastScanTimestampRef.current}&waitMs=${scanPrimedRef.current ? 20000 : 0}`;
       try {
-        let res = await apiFetch(url, { signal: controller.signal });
-
-        // The kiosk outlives the 15-minute access token — refresh silently, then retry once
-        if (res.status === 401) {
-          try {
-            await getValidTokenOrRefresh();
-          } catch {
-            return; // session gone; forceLogout already redirected
+        const res = await apiFetch(`/api/staff-attendance/qr/status?${query}`, { signal: controller.signal });
+        if (res.status === 401 || res.status === 403) return;
+        if (!res.ok) throw new Error("Kiosk offline");
+        if (res.body && res.headers.get("content-type")?.includes("text/event-stream")) {
+          const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+          let buffer = "", received = false;
+          while (!controller.signal.aborted && sessionRef.current === session) {
+            const {done, value} = await reader.read();
+            if (done) break;
+            buffer += value;
+            const events = buffer.split("\n\n");
+            buffer = events.pop() ?? "";
+            for (const event of events) {
+              if (event.startsWith("data: ") && !controller.signal.aborted && sessionRef.current === session) {
+                handleStatus(JSON.parse(event.slice(6)));
+                received = true;
+              }
+            }
           }
-          res = await apiFetch(url, { signal: controller.signal });
-        }
-
-        if (res.ok) {
-          handleStatus(await res.json());
-        } else if (!controller.signal.aborted) {
-          await delay(3000); // server hiccup — brief backoff, then poll again
+          if (!received) stream = false;
+        } else {
+          stream = false;
+          const snapshot = await res.json();
+          if (!controller.signal.aborted && sessionRef.current === session) handleStatus(snapshot);
         }
       } catch {
-        // Aborted (modal closed) or the proxy cut the hold short
-        if (!controller.signal.aborted) await delay(3000);
+        if (!controller.signal.aborted) {
+          controller.abort();
+          stream = false;
+          await delay(3000);
+        }
       } finally {
         if (abortRef.current === controller) abortRef.current = null;
       }
@@ -236,13 +257,13 @@ export function LiveAttendanceQRModal({
 
     // 1s tick drives the countdown ring off the server expiry (no network calls)
     timerRef.current = setInterval(() => {
-      if (qrExpiresAtRef.current === 0) return; // QR not loaded yet — keep the initial value
+      if (document.hidden || qrExpiresAtRef.current === 0) return; // QR not loaded yet — keep the initial value
       const remainingMs = qrExpiresAtRef.current - serverNow();
       if (remainingMs <= 0) {
         setSecondsLeft(0);
         if (!rotatingRef.current) {
           rotatingRef.current = true;
-          fetchActiveQR(true).finally(() => {
+          fetchActiveQR().finally(() => {
             rotatingRef.current = false;
           });
         }
@@ -255,6 +276,7 @@ export function LiveAttendanceQRModal({
     // Screen unlocked / tab focused again: pick up any rotation we slept through
     const onVisibilityChange = () => {
       if (document.visibilityState === 'visible') void fetchActiveQR();
+      else abortRef.current?.abort();
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
 

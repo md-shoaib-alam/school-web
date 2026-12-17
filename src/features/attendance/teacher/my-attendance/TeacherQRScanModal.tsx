@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Html5Qrcode } from 'html5-qrcode';
+import type { Html5Qrcode } from 'html5-qrcode';
 import {
   Dialog,
   DialogContent,
@@ -30,7 +30,6 @@ interface TeacherQRScanModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onScanSuccess?: () => void;
-  todayStr: string;
 }
 
 const READER_ELEMENT_ID = 'teacher-qr-reader';
@@ -39,7 +38,6 @@ export function TeacherQRScanModal({
   open,
   onOpenChange,
   onScanSuccess,
-  todayStr,
 }: TeacherQRScanModalProps) {
   const [activeTab, setActiveTab] = useState<'camera' | 'code'>('camera');
   const [manualCode, setManualCode] = useState<string>('');
@@ -52,23 +50,23 @@ export function TeacherQRScanModal({
     time: string;
   } | null>(null);
 
+  const submitting = useRef(false);
+  const [retry, setRetry] = useState(0);
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const shouldBeRunningRef = useRef<boolean>(false);
 
   // Process the QR token payload or 6-digit code with backend
   const handleVerify = useCallback(
     async (payload: { qrData?: string; code?: string }) => {
-      if (isSubmitting) return;
+      if (submitting.current) return;
+      submitting.current = true;
       setIsSubmitting(true);
 
       try {
         const res = await apiFetch('/api/staff-attendance/qr/scan', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            ...payload,
-            date: todayStr,
-          }),
+          body: JSON.stringify(payload),
         });
 
         const data = await res.json();
@@ -104,19 +102,16 @@ export function TeacherQRScanModal({
             ? 'Your attendance is already marked for today.'
             : rawErr;
           toast.error(cleanMsg);
-          // Re-enable camera scanning after brief delay if error
-          setTimeout(() => {
-            setIsSubmitting(false);
-          }, 1500);
-          return;
         }
       } catch {
         toast.error('Network error scanning QR code');
       } finally {
+        submitting.current = false;
         setIsSubmitting(false);
+        if (payload.qrData) setRetry(value => value + 1);
       }
     },
-    [isSubmitting, todayStr, onScanSuccess]
+    [onScanSuccess]
   );
 
   const handleVerifyRef = useRef(handleVerify);
@@ -193,11 +188,13 @@ export function TeacherQRScanModal({
       const container = document.getElementById(READER_ELEMENT_ID);
       if (!container) return;
 
+      const { Html5Qrcode } = await import('html5-qrcode');
+      if (!shouldBeRunningRef.current || !container.isConnected) return;
       const html5QrCode = new Html5Qrcode(READER_ELEMENT_ID);
       scannerRef.current = html5QrCode;
 
       const config = {
-        fps: 15,
+        fps: 8,
         qrbox: (viewfinderWidth: number, viewfinderHeight: number) => {
           const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
           const qrboxEdge = Math.floor(minEdge * 0.75);
@@ -221,10 +218,12 @@ export function TeacherQRScanModal({
         cameraConfig = { facingMode: 'environment' };
       }
 
+      if (!shouldBeRunningRef.current || scannerRef.current !== html5QrCode) return;
       await html5QrCode.start(
         cameraConfig,
         config,
         async (decodedText) => {
+          if (!shouldBeRunningRef.current || submitting.current) return;
           // On QR code detected, stop camera immediately before processing
           shouldBeRunningRef.current = false;
           await stopCamera();
@@ -267,7 +266,7 @@ export function TeacherQRScanModal({
         stopCamera();
       };
     }
-  }, [open, activeTab, scanResult, startCamera, stopCamera]);
+  }, [open, activeTab, scanResult, startCamera, stopCamera, retry]);
 
   const [wasOpen, setWasOpen] = useState(open);
   if (wasOpen !== open) {

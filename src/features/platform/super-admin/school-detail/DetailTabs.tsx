@@ -77,12 +77,15 @@ export function DetailTabs({
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b ">
             {/* Pill Tabs List */}
             <div className="overflow-x-auto pb-1 scrollbar-hide">
-              <TabsList className="h-10 p-1 bg-muted rounded-2xl gap-1 border ">
+              <TabsList
+                pillClassName="rounded-xl bg-blue-50 dark:bg-blue-950/40 shadow-2xs"
+                className="h-10 p-1 bg-muted rounded-2xl gap-1 border "
+              >
                 {TAB_CONFIG.map((tab) => (
                   <TabsTrigger
                     key={tab.value}
                     value={tab.value}
-                    className="gap-2 px-4 h-8 text-xs font-semibold rounded-xl transition-all data-[state=active]:bg-blue-50 data-[state=active]:text-blue-600 dark:data-[state=active]:bg-blue-950/40 dark:data-[state=active]:text-blue-400 data-[state=active]:shadow-2xs text-muted-foreground hover:text-foreground dark:hover:text-muted-foreground"
+                    className="gap-2 px-4 h-8 text-xs font-semibold rounded-xl transition-all data-[state=active]:text-blue-600 dark:data-[state=active]:text-blue-400 text-muted-foreground hover:text-foreground dark:hover:text-muted-foreground"
                   >
                     {tab.icon}
                     <span>{tab.label}</span>

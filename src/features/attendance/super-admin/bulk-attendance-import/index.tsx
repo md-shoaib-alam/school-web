@@ -932,11 +932,14 @@ export function SuperAdminBulkAttendance() {
         </Card>
       ) : (
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-5">
-          <TabsList className="grid w-full max-w-md grid-cols-2 bg-muted/60 p-1 rounded-xl h-10 border border-border/50">
-            <TabsTrigger value="upload" className="rounded-lg cursor-pointer flex items-center justify-center gap-2 h-8 text-xs font-medium data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs">
+          <TabsList
+            pillClassName="rounded-lg bg-background shadow-xs"
+            className="grid w-full max-w-md grid-cols-2 bg-muted/60 p-1 rounded-xl h-10 border border-border/50"
+          >
+            <TabsTrigger value="upload" className="rounded-lg cursor-pointer flex items-center justify-center gap-2 h-8 text-xs font-medium data-[state=active]:text-foreground">
               <FileSpreadsheet className="size-3.5" /> Spreadsheet Bulk Upload
             </TabsTrigger>
-            <TabsTrigger value="range" className="rounded-lg cursor-pointer flex items-center justify-center gap-2 h-8 text-xs font-medium data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs">
+            <TabsTrigger value="range" className="rounded-lg cursor-pointer flex items-center justify-center gap-2 h-8 text-xs font-medium data-[state=active]:text-foreground">
               <CalendarDays className="size-3.5" /> Date Range Bulk Entry
             </TabsTrigger>
           </TabsList>
