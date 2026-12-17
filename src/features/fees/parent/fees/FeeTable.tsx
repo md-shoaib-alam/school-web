@@ -207,17 +207,16 @@ export function FeeTable({ studentName, fees, isPremium }: FeeTableProps) {
                       </span>
                     </TableCell>
 
-                    {/* Action Button: Only Receipt (with Lock if no sub) or Pay at School (NO success text) */}
                     <TableCell className="py-3.5 px-4 text-right">
                       <div className="flex justify-end">
-                        {isPaid ? (
+                        {(isPaid ? fee.receiptNumber : fee.amount > (fee.concession ?? 0) + fee.paidAmount) ? (
                           <button
                             type="button"
                             onClick={() => {
-                              if (isPremium) void openFeePdf({studentId:fee.studentId,feeId:fee.id});
+                              if (isPremium) void openFeePdf(isPaid && fee.receiptNumber ? {studentId:fee.studentId,receiptNumber:fee.receiptNumber} : {studentId:fee.studentId,feeId:fee.id});
                             }}
                             disabled={!isPremium}
-                            title={isPremium ? "Open invoice PDF" : "Subscription required to download receipt"}
+                            title={isPremium ? (isPaid ? "Open receipt PDF" : "Open invoice PDF") : "Subscription required to download"}
                             className={cn(
                               "inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3.5 rounded-[10px] font-bold text-[13px] transition-colors border",
                               isPremium
@@ -230,14 +229,14 @@ export function FeeTable({ studentName, fees, isPremium }: FeeTableProps) {
                             ) : (
                               <Lock className="size-3.5 stroke-[2.2]" />
                             )}
-                            Invoice
+                            {isPaid ? "Receipt" : "Invoice"}
                           </button>
                         ) : (
                           <div
                             className="inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3.5 rounded-[10px] border border-border text-foreground font-bold text-[13px] bg-transparent select-none cursor-default"
                           >
                             <School className="size-3.5 text-muted-foreground stroke-[2]" />
-                            Pay at school
+                            {isPaid ? "Paid" : "Pay at school"}
                           </div>
                         )}
                       </div>

@@ -38,13 +38,6 @@ export function ComprehensiveDashboard({
 }: ComprehensiveDashboardProps) {
   const [qrModalOpen, setQrModalOpen] = useState(false);
 
-  // Today in Indian Standard Time (IST - Asia/Kolkata)
-  const todayStr = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Kolkata',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date());
 
   return (
     <div className="space-y-4 animate-in fade-in duration-300">
@@ -94,7 +87,6 @@ export function ComprehensiveDashboard({
       <TeacherQRScanModal
         open={qrModalOpen}
         onOpenChange={setQrModalOpen}
-        todayStr={todayStr}
       />
     </div>
   );

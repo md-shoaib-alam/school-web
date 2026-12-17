@@ -19,7 +19,10 @@ const build = await Bun.build({
           contents: a.path.endsWith("api")
             ? `
     export const API_BASE="/api";
-    export const apiFetch=()=>Promise.resolve(Response.json({pdfPath:"/public/receipts/doc/pdf",token:"a".repeat(64)+"."+"b".repeat(43),reference:"R1",issued:"2026-01-01"}));
+    export const apiFetch=(_,init)=>{
+      const {feeId,receiptNumber}=JSON.parse(init.body);
+      const kind=receiptNumber==="R1" ? "receipts" : feeId==="due" ? "invoices" : "invalid";
+      return Promise.resolve(Response.json({pdfPath:"/public/"+kind+"/doc/pdf",token:"a".repeat(64)+"."+"b".repeat(43),reference:"R1",issued:"2026-01-01"}));};
     export const api={get:(path,o)=>fetch(path+"?"+new URLSearchParams(o.params)).then(r=>r.json()),
      post:(path,data)=>fetch(path,{method:"POST",body:JSON.stringify(data)}).then(r=>r.json())}
    `
@@ -39,7 +42,7 @@ const server = Bun.serve({
       return new Response('<div id="root"></div><script src="/app.js"></script>', {
         headers: { "content-type": "text/html" },
       });
-    if (url.pathname === "/api/public/receipts/doc/pdf") return new Response("%PDF-fixture",{headers:{"Content-Type":"application/pdf"}});
+    if (url.pathname === "/api/public/invoices/doc/pdf" || url.pathname === "/api/public/receipts/doc/pdf") return new Response("%PDF-fixture",{headers:{"Content-Type":"application/pdf"}});
     if (url.pathname === "/app.js") return new Response(build.outputs[0]);
     if (req.method === "POST") {
       events.push(await req.json());
@@ -123,6 +126,13 @@ try {
   assert.equal(events.filter(e=>e.kind==="review").length,0);
   await click("Approve and record");
   await click("Record refund");
+  for(const [label,kind] of [["Invoice","invoices"],["Receipt","receipts"]]) {
+    const [request] = await Promise.all([
+      page.context().waitForEvent("request",{predicate:req=>req.url()===server.url.origin+"/api/public/"+kind+"/doc/pdf",timeout:6000}),
+      page.getByRole("button",{name:label,exact:true}).click()
+    ]);
+    assert.equal(request.method(),"GET");
+  }
   await page.getByText(/Recent receipt PDFs/).click();
   const [file] = await Promise.all([page.waitForEvent("download"), click("Download R1")]);
   assert.equal(file.suggestedFilename(), "R1.pdf");

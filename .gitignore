@@ -56,3 +56,7 @@ testsprite_tests/
 # School certificate UI source files
 !src/features/exams/admin/certificates/
 !src/features/exams/admin/certificates/*.tsx
+
+.env.*
+!.env.example
+!.env.production.example

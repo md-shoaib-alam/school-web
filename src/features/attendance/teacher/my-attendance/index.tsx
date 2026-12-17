@@ -216,7 +216,6 @@ export function TeacherMyAttendance() {
         open={qrScanModalOpen}
         onOpenChange={setQrScanModalOpen}
         onScanSuccess={refetch}
-        todayStr={todayStr}
       />
     </div>
   );

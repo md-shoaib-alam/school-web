@@ -202,7 +202,7 @@ export function MakePaymentTab({ canCreate }: MakePaymentTabProps) {
             <ArrowLeft className="size-3.5 text-[#0D9488]" aria-hidden="true" />
             <span>Back to list</span>
           </Button>
-          {!loadingFees && !loadFailed && fees.length > 0 && (
+          {!loadingFees && !loadFailed && pendingFees.length > 0 && (
             <div className="ml-auto"><DocumentPreview key={selectedStudent.id} student={selectedStudent} /></div>
           )}
         </div>

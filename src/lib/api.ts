@@ -493,7 +493,7 @@ export async function apiFetch(path: string, init?: RequestInit, attempt: number
     }
   }
 
-  if (res.ok && init?.method && ['POST', 'PUT', 'DELETE', 'PATCH'].includes(init.method.toUpperCase())) {
+  if (path !== '/api/fee-documents' && res.ok && init?.method && ['POST', 'PUT', 'DELETE', 'PATCH'].includes(init.method.toUpperCase())) {
     triggerGlobalRefresh(path);
   }
   return res;

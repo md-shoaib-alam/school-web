@@ -30,7 +30,7 @@ export function useStaffAttendance(initialTab?: string) {
     isLoading: queryLoading,
     error,
   } = useQuery({
-    queryKey: ['staff-attendance', activeTab, selectedDate],
+    queryKey: ['staff-attendance', currentTenantId, selectedDate, activeTab],
     queryFn: async (): Promise<StaffAttendanceItem[]> => {
       const [staffList, attendanceList] = await Promise.all([
         api.get<any[]>(`/staff?role=${activeTab}&mode=min`),
