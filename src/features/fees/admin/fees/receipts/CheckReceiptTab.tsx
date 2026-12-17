@@ -1,7 +1,9 @@
 "use client";
 
-import { useUrlSearch } from "@/hooks/use-url-search";
-import { useState, useEffect, useReducer } from 'react';
+import { filterDate } from "../filter-date";
+import { useListQuery, useRosterSearch } from "@/hooks/use-url-search";
+import { useDebounce } from "@/hooks/use-debounce";
+import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -16,11 +18,12 @@ import {
 import { Search, Receipt, Banknote, Calendar as CalendarIcon } from 'lucide-react';
 
 import { useQuery } from '@tanstack/react-query';
+import { allPages } from '@/lib/all-pages';
 import { apiFetch } from '@/lib/api';
 import { useFeeReceipts } from '@/features/fees/hooks/use-fees';
 import { receiptStatusConfig, paymentMethodIcons } from '../config';
 import type { StudentOption } from '../types';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { DataTablePagination } from '@/components/ui/data-table-pagination';
 import { Calendar } from '@/components/ui/calendar';
@@ -31,77 +34,18 @@ interface CheckReceiptTabProps {
   canDelete: boolean;
 }
 
-type State = {
-  debouncedSearch: string;
-  classFilter: string;
-  studentFilter: string;
-  fromDate: string;
-  toDate: string;
-  page: number;
-};
-
-type Action =
-  | { type: 'SET_DEBOUNCED_SEARCH'; payload: string }
-  | { type: 'SET_CLASS_FILTER'; payload: string }
-  | { type: 'SET_STUDENT_FILTER'; payload: string }
-  | { type: 'SET_FROM_DATE'; payload: string }
-  | { type: 'SET_TO_DATE'; payload: string }
-  | { type: 'SET_PAGE'; payload: number };
-
-const initialState: State = {
-  debouncedSearch: '',
-  classFilter: '',
-  studentFilter: '',
-  fromDate: '',
-  toDate: '',
-  page: 1,
-};
-
-function reducer(state: State, action: Action): State {
-  switch (action.type) {
-    case 'SET_DEBOUNCED_SEARCH':
-      return { ...state, debouncedSearch: action.payload, page: 1 };
-    case 'SET_CLASS_FILTER':
-      return { ...state, classFilter: action.payload, studentFilter: '', page: 1 };
-    case 'SET_STUDENT_FILTER':
-      return { ...state, studentFilter: action.payload, page: 1 };
-    case 'SET_FROM_DATE':
-      return { ...state, fromDate: action.payload, page: 1 };
-    case 'SET_TO_DATE':
-      return { ...state, toDate: action.payload, page: 1 };
-    case 'SET_PAGE':
-      return { ...state, page: action.payload };
-    default:
-      return state;
-  }
-}
-
 export function CheckReceiptTab({ canEdit, canDelete }: CheckReceiptTabProps) {
 
-  const [search, setSearch] = useUrlSearch();
-  // State
-  const [state, dispatch] = useReducer(reducer, initialState);
+  const { search, setSearch, currentPage: page, updateUrlParams: setPage } = useRosterSearch();
+  const [params, update] = useListQuery();
+  const classFilter = params.get("classId") || "";
+  const studentFilter = params.get("studentId") || "";
+  const fromDate = filterDate(params.get("fromDate"));
+  const toDate = filterDate(params.get("toDate"));
+  const debouncedSearch = useDebounce(search, 500);
+  const limit = 30;
   const [isFromCalendarOpen, setIsFromCalendarOpen] = useState(false);
   const [isToCalendarOpen, setIsToCalendarOpen] = useState(false);
-
-  const {
-    debouncedSearch,
-    classFilter,
-    studentFilter,
-    fromDate,
-    toDate,
-    page,
-  } = state;
-
-  const limit = 30;
-
-  // Debounce search
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      dispatch({ type: 'SET_DEBOUNCED_SEARCH', payload: search });
-    }, 500);
-    return () => clearTimeout(timer);
-  }, [search]);
 
   const { data, isLoading: loadingReceipts } = useFeeReceipts({
     studentId: studentFilter,
@@ -126,15 +70,13 @@ export function CheckReceiptTab({ canEdit, canDelete }: CheckReceiptTabProps) {
     }
   });
 
-  const { data: studentsData, isLoading: loadingStudents } = useQuery<{ items: StudentOption[] }>({
-    queryKey: ['students-min', classFilter],
+  const { data: filteredStudents = [] } = useQuery({
+    queryKey: ['fee-receipt-students', classFilter],
     enabled: !!classFilter,
-    queryFn: async () => {
-      const res = await apiFetch(`/api/students?mode=min&classId=${classFilter}`);
-      return res.json();
-    }
+    queryFn: ({ signal }) => allPages<StudentOption>(
+      `/api/students?mode=min&classId=${encodeURIComponent(classFilter)}`, signal
+    ),
   });
-  const filteredStudents = studentsData?.items || [];
 
   const loading = loadingReceipts;
 
@@ -153,19 +95,21 @@ export function CheckReceiptTab({ canEdit, canDelete }: CheckReceiptTabProps) {
             onChange={e => setSearch(e.target.value)} 
           />
         </div>
-        <Select value={classFilter} onValueChange={(v) => dispatch({ type: 'SET_CLASS_FILTER', payload: v })}>
+        <Select value={classFilter} onValueChange={(v) => update({ classId: v === "all" ? "" : v, studentId: "", page: "" })}>
           <SelectTrigger className="w-full lg:w-44 h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 px-3.5 text-xs font-medium shadow-2xs"><SelectValue placeholder="Select Class" /></SelectTrigger>
           <SelectContent className="rounded-2xl">
+            <SelectItem value="all">All classes</SelectItem>
             {classes.map(c => <SelectItem key={c.id} value={c.id} className="rounded-xl text-xs">{c.name}-{c.section}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select 
           value={studentFilter} 
-          onValueChange={(v) => dispatch({ type: 'SET_STUDENT_FILTER', payload: v })}
+          onValueChange={(v) => update({ studentId: v === "all" ? "" : v, page: "" })}
           disabled={!classFilter}
         >
           <SelectTrigger className="w-full lg:w-44 h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 px-3.5 text-xs font-medium shadow-2xs"><SelectValue placeholder="Select Student" /></SelectTrigger>
           <SelectContent className="rounded-2xl">
+            <SelectItem value="all">All students</SelectItem>
             {filteredStudents.map(s => <SelectItem key={s.id} value={s.id} className="rounded-xl text-xs">{s.name}</SelectItem>)}
           </SelectContent>
         </Select>
@@ -173,18 +117,18 @@ export function CheckReceiptTab({ canEdit, canDelete }: CheckReceiptTabProps) {
           <PopoverTrigger asChild>
             <Button variant="outline" className="w-full lg:w-36 justify-start text-left font-normal bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 h-9 rounded-full px-3.5 shadow-2xs">
               <CalendarIcon className="mr-2 h-3.5 w-3.5 text-[#0D9488] shrink-0" />
-              <span className="text-xs truncate">{fromDate ? format(new Date(fromDate), "PP") : "From"}</span>
+              <span className="text-xs truncate">{fromDate ? format(parseISO(fromDate), "PP") : "From"}</span>
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-auto p-0 rounded-2xl" align="start">
             <Calendar
               mode="single"
-              selected={fromDate ? new Date(fromDate) : undefined}
+              selected={fromDate ? parseISO(fromDate) : undefined}
               onSelect={(date) => {
-                dispatch({ type: 'SET_FROM_DATE', payload: date ? format(date, "yyyy-MM-dd") : '' });
+                update({ fromDate: date ? format(date, "yyyy-MM-dd") : "", page: "" });
                 setIsFromCalendarOpen(false);
               }}
-              disabled={(date) => toDate ? date > new Date(toDate) : false}
+              disabled={(date) => toDate ? date > parseISO(toDate) : false}
               initialFocus
             />
           </PopoverContent>
@@ -193,18 +137,18 @@ export function CheckReceiptTab({ canEdit, canDelete }: CheckReceiptTabProps) {
           <PopoverTrigger asChild>
             <Button variant="outline" className="w-full lg:w-36 justify-start text-left font-normal bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 h-9 rounded-full px-3.5 shadow-2xs">
               <CalendarIcon className="mr-2 h-3.5 w-3.5 text-[#0D9488] shrink-0" />
-              <span className="text-xs truncate">{toDate ? format(new Date(toDate), "PP") : "To"}</span>
+              <span className="text-xs truncate">{toDate ? format(parseISO(toDate), "PP") : "To"}</span>
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-auto p-0 rounded-2xl" align="start">
             <Calendar
               mode="single"
-              selected={toDate ? new Date(toDate) : undefined}
+              selected={toDate ? parseISO(toDate) : undefined}
               onSelect={(date) => {
-                dispatch({ type: 'SET_TO_DATE', payload: date ? format(date, "yyyy-MM-dd") : '' });
+                update({ toDate: date ? format(date, "yyyy-MM-dd") : "", page: "" });
                 setIsToCalendarOpen(false);
               }}
-              disabled={(date) => fromDate ? date < new Date(fromDate) : false}
+              disabled={(date) => fromDate ? date < parseISO(fromDate) : false}
               initialFocus
             />
           </PopoverContent>
@@ -318,7 +262,7 @@ export function CheckReceiptTab({ canEdit, canDelete }: CheckReceiptTabProps) {
               <DataTablePagination
                 page={page}
                 totalPages={totalPages}
-                onPageChange={(p) => dispatch({ type: 'SET_PAGE', payload: p })}
+                onPageChange={(p) => setPage(p)}
                 summary={`Showing ${(page - 1) * limit + 1} to ${Math.min(page * limit, totalItems)} of ${totalItems}`}
               />
             </>

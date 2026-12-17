@@ -26,16 +26,29 @@ export function listHref(current: string, changes: Record<string, string>) {
 
 // Next integrates native history updates. Notify controlled inputs immediately
 // without waiting for a route transition or adding a history entry per letter.
-function replaceQuery(changes: Record<string, string>) {
+function updateQuery(changes: Record<string, string>, push = false) {
   const href = listHref(window.location.href, changes);
   if (href === location.pathname + location.search + location.hash) return;
-  window.history.replaceState(null, "", href);
+  if (push) window.history.pushState(null, "", href);
+  else window.history.replaceState(null, "", href);
   listeners.forEach(listener => listener());
+}
+
+export function useListQuery() {
+  const query = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
+  return [new URLSearchParams(query), updateQuery] as const;
+}
+
+export function usePaymentStudent() {
+  const query = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
+  const studentId = new URLSearchParams(query).get("studentId") ?? "";
+  const selectStudent = useCallback((id: string) => updateQuery({ studentId: id }, !!id), []);
+  return [studentId, selectStudent] as const;
 }
 
 export function useUrlSearch(key = "search") {
   const query = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
-  const setSearch = useCallback((value: string) => replaceQuery({ [key]: value, page: "" }), [key]);
+  const setSearch = useCallback((value: string) => updateQuery({ [key]: value, page: "" }), [key]);
   return [new URLSearchParams(query).get(key) ?? "", setSearch] as const;
 }
 
@@ -50,7 +63,7 @@ export function useRosterSearch() {
   const currentPage = positive(params.get("page"), 1);
   const itemsPerPage = positive(params.get("limit"), 15);
   const updateUrlParams = useCallback((page: number, limit?: number) => {
-    replaceQuery({
+    updateQuery({
       page: page > 1 ? String(page) : "",
       ...(limit === undefined ? {} : { limit: limit === 15 ? "" : String(limit) }),
     });

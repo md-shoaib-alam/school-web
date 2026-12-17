@@ -98,6 +98,9 @@ export interface AssignmentInfo {
 }
 
 export interface FeeRecord {
+  academicYear?: string;
+  currentYear?: string | null;
+  carriedForward?: boolean;
   receiptNumber?: string | null;
   concession?: number;
   id: string;

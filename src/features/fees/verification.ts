@@ -3,12 +3,11 @@ import { toast } from "sonner";
 
 type DocumentRequest = {studentId:string; receiptNumber?:string; feeId?:string};
 
-export async function requestFeePdf(input:DocumentRequest, attempt=0): Promise<string> {
+async function requestFeePdf(input:DocumentRequest, attempt=0): Promise<string> {
   const res = await apiFetch("/api/fee-documents", {
     method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(input),
   });
   if (res.status===202 && attempt<10) {
-    if (!attempt) toast.info("Your PDF is being prepared in the background.");
     await new Promise(resolve=>setTimeout(resolve,2000));
     return requestFeePdf(input,attempt+1);
   }
@@ -18,21 +17,16 @@ export async function requestFeePdf(input:DocumentRequest, attempt=0): Promise<s
   return API_BASE.replace(/\/$/,"")+pdfPath;
 }
 
-// Open synchronously during the click so mobile browsers allow the new tab.
-export async function openFeePdf(input:DocumentRequest) {
-  const tab = window.open("about:blank","_blank");
-  if (!tab) {
-    toast.error("Allow pop-ups to open fee documents.");
-    return;
-  }
-  tab.opener = null;
-  tab.document.title = "Preparing PDF";
-  tab.document.body.textContent = "Preparing your fee document…";
+export async function loadFeePdf(input: DocumentRequest) {
+  const message = toast.loading(input.receiptNumber ? "Preparing receipt…" : "Preparing invoice…");
   try {
     const url = await requestFeePdf(input);
-    if (!tab.closed) tab.location.replace(new URL(url, window.location.origin).href);
-  } catch {
-    tab.close();
-    toast.error("Unable to open the PDF. Please try again.");
+    const response = await fetch(url, { credentials: "omit", cache: "no-store" });
+    if (!response.ok || !response.headers.get("content-type")?.includes("application/pdf")) {
+      throw new Error("PDF unavailable");
+    }
+    return await response.blob();
+  } finally {
+    toast.dismiss(message);
   }
 }

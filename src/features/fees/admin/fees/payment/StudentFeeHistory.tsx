@@ -1,5 +1,5 @@
 import { DocumentPreview } from "../receipts/DocumentPreview";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -7,9 +7,9 @@ import { DollarSign, Receipt } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { allPages } from '@/lib/all-pages';
 import { receiptStatusConfig, paymentMethodIcons } from '../config';
-import type { FeeReceipt } from '../types';
+import type { FeeReceipt, FeeItem } from '../types';
 
-export function StudentFeeHistory({ studentId, expanded = false }: { studentId: string; expanded?: boolean }) {
+export function StudentFeeHistory({ studentId, expanded = false, fees = [] }: { fees?: FeeItem[]; studentId: string; expanded?: boolean }) {
   const { data: receipts = [], isError, isLoading, refetch } = useQuery({
     queryKey: ['fee-receipts', 'student-history', studentId],
     queryFn: ({ signal }) => allPages<FeeReceipt>(`/api/fee-receipts?studentId=${studentId}`, signal),
@@ -32,7 +32,13 @@ export function StudentFeeHistory({ studentId, expanded = false }: { studentId: 
       </div>
     );
   }
-  if (!receipts.length) {
+  const linked = new Set(receipts.flatMap(r => [
+    ...(r.feeIds || "").split(","), ...(r.feeItems || []).map(item => item.feeId),
+  ]));
+  const unmatched = fees.filter(f => !linked.has(f.id) &&
+    !receipts.some(r => r.id === f.receiptId || r.receiptNumber === f.receiptNumber) &&
+    (!["pending", "overdue", "partially_paid"].includes(f.status) || f.amount - f.concession <= f.paidAmount));
+  if (!receipts.length && !unmatched.length) {
     return expanded ? (
       <div className="py-8 text-center space-y-2">
         <div className="mx-auto grid size-10 place-items-center rounded-full bg-muted text-muted-foreground">
@@ -92,20 +98,26 @@ export function StudentFeeHistory({ studentId, expanded = false }: { studentId: 
     );
   }
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Recent Payments</CardTitle>
-        <CardDescription>{receipts.length} receipt(s)</CardDescription>
+    <Card className="gap-0 overflow-hidden py-0">
+      <CardHeader className="border-b px-4 py-3">
+        <CardTitle className="text-base">Payment history</CardTitle>
       </CardHeader>
-      <CardContent className="p-0">
+      <CardContent className="max-h-96 overflow-y-auto p-0">
         <div className="divide-y">
-          {receipts.slice(0, 5).map(r => (
+          {unmatched.map(f => (
+            <div key={f.id} className="flex justify-between gap-2 px-4 py-3 text-sm">
+              <span>{f.feeCategoryName || f.type} · {f.dueDate}</span>
+              <span className="capitalize">{f.status.replaceAll("_", " ")} · ₹{f.paidAmount.toLocaleString("en-IN")} paid</span>
+            </div>
+          ))}
+          {receipts.map(r => (
             <div key={r.id} className="flex items-center gap-3 p-3 hover:bg-emerald-50/50 dark:hover:bg-emerald-900/20 transition-colors">
               <div className="size-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                 {paymentMethodIcons[r.paymentMethod] || <DollarSign className="size-5" />}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-mono text-xs font-semibold">{r.receiptNumber}</p>
+                <p className="text-sm font-semibold">{r.feeItems?.map(item => item.feeCategoryName || item.type).filter(Boolean).join(", ") || "Payment"}</p>
+                <p className="break-all font-mono text-xs text-muted-foreground">{r.receiptNumber}</p>
                 <p className="text-xs text-muted-foreground">{r.paidDate} • {r.paymentMethod}</p>
               </div>
               <div className="text-right">

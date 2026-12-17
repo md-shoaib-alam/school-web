@@ -339,17 +339,18 @@ export function Step1BasicDetails({
       </div>
 
       {/* Action Buttons */}
-      <div className="flex items-center justify-between sm:justify-end gap-3 pt-4 border-t ">
-        <Button variant="outline" onClick={onCancel} className="h-10 px-5 rounded-full flex-1 sm:flex-initial">
+      <div className="flex items-center justify-between sm:justify-end gap-2.5 sm:gap-3 pt-4 border-t ">
+        <Button variant="outline" onClick={onCancel} className="h-10 px-4 sm:px-5 rounded-full shrink-0 sm:flex-initial whitespace-nowrap">
           Cancel
         </Button>
         <Button 
           onClick={onNext}
-          className="bg-[#0D9488] hover:bg-[#0F766E] text-white h-10 px-5 sm:px-6 rounded-full font-medium gap-2 shadow-sm shadow-[#0D9488]/20 flex-1 sm:flex-initial justify-center"
+          className="bg-[#0D9488] hover:bg-[#0F766E] text-white h-10 px-5 sm:px-6 rounded-full font-semibold gap-2 shadow-sm shadow-[#0D9488]/20 flex-1 sm:flex-initial justify-center whitespace-nowrap"
         >
-          <span>Next</span>
-          <span className="hidden xs:inline">: Subjects</span>
-          <ArrowRight className="size-4" />
+          <span>
+            Next<span className="hidden sm:inline">: Subjects</span>
+          </span>
+          <ArrowRight className="size-4 shrink-0" />
         </Button>
       </div>
     </div>

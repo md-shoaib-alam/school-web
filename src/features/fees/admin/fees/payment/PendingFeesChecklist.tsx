@@ -1,11 +1,11 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+
 import { Skeleton } from "@/components/ui/skeleton";
 import { feeSummary } from "@/features/fees/lib/fee-balances";
-import { feeStatusConfig } from "../config";
+
 import { Checkbox } from "@/components/ui/checkbox";
 import { Percent, CheckCircle2, Users } from "lucide-react";
 import type { StudentOption, FeeItem, FeeConcession } from "../types";
@@ -13,8 +13,11 @@ import type { StudentOption, FeeItem, FeeConcession } from "../types";
 interface PendingFeesChecklistProps {
   selectedStudent: StudentOption;
   fees: FeeItem[];
+  selectedYear: string;
   canCreate: boolean;
   concessions: FeeConcession[];
+  charges: FeeItem[];
+  onToggleConcession: (id: string) => void;
   pendingFees: FeeItem[];
   loadingFees: boolean;
   selectedFeeIds: Set<string>;
@@ -27,9 +30,9 @@ interface PendingFeesChecklistProps {
 
 export function PendingFeesChecklist({
   selectedStudent,
-  fees,
+  fees, selectedYear,
   canCreate,
-  concessions,
+  concessions, charges, onToggleConcession,
   pendingFees,
   loadingFees,
   selectedFeeIds,
@@ -41,8 +44,10 @@ export function PendingFeesChecklist({
 }: PendingFeesChecklistProps) {
   const { paid, pending, overdue } = feeSummary(fees);
   const outstanding = Math.round((pending + overdue) * 100) / 100;
-  const pendingIds = new Set(pendingFees.map(fee => fee.id));
-  const otherFees = fees.filter(fee => !pendingIds.has(fee.id));
+  const discounts = charges.filter(f => f.concession > 0 && pendingFees.some(p => p.id === f.id));
+  const currentYear = fees[0]?.currentYear;
+  const carried = pendingFees.filter(f => f.carriedForward).reduce((sum, f) =>
+    sum + Math.round((f.amount - f.concession - f.paidAmount) * 100), 0) / 100;
   const metrics = [
     ["Total fees", fees.reduce((sum, f) => sum + f.amount, 0), "text-foreground"],
     ["Concessions", fees.reduce((sum, f) => sum + f.concession, 0), "text-muted-foreground"],
@@ -77,6 +82,12 @@ export function PendingFeesChecklist({
               ))}
             </dl>
           )}
+          {!loadingFees && currentYear && (
+            <p className="mt-3 text-xs text-muted-foreground">
+              Current year · {currentYear} · {selectedYear ? `Showing ${selectedYear}` : "Totals include all years"}
+              {(!selectedYear || selectedYear === currentYear) && carried > 0 && <strong className="ml-2 text-amber-700 dark:text-amber-300">₹{carried.toLocaleString("en-IN")} carried forward</strong>}
+            </p>
+          )}
           {siblings.length > 0 && (
             <div className="mt-3 pt-3 border-t border-dashed border-secondary/80 flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5 shrink-0 select-none">
@@ -101,26 +112,32 @@ export function PendingFeesChecklist({
         </CardContent>
       </Card>
 
-      {/* Concessions Info */}
-      {concessions.length > 0 && (
-        <Card className="border-amber-200 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-900/10">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm flex items-center gap-2 text-amber-700 dark:text-amber-400">
-              <Percent className="size-4" />Active Concessions
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pb-4">
-            <div className="space-y-1">
-              {concessions.map(c => (
-                <div key={c.id} className="flex items-center gap-2 text-sm">
-                  <Badge variant="outline" className="text-xs">{c.concessionType.replace('_', ' ')}</Badge>
-                  <span>{c.concessionType === 'percentage' ? `${c.amount}%` : `₹${c.amount}`}</span>
-                  {c.reason && <span className="text-muted-foreground">({c.reason})</span>}
+      {!loadingFees && discounts.length > 0 && (
+        <section aria-label="Concessions" className="divide-y rounded-2xl border bg-card shadow-2xs">
+          {discounts.map(fee => {
+            const applied = pendingFees.find(p => p.id === fee.id)!.concession > 0;
+            const rule = concessions.find(c => c.status === "active" &&
+              (!c.feeCategoryId || c.feeCategoryId === fee.feeCategoryId) &&
+              (!c.validFrom || c.validFrom <= fee.dueDate) && (!c.validUntil || c.validUntil >= fee.dueDate) &&
+              Math.round(fee.concession * 100) === Math.round(c.concessionType === "percentage" ? fee.amount * c.amount : c.amount * 100));
+            return (
+              <div key={fee.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                <span className="grid size-9 place-items-center rounded-xl bg-teal-500/10 text-teal-700 dark:text-teal-300"><Percent className="size-4" /></span>
+                <div className="min-w-40 flex-1 text-sm">
+                  <p className="font-semibold">{rule?.reason || "Fee concession"} {rule?.concessionType === "percentage" && <span className="text-teal-700 dark:text-teal-300">· {rule.amount}%</span>}</p>
+                  <p className="text-xs text-muted-foreground">{fee.feeCategoryName || fee.type} · {fee.dueDate} · ₹{fee.concession.toLocaleString("en-IN")} {applied ? "applied" : "skipped"}</p>
+                  {!applied && <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">Payment will remove this discount for the entire fee.</p>}
                 </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+                {canCreate && (fee.paidAmount > 0
+                  ? <span className="text-xs text-muted-foreground">Locked after partial payment</span>
+                  : <Button type="button" size="sm" variant={applied ? "outline" : "default"} className="rounded-full text-xs"
+                      onClick={() => onToggleConcession(fee.id)}>
+                      {applied ? "Skip concession" : "Apply concession"}
+                    </Button>)}
+              </div>
+            );
+          })}
+        </section>
       )}
 
       {/* Pending Fees */}
@@ -128,8 +145,8 @@ export function PendingFeesChecklist({
         <CardHeader className="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <CardTitle className="text-sm sm:text-base">Pending Fees</CardTitle>
-              <CardDescription className="text-xs">{pendingFees.length} pending fee(s)</CardDescription>
+              <CardTitle className="text-sm sm:text-base">Pending fees ({pendingFees.length})</CardTitle>
+
             </div>
             {canCreate && !loadingFees && <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <Button 
@@ -140,7 +157,7 @@ export function PendingFeesChecklist({
               >
                 Add Fee
               </Button>
-              {pendingFees.length > 0 && (
+              {pendingFees.length > 1 && (
                 <Button variant="outline" size="sm" className="h-8 rounded-full px-3 text-xs font-semibold cursor-pointer" onClick={onToggleAll}>
                   {selectedFeeIds.size === pendingFees.length ? 'Deselect All' : 'Select All'}
                 </Button>
@@ -180,14 +197,15 @@ export function PendingFeesChecklist({
                   <div className="flex-1 min-w-0">
                     <p className="font-medium text-sm">{fee.feeCategoryName || fee.type}</p>
                     <p className="text-xs text-muted-foreground">Due: {fee.dueDate}</p>
-                    <span className="text-xs capitalize text-muted-foreground">{fee.status.replaceAll("_", " ")}</span>
+                    {fee.academicYear && <span className="mr-2 text-xs font-medium text-teal-700 dark:text-teal-300">
+                      {fee.carriedForward ? "Carried from " : "Year "}{fee.academicYear}
+                    </span>}
+                    {fee.status === "overdue" && <span className="text-xs text-rose-600">Overdue</span>}
                   </div>
                   <div className="text-right">
-                    <p className="font-semibold text-sm">₹{fee.amount.toLocaleString()}</p>
-                    {fee.concession > 0 && <p className="text-xs text-amber-600">-₹{fee.concession.toLocaleString()} concession</p>}
-                    {fee.paidAmount > 0 && <p className="text-xs text-blue-600">-₹{fee.paidAmount.toLocaleString()} previously paid</p>}
+                    <p className="text-sm font-semibold tabular-nums">₹{(fee.amount - fee.concession - fee.paidAmount).toLocaleString("en-IN")} due</p>
                     {(fee.paidAmount > 0 || fee.concession > 0) && (
-                      <p className="text-xs font-bold text-emerald-600 border-t mt-1 pt-1">Bal: ₹{(fee.amount - fee.concession - fee.paidAmount).toLocaleString()}</p>
+                      <p className="text-xs text-muted-foreground">₹{fee.amount.toLocaleString("en-IN")} original{fee.paidAmount > 0 && ` · ₹${fee.paidAmount.toLocaleString("en-IN")} paid`}</p>
                     )}
                   </div>
                 </div>
@@ -196,23 +214,6 @@ export function PendingFeesChecklist({
           )}
         </CardContent>
       </Card>
-      {!loadingFees && otherFees.length > 0 && (
-        <details className="rounded-2xl border bg-card shadow-2xs">
-          <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">Other fee records ({otherFees.length})</summary>
-          {otherFees.map(fee => (
-            <div key={fee.id} className="flex items-center justify-between gap-2 border-t px-4 py-3 text-sm">
-              <div>
-                <p className="font-medium">{fee.feeCategoryName || fee.type}</p>
-                <p className="text-xs text-muted-foreground">Due {fee.dueDate} · ₹{fee.amount.toLocaleString()} · ₹{fee.concession.toLocaleString()} concession</p>
-              </div>
-              <div className="text-right">
-                <Badge className={feeStatusConfig[fee.status]?.bg}>{fee.status.replaceAll("_", " ")}</Badge>
-                <p className="text-xs">₹{fee.paidAmount.toLocaleString()} paid</p>
-              </div>
-            </div>
-          ))}
-        </details>
-      )}
     </div>
   );
 }

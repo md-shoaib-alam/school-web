@@ -70,6 +70,9 @@ export interface FeeReceipt {
 }
 
 export interface FeeItem {
+  academicYear?: string;
+  currentYear?: string | null;
+  carriedForward?: boolean;
   id: string;
   studentId: string;
   studentName: string;

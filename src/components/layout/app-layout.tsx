@@ -63,6 +63,7 @@ const PLATFORM_ROUTES = new Set([
   "send-notification",
   "profile",
   "reports",
+  "fee-pdfs",
   "queue-status",
 ]);
 

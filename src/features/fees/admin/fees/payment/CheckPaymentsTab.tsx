@@ -1,9 +1,10 @@
 "use client";
 
 import { DocumentPreview } from "../receipts/DocumentPreview";
-import { useUrlSearch } from "@/hooks/use-url-search";
+import { filterDate } from "../filter-date";
+import { useListQuery, useUrlSearch } from "@/hooks/use-url-search";
 import { HighlightText } from "@/components/shared/highlight-text";
-import { useReducer, useMemo, useState, useRef } from 'react';
+import { useMemo, useState, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -24,61 +25,11 @@ import {
 import { Calendar } from '@/components/ui/calendar';
 import { DateRange } from 'react-day-picker';
 import { Search, CircleDollarSign, TrendingUp, Percent, DollarSign, Eye, Calendar as CalendarIcon, X, BarChart3, ArrowLeft } from 'lucide-react';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { useQuery } from '@tanstack/react-query';
 import { allPages } from '@/lib/all-pages';
 import { paymentMethodConfig, receiptStatusConfig } from '../config';
 import type { FeeReceipt } from '../types';
-
-type State = {
-  methodFilter: string;
-  dateFilter: string;
-  fromDate: string;
-  toDate: string;
-  viewDialogOpen: boolean;
-  selectedPayment: FeeReceipt | null;
-};
-
-type Action =
-  | { type: 'SET_METHOD_FILTER'; payload: string }
-  | { type: 'SET_DATE_FILTER'; payload: string }
-  | { type: 'SET_FROM_DATE'; payload: string }
-  | { type: 'SET_TO_DATE'; payload: string }
-  | { type: 'OPEN_VIEW'; payload: FeeReceipt }
-  | { type: 'CLOSE_VIEW' };
-
-const initialState: State = {
-  methodFilter: 'all',
-  dateFilter: 'today',
-  fromDate: '',
-  toDate: '',
-  viewDialogOpen: false,
-  selectedPayment: null,
-};
-
-function reducer(state: State, action: Action): State {
-  switch (action.type) {
-    case 'SET_METHOD_FILTER':
-      return { ...state, methodFilter: action.payload };
-    case 'SET_DATE_FILTER':
-      return { 
-        ...state, 
-        dateFilter: action.payload, 
-        fromDate: action.payload !== 'custom' ? '' : state.fromDate,
-        toDate: action.payload !== 'custom' ? '' : state.toDate 
-      };
-    case 'SET_FROM_DATE':
-      return { ...state, fromDate: action.payload };
-    case 'SET_TO_DATE':
-      return { ...state, toDate: action.payload };
-    case 'OPEN_VIEW':
-      return { ...state, selectedPayment: action.payload, viewDialogOpen: true };
-    case 'CLOSE_VIEW':
-      return { ...state, viewDialogOpen: false };
-    default:
-      return state;
-  }
-}
 
 export function CheckPaymentsTab() {
   const [search, setSearch] = useUrlSearch();
@@ -87,21 +38,20 @@ export function CheckPaymentsTab() {
     queryFn: ({ signal }) => allPages<FeeReceipt>('/api/fee-receipts', signal),
   });
   
-  const [state, dispatch] = useReducer(reducer, initialState);
+  const [params, update] = useListQuery();
+  const methodFilter = params.get("method") || "all";
+  const dateFilter = params.get("period") || "today";
+  const fromDate = dateFilter === "custom" ? filterDate(params.get("fromDate")) : "";
+  const toDate = dateFilter === "custom" ? filterDate(params.get("toDate")) : "";
+  const paymentId = params.get("paymentId");
+  const selectedPayment = paymentId ? payments.find(p => p.id === paymentId && p.studentId === params.get("studentId")) : undefined;
+  const openPayment = (p: FeeReceipt) => update({ paymentId: p.id, studentId: p.studentId }, true);
+  const closePayment = () => update({ paymentId: "", studentId: "" });
   const [showDetails, setShowDetails] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
   const sliderRef = useRef<HTMLDivElement>(null);
   const [isFromCalendarOpen, setIsFromCalendarOpen] = useState(false);
   const [isToCalendarOpen, setIsToCalendarOpen] = useState(false);
-
-  const {
-    methodFilter,
-    dateFilter,
-    fromDate,
-    toDate,
-    viewDialogOpen,
-    selectedPayment,
-  } = state;
 
   const filtered = useMemo(() => {
     if (!Array.isArray(payments)) return [];
@@ -276,7 +226,7 @@ export function CheckPaymentsTab() {
                       <button
                         key={method}
                         type="button"
-                        onClick={() => dispatch({ type: 'SET_METHOD_FILTER', payload: isSelected ? 'all' : method })}
+                        onClick={() => update({ method: isSelected ? "" : method })}
                         className={`inline-flex items-center gap-2 h-9 px-3.5 rounded-full border text-xs font-semibold transition-all cursor-pointer shadow-2xs ${
                           isSelected
                             ? 'border-[#0D9488] bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0F766E] dark:text-teal-300'
@@ -546,7 +496,7 @@ export function CheckPaymentsTab() {
           )}
         </div>
         <div className="flex flex-row gap-2 w-full lg:w-auto">
-          <Select value={methodFilter} onValueChange={(v) => dispatch({ type: 'SET_METHOD_FILTER', payload: v })}>
+          <Select value={methodFilter} onValueChange={(v) => update({ method: v === "all" ? "" : v })}>
             <SelectTrigger className="flex-1 lg:w-40 h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 px-3.5 text-xs font-medium shadow-2xs"><SelectValue placeholder="Method" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Methods</SelectItem>
@@ -557,7 +507,7 @@ export function CheckPaymentsTab() {
               <SelectItem value="card">Card</SelectItem>
             </SelectContent>
           </Select>
-          <Select value={dateFilter} onValueChange={v => dispatch({ type: 'SET_DATE_FILTER', payload: v })}>
+          <Select value={dateFilter} onValueChange={v => update({ period: v === "today" ? "" : v, fromDate: "", toDate: "" })}>
             <SelectTrigger className="flex-1 lg:w-36 h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 px-3.5 text-xs font-medium shadow-2xs"><SelectValue placeholder="Period" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Time</SelectItem>
@@ -574,15 +524,15 @@ export function CheckPaymentsTab() {
               <PopoverTrigger asChild>
                 <Button variant="outline" className="flex-1 sm:w-44 justify-start text-left font-normal bg-card ">
                   <CalendarIcon className="mr-2 h-4 w-4 text-muted-foreground shrink-0" />
-                  <span className="truncate">{fromDate ? format(new Date(fromDate), "PPP") : "From"}</span>
+                  <span className="truncate">{fromDate ? format(parseISO(fromDate), "PPP") : "From"}</span>
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="start">
                 <Calendar
                   mode="single"
-                  selected={fromDate ? new Date(fromDate) : undefined}
+                  selected={fromDate ? parseISO(fromDate) : undefined}
                   onSelect={(date) => {
-                    dispatch({ type: 'SET_FROM_DATE', payload: date ? format(date, "yyyy-MM-dd") : '' });
+                    update({ fromDate: date ? format(date, "yyyy-MM-dd") : "", page: "" });
                     setIsFromCalendarOpen(false);
                   }}
                   initialFocus
@@ -593,15 +543,15 @@ export function CheckPaymentsTab() {
               <PopoverTrigger asChild>
                 <Button variant="outline" className="flex-1 sm:w-44 justify-start text-left font-normal bg-card ">
                   <CalendarIcon className="mr-2 h-4 w-4 text-muted-foreground shrink-0" />
-                  <span className="truncate">{toDate ? format(new Date(toDate), "PPP") : "To"}</span>
+                  <span className="truncate">{toDate ? format(parseISO(toDate), "PPP") : "To"}</span>
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="start">
                 <Calendar
                   mode="single"
-                  selected={toDate ? new Date(toDate) : undefined}
+                  selected={toDate ? parseISO(toDate) : undefined}
                   onSelect={(date) => {
-                    dispatch({ type: 'SET_TO_DATE', payload: date ? format(date, "yyyy-MM-dd") : '' });
+                    update({ toDate: date ? format(date, "yyyy-MM-dd") : "", page: "" });
                     setIsToCalendarOpen(false);
                   }}
                   initialFocus
@@ -640,7 +590,7 @@ export function CheckPaymentsTab() {
                     <button
                       key={p.id}
                       type="button"
-                      onClick={() => dispatch({ type: 'OPEN_VIEW', payload: p })}
+                      onClick={() => openPayment(p)}
                       className="w-full text-left p-3.5 space-y-2 hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 active:bg-slate-100/80 transition-colors cursor-pointer block"
                     >
                       <div className="flex items-start justify-between gap-2">
@@ -721,7 +671,7 @@ export function CheckPaymentsTab() {
                           <Badge variant="outline" className={`${stCfg.bg} rounded-full border-0 font-medium capitalize text-xs`}>{p.status}</Badge>
                         </TableCell>
                         <TableCell className="text-center">
-                          <Button variant="ghost" size="icon" className="size-7 rounded-full text-[#0D9488] hover:bg-[#E6F4F1]/60" onClick={() => dispatch({ type: 'OPEN_VIEW', payload: p })}>
+                          <Button variant="ghost" size="icon" className="size-7 rounded-full text-[#0D9488] hover:bg-[#E6F4F1]/60" onClick={() => openPayment(p)}>
                             <Eye className="size-3.5" />
                           </Button>
                         </TableCell>
@@ -737,7 +687,7 @@ export function CheckPaymentsTab() {
       </Card>
 
       {/* View Payment Detail Dialog */}
-      <Dialog open={viewDialogOpen} onOpenChange={(open) => !open && dispatch({ type: 'CLOSE_VIEW' })}>
+      <Dialog open={!!selectedPayment} onOpenChange={(open) => !open && closePayment()}>
         <DialogContent className="sm:max-w-md rounded-3xl p-5 sm:p-6 gap-4 max-h-[88dvh] overflow-y-auto">
           <DialogHeader className="text-left space-y-1">
             <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
@@ -830,7 +780,7 @@ export function CheckPaymentsTab() {
 
               <Button
                 type="button"
-                onClick={() => dispatch({ type: 'CLOSE_VIEW' })}
+                onClick={() => closePayment()}
                 className="w-full h-9.5 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold cursor-pointer"
               >
                 Close

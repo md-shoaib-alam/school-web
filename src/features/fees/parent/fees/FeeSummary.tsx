@@ -13,8 +13,15 @@ interface FeeSummaryProps {
 export function FeeSummary({ total, paid, pending, overdue }: FeeSummaryProps) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-      {/* Total Fees - Always full width on mobile/tablet, 1/4 on desktop */}
-      <Card className="lg:col-span-1 relative overflow-hidden rounded-xl border  bg-linear-to-br from-white to-zinc-50/10 dark:from-zinc-950 dark:to-zinc-900/5 p-5 flex flex-col justify-between shadow-xs hover:shadow-md hover: dark:hover: transition-all duration-300 group">
+      <Card className="flex-row items-center justify-between gap-3 rounded-2xl p-4 sm:hidden">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Amount due</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums">₹{((Math.round(pending * 100) + Math.round(overdue * 100)) / 100).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</p>
+          {overdue > 0 && <p className="text-xs text-red-600 dark:text-red-400">Includes ₹{overdue.toLocaleString("en-IN")} overdue</p>}
+        </div>
+        <Clock className="size-10 rounded-xl bg-amber-500/10 p-2 text-amber-600" />
+      </Card>
+      <Card className="lg:col-span-1 relative overflow-hidden rounded-xl border  bg-linear-to-br from-white to-zinc-50/10 dark:from-zinc-950 dark:to-zinc-900/5 p-5 hidden sm:flex flex-col justify-between shadow-xs hover:shadow-md hover: dark:hover: transition-all duration-300 group">
         <div className="absolute top-0 right-0 w-20 h-20 bg-muted0/5 dark:bg-muted0/10 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform duration-300" />
         <div className="space-y-3">
           <div className="flex items-center justify-between">
@@ -33,8 +40,7 @@ export function FeeSummary({ total, paid, pending, overdue }: FeeSummaryProps) {
         </div>
       </Card>
 
-      {/* Other Cards Row - Scrollable on mobile, Grid on desktop */}
-      <div className="lg:col-span-3 flex overflow-x-auto gap-4 pb-4 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:pb-0 scrollbar-hide">
+      <div className="hidden gap-4 sm:grid sm:grid-cols-3 lg:col-span-3">
         {/* Paid Amount */}
         <Card className="min-w-[240px] sm:min-w-0 relative overflow-hidden rounded-xl border  bg-linear-to-br from-white to-emerald-50/10 dark:from-zinc-950 dark:to-emerald-950/5 p-5 flex flex-col justify-between shadow-xs hover:shadow-md hover:border-emerald-500/30 dark:hover:border-emerald-500/20 transition-all duration-300 group">
           <div className="absolute top-0 right-0 w-20 h-20 bg-emerald-500/5 dark:bg-emerald-500/10 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform duration-300" />

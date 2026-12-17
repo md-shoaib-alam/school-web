@@ -2,6 +2,13 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { existsSync } from "node:fs";
 
+import postcss from "postcss";
+import tailwind from "@tailwindcss/postcss";
+
+const { css } = await postcss([tailwind()]).process(
+  '@import "tailwindcss" source(none); @source "./src/features/fees/parent/fees";',
+  { from: process.cwd() + "/operations.css" },
+);
 const build = await Bun.build({
   entrypoints: ["e2e/operations.tsx"],
   target: "browser",
@@ -39,7 +46,7 @@ const server = Bun.serve({
   async fetch(req) {
     const url = new URL(req.url);
     if (url.pathname === "/")
-      return new Response('<div id="root"></div><script src="/app.js"></script>', {
+      return new Response((url.search ? "<style>" + css + "</style>" : "") + '<div id="root"></div><script src="/app.js"></script>', {
         headers: { "content-type": "text/html" },
       });
     if (url.pathname === "/api/public/invoices/doc/pdf" || url.pathname === "/api/public/receipts/doc/pdf") return new Response("%PDF-fixture",{headers:{"Content-Type":"application/pdf"}});
@@ -131,12 +138,27 @@ try {
   assert.equal(events.filter(e=>e.kind==="review").length,0);
   await click("Approve and record");
   await click("Record refund");
+  for (let i = 0; i < 2; i++) {
+    await page.getByTitle("Preview receipt PDF").click();
+    const preview = page.getByRole("dialog").filter({ hasText: "Download PDF" });
+    await preview.waitFor();
+    assert.match(await preview.locator("iframe").getAttribute("src"), /^blob:/);
+    assert.equal(page.context().pages().length, 1);
+    await preview.getByRole("button", { name: "Close" }).click();
+    await preview.waitFor({ state: "hidden" });
+  }
   await page.goto(server.url.href + "?basic");
   await page.getByText(/downloads require an active Standard or Premium/).waitFor();
   for (const name of ["Invoice", "Receipt"]) {
     assert.ok(await page.getByRole("button", { name, exact: true }).isDisabled());
   }
   await page.goto(server.url.href + "?parent");
+  await page.getByText("₹205.50", { exact: true }).waitFor();
+  assert.equal(await page.getByText("Total Fees", {exact:true}).isVisible(), false);
+  await page.setViewportSize({ width: 1200, height: 820 });
+  await page.getByText("Total Fees", { exact: true }).waitFor();
+  assert.equal(await page.getByText("Amount due", {exact:true}).isVisible(), false);
+  await page.setViewportSize({ width: 390, height: 820 });
   await page.getByText("Pupil · East Route").waitFor({ timeout: 5000 });
   assert.equal(await page.getByRole("link", { name: /View position/ }).getAttribute("href"), "https://maps.google.com/?q=12,77");
   await page.getByRole("link", { name: "Pay via UPI" }).waitFor();

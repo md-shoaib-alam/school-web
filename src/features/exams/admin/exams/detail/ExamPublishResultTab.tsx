@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -47,6 +47,19 @@ export function ExamPublishResultTab({ exam, onSuccessPublished }: ExamPublishRe
   const [isPublishedState, setIsPublishedState] = useState(exam.isPublished);
   const [publishedAt, setPublishedAt] = useState<string | null>(existingPublishedAt);
   const [expiresAt, setExpiresAt] = useState<string | null>(existingExpiresAt);
+  const [showStickyPublish, setShowStickyPublish] = useState(false);
+  const headerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowStickyPublish(!entry.isIntersecting),
+      { threshold: 0.1 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // Distinct subjects (e.g. 5 subjects) for display
   const distinctSubjects = exam.distinctSubjects || [];
@@ -137,62 +150,86 @@ export function ExamPublishResultTab({ exam, onSuccessPublished }: ExamPublishRe
     }
   };
 
+  const publishDisabled = publishing || (!allCompleted && !isPublishedState);
+
+  const renderPublishContent = () => {
+    if (publishing) {
+      return (
+        <>
+          <Loader2 className="size-3.5 animate-spin" />
+          {publishTiming === 'schedule' ? 'Scheduling...' : 'Publishing...'}
+        </>
+      );
+    }
+    if (isPublishedState && isFuturePublished) {
+      return (
+        <>
+          <Calendar className="size-3.5 text-white" />
+          Scheduled
+        </>
+      );
+    }
+    if (isPublishedState) {
+      return (
+        <>
+          <CheckCircle2 className="size-3.5 text-white" />
+          Published
+        </>
+      );
+    }
+    if (publishTiming === 'schedule') {
+      return (
+        <>
+          <Calendar className="size-3.5 text-white" />
+          Schedule
+        </>
+      );
+    }
+    return (
+      <>
+        <Send className="size-3.5 text-white" />
+        Publish
+      </>
+    );
+  };
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5">
       {/* Title Header with Publish button */}
-      <div className="flex items-center justify-between gap-3 bg-card border border-border/70 rounded-2xl p-3.5 sm:p-5 shadow-2xs">
+      <div
+        ref={headerRef}
+        className="flex items-center justify-between gap-3 bg-card border border-border/70 rounded-2xl p-3.5 sm:p-5 shadow-2xs"
+      >
         <div className="flex items-center gap-3 min-w-0">
           <div className="size-10 sm:size-11 rounded-xl bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center border border-[#0D9488]/20 shrink-0">
             <FileCheck2 className="size-5" />
           </div>
-          <h2 className="text-base sm:text-lg font-bold text-foreground leading-tight truncate">Publish Result</h2>
+          <div className="min-w-0">
+            <h2 className="text-base sm:text-lg font-bold text-foreground leading-tight truncate">Publish Result</h2>
+            <p className="text-[11px] text-muted-foreground truncate sm:hidden">{exam.className} · {totalSubjects} subjects</p>
+          </div>
         </div>
 
         <Button
           size="sm"
           onClick={handlePublishSubmit}
-          disabled={publishing || (!allCompleted && !isPublishedState)}
+          disabled={publishDisabled}
           className="h-9 bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold rounded-full gap-1.5 shadow-xs px-4 text-xs disabled:opacity-60 cursor-pointer shrink-0"
         >
-          {publishing ? (
-            <>
-              <Loader2 className="size-3.5 animate-spin" />
-              {publishTiming === 'schedule' ? 'Scheduling...' : 'Publishing...'}
-            </>
-          ) : isPublishedState && isFuturePublished ? (
-            <>
-              <Calendar className="size-3.5 text-white" />
-              Scheduled
-            </>
-          ) : isPublishedState ? (
-            <>
-              <CheckCircle2 className="size-3.5 text-white" />
-              Published
-            </>
-          ) : publishTiming === 'schedule' ? (
-            <>
-              <Calendar className="size-3.5 text-white" />
-              Schedule
-            </>
-          ) : (
-            <>
-              <Send className="size-3.5 text-white" />
-              Publish
-            </>
-          )}
+          {renderPublishContent()}
         </Button>
       </div>
 
-      {/* Info Alert Banner (Image 4) */}
+      {/* Info Alert Banner */}
       {!isPublishedState && (
         <div
-          className={`p-4 rounded-xl border flex items-center gap-3 text-sm ${
+          className={`p-3.5 sm:p-4 rounded-xl border flex items-start sm:items-center gap-2.5 sm:gap-3 text-xs sm:text-sm ${
             allCompleted
               ? 'bg-emerald-50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300'
               : 'bg-[#E6F4F1]/80 dark:bg-[#0D9488]/15 border-[#0D9488]/25 dark:border-[#0D9488]/40 text-[#0F766E] dark:text-[#2DD4BF]'
           }`}
         >
-          <Info className="size-5 shrink-0" />
+          <Info className="size-4 sm:size-5 shrink-0 mt-0.5 sm:mt-0" />
           <span>
             {allCompleted
               ? 'All subjects are marked as completed! You can now finalize and publish results.'
@@ -201,17 +238,17 @@ export function ExamPublishResultTab({ exam, onSuccessPublished }: ExamPublishRe
         </div>
       )}
 
-      {/* 2-Column Cards Grid (Image 4) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {/* Left: Publication Settings Card */}
-        <Card className="p-6 rounded-2xl bg-card border border-border/70 shadow-sm space-y-6">
-          <h3 className="text-base font-bold text-foreground">Publication Settings</h3>
+      {/* 2-Column Cards Grid (Summary first on mobile, Settings left / Summary right on desktop) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+        {/* Publication Settings Card */}
+        <Card className="order-2 md:order-1 p-4 sm:p-6 rounded-2xl bg-card border border-border/70 shadow-sm space-y-5 sm:space-y-6">
+          <h3 className="text-sm sm:text-base font-bold text-foreground">Publication Settings</h3>
 
           {/* Publish To */}
-          <div className="space-y-3">
+          <div className="space-y-2.5 sm:space-y-3">
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Publish To</p>
-            <div className="flex flex-wrap items-center gap-6">
-              <label className="flex items-center gap-2.5 cursor-pointer text-sm font-semibold text-foreground select-none">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-6">
+              <label className="flex items-center gap-2.5 cursor-pointer text-xs sm:text-sm font-semibold text-foreground select-none rounded-xl sm:rounded-none border sm:border-0 border-border/70 px-3 py-2.5 sm:p-0 bg-muted/30 sm:bg-transparent">
                 <Checkbox
                   checked={publishToStudents}
                   onCheckedChange={(c) => setPublishToStudents(!!c)}
@@ -220,7 +257,7 @@ export function ExamPublishResultTab({ exam, onSuccessPublished }: ExamPublishRe
                 Students
               </label>
 
-              <label className="flex items-center gap-2.5 cursor-pointer text-sm font-semibold text-foreground select-none">
+              <label className="flex items-center gap-2.5 cursor-pointer text-xs sm:text-sm font-semibold text-foreground select-none rounded-xl sm:rounded-none border sm:border-0 border-border/70 px-3 py-2.5 sm:p-0 bg-muted/30 sm:bg-transparent">
                 <Checkbox
                   checked={publishToParents}
                   onCheckedChange={(c) => setPublishToParents(!!c)}
@@ -234,7 +271,7 @@ export function ExamPublishResultTab({ exam, onSuccessPublished }: ExamPublishRe
           {/* Visibility Duration */}
           <div className="space-y-2.5 pt-2 border-t border-border/60">
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Visibility Duration</p>
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-3 sm:flex sm:flex-wrap gap-2">
               {[
                 { label: '7 Days', value: 7 as number | null },
                 { label: '30 Days', value: 30 as number | null },
@@ -244,7 +281,7 @@ export function ExamPublishResultTab({ exam, onSuccessPublished }: ExamPublishRe
                   key={opt.label}
                   type="button"
                   onClick={() => setExpiryDays(opt.value)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                  className={`px-2.5 sm:px-3.5 py-2 sm:py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer text-center whitespace-nowrap ${
                     expiryDays === opt.value
                       ? 'bg-[#E6F4F1] text-[#0F766E] border-[#0D9488]/40 dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]'
                       : 'bg-background text-muted-foreground border-border hover:bg-muted/60'
@@ -300,9 +337,9 @@ export function ExamPublishResultTab({ exam, onSuccessPublished }: ExamPublishRe
           </div>
         </Card>
 
-        {/* Right: Result Summary Card (Image 4) */}
-        <Card className="p-6 rounded-2xl bg-card border border-border/70 shadow-sm space-y-4">
-          <h3 className="text-base font-bold text-foreground">Result Summary</h3>
+        {/* Result Summary Card */}
+        <Card className="order-1 md:order-2 p-4 sm:p-6 rounded-2xl bg-card border border-border/70 shadow-sm space-y-3.5 sm:space-y-4">
+          <h3 className="text-sm sm:text-base font-bold text-foreground">Result Summary</h3>
 
           <div className="space-y-3.5 divide-y divide-border/60 text-sm">
             {/* Class */}
@@ -406,6 +443,28 @@ export function ExamPublishResultTab({ exam, onSuccessPublished }: ExamPublishRe
           </div>
         </Card>
       </div>
+
+      {/* Sticky Bottom Publish Bar when scrolled down */}
+      {showStickyPublish && (
+        <div className="sticky bottom-3 z-30 pt-1">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md p-2.5 sm:px-4 sm:py-3 shadow-lg">
+            <div className="min-w-0 hidden sm:block">
+              <p className="text-xs font-bold text-foreground truncate">{exam.name}</p>
+              <p className="text-[11px] text-muted-foreground truncate">
+                {exam.className} · {allCompleted ? 'Ready to publish' : 'Incomplete evaluation'}
+              </p>
+            </div>
+            <Button
+              size="sm"
+              onClick={handlePublishSubmit}
+              disabled={publishDisabled}
+              className="w-full sm:w-auto h-10 bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold rounded-full gap-1.5 shadow-sm px-6 text-xs disabled:opacity-60 cursor-pointer shrink-0"
+            >
+              {renderPublishContent()}
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
