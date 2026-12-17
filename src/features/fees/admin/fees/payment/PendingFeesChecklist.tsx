@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import { feeSummary } from "@/features/fees/lib/fee-balances";
+import { feeBalance, feeStatus, feeSummary } from "@/features/fees/lib/fee-balances";
 
 import { Checkbox } from "@/components/ui/checkbox";
 import { Percent, CheckCircle2, Users } from "lucide-react";
@@ -200,10 +200,10 @@ export function PendingFeesChecklist({
                     {fee.academicYear && <span className="mr-2 text-xs font-medium text-teal-700 dark:text-teal-300">
                       {fee.carriedForward ? "Carried from " : "Year "}{fee.academicYear}
                     </span>}
-                    {fee.status === "overdue" && <span className="text-xs text-rose-600">Overdue</span>}
+                    {feeStatus(fee) === "overdue" && <span className="text-xs text-rose-600">Overdue</span>}
                   </div>
                   <div className="text-right">
-                    <p className="text-sm font-semibold tabular-nums">₹{(fee.amount - fee.concession - fee.paidAmount).toLocaleString("en-IN")} due</p>
+                    <p className="text-sm font-semibold tabular-nums">₹{feeBalance(fee).toLocaleString("en-IN")} due</p>
                     {(fee.paidAmount > 0 || fee.concession > 0) && (
                       <p className="text-xs text-muted-foreground">₹{fee.amount.toLocaleString("en-IN")} original{fee.paidAmount > 0 && ` · ₹${fee.paidAmount.toLocaleString("en-IN")} paid`}</p>
                     )}

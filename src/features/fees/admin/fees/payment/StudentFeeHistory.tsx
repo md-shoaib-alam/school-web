@@ -1,3 +1,4 @@
+import { feeStatus } from "../../../lib/fee-balances";
 import { DocumentPreview } from "../receipts/DocumentPreview";
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -107,7 +108,7 @@ export function StudentFeeHistory({ studentId, expanded = false, fees = [] }: { 
           {unmatched.map(f => (
             <div key={f.id} className="flex justify-between gap-2 px-4 py-3 text-sm">
               <span>{f.feeCategoryName || f.type} · {f.dueDate}</span>
-              <span className="capitalize">{f.status.replaceAll("_", " ")} · ₹{f.paidAmount.toLocaleString("en-IN")} paid</span>
+              <span className="capitalize">{feeStatus(f) === "waived" ? "Waived" : `₹${f.paidAmount.toLocaleString("en-IN")} paid`}</span>
             </div>
           ))}
           {receipts.map(r => (

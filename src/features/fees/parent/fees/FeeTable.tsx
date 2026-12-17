@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { STATUS_CONFIG, getFeeTypeIcon } from "./constants";
 import type { FeeRecord } from "@/types";
 import { useState } from "react";
+import { feeBalance, feeStatus } from "../../lib/fee-balances";
 import { loadFeePdf } from "../../verification";
 import { cn } from "@/lib/utils";
 
@@ -55,7 +56,7 @@ export function FeeTable({ studentId, fees }: FeeTableProps) {
   const [busy, setBusy] = useState("");
   const receiptOwners = new Map<string, string>();
   for (const fee of fees) {
-    if (fee.status === "paid" && fee.receiptNumber) receiptOwners.set(fee.receiptNumber, fee.id);
+    if (feeStatus(fee) === "paid" && fee.receiptNumber) receiptOwners.set(fee.receiptNumber, fee.id);
   }
   const otherReceipts = data?.receipts.filter(r => !receiptOwners.has(r.number)) ?? [];
 
@@ -89,14 +90,10 @@ export function FeeTable({ studentId, fees }: FeeTableProps) {
 
   const [filter, setFilter] = useState<"all" | "unpaid" | "paid">("all");
   const totalCount = fees.length;
-  const paidCount = fees.filter((f) => f.status === "paid").length;
-  const unpaidCount = fees.filter((f) => f.status !== "paid").length;
-
-  const filteredFees = fees.filter((fee) => {
-    if (filter === "paid") return fee.status === "paid";
-    if (filter === "unpaid") return fee.status !== "paid";
-    return true;
-  });
+  const unpaidCount = fees.filter(f => feeBalance(f) > 0).length;
+  const paidCount = totalCount - unpaidCount;
+  const hasWaivers = fees.some(f => feeStatus(f) === "waived");
+  const filteredFees = fees.filter(fee => filter === "all" || (filter === "paid") === (feeBalance(fee) === 0));
 
   return (
     <div className="rounded-[18px] border border-border bg-card shadow-xs overflow-hidden font-manrope">
@@ -140,7 +137,7 @@ export function FeeTable({ studentId, fees }: FeeTableProps) {
               : "text-[#6a6f83] dark:text-muted-foreground hover:bg-muted/50"
           )}
         >
-          Paid
+          {hasWaivers ? "Settled" : "Paid"}
           <span className="text-xs font-semibold opacity-75">{paidCount}</span>
         </button>
       </div>
@@ -174,16 +171,11 @@ export function FeeTable({ studentId, fees }: FeeTableProps) {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {filteredFees.map((fee) => {
-              const config = STATUS_CONFIG[fee.status] || STATUS_CONFIG.pending;
+              const status = feeStatus(fee);
+              const config = STATUS_CONFIG[status];
               const FeeIcon = getFeeTypeIcon(fee.type);
-              const isPaid = fee.status === "paid";
-              const balance =
-                Math.max(
-                  0,
-                  Math.round(fee.amount * 100) -
-                    Math.round((fee.concession ?? 0) * 100) -
-                    Math.round(fee.paidAmount * 100),
-                ) / 100;
+              const isPaid = status === "paid";
+              const balance = feeBalance(fee);
               const item = data?.items.find((item) => item.id === fee.id);
               const receipt = fee.receiptNumber;
               const record = data?.receipts.find((r) => r.number === receipt);
@@ -312,11 +304,11 @@ export function FeeTable({ studentId, fees }: FeeTableProps) {
               </TableRow>
             ) : (
               filteredFees.map((fee) => {
-                const config = STATUS_CONFIG[fee.status] || STATUS_CONFIG.pending;
+                const status = feeStatus(fee);
+                const config = STATUS_CONFIG[status];
                 const FeeIcon = getFeeTypeIcon(fee.type);
-                const isPaid = fee.status === "paid";
-                const balance = Math.max(0, Math.round(fee.amount * 100)
-                  - Math.round((fee.concession ?? 0) * 100) - Math.round(fee.paidAmount * 100)) / 100;
+                const isPaid = status === "paid";
+                const balance = feeBalance(fee);
                 const item = data?.items.find(item => item.id === fee.id);
                 const receipt = fee.receiptNumber;
                 const record = data?.receipts.find(r => r.number === receipt);
