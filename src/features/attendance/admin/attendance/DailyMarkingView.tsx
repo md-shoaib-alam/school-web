@@ -436,11 +436,21 @@ export function DailyMarkingView() {
   const formattedPickerDate = format(selectedDate, "EEE, MMM d, yyyy");
 
   return (
-    <div className="space-y-3 sm:space-y-4 px-1 py-1">
+    <div className="space-y-2.5 sm:space-y-3 px-1">
       {periodMode && (
-        <p className="rounded-xl bg-teal-50 px-4 py-3 text-sm text-teal-900 dark:bg-teal-950 dark:text-teal-100">
-          Select a class to see its scheduled lessons. This overview shows attendance for the first lesson.
-        </p>
+        <div
+          role="note"
+          className="flex flex-wrap items-center gap-2 rounded-xl sm:rounded-full border border-[#0D9488]/20 bg-[#E6F4F1]/60 dark:border-teal-800/60 dark:bg-teal-950/35 px-3 py-1.5"
+        >
+          <Clock className="size-3.5 shrink-0 text-[#0D9488] dark:text-teal-300" />
+          <span className="text-[11px] font-semibold text-[#0D9488] dark:text-teal-300 shrink-0">
+            Period mode
+          </span>
+          <span className="hidden sm:inline text-teal-700/40 dark:text-teal-400/40">·</span>
+          <p className="text-[11.5px] text-slate-700 dark:text-teal-100/90 leading-snug">
+            Select a class to see its scheduled lessons. This overview shows attendance for the first lesson.
+          </p>
+        </div>
       )}
       {/* Top Header with Calendar Date Picker */}
       <div className="flex flex-col sm:grid sm:grid-cols-[1fr_auto_1fr] items-stretch sm:items-center gap-2 sm:gap-2.5">
