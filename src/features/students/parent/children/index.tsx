@@ -76,7 +76,7 @@ export function ParentChildren() {
       {/* Page Header (Only show student switcher when parent has multiple children) */}
       {students.length > 1 && (
         <div className="border-b border-border pb-5">
-          <div className="overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
+          <div className="overflow-x-auto no-scrollbar -mx-2.5 px-2.5 sm:mx-0 sm:px-0">
             <div className="flex items-center gap-4 min-w-fit">
               <ChildSelector 
                 students={students} 

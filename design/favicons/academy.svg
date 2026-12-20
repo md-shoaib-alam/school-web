@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Nutkhut ERP — Academy</title>
+  <defs><linearGradient id="g2" x2=".75" y2="1"><stop stop-color="#242b45"/><stop offset="1" stop-color="#0d1123"/></linearGradient></defs>
+  <rect width="32" height="32" rx="6" fill="url(#g2)"/>
+  <path fill="#ffe09b" d="M5 6h8l10 13V8h-3V6h8v2h-2v18h-3L10 10v14h3v2H5v-2h2V8H5z"/>
+</svg>

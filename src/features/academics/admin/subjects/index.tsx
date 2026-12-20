@@ -255,7 +255,7 @@ export function AdminSubjects() {
       </div>
 
       {/* Mobile Sticky Search Bar + Add Subject (Sticks to top header on scroll) */}
-      <div className="sticky -top-4 z-20 -mx-4 px-2 py-1.5 bg-background border-b border-border/40 sm:hidden flex items-center gap-1.5">
+      <div className="sticky -top-2.5 z-20 -mx-2.5 px-2.5 py-1.5 bg-background border-b border-border/40 sm:hidden flex items-center gap-1.5">
         <div className="relative flex-1 min-w-0">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" aria-hidden="true" />
           <Input

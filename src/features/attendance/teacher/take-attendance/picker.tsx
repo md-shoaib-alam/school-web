@@ -22,6 +22,7 @@ interface PickerClassRow {
   total: number;
   marked: number;
   present: number;
+  lessonCount: number;
 }
 
 const initials = (c: { name: string; section: string }) => `${c.name[0] ?? ""}${c.section}`.toUpperCase();
@@ -32,11 +33,13 @@ const classLabel = (c: { name: string; section: string }) =>
 export function AttendancePicker({
   tenantId,
   initialDate,
+  periodMode,
   disableDates,
   onPick,
 }: {
   tenantId: string | null;
   initialDate: string;
+  periodMode: boolean;
   disableDates: (d: Date) => boolean;
   onPick: (classId: string, date: string) => void;
 }) {
@@ -46,14 +49,15 @@ export function AttendancePicker({
     const n = new Date();
     return new Date(n.getFullYear(), n.getMonth(), 1);
   });
-  const { sidebarOpen } = useAppStore();
+  const { currentUser } = useAppStore();
 
   // Scoped server-side to the classes this teacher is assigned to
   // (class teacher, subject teacher or timetable), unless the school allows all.
-  const { data: statusData, isPending: classesLoading } = useQuery({
-    queryKey: ["attendance-status", tenantId, date],
+  const { data: statusData, isPending: classesLoading, error, refetch } = useQuery({
+    queryKey: ["attendance-status", tenantId, currentUser?.id, date, periodMode],
     queryFn: () => api.get<{ classes: PickerClassRow[] }>(`/attendance/status?date=${date}`),
     enabled: !!tenantId,
+    staleTime: 0,
   });
   const classes = useMemo(() => statusData?.classes ?? [], [statusData]);
 
@@ -138,7 +142,7 @@ export function AttendancePicker({
               )}
             </div>
           </div>
-          {classesLoading ? (
+          {error ? <div role="alert">Could not load classes. <Button onClick={() => refetch()}>Try again</Button></div> : classesLoading ? (
             <div className="grid gap-3 sm:grid-cols-2">
               {[...Array(2)].map((_, i) => (
                 <Skeleton key={i} className="h-28 rounded-2xl" />
@@ -150,15 +154,18 @@ export function AttendancePicker({
             <div className="grid gap-3 sm:grid-cols-2">
               {classes.map((c) => {
                 const classTaken = c.marked > 0;
+                const noLessons = periodMode && !c.lessonCount;
                 const picked = classId === c.classId;
                 return (
                   <button
                     key={c.classId}
                     type="button"
+                    disabled={noLessons}
                     aria-pressed={picked}
                     onClick={() => setClassId(c.classId)}
                     className={cn(
                       "flex flex-col justify-between gap-3 rounded-2xl border p-4 text-left transition-all shadow-2xs cursor-pointer group",
+                      noLessons && "opacity-70 disabled:cursor-not-allowed",
                       picked
                         ? "border-[#0D9488] bg-[#E6F4F1]/50 dark:bg-[#0D9488]/15 ring-1 ring-[#0D9488]/25"
                         : "border-slate-200/90 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/60 hover:bg-white dark:hover:bg-zinc-900 hover:border-[#0D9488]/35",
@@ -194,13 +201,13 @@ export function AttendancePicker({
                             : "bg-amber-100 text-amber-700 hover:bg-amber-100 dark:bg-amber-900/30 dark:text-amber-400",
                         )}
                       >
-                        {classTaken ? "Taken" : "Not taken"}
+                        {periodMode ? (noLessons ? "No lessons" : `${c.lessonCount} lesson${c.lessonCount === 1 ? "" : "s"}`) : classTaken ? "Taken" : "Not taken"}
                       </Badge>
                     </div>
 
                     <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-200/70 dark:border-zinc-800/80 w-full text-xs">
                       <span className="text-muted-foreground tabular-nums">
-                        {classTaken ? `${c.present} of ${c.total} present` : "Ready to mark"}
+                        {periodMode ? (noLessons ? "No timetable for this day" : "View lessons") : classTaken ? `${c.present} of ${c.total} present` : "Ready to mark"}
                       </span>
                       <span
                         className={cn(
@@ -210,7 +217,7 @@ export function AttendancePicker({
                             : "text-muted-foreground group-hover:text-[#0D9488]",
                         )}
                       >
-                        {picked ? (
+                        {noLessons ? null : picked ? (
                           <>
                             <CheckCircle2 className="size-3.5" />
                             <span>Selected</span>
@@ -246,7 +253,7 @@ export function AttendancePicker({
               <span className="font-semibold text-slate-800 dark:text-zinc-100 truncate">
                 {classLabel(active)}
               </span>
-              {taken ? (
+              {periodMode ? <span>{active.lessonCount} lessons</span> : taken ? (
                 <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300 font-medium shrink-0">
                   <span className="size-1.5 rounded-full bg-emerald-500" />
                   <span>{active.present}/{active.total}</span>
@@ -267,7 +274,7 @@ export function AttendancePicker({
           type="button"
           size="sm"
           onClick={() => onPick(classId, date)}
-          disabled={!classId}
+          disabled={!active || (periodMode && !active.lessonCount) || !!error || disableDates(new Date(date + "T00:00:00"))}
           className={cn(
             "shrink-0 h-9 sm:h-8.5 px-4 rounded-full text-xs font-semibold gap-1.5 shadow-xs transition-all",
             classId
@@ -275,7 +282,7 @@ export function AttendancePicker({
               : "bg-muted text-muted-foreground cursor-not-allowed opacity-60",
           )}
         >
-          {active ? (
+          {active && periodMode ? "View lessons" : active ? (
             <>
               {taken ? <Eye className="size-3.5" /> : <ArrowRight className="size-3.5" />}
               <span className="sm:hidden">{taken ? "Review" : "Start"}</span>

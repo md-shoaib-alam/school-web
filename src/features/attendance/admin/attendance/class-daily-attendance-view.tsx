@@ -132,16 +132,9 @@ export function ClassDailyAttendanceView({
   const saveLockRef = useRef(false);
 
   // 1. Fetch Students for this class
-  const { data: serverStudents = [], isLoading: studentsLoading } = useQuery({
+  const { data: serverStudents = [], isLoading: studentsLoading, error: studentsError, refetch: retryStudents } = useQuery({
     queryKey: ["class-students", classId],
-    queryFn: async () => {
-      try {
-        const list = await fetchAllStudents({ classId });
-        return list;
-      } catch {
-        return [];
-      }
-    },
+    queryFn: () => fetchAllStudents({ classId, status: "active" }),
     enabled: isRealClassId && !outsideSession,
   });
 
@@ -161,23 +154,20 @@ export function ClassDailyAttendanceView({
   }, [serverStudents, isRealClassId]);
 
   // 2. Fetch existing attendance for this date
-  const { data: attendanceData } = useQuery({
+  const { data: attendanceData, error: attendanceError, refetch: retryAttendance, isPending: attendanceLoading } = useQuery({
     queryKey: ["class-attendance-day", classId, dateStr],
+    staleTime: 0,
     queryFn: async () => {
-      try {
-        const res = await apiFetch(
-          `/api/attendance?classId=${encodeURIComponent(classId)}&date=${encodeURIComponent(
-            dateStr
-          )}&limit=1000`
-        );
-        if (!res.ok) return { records: [] };
-        return res.json();
-      } catch {
-        return { records: [] };
-      }
+      const res = await apiFetch(`/api/attendance?classId=${encodeURIComponent(classId)}&date=${dateStr}&limit=1000`);
+      if (!res.ok) throw new Error("Could not load attendance.");
+      return res.json();
     },
     enabled: isRealClassId && !outsideSession,
   });
+
+  const savedNotes = useMemo(() => new Map<string, string>(
+    attendanceData?.records?.map((r: { studentId: string; note?: string }) => [r.studentId, r.note ?? ""])
+  ), [attendanceData]);
 
   // Base map from server records
   const serverStatusMap = useMemo(() => {
@@ -208,12 +198,13 @@ export function ClassDailyAttendanceView({
   // Check if a student has an unsaved status change
   const isStudentUnsaved = useCallback(
     (studentId: string): boolean => {
+      if (studentId in studentNotes && studentNotes[studentId] !== (savedNotes.get(studentId) ?? "") && getStudentStatus(studentId) !== "none") return true;
       if (unsavedEdits[studentId] === undefined) return false;
       const current = unsavedEdits[studentId];
       const baseline = savedEdits[studentId] ?? serverStatusMap.get(studentId) ?? "none";
       return current !== baseline;
     },
-    [unsavedEdits, savedEdits, serverStatusMap]
+    [unsavedEdits, savedEdits, serverStatusMap, studentNotes, savedNotes, getStudentStatus]
   );
 
   // Number of unsaved students
@@ -261,12 +252,10 @@ export function ClassDailyAttendanceView({
   const handleSelectStatus = (studentId: string, status: DailyAttendanceStatus) => {
     setUnsavedEdits((prev) => {
       const current = getStudentStatus(studentId);
-      // Toggle off if clicking the currently selected status
-      const next = current === status ? "none" : status;
-      return {
-        ...prev,
-        [studentId]: next,
-      };
+      const next = { ...prev };
+      if (current === status) delete next[studentId];
+      else next[studentId] = status;
+      return next;
     });
   };
 
@@ -297,6 +286,7 @@ export function ClassDailyAttendanceView({
   // Quick Action: Reset
   const handleReset = () => {
     setUnsavedEdits({});
+    setStudentNotes({});
     toast.info("Reset attendance changes", {
       icon: <RotateCcw className="size-4 text-slate-500" />,
     });
@@ -310,12 +300,14 @@ export function ClassDailyAttendanceView({
 
     try {
       const recordsToSave: Array<{ studentId: string; status: string; note?: string }> = [];
-      for (const [studentId, status] of Object.entries(unsavedEdits)) {
+      for (const { id: studentId } of studentsList) {
+        if (!isStudentUnsaved(studentId)) continue;
+        const status = getStudentStatus(studentId);
         if (status !== "none") {
           recordsToSave.push({
             studentId,
             status,
-            note: studentNotes[studentId] || undefined,
+            note: studentNotes[studentId],
           });
         }
       }
@@ -351,20 +343,23 @@ export function ClassDailyAttendanceView({
       toast.success(`Successfully saved ${recordsToSave.length} attendance records`);
 
       // Invalidate queries so dashboard and Today screen update
-      queryClient.invalidateQueries({ queryKey: ["class-attendance-day", classId] });
-      queryClient.invalidateQueries({ queryKey: ["class-register-attendance"] });
+      await queryClient.invalidateQueries({ queryKey: ["class-attendance-day", classId] });
+      setStudentNotes({});
+      for (const key of ["attendance-register-bundle", "attendance-status", "teacher-attendance"]) {
+        void queryClient.invalidateQueries({ queryKey: [key] });
+      }
       queryClient.invalidateQueries({ queryKey: ["attendance-command-center"] });
       queryClient.invalidateQueries({ queryKey: ["classes"] });
 
       onSaved?.();
     } catch (err) {
       console.error("Save daily attendance error:", err);
-      toast.error("Failed to save changes. Please try again.");
+      toast.error(err instanceof Error ? err.message : "Failed to save changes. Please try again.");
     } finally {
       saveLockRef.current = false;
       setIsSaving(false);
     }
-  }, [classId, dateStr, unsavedEdits, studentNotes, unsavedCount, isSaving, isRealClassId, queryClient, onSaved]);
+  }, [classId, dateStr, unsavedEdits, studentNotes, unsavedCount, isSaving, isRealClassId, queryClient, onSaved, studentsList, isStudentUnsaved, getStudentStatus]);
 
   // Filter students by search
   const filteredStudents = useMemo(() => {
@@ -404,6 +399,11 @@ export function ClassDailyAttendanceView({
       </div>
     );
   }
+
+  if (studentsError || attendanceError) {
+    return <div role="alert">Could not load the class register. <Button onClick={() => { void retryStudents(); void retryAttendance(); }}>Try again</Button> <Button onClick={onBack}>Back</Button></div>;
+  }
+  if (isRealClassId && (studentsLoading || attendanceLoading)) return <p role="status">Loading attendance…</p>;
 
   return (
     <div className="flex flex-col min-h-[calc(100vh-56px-32px)] lg:min-h-[calc(100vh-56px-48px)] space-y-4">
@@ -616,9 +616,9 @@ export function ClassDailyAttendanceView({
                         size="icon"
                         className={cn(
                           "size-8 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 shrink-0 cursor-pointer",
-                          studentNotes[student.id] && "text-[#0d9488] dark:text-[#0d9488]"
+                          (studentNotes[student.id] ?? savedNotes.get(student.id)) && "text-[#0d9488] dark:text-[#0d9488]"
                         )}
-                        title={studentNotes[student.id] ? "View/edit note" : "Add note"}
+                        title={(studentNotes[student.id] ?? savedNotes.get(student.id)) ? "View/edit note" : "Add note"}
                       >
                         <MessageSquare className="size-4" />
                       </Button>
@@ -629,7 +629,7 @@ export function ClassDailyAttendanceView({
                       </span>
                       <textarea
                         rows={3}
-                        value={studentNotes[student.id] || ""}
+                        value={studentNotes[student.id] ?? savedNotes.get(student.id) ?? ""}
                         onChange={(e) =>
                           setStudentNotes((prev) => ({
                             ...prev,
@@ -825,9 +825,9 @@ export function ClassDailyAttendanceView({
                               size="icon"
                               className={cn(
                                 "size-8 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 cursor-pointer",
-                                studentNotes[student.id] && "text-[#0d9488] dark:text-[#0d9488]"
+                                (studentNotes[student.id] ?? savedNotes.get(student.id)) && "text-[#0d9488] dark:text-[#0d9488]"
                               )}
-                              title={studentNotes[student.id] ? "View/edit note" : "Add note"}
+                              title={(studentNotes[student.id] ?? savedNotes.get(student.id)) ? "View/edit note" : "Add note"}
                             >
                               <MessageSquare className="size-4" />
                             </Button>
@@ -838,7 +838,7 @@ export function ClassDailyAttendanceView({
                             </span>
                             <textarea
                               rows={3}
-                              value={studentNotes[student.id] || ""}
+                              value={studentNotes[student.id] ?? savedNotes.get(student.id) ?? ""}
                               onChange={(e) =>
                                 setStudentNotes((prev) => ({
                                   ...prev,

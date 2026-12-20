@@ -446,7 +446,7 @@ export function AdminStaff() {
       ) : (
         <div className="space-y-3 sm:space-y-5">
           {/* Mobile Sticky Search Bar (Sticks to top header for entire page) */}
-          <div className="sticky -top-4 z-20 -mx-4 px-2 py-1.5 bg-background border-b border-border/40 sm:hidden">
+          <div className="sticky -top-2.5 z-20 -mx-2.5 px-2.5 py-1.5 bg-background border-b border-border/40 sm:hidden">
             <div className="flex items-center gap-1.5">
               <SearchInput
                 id="search_staff_mobile"
@@ -454,7 +454,7 @@ export function AdminStaff() {
                 onChange={setSearch}
                 placeholder="Search by name, email, phone..."
                 delay={400}
-                className="flex-1"
+                className="flex-1 min-w-0"
                 inputClassName="h-9"
               />
               <DropdownMenu>

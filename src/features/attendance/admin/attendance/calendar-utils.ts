@@ -78,6 +78,7 @@ export function getNextMonth(yearMonth: string): string {
 }
 
 export interface GetMonthDaysOptions {
+  offDates?: string[];
   customHolidays?: Array<{ date: string; name: string }>;
   sessionStartDate?: string; // YYYY-MM-DD
   sessionEndDate?: string;   // YYYY-MM-DD
@@ -91,6 +92,7 @@ export function getMonthDays(
   const year = parseInt(yearStr || '2026', 10);
   const month = parseInt(monthStr || '9', 10); // 1-indexed
 
+  const offDates = !Array.isArray(options) && options?.offDates ? new Set(options.offDates) : null;
   const customHolidays = Array.isArray(options) ? options : options?.customHolidays;
   const sessionStartDate = !Array.isArray(options) ? options?.sessionStartDate : undefined;
   const sessionEndDate = !Array.isArray(options) ? options?.sessionEndDate : undefined;
@@ -113,10 +115,12 @@ export function getMonthDays(
     const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
     const monthDayKey = `${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 
-    const isSunday = dayOfWeekNum === 0;
+    const isSunday = dayOfWeekNum === 0 && (!offDates || offDates.has(dateStr));
     const isSaturday = dayOfWeekNum === 6;
 
-    let holidayName = holidayMap.get(dateStr) || COMMON_HOLIDAYS_BY_MONTH_DAY[monthDayKey];
+    const holidayName = offDates
+      ? (offDates.has(dateStr) ? "OFF DAY" : undefined)
+      : holidayMap.get(dateStr) || COMMON_HOLIDAYS_BY_MONTH_DAY[monthDayKey];
     const isHoliday = !!holidayName && !isSunday;
 
     // Academic session boundary check (matching Image 2)

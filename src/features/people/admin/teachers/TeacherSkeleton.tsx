@@ -7,7 +7,7 @@ export function TeacherSkeleton() {
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Mobile Sticky Search Bar Skeleton */}
-      <div className="sm:hidden -mx-4 px-4 py-2.5 border-b border-border/40">
+      <div className="sm:hidden -mx-2.5 px-2.5 py-2.5 border-b border-border/40">
         <Skeleton className="h-9 w-full rounded-full" />
       </div>
 

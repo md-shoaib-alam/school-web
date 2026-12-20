@@ -5,7 +5,7 @@ import { Wallet, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useExpenses } from "@/features/fees/hooks/use-expenses";
 import { toast } from "sonner";
-import { apiFetch } from "@/lib/api";
+import { exportExcel } from "@/lib/excel-export";
 import { formatLocalDate } from "@/lib/date";
 import {
   AlertDialog,
@@ -153,17 +153,10 @@ export function ExpensesScreen() {
 
   const handleExport = async () => {
     try {
-      const res = await apiFetch("/api/exports?type=expenses", {
+      const saved = await exportExcel("/api/exports?type=expenses", {
         method: "GET",
-      });
-      if (!res.ok) throw new Error("Export failed");
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `expenses_${formatLocalDate(new Date())}.xlsx`;
-      a.click();
-      URL.revokeObjectURL(url);
+      }, `expenses_${formatLocalDate(new Date())}.xlsx`);
+      if (!saved) return;
       toast.success("Expenses exported to Excel successfully");
     } catch {
       toast.error("Export failed");

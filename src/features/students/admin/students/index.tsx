@@ -733,7 +733,7 @@ function AdminStudentsContent() {
       </div>
 
       {/* Toolbar (sticky on mobile when scrolling) */}
-      <div className="sticky -top-4 z-20 -mx-4 px-2 py-1.5 bg-background/95 backdrop-blur-sm border-b border-border/40 sm:static sm:mx-0 sm:px-0 sm:py-0 sm:bg-transparent sm:backdrop-blur-none sm:border-b-0 flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-2">
+      <div className="sticky -top-2.5 z-20 -mx-2.5 px-2.5 py-1.5 bg-background/95 backdrop-blur-sm border-b border-border/40 sm:static sm:mx-0 sm:px-0 sm:py-0 sm:bg-transparent sm:backdrop-blur-none sm:border-b-0 flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-2">
         <div className="flex items-center gap-2 w-full lg:w-auto shrink-0">
           <SearchInput
             id="search_students"
@@ -744,7 +744,7 @@ function AdminStudentsContent() {
             }}
             placeholder="Search name, parent, mobile, ID…"
             delay={500}
-            className="flex-1 lg:w-64 xl:w-72 shrink-0"
+            className="flex-1 min-w-0 lg:w-64 xl:w-72 lg:shrink-0"
             inputClassName="h-9 text-[12.5px]"
           />
           {search.trim().length > 0 && !loading && (

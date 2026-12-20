@@ -1,5 +1,7 @@
 "use client";
 
+import { toast } from "sonner";
+import { downloadReport } from "@/lib/excel-export";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Bell, Check, CreditCard, Trash2, UserX, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -149,6 +151,21 @@ function UserBell({ currentUserId }: { currentUserId: string }) {
     }
   };
 
+  const openItem = async (item: NotificationItem) => {
+    if (item.type === "export" && item.id.startsWith("xlsx_")) {
+      try {
+        if (!(await downloadReport(item.id.slice(5)))) {
+          toast.info("The export is finishing. Try again shortly.");
+          return;
+        }
+      } catch {
+        toast.error("Export unavailable. Please request a new file.");
+        return;
+      }
+    }
+    await markAsRead(item);
+  };
+
   const dismiss = async (item: NotificationItem) => {
     setHiddenIds((prev) => new Set(prev).add(item.id));
     if (!item.isRead) {
@@ -270,11 +287,11 @@ function UserBell({ currentUserId }: { currentUserId: string }) {
                 key={item.id}
                 role="button"
                 tabIndex={0}
-                onClick={() => markAsRead(item)}
+                onClick={() => void openItem(item)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
-                    markAsRead(item);
+                    void openItem(item);
                   }
                 }}
                 className={cn(

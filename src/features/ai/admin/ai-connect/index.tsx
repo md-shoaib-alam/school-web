@@ -1065,7 +1065,7 @@ export function AdminAiConnect({
   return (
     <div className="space-y-4 max-w-[1400px] mx-auto pb-12 animate-in fade-in duration-200">
       {/* Sticky Top Header (stays pinned for the full page scroll on mobile & desktop) */}
-      <div className="sticky -top-4 lg:-top-6 z-20 -mx-4 px-4 lg:-mx-6 lg:px-6 -mt-2.5 lg:-mt-4 py-1.5 bg-background/95 backdrop-blur-md flex items-center justify-between gap-2 sm:gap-4">
+      <div className="sticky -top-2.5 sm:-top-4 lg:-top-6 z-20 -mx-2.5 px-2.5 sm:-mx-4 sm:px-4 lg:-mx-6 lg:px-6 -mt-2.5 lg:-mt-4 py-1.5 bg-background/95 backdrop-blur-md flex items-center justify-between gap-2 sm:gap-4">
         <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs shrink-0">
           <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
             <Radio className="size-3.5" />

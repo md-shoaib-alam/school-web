@@ -39,7 +39,7 @@ const VARIANT_REST: Record<"outline" | "ghost" | "default" | "theme" | "emerald"
   outline: "border border-border bg-card text-foreground hover:bg-accent hover:text-accent-foreground shadow-xs",
   ghost: "border border-transparent text-muted-foreground hover:bg-accent hover:text-foreground",
   default: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs",
-  theme: "border border-emerald-600/30 bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs active:bg-emerald-700",
+  theme: "border border-[#0D9488]/30 bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-2xs active:bg-[#0F766E]",
   emerald: "border border-emerald-500/30 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 dark:bg-emerald-950/40 dark:border-emerald-800/60 shadow-2xs",
 };
 
@@ -124,13 +124,13 @@ export function DownloadButton({
         state === "idle" && VARIANT_REST[variant],
         state === "downloading" &&
           (variant === "theme"
-            ? "border border-emerald-600 bg-emerald-700 text-white/95 cursor-wait shadow-xs"
+            ? "border border-[#0F766E] bg-[#0F766E] text-white/95 cursor-wait shadow-2xs"
             : variant === "emerald"
             ? "border border-emerald-500/40 bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 cursor-wait"
             : "border border-border bg-muted/80 text-muted-foreground cursor-wait"),
         state === "downloaded" &&
           (variant === "theme"
-            ? "border border-emerald-600 bg-emerald-600 text-white shadow-xs"
+            ? "border border-[#0D9488] bg-[#0D9488] text-white shadow-2xs"
             : "border border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"),
         state === "failed" && "border border-destructive/40 bg-destructive/10 text-destructive",
         className

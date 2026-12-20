@@ -1,136 +1,46 @@
 "use client";
 
-import { useEffect, useSyncExternalStore, useReducer } from "react";
-import { redirect } from "next/navigation";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAppStore } from "@/store/use-app-store";
-import { apiFetch } from "@/lib/api";
+import { useHydrated } from "@/hooks/use-hydrated";
+import { maintenanceQuery } from "@/lib/maintenance-query";
 import { LoginScreen } from "@/features/identity/shared/login";
-import { MaintenanceScreen } from "@/features/errors/shared/error/maintenance";
 import { FullPageSkeleton } from "@/components/ui/full-page-skeleton";
-
-// Prevents hydration mismatch: returns false on server, true on client
-const emptySubscribe = () => () => {};
-function useHydrated() {
-  return useSyncExternalStore(
-    emptySubscribe,
-    () => true,
-    () => false,
-  );
-}
-
-interface MaintenanceState {
-  active: boolean;
-  message: string;
-  loading: boolean;
-}
-
-type MaintenanceAction = 
-  | { type: 'START_LOADING' }
-  | { type: 'SET_DATA', payload: { active: boolean, message: string } }
-  | { type: 'STOP_LOADING' };
-
-function maintenanceReducer(state: MaintenanceState, action: MaintenanceAction): MaintenanceState {
-  switch (action.type) {
-    case 'START_LOADING': return { ...state, loading: true };
-    case 'SET_DATA': return { ...state, active: action.payload.active, message: action.payload.message, loading: false };
-    case 'STOP_LOADING': return { ...state, loading: false };
-    default: return state;
-  }
-}
 
 export default function HomeClient({ initialHasToken }: { initialHasToken: boolean }) {
   const isLoggedIn = useAppStore(state => state.isLoggedIn);
-  const currentUser = useAppStore(state => state.currentUser);
-  const currentScreen = useAppStore(state => state.currentScreen);
-  const currentTenantId = useAppStore(state => state.currentTenantId);
-  const mounted = useHydrated();
-  
-  const [maintenance, dispatchMaintenance] = useReducer(maintenanceReducer, {
-    active: false,
-    message: "",
-    loading: true
-  });
+  const user = useAppStore(state => state.currentUser);
+  const screen = useAppStore(state => state.currentScreen);
+  const tenantId = useAppStore(state => state.currentTenantId);
+  const hydrated = useHydrated();
+  const router = useRouter();
+  const queries = useQueryClient();
 
-  const userRole = currentUser?.role;
-
-  // 1. Unified Redirection Logic (DURING RENDER)
-  // We do this BEFORE any other render logic to avoid 404 flashes
-  if (mounted && isLoggedIn && currentUser) {
-    const parts = window.location.pathname.split("/").filter(Boolean);
-    const isSuperAdmin = currentUser.role === "super_admin";
-    const expectedPrefix = currentUser.tenantSlug || currentUser.tenantId || currentTenantId;
-
-    // The loading shell normally appears at / via an internal rewrite.
-    if ((parts.length === 0 || window.location.pathname === "/session-loading") && (expectedPrefix || isSuperAdmin)) {
-      const url = !expectedPrefix
-        ? `/${currentScreen}`
-        : currentScreen === "dashboard"
-          ? `/${expectedPrefix}/dashboard`
-          : `/${expectedPrefix}/${currentScreen}`;
-
-      redirect(url);
-    }
-  }
-
-  // Check maintenance mode for non-super_admin users
   useEffect(() => {
-    if (!isLoggedIn || !currentUser || userRole === "super_admin") {
-      dispatchMaintenance({ type: 'STOP_LOADING' });
-      return;
+    if (!hydrated || !isLoggedIn || !user) return;
+    const prefix = user.tenantSlug || user.tenantId || tenantId;
+    if (!prefix && user.role !== "super_admin") return;
+
+    if (user.role !== "super_admin") {
+      void queries.prefetchQuery(maintenanceQuery(user.id));
     }
-    
-    dispatchMaintenance({ type: 'START_LOADING' });
-    let cancelled = false;
-    
-    apiFetch("/api/platform-settings")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!cancelled && Array.isArray(data)) {
-          const modeSetting = data.find((s: any) => s.key === "maintenance_mode");
-          const msgSetting = data.find((s: any) => s.key === "maintenance_message");
-          
-          dispatchMaintenance({
-            type: 'SET_DATA',
-            payload: {
-              active: modeSetting?.value === "true",
-              message: msgSetting?.value || ""
-            }
-          });
-        } else if (!cancelled) {
-          dispatchMaintenance({ type: 'STOP_LOADING' });
-        }
-      })
-      .catch(() => {
-        if (!cancelled) dispatchMaintenance({ type: 'STOP_LOADING' });
-      });
-      
-    return () => {
-      cancelled = true;
-    };
-  }, [isLoggedIn, currentUser, userRole]);
+    router.replace(prefix ? `/${encodeURIComponent(prefix)}/${screen}` : `/${screen}`);
+  }, [hydrated, isLoggedIn, user, tenantId, screen, queries, router]);
 
-  // Not mounted yet → render appropriate component based on server cookie (avoids hydration mismatch)
-  if (!mounted) {
-    return initialHasToken ? <FullPageSkeleton /> : <LoginScreen />;
-  }
-
-  // Not logged in → show login
-  if (!isLoggedIn) return <LoginScreen />;
-
-  // If logged in but still at "/", show skeleton while redirect takes over
-  const parts = window.location.pathname.split("/").filter(Boolean);
-  if (parts.length === 0) {
-    return <FullPageSkeleton />;
-  }
-
-  // Maintenance mode check
-  const isSuperAdmin = userRole === "super_admin";
-  if (isLoggedIn && !isSuperAdmin && maintenance.loading) {
-    return <FullPageSkeleton />;
-  }
-
-  if (isLoggedIn && !isSuperAdmin && maintenance.active) {
-    return <MaintenanceScreen message={maintenance.message} />;
+  if (hydrated ? !isLoggedIn : !initialHasToken) {
+    // A cached guest document can outlive login. Check before the form paints.
+    // Only the hydrated store decides whether to navigate.
+    return (
+      <>
+        {!hydrated && <script dangerouslySetInnerHTML={{ __html:
+          'try { if (/(^|; *)school_token=[^;]+/.test(document.cookie)) document.documentElement.dataset.sessionHint="1" } catch {}'
+        }} />}
+        {!hydrated && <div className="hidden [html[data-session-hint]_&]:block"><FullPageSkeleton /></div>}
+        <div className={hydrated ? undefined : "[html[data-session-hint]_&]:hidden"}><LoginScreen /></div>
+      </>
+    );
   }
 
   return <FullPageSkeleton />;

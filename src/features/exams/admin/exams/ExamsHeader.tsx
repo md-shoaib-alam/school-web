@@ -33,7 +33,7 @@ export function ExamsHeader({
     <div
       className={`${
         activeTab === 'exams'
-          ? 'sticky -top-4 lg:-top-6 z-20 -mx-4 px-4 lg:-mx-6 lg:px-6 -mt-3.5 lg:-mt-5 pt-1 pb-1 bg-background/95 backdrop-blur-md'
+          ? 'sticky -top-2.5 sm:-top-4 lg:-top-6 z-20 -mx-2.5 px-2.5 sm:-mx-4 sm:px-4 lg:-mx-6 lg:px-6 -mt-2.5 sm:-mt-3.5 lg:-mt-5 pt-1 pb-1 bg-background/95 backdrop-blur-md'
           : '-mt-3 lg:-mt-4'
       } flex flex-wrap items-center gap-2 sm:gap-3 ${
         isSolo ? 'justify-center sm:justify-start' : 'justify-between'

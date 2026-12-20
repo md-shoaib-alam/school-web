@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Nutkhut ERP — Velocity</title>
+  <defs><linearGradient id="g1" x2=".75" y2="1"><stop stop-color="#275dff"/><stop offset="1" stop-color="#1725af"/></linearGradient></defs>
+  <rect width="32" height="32" rx="8" fill="url(#g1)"/>
+  <path fill="#fff" d="M3 26 8 6h5l6 11 2.75-11H28l-5 20h-5L12 15 9.25 26z"/><path fill="#88eaff" d="M21.75 6H28l-1.25 5H20.5z"/>
+</svg>
