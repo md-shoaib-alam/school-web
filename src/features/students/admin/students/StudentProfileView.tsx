@@ -489,7 +489,7 @@ export function StudentProfileView({
             keepLabel
             variant="theme"
             size="sm"
-            className="h-9 rounded-full px-3.5 shadow-2xs"
+            className="h-9 rounded-full px-4 text-xs font-semibold shadow-2xs"
           />
 
           {/* More actions menu button */}

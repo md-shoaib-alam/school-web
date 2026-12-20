@@ -82,12 +82,12 @@ export function PillTabs<T extends string>({ tabs, active, onChange }: PillTabsP
         <div
           ref={hoverPill}
           aria-hidden="true"
-          className="pointer-events-none absolute left-0 top-0 z-0 rounded-xl bg-accent opacity-0 will-change-transform"
+          className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-accent opacity-0 will-change-transform"
         />
         <div
           ref={activePill}
           aria-hidden="true"
-          className="pointer-events-none absolute left-0 top-0 z-0 rounded-xl bg-emerald-600 shadow-sm shadow-emerald-600/30 opacity-0 will-change-transform"
+          className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-[#0D9488] shadow-sm shadow-[#0D9488]/25 opacity-0 will-change-transform"
         />
         {tabs.map((tab) => {
           const Icon = tab.icon;

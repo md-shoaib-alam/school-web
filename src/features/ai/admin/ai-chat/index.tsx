@@ -158,6 +158,7 @@ function Chat() {
   const [sidebarSection, setSidebarSection] = useState<SidebarSection>("chat");
   const [sidebarMoreOpen, setSidebarMoreOpen] = useState(false);
   const [quickMenuOpen, setQuickMenuOpen] = useState(false);
+  const quickMenuRef = useRef<HTMLDivElement>(null);
   const [listening, setListening] = useState(false);
   const recognitionRef = useRef<any>(null);
   const [connectOpen, setConnectOpen] = useState(false);
@@ -251,6 +252,24 @@ function Chat() {
     );
     placeProviderPill(providerActivePill.current, target, true);
   }, [providerMenuOpen, selectedProvider, placeProviderPill]);
+
+  useEffect(() => {
+    if (!quickMenuOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (quickMenuRef.current && !quickMenuRef.current.contains(e.target as Node)) {
+        setQuickMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setQuickMenuOpen(false);
+    };
+    window.addEventListener("mousedown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("mousedown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [quickMenuOpen]);
 
   useEffect(() => {
     if (!providerMenuOpen) return;
@@ -585,12 +604,18 @@ function Chat() {
     }
     try {
       const rec = new SpeechRec();
+      const baseText = promptInput.trim();
       rec.lang = "en-IN";
-      rec.interimResults = false;
+      rec.interimResults = true;
+      rec.continuous = false;
       rec.onresult = (e: any) => {
-        const transcript = e?.results?.[0]?.[0]?.transcript;
-        if (transcript) {
-          setPromptInput((prev) => (prev ? `${prev} ${transcript}` : transcript));
+        let spoken = "";
+        for (let i = 0; i < (e?.results?.length ?? 0); i++) {
+          spoken += e.results[i]?.[0]?.transcript || "";
+        }
+        const clean = spoken.trim();
+        if (clean) {
+          setPromptInput(baseText ? `${baseText} ${clean}` : clean);
         }
       };
       rec.onerror = () => setListening(false);
@@ -1179,45 +1204,51 @@ function Chat() {
                         />
                       )}
                     </div>
-                    {msg.role === "assistant" &&
-                      msgIdx === messages.length - 1 &&
-                      !msg.content.trim().startsWith("{") &&
-                      !/^Yes, confirm/i.test(messages[msgIdx - 1]?.content ?? "") &&
-                      msgIdx > 0 &&
-                      messages[msgIdx - 1]?.role === "user" && (
-                        <button
-                          type="button"
-                          disabled={isSending}
-                          onClick={() => void sendMessageText(messages[msgIdx - 1]!.content)}
-                          className="inline-flex items-center gap-1.5 h-7 rounded-xl border border-brand/30 bg-brand/10 hover:bg-brand/15 px-3 text-xs font-semibold text-brand transition-colors cursor-pointer disabled:opacity-50"
-                        >
-                          <RotateCcw className="size-3" />
-                          <span>Regenerate</span>
-                        </button>
-                      )}
-                    <button
-                      type="button"
-                      onClick={() => void handleCopyMessage(msg.id, msg.content)}
-                      className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted focus:opacity-100 transition-opacity cursor-pointer ${
+                    <div
+                      className={`flex items-center gap-1 transition-opacity ${
                         copiedMsgId === msg.id
                           ? "opacity-100"
                           : "opacity-75 md:opacity-0 md:group-hover:opacity-100 [@media(hover:none)]:opacity-75"
                       }`}
-                      title="Copy message"
-                      aria-label="Copy message"
                     >
-                      {copiedMsgId === msg.id ? (
-                        <>
-                          <Check className="size-3 text-emerald-600 dark:text-emerald-400" />
-                          <span>Copied</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="size-3" />
-                          <span>Copy</span>
-                        </>
-                      )}
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleCopyMessage(msg.id, msg.content)}
+                        className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-black/[0.04] dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                        title="Copy message"
+                        aria-label="Copy message"
+                      >
+                        {copiedMsgId === msg.id ? (
+                          <>
+                            <Check className="size-3 text-emerald-600 dark:text-emerald-400" />
+                            <span>Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="size-3" />
+                            <span>Copy</span>
+                          </>
+                        )}
+                      </button>
+                      {msg.role === "assistant" &&
+                        msgIdx === messages.length - 1 &&
+                        !msg.content.trim().startsWith("{") &&
+                        !/^Yes, confirm/i.test(messages[msgIdx - 1]?.content ?? "") &&
+                        msgIdx > 0 &&
+                        messages[msgIdx - 1]?.role === "user" && (
+                          <button
+                            type="button"
+                            disabled={isSending}
+                            onClick={() => void sendMessageText(messages[msgIdx - 1]!.content)}
+                            className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-black/[0.04] dark:hover:bg-zinc-800 transition-colors cursor-pointer disabled:opacity-50"
+                            title="Regenerate reply"
+                            aria-label="Regenerate reply"
+                          >
+                            <RotateCcw className="size-3" />
+                            <span>Regenerate</span>
+                          </button>
+                        )}
+                    </div>
                   </div>
                   );
                 })
@@ -1267,7 +1298,7 @@ function Chat() {
                 : `Monthly AI usage limit reached (${aiStatus?.tokensUsed.toLocaleString()} / ${aiStatus?.monthlyTokenLimit.toLocaleString()} tokens). Please contact your provider or support team to increase your limit.`}
             </div>
           )}
-          <div className="relative mx-auto max-w-[640px]">
+          <div ref={quickMenuRef} className="relative mx-auto max-w-[560px]">
             {quickMenuOpen && (
               <div className="absolute bottom-full left-0 mb-2 w-64 rounded-2xl border border-black/[0.08] dark:border-zinc-800 bg-white dark:bg-zinc-900 p-1.5 shadow-lg z-30">
                 <p className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -1295,7 +1326,7 @@ function Chat() {
                 ))}
               </div>
             )}
-            <div className="flex h-[56px] items-center gap-2 rounded-full border border-black/[0.08] dark:border-zinc-800 bg-white dark:bg-zinc-900 pl-2.5 pr-2 shadow-[0_6px_28px_rgba(15,23,42,0.06)]">
+            <div className="flex h-[52px] items-center gap-2 rounded-full border border-black/[0.08] dark:border-zinc-800 bg-white dark:bg-zinc-900 pl-2.5 pr-2 shadow-[0_4px_20px_rgba(15,23,42,0.05)]">
               <button
                 type="button"
                 aria-label="Quick prompts"
@@ -1310,53 +1341,80 @@ function Chat() {
                 value={promptInput}
                 maxLength={4000}
                 disabled={isQuotaBlocked || isSending || threadError}
-                onChange={(e) => setPromptInput(e.target.value)}
+                onFocus={() => setQuickMenuOpen(false)}
+                onChange={(e) => {
+                  if (quickMenuOpen) setQuickMenuOpen(false);
+                  setPromptInput(e.target.value);
+                }}
                 placeholder={
                   isQuotaBlocked
                     ? "AI is unavailable"
-                    : "Ask anything..."
+                    : listening
+                      ? "Listening..."
+                      : "Ask anything..."
                 }
                 className="flex-1 bg-transparent text-sm text-foreground placeholder:text-zinc-400 focus:outline-none disabled:opacity-50 min-w-0"
               />
-              <span className="hidden sm:inline-flex items-center rounded-full bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1 text-[10.5px] font-medium text-zinc-500 dark:text-zinc-400 shrink-0">
-                {admin ? "School AI" : "Draft"}
-              </span>
-              <button
-                type="button"
-                aria-label={listening ? "Stop voice input" : "Voice input"}
-                onClick={toggleVoiceInput}
-                disabled={isQuotaBlocked || isSending || threadError}
-                className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-colors cursor-pointer disabled:opacity-40 ${
-                  listening
-                    ? "bg-rose-500 text-white"
-                    : "text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100"
-                }`}
-              >
-                {listening ? <MicOff className="size-4" /> : <Mic className="size-4" />}
-              </button>
-              <button
-                type={isSending ? "button" : "submit"}
-                onClick={
-                  isSending
-                    ? (event) => {
-                        event.preventDefault();
-                        pending.current?.abort();
-                      }
-                    : undefined
-                }
-                disabled={
-                  !isSending &&
-                  (!promptInput.trim() ||
-                    isQuotaBlocked ||
-                    Boolean(availability) ||
-                    threadError ||
-                    loadingThread)
-                }
-                aria-label={isSending ? "Stop" : "Send"}
-                className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[#0d0d0f] dark:bg-white text-white dark:text-zinc-950 transition-colors hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:bg-zinc-200 dark:disabled:bg-zinc-800 disabled:text-zinc-400 cursor-pointer"
-              >
-                {isSending ? <Square className="size-3 fill-current" /> : <ArrowUp className="size-4" />}
-              </button>
+              {listening ? (
+                <div className="flex items-center gap-2 shrink-0">
+                  <span
+                    className="flex items-center gap-1 px-0.5"
+                    role="status"
+                    aria-label="Listening"
+                  >
+                    {[0, 110, 220, 330, 440].map((delay) => (
+                      <span
+                        key={delay}
+                        className="size-1 rounded-full bg-zinc-900 dark:bg-zinc-100 animate-bounce [animation-duration:900ms]"
+                        style={{ animationDelay: `${delay}ms` }}
+                      />
+                    ))}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Stop listening"
+                    onClick={toggleVoiceInput}
+                    className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[#111113] dark:bg-white text-white dark:text-zinc-950 transition-colors hover:bg-zinc-800 dark:hover:bg-zinc-200 cursor-pointer"
+                  >
+                    <Square className="size-3 rounded-[2px] fill-current" />
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Voice input"
+                    onClick={toggleVoiceInput}
+                    disabled={isQuotaBlocked || isSending || threadError}
+                    className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors cursor-pointer disabled:opacity-40"
+                  >
+                    <Mic className="size-4" />
+                  </button>
+                  <button
+                    type={isSending ? "button" : "submit"}
+                    onClick={
+                      isSending
+                        ? (event) => {
+                            event.preventDefault();
+                            pending.current?.abort();
+                          }
+                        : undefined
+                    }
+                    disabled={
+                      !isSending &&
+                      (!promptInput.trim() ||
+                        isQuotaBlocked ||
+                        Boolean(availability) ||
+                        threadError ||
+                        loadingThread)
+                    }
+                    aria-label={isSending ? "Stop" : "Send"}
+                    className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[#0d0d0f] dark:bg-white text-white dark:text-zinc-950 transition-colors hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:bg-zinc-200 dark:disabled:bg-zinc-800 disabled:text-zinc-400 cursor-pointer"
+                  >
+                    {isSending ? <Square className="size-3 rounded-[2px] fill-current" /> : <ArrowUp className="size-4" />}
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </form>
