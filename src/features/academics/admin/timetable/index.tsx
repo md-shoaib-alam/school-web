@@ -203,6 +203,13 @@ export function AdminTimetable() {
 
   // ── Mutations ──
 
+  const refreshSchedule = (classId: string) => {
+    void queryClient.invalidateQueries({ queryKey: ["timetable", classId] });
+    for (const key of ["attendance-status", "attendance-slots", "attendance-classes"]) {
+      void queryClient.invalidateQueries({ queryKey: [key, currentTenantId] });
+    }
+  };
+
   const bulkSaveMutation = useMutation({
     mutationFn: async (payload: { slots: any[]; classId: string }) => {
       const res = await apiFetch("/api/timetable", {
@@ -210,23 +217,16 @@ export function AdminTimetable() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      if (!res.ok) throw new Error("Failed to save");
-      return res.json();
+      const result = await res.json();
+      if (!res.ok) throw new Error(typeof result.error === "string" ? result.error : "Failed to save timetable");
+      return result;
     },
     onSuccess: (_data, variables) => {
-      const currentClassInfo = classes.find((c) => c.id === selectedClass);
-      const className = currentClassInfo ? `${currentClassInfo.name}-${currentClassInfo.section}` : "";
-      const updatedSlots = variables.slots.map((s) => {
-        const sub = availableSubjects.find((sub: any) => sub.id === s.subjectId);
-        const teach = availableTeachers.find((t: any) => t.id === s.teacherId);
-        return { ...s, subjectName: sub?.name || "", teacherName: teach?.name || "", className: className };
-      });
-      queryClient.setQueryData(["timetable", selectedClass], updatedSlots);
+      refreshSchedule(variables.classId);
       toast.success("Timetable updated");
       dispatch({ type: 'SET_CREATE_DIALOG_OPEN', payload: false });
-      queryClient.invalidateQueries({ queryKey: ["timetable", selectedClass] });
     },
-    onError: () => toast.error("Failed to save timetable"),
+    onError: (error: Error) => toast.error(error.message),
     onSettled: () => dispatch({ type: 'SET_SAVING', payload: false }),
   });
 
@@ -238,7 +238,7 @@ export function AdminTimetable() {
     onSuccess: (_data, deletedId) => {
       queryClient.setQueryData(["timetable", selectedClass], (old: any[] | undefined) => old ? old.filter((s) => s.id !== deletedId) : []);
       toast.success("Slot deleted");
-      queryClient.invalidateQueries({ queryKey: ["timetable", selectedClass] });
+      refreshSchedule(selectedClass);
     },
     onError: () => toast.error("Failed to delete slot"),
   });
@@ -263,12 +263,14 @@ export function AdminTimetable() {
   }, [slots]);
 
   const handleBulkSave = () => {
-    if (!selectedClass) return;
+    if (!selectedClass || bulkSaveMutation.isPending) return;
+    const slots = ALL_DAYS.flatMap(day => daySlots[day] ?? []);
+    if (!slots.length || slots.some(s => !(s.subjectId && s.teacherId) && !s.label?.trim())) {
+      toast.error("Complete each lesson or remove the unfinished row before saving.");
+      return;
+    }
     dispatch({ type: 'SET_SAVING', payload: true });
-    const allFlatSlots = workingDays.flatMap((day) => daySlots[day] ?? []);
-    const validSlots = allFlatSlots.filter((p) => (p.subjectId && p.teacherId) || p.label);
-    if (validSlots.length === 0) { toast.error("Please add at least one valid period."); dispatch({ type: 'SET_SAVING', payload: false }); return; }
-    bulkSaveMutation.mutate({ slots: validSlots.map((p) => ({ classId: selectedClass, ...p })), classId: selectedClass });
+    bulkSaveMutation.mutate({ slots: slots.map(s => ({ ...s, classId: selectedClass })), classId: selectedClass });
   };
 
   const handleEditSlot = (slot: TimetableSlot) => {
@@ -289,7 +291,7 @@ export function AdminTimetable() {
         });
         toast.success("Slot updated");
         dispatch({ type: 'SET_EDIT_DIALOG_OPEN', payload: false });
-        queryClient.invalidateQueries({ queryKey: ["timetable", selectedClass] });
+        refreshSchedule(selectedClass);
       } else { toast.error("Failed to update slot"); }
     } finally { dispatch({ type: 'SET_EDIT_SAVING', payload: false }); }
   };

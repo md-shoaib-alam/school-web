@@ -98,7 +98,7 @@ export function TeacherMyAttendance() {
       </div>
 
       {/* ── 2. Mobile Only: Sticky Today / Calendar / History Switcher ── */}
-      <div className="sticky -top-4 z-20 -mx-4 !-mt-4 px-4 pt-2 pb-2 bg-background/95 backdrop-blur-sm border-b border-border/40 lg:hidden">
+      <div className="sticky -top-2.5 z-20 -mx-2.5 !-mt-2.5 px-2.5 pt-2 pb-2 bg-background/95 backdrop-blur-sm border-b border-border/40 lg:hidden">
         <div
           ref={tabContainerRef}
           className="relative flex items-center p-1 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs select-none"

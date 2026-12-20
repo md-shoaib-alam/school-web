@@ -8,10 +8,15 @@ import { usePathname, useRouter } from "next/navigation";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowUp,
+  BookOpen,
+  CalendarClock,
   Check,
   ChevronDown,
+  FileSpreadsheet,
   Link2,
   MessageSquare,
+  Mic,
+  MicOff,
   PanelLeft,
   PanelLeftClose,
   Pin,
@@ -25,6 +30,7 @@ import {
   RotateCcw,
   Trash2,
   Square,
+  Wand2,
 } from "lucide-react";
 import { AiOrb, AI_ORB_LABELS, orbStateFor } from "@/components/ui/ai-orb";
 import { Button } from "@/components/ui/button";
@@ -79,6 +85,44 @@ function InkwellyMark({ className }: { className?: string }) {
 
 const SIDEBAR_W = 280;
 
+type SidebarSection = "chat" | "library" | "scheduled" | "skills";
+
+const DEFAULT_SKILLS = [
+  { name: "Student Strength by Class", prompt: "Show student count by class", frequency: "On demand" },
+  { name: "Fee Defaulters (Excel)", prompt: "Excel of fee defaulters, class-wise", frequency: "On demand" },
+  { name: "Fee Collection Trend", prompt: "Show fee collection for the last 6 months", frequency: "On demand" },
+  { name: "Teacher Status Summary", prompt: "How many teachers are active and inactive?", frequency: "On demand" },
+  { name: "Outstanding Fees Summary", prompt: "Show pending fees summary", frequency: "On demand" },
+];
+
+function detectApprovalStatus(
+  messages: AiMessageItem[],
+  idx: number,
+): "pending" | "approved" | "cancelled" | "failed" | undefined {
+  const msg = messages[idx];
+  if (!msg || msg.role !== "assistant" || !msg.content.trim().startsWith("{")) return undefined;
+  try {
+    const parsed = JSON.parse(msg.content);
+    if (!parsed?.confirmAction) return undefined;
+    const next = messages[idx + 1];
+    if (!next || next.role !== "user") return "pending";
+    const nextText = next.content.trim();
+    if (nextText === parsed.confirmAction.confirmPrompt || /^yes,\s*confirm/i.test(nextText)) {
+      const outcome = messages[idx + 2];
+      if (outcome && /could not|failed|error|no change was made|permission/i.test(outcome.content)) {
+        return "failed";
+      }
+      return "approved";
+    }
+    if (nextText === parsed.confirmAction.cancelPrompt || /^cancel\b/i.test(nextText)) {
+      return "cancelled";
+    }
+    return "pending";
+  } catch {
+    return undefined;
+  }
+}
+
 export function AdminAiChat() {
   const { allowed, loading } = useAiAccess();
   const { currentUser, currentTenantId } = useAppStore();
@@ -111,6 +155,11 @@ function Chat() {
   const connectHref = aiBasePath.replace(/\/ai$/, "/ai-connect");
 
   const [open, setOpen] = useState(() => typeof window !== "undefined" && window.innerWidth >= 1024);
+  const [sidebarSection, setSidebarSection] = useState<SidebarSection>("chat");
+  const [sidebarMoreOpen, setSidebarMoreOpen] = useState(false);
+  const [quickMenuOpen, setQuickMenuOpen] = useState(false);
+  const [listening, setListening] = useState(false);
+  const recognitionRef = useRef<any>(null);
   const [connectOpen, setConnectOpen] = useState(false);
   const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
   const [permissionsOpen, setPermissionsOpen] = useState(false);
@@ -506,6 +555,10 @@ function Chat() {
     pending.current?.abort();
     setError("");
     setPromptInput("");
+    setSidebarSection("chat");
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      setOpen(false);
+    }
     activeConversationIdRef.current = id;
     setOptimisticMessages([]);
     setActiveConversationId(id);
@@ -518,15 +571,77 @@ function Chat() {
     inputRef.current?.focus();
   };
 
+  const toggleVoiceInput = () => {
+    if (typeof window === "undefined") return;
+    const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRec) {
+      toast.info("Voice input is not supported in this browser.");
+      return;
+    }
+    if (listening) {
+      recognitionRef.current?.stop();
+      setListening(false);
+      return;
+    }
+    try {
+      const rec = new SpeechRec();
+      rec.lang = "en-IN";
+      rec.interimResults = false;
+      rec.onresult = (e: any) => {
+        const transcript = e?.results?.[0]?.[0]?.transcript;
+        if (transcript) {
+          setPromptInput((prev) => (prev ? `${prev} ${transcript}` : transcript));
+        }
+      };
+      rec.onerror = () => setListening(false);
+      rec.onend = () => setListening(false);
+      recognitionRef.current = rec;
+      rec.start();
+      setListening(true);
+    } catch {
+      setListening(false);
+    }
+  };
+
+  const generatedReports = messages
+    .map((m) => {
+      if (m.role !== "assistant" || !m.content.trim().startsWith("{")) return null;
+      try {
+        const p = JSON.parse(m.content);
+        if (p?.file?.filename) {
+          return { id: m.id, filename: String(p.file.filename), kind: String(p.file.kind || "excel"), subtitle: String(p.file.subtitle || "") };
+        }
+      } catch {
+        return null;
+      }
+      return null;
+    })
+    .filter(Boolean) as Array<{ id: string; filename: string; kind: string; subtitle: string }>;
+
   const showWelcome = !activeConversationId && messages.length === 0 && !isSending;
 
   return (
-    <div className="-m-4 flex h-[calc(100%+2rem)] w-[calc(100%+2rem)] overflow-hidden lg:-m-6 lg:h-[calc(100%+3rem)] lg:w-[calc(100%+3rem)]">
+    <div className="relative -m-4 flex h-[calc(100%+2rem)] w-[calc(100%+2rem)] overflow-hidden lg:-m-6 lg:h-[calc(100%+3rem)] lg:w-[calc(100%+3rem)]">
+      {/* Mobile backdrop overlay when AI sidebar drawer is open */}
+      {open && (
+        <button
+          type="button"
+          aria-label="Close AI sidebar"
+          onClick={() => setOpen(false)}
+          className="absolute inset-0 z-30 bg-black/30 backdrop-blur-[1px] lg:hidden cursor-pointer"
+        />
+      )}
+
       <aside
         aria-label="Inkwelly AI navigation"
-        className={`shrink-0 overflow-hidden bg-sidebar transition-[width] duration-300 ease-out ${
-          open ? "w-[280px] border-r border-sidebar-border" : "w-0"
-        }`}
+        className={`shrink-0 overflow-hidden bg-sidebar transition-all duration-300 ease-out
+          absolute inset-y-0 left-0 z-40 shadow-2xl border-r border-sidebar-border
+          lg:static lg:z-auto lg:shadow-none
+          ${
+            open
+              ? "w-[280px] translate-x-0"
+              : "w-[280px] -translate-x-full pointer-events-none lg:w-0 lg:translate-x-0 lg:border-r-0"
+          }`}
       >
         <div className="flex h-full flex-col" style={{ width: SIDEBAR_W }}>
           <div className="flex items-center gap-2.5 px-4 py-4">
@@ -547,25 +662,90 @@ function Chat() {
             </button>
           </div>
 
-          <div className="space-y-1 px-3">
+          <div className="space-y-0.5 px-3">
             <button
               type="button"
               onClick={handleNewChat}
-              className="flex w-full items-center gap-2.5 rounded-xl bg-sidebar-accent px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:brightness-105 cursor-pointer"
+              className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-1.5 text-[13px] font-medium transition-colors cursor-pointer ${
+                sidebarSection === "chat" && !activeConversationId
+                  ? "bg-sidebar-accent text-foreground"
+                  : "text-foreground/85 hover:bg-sidebar-accent"
+              }`}
             >
               <Plus className="size-4 shrink-0" />
               New chat
             </button>
-            {admin && (
-              <button
-                type="button"
-                onClick={() => setConnectOpen(true)}
-                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground cursor-pointer"
-              >
-                <Plug className="size-4 shrink-0" />
-                AI Connect (MCP)
-              </button>
+            <button
+              type="button"
+              onClick={() => setSidebarSection("library")}
+              className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-1.5 text-[13px] font-medium transition-colors cursor-pointer ${
+                sidebarSection === "library"
+                  ? "bg-sidebar-accent text-foreground"
+                  : "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
+              }`}
+            >
+              <BookOpen className="size-4 shrink-0" />
+              Library
+            </button>
+
+            {(sidebarMoreOpen || sidebarSection === "scheduled" || sidebarSection === "skills") && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setSidebarSection("scheduled")}
+                  className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-1.5 text-[13px] font-medium transition-colors cursor-pointer ${
+                    sidebarSection === "scheduled"
+                      ? "bg-sidebar-accent text-foreground"
+                      : "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
+                  }`}
+                >
+                  <CalendarClock className="size-4 shrink-0" />
+                  Scheduled
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSidebarSection("skills")}
+                  className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-1.5 text-[13px] font-medium transition-colors cursor-pointer ${
+                    sidebarSection === "skills"
+                      ? "bg-sidebar-accent text-foreground"
+                      : "text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
+                  }`}
+                >
+                  <Wand2 className="size-4 shrink-0" />
+                  Skills
+                </button>
+                {admin && (
+                  <button
+                    type="button"
+                    onClick={() => setConnectOpen(true)}
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-1.5 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground cursor-pointer"
+                  >
+                    <Plug className="size-4 shrink-0" />
+                    AI Connect
+                  </button>
+                )}
+              </>
             )}
+
+            <button
+              type="button"
+              onClick={() => setSidebarMoreOpen((v) => !v)}
+              aria-expanded={sidebarMoreOpen || sidebarSection === "scheduled" || sidebarSection === "skills"}
+              className="flex w-full items-center gap-2.5 rounded-xl px-3 py-1.5 text-[12px] font-medium text-muted-foreground/80 transition-colors hover:bg-sidebar-accent/70 hover:text-foreground cursor-pointer"
+            >
+              <ChevronDown
+                className={`size-3.5 shrink-0 transition-transform duration-150 ${
+                  sidebarMoreOpen || sidebarSection === "scheduled" || sidebarSection === "skills"
+                    ? "rotate-180"
+                    : ""
+                }`}
+              />
+              <span>
+                {sidebarMoreOpen || sidebarSection === "scheduled" || sidebarSection === "skills"
+                  ? "Show less"
+                  : "Show more"}
+              </span>
+            </button>
           </div>
 
           <div className="mt-5 flex-1 overflow-y-auto px-3 space-y-3">
@@ -608,37 +788,59 @@ function Chat() {
           </div>
 
           <div className="border-t border-sidebar-border p-3 space-y-2">
-            <div className="rounded-xl border border-sidebar-border/80 bg-background/60 px-3 py-2.5 text-xs text-muted-foreground space-y-2">
-              {!statusError && aiStatus && aiStatus.providers.length > 0 ? (
+            <div className="rounded-2xl border border-black/[0.06] dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-3 text-xs text-muted-foreground space-y-2.5 shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
+              {!statusError && aiStatus && aiStatus.providers.length > 0 ? (() => {
+                const limit = aiStatus.monthlyTokenLimit;
+                const pct = limit > 0 ? Math.min(100, Math.round((aiStatus.tokensUsed / limit) * 100)) : 0;
+                const isFull = limit > 0 && aiStatus.tokensUsed >= limit;
+                return (
                   <>
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="font-medium text-foreground">
-                        {aiStatus.useOwnKey ? "School" : "Platform"} · {aiStatus.tokensUsed.toLocaleString()} /{" "}
-                        {aiStatus.monthlyTokenLimit > 0 ? aiStatus.monthlyTokenLimit.toLocaleString() : "∞"}{" "}
-                        tokens
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-zinc-900 dark:text-zinc-100 whitespace-nowrap">
+                        <span
+                          className={`size-1.5 rounded-full shrink-0 ${
+                            isFull ? "bg-rose-500" : "bg-emerald-500"
+                          }`}
+                        />
+                        {aiStatus.useOwnKey ? "School key" : "Platform"}
                       </span>
-                      <span>{aiStatus.month}</span>
+                      <span className="rounded-full bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 text-[10.5px] font-medium text-zinc-600 dark:text-zinc-300 tabular-nums whitespace-nowrap shrink-0">
+                        {aiStatus.month}
+                      </span>
                     </div>
-                    {aiStatus.monthlyTokenLimit > 0 && (
-                      <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
+
+                    {limit > 0 && (
+                      <div className="h-1.5 w-full rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
                         <div
                           className={`h-full rounded-full transition-all ${
-                            aiStatus.tokensUsed >= aiStatus.monthlyTokenLimit ? "bg-rose-500" : "bg-brand"
+                            isFull ? "bg-rose-500" : "bg-brand"
                           }`}
-                          style={{
-                            width: `${Math.min(
-                              100,
-                              Math.round((aiStatus.tokensUsed / aiStatus.monthlyTokenLimit) * 100),
-                            )}%`,
-                          }}
+                          style={{ width: `${Math.max(aiStatus.tokensUsed > 0 ? 2 : 0, pct)}%` }}
                         />
                       </div>
                     )}
+
+                    <div className="flex items-center justify-between gap-2 text-[11px] tabular-nums">
+                      <span className="truncate">
+                        <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+                          {aiStatus.tokensUsed.toLocaleString()}
+                        </span>{" "}
+                        <span className="text-muted-foreground">
+                          / {limit > 0 ? limit.toLocaleString() : "∞"} tokens
+                        </span>
+                      </span>
+                      {limit > 0 && (
+                        <span className={`font-semibold shrink-0 ${isFull ? "text-rose-600 dark:text-rose-400" : "text-muted-foreground"}`}>
+                          {pct}%
+                        </span>
+                      )}
+                    </div>
                   </>
-              ) : (
+                );
+              })() : (
                 <div className="flex items-center gap-2">
                   <Link2 className="size-4 shrink-0" />
-                  <span>{availability}</span>
+                  <span className="truncate">{availability}</span>
                 </div>
               )}
             </div>
@@ -671,25 +873,40 @@ function Chat() {
         </div>
       </aside>
 
-      <div className="relative min-w-0 flex-1 flex flex-col bg-card">
+      <div className="relative min-w-0 flex-1 flex flex-col bg-[#f6f6f9] dark:bg-zinc-950">
         {!open && (
           <button
             type="button"
             onClick={() => setOpen(true)}
             aria-label="Show sidebar"
-            className="absolute left-4 top-4 z-20 grid size-10 place-items-center rounded-full border border-sidebar-border bg-sidebar/80 text-sidebar-foreground shadow-sm backdrop-blur transition-colors hover:bg-sidebar-accent cursor-pointer"
+            className="absolute left-3 top-3 z-20 grid size-9 place-items-center rounded-full border border-black/[0.08] dark:border-zinc-700 bg-white/95 dark:bg-zinc-900/95 text-sidebar-foreground shadow-sm backdrop-blur transition-colors hover:bg-sidebar-accent cursor-pointer lg:left-4 lg:top-3.5"
           >
-            <PanelLeft className="size-5" />
+            <PanelLeft className="size-4" />
           </button>
         )}
 
-        <div className="flex items-center justify-between border-b border-border/60 px-6 py-3 pl-16 lg:pl-6 gap-3">
+        <div className="flex items-center justify-between border-b border-black/[0.06] dark:border-zinc-800/80 bg-white/80 dark:bg-zinc-900/80 backdrop-blur px-6 py-3 pl-16 lg:pl-6 gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <AiOrb size="md" state={statusError ? "error" : orbState} label={assistantLabel} colorToken="--brand" />
             <div className="min-w-0">
-              <h2 className="text-sm font-semibold text-foreground truncate">
-                {activeConversationId ? threadData?.conversation?.title || "Conversation" : "New chat"}
-              </h2>
+              <div className="flex items-center gap-2 min-w-0">
+                <h2 className="text-sm font-semibold text-foreground truncate">
+                  {sidebarSection === "library"
+                    ? "Report Library"
+                    : sidebarSection === "scheduled"
+                      ? "Scheduled Tasks"
+                      : sidebarSection === "skills"
+                        ? "Skills"
+                        : activeConversationId
+                          ? threadData?.conversation?.title || "Conversation"
+                          : "New chat"}
+                </h2>
+                {currentTenantName && (
+                  <span className="hidden sm:inline-flex items-center rounded-full bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 text-[10.5px] font-medium text-zinc-600 dark:text-zinc-300 shrink-0">
+                    {currentTenantName}
+                  </span>
+                )}
+              </div>
               <p className="text-[11px] text-muted-foreground truncate">{assistantLabel}</p>
             </div>
           </div>
@@ -776,25 +993,138 @@ function Chat() {
         </div>
 
         <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-8">
-          {showWelcome ? (
+          {sidebarSection === "library" ? (
+            <div className="mx-auto max-w-2xl space-y-4">
+              <div>
+                <h3 className="text-lg font-bold tracking-tight text-foreground">Report Library</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Generated Excel and PDF reports from the current conversation.
+                </p>
+              </div>
+              {generatedReports.length === 0 ? (
+                <div className="rounded-[24px] border border-dashed border-black/[0.1] dark:border-zinc-800 bg-white dark:bg-zinc-900 p-8 text-center space-y-3">
+                  <FileSpreadsheet className="size-8 mx-auto text-zinc-300 dark:text-zinc-600" />
+                  <p className="text-sm font-medium text-foreground">No reports generated yet in this chat</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSidebarSection("chat");
+                      void sendMessageText("Excel of fee defaulters, class-wise");
+                    }}
+                    className="inline-flex items-center gap-1.5 h-9 rounded-full bg-[#0d0d0f] dark:bg-white px-4 text-xs font-semibold text-white dark:text-zinc-950 cursor-pointer"
+                  >
+                    Generate Fee Defaulters Excel
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {generatedReports.map((rep) => (
+                    <div
+                      key={rep.id}
+                      className="flex items-center justify-between gap-3 rounded-[20px] border border-black/[0.06] dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 py-3 shadow-2xs"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-foreground truncate">{rep.filename}</p>
+                        <p className="text-xs text-muted-foreground truncate">{rep.subtitle || rep.kind.toUpperCase()}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setSidebarSection("chat")}
+                        className="h-8 rounded-full border border-black/[0.08] dark:border-zinc-700 px-3.5 text-xs font-semibold text-foreground hover:bg-muted cursor-pointer"
+                      >
+                        View in chat
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : sidebarSection === "scheduled" ? (
+            <div className="mx-auto max-w-2xl space-y-4">
+              <div>
+                <h3 className="text-lg font-bold tracking-tight text-foreground">Scheduled Tasks</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Automated recurring tasks require explicit authorization and background scheduler configuration.
+                </p>
+              </div>
+              <div className="rounded-[24px] border border-black/[0.06] dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 space-y-3 shadow-[0_6px_24px_rgba(15,23,42,0.05)]">
+                <div className="flex items-center gap-2.5">
+                  <div className="grid size-9 place-items-center rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400">
+                    <CalendarClock className="size-4" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-foreground">No active schedules</p>
+                    <p className="text-xs text-muted-foreground">Background AI execution is not yet configured for this school.</p>
+                  </div>
+                </div>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  No automated emails, messages, or data changes will run without an authorized schedule. You can run any saved skill on demand from the <span className="font-semibold text-foreground">Skills</span> tab.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSidebarSection("skills")}
+                  className="inline-flex items-center h-9 rounded-full bg-[#0d0d0f] dark:bg-white px-4 text-xs font-semibold text-white dark:text-zinc-950 cursor-pointer"
+                >
+                  Open Skills
+                </button>
+              </div>
+            </div>
+          ) : sidebarSection === "skills" ? (
+            <div className="mx-auto max-w-2xl space-y-4">
+              <div>
+                <h3 className="text-lg font-bold tracking-tight text-foreground">Skills</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Reusable school queries powered by your live authorized data.
+                </p>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {DEFAULT_SKILLS.map((skill) => (
+                  <button
+                    key={skill.name}
+                    type="button"
+                    onClick={() => {
+                      setSidebarSection("chat");
+                      void sendMessageText(skill.prompt);
+                    }}
+                    className="text-left rounded-[20px] border border-black/[0.06] dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 shadow-[0_4px_16px_rgba(15,23,42,0.04)] hover:border-brand/40 transition-colors cursor-pointer space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-sm font-semibold text-foreground">{skill.name}</p>
+                      <span className="rounded-full bg-[#ebf8f0] dark:bg-emerald-950/60 px-2 py-0.5 text-[10px] font-semibold text-[#15803d] dark:text-emerald-300 shrink-0">
+                        {skill.frequency}
+                      </span>
+                    </div>
+                    <p className="text-xs text-muted-foreground">{skill.prompt}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : showWelcome ? (
             <div className="flex h-full flex-col items-center justify-center text-center px-4">
               <div className="mb-4">
                 <AiOrb size="lg" state={statusError ? "error" : orbState} label={assistantLabel} colorToken="--brand" />
               </div>
-              <h2 className="text-xl font-semibold tracking-tight text-foreground">How can I help today?</h2>
+              <h2 className="text-2xl font-bold tracking-tight text-foreground">How can I help today?</h2>
               <p className="mt-1.5 max-w-md text-xs text-muted-foreground">
                 {availability ?? (AI_ORB_LABELS[orbState] + " · " + (admin
-                  ? "Ask about your school or prepare a draft."
+                  ? "Ask about your school, generate reports, or preview safe actions."
                   : "Guidance and drafts only. School records are unavailable."))}
               </p>
-              <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <div className="mt-5 flex flex-wrap justify-center gap-2 max-w-xl">
                 {(admin
-                  ? ["Show student count", "Show pending fees"]
+                  ? [
+                      "Show student count by class",
+                      "Show pending fees summary",
+                      "How many teachers are active?",
+                      "Excel of fee defaulters, class-wise",
+                      "Show fee collection for the last 6 months",
+                    ]
                   : ["Draft a class announcement", "Plan a revision lesson"]
                 ).map((q) => (
                   <button
                     key={q}
-                    className="rounded-full border px-3 py-2 text-xs hover:bg-muted"
+                    type="button"
+                    className="rounded-full border border-black/[0.08] dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 py-2 text-xs font-medium text-foreground shadow-2xs hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
                     onClick={() => {
                       setPromptInput(q);
                       inputRef.current?.focus();
@@ -806,23 +1136,30 @@ function Chat() {
               </div>
             </div>
           ) : (
-            <div className="mx-auto max-w-3xl space-y-5">
+            <div className="mx-auto max-w-3xl space-y-6">
               {loadingThread && messages.length === 0 ? (
                 <div className="flex items-center justify-center py-12 text-xs text-muted-foreground gap-2">
                   <AiOrb size="sm" state="thinking" colorToken="--brand" decorative />
                   <span>Loading conversation...</span>
                 </div>
               ) : (
-                messages.map((msg, msgIdx) => (
+                messages.map((msg, msgIdx) => {
+                  const isStructuredAssistant =
+                    msg.role === "assistant" && admin && msg.content.trim().startsWith("{");
+                  const approvalStatus =
+                    msg.role === "assistant" ? detectApprovalStatus(messages, msgIdx) : undefined;
+                  return (
                   <div
                     key={msg.id}
-                    className={`group flex flex-col gap-1 ${msg.role === "user" ? "items-end" : "items-start"}`}
+                    className={`group flex flex-col gap-1.5 ${msg.role === "user" ? "items-end" : "items-start"}`}
                   >
                     <div
-                      className={`rounded-2xl px-4 py-3 text-sm leading-relaxed break-words ${
+                      className={`text-sm leading-relaxed break-words ${
                         msg.role === "user"
-                          ? "max-w-[85%] bg-brand text-brand-foreground whitespace-pre-wrap"
-                          : "max-w-[90%] bg-muted/40 dark:bg-muted text-foreground border border-border/60 shadow-2xs overflow-hidden"
+                          ? "max-w-[82%] rounded-[22px] rounded-br-md bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-50 border border-black/[0.05] dark:border-zinc-700 px-4 py-2.5 shadow-[0_2px_12px_rgba(15,23,42,0.05)] whitespace-pre-wrap font-normal"
+                          : isStructuredAssistant
+                            ? "w-full max-w-[94%]"
+                            : "max-w-[90%] rounded-[22px] bg-white dark:bg-zinc-900 text-foreground border border-black/[0.06] dark:border-zinc-800 px-4 py-3 shadow-[0_4px_20px_rgba(15,23,42,0.04)] overflow-hidden"
                       }`}
                     >
                       {msg.role === "user" || !admin ? (
@@ -832,6 +1169,7 @@ function Chat() {
                           content={msg.content}
                           showActions={showActionButtons}
                           confirmDisabled={isSending || msgIdx < messages.length - 1}
+                          approvalStatus={approvalStatus}
                           onExportStatus={showExportCapsule}
                           onQuickSend={(text) => void sendMessageText(text)}
                           onNavigate={(route) => {
@@ -881,13 +1219,14 @@ function Chat() {
                       )}
                     </button>
                   </div>
-                ))
+                  );
+                })
               )}
 
               {isSending && (
                 <div aria-live="polite" className="flex justify-start">
-                  <div className="inline-flex items-center gap-3 rounded-2xl border border-border/60 bg-muted/40 dark:bg-muted px-4 py-2.5 text-xs text-muted-foreground shadow-2xs">
-                    <AiOrb size="md" state="thinking" colorToken="--brand" decorative />
+                  <div className="inline-flex items-center gap-3 rounded-full border border-black/[0.06] dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 py-2 text-xs text-muted-foreground shadow-[0_4px_16px_rgba(15,23,42,0.04)]">
+                    <AiOrb size="sm" state="thinking" colorToken="--brand" decorative />
                     <span className="font-medium text-foreground/80 whitespace-pre-wrap break-words">
                       {preview || AI_ORB_LABELS["thinking"] + "…"}
                     </span>
@@ -905,70 +1244,120 @@ function Chat() {
             e.preventDefault();
             void sendMessageText(promptInput);
           }}
-          className="px-4 pb-6 pt-2 sm:px-8 space-y-2"
+          className="px-4 pb-5 pt-2 sm:px-8 space-y-2"
         >
           {(error || statusError || threadError) && (
-            <div role="alert" className="mx-auto max-w-[560px] rounded-xl bg-muted p-3 text-xs">
+            <div role="alert" className="mx-auto max-w-[640px] rounded-2xl bg-white dark:bg-zinc-900 border border-rose-200 dark:border-rose-900 p-3 text-xs shadow-2xs">
               {statusError
                 ? availability
                 : threadError
                   ? "Conversation unavailable. Start a new chat."
                   : error}
               {statusError && (
-                <button type="button" className="ml-2 text-brand" onClick={() => { void refreshStatus(); if (historyQuery.isError) void historyQuery.refetch(); }}>
+                <button type="button" className="ml-2 text-brand font-semibold" onClick={() => { void refreshStatus(); if (historyQuery.isError) void historyQuery.refetch(); }}>
                   Retry
                 </button>
               )}
             </div>
           )}
           {isQuotaBlocked && (
-            <div className="mx-auto max-w-[560px] rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-center text-xs font-medium text-rose-600 dark:text-rose-400">
+            <div className="mx-auto max-w-[640px] rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-center text-xs font-medium text-rose-600 dark:text-rose-400">
               {!aiStatus?.aiEnabled
                 ? "AI Assistant is currently disabled for your school. Please contact your provider or support team."
                 : `Monthly AI usage limit reached (${aiStatus?.tokensUsed.toLocaleString()} / ${aiStatus?.monthlyTokenLimit.toLocaleString()} tokens). Please contact your provider or support team to increase your limit.`}
             </div>
           )}
-          <div className="mx-auto flex h-[56px] max-w-[560px] items-center gap-3 rounded-full border border-border bg-card dark:bg-muted/80 pl-5 pr-2.5 shadow-sm">
-            <Sparkles className="size-4 text-brand shrink-0" />
-            <input
-              ref={inputRef}
-              type="text"
-              value={promptInput}
-              maxLength={4000}
-              disabled={isQuotaBlocked || isSending || threadError}
-              onChange={(e) => setPromptInput(e.target.value)}
-              placeholder={
-                isQuotaBlocked
-                  ? "AI is unavailable"
-                  : admin
-                    ? "Ask about your school…"
-                    : "Ask for guidance or a draft…"
-              }
-              className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none disabled:opacity-50"
-            />
-            <button
-              type={isSending ? "button" : "submit"}
-              onClick={
-                isSending
-                  ? (event) => {
-                      event.preventDefault();
-                      pending.current?.abort();
-                    }
-                  : undefined
-              }
-              disabled={
-                !isSending &&
-                (!promptInput.trim() ||
-                  isQuotaBlocked ||
-                  Boolean(availability) ||
-                  threadError ||
-                  loadingThread)
-              }
-              aria-label={isSending ? "Stop" : "Send"}
-              className="inline-flex size-9 items-center justify-center rounded-full bg-brand/15 text-brand transition-colors enabled:hover:bg-brand enabled:hover:text-white disabled:opacity-50 cursor-pointer"
-            >
-              {isSending ? <Square className="size-3 fill-current" /> : <ArrowUp className="size-4" />}
-            </button>
+          <div className="relative mx-auto max-w-[640px]">
+            {quickMenuOpen && (
+              <div className="absolute bottom-full left-0 mb-2 w-64 rounded-2xl border border-black/[0.08] dark:border-zinc-800 bg-white dark:bg-zinc-900 p-1.5 shadow-lg z-30">
+                <p className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  Quick prompts
+                </p>
+                {[
+                  "Show student count by class",
+                  "Show pending fees summary",
+                  "How many teachers are active?",
+                  "Excel of fee defaulters, class-wise",
+                ].map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    onClick={() => {
+                      setQuickMenuOpen(false);
+                      setPromptInput(q);
+                      inputRef.current?.focus();
+                    }}
+                    className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium text-foreground hover:bg-muted transition-colors cursor-pointer"
+                  >
+                    <Sparkles className="size-3.5 text-brand shrink-0" />
+                    <span className="truncate">{q}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="flex h-[56px] items-center gap-2 rounded-full border border-black/[0.08] dark:border-zinc-800 bg-white dark:bg-zinc-900 pl-2.5 pr-2 shadow-[0_6px_28px_rgba(15,23,42,0.06)]">
+              <button
+                type="button"
+                aria-label="Quick prompts"
+                onClick={() => setQuickMenuOpen((v) => !v)}
+                className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors cursor-pointer"
+              >
+                <Plus className="size-4" />
+              </button>
+              <input
+                ref={inputRef}
+                type="text"
+                value={promptInput}
+                maxLength={4000}
+                disabled={isQuotaBlocked || isSending || threadError}
+                onChange={(e) => setPromptInput(e.target.value)}
+                placeholder={
+                  isQuotaBlocked
+                    ? "AI is unavailable"
+                    : "Ask anything..."
+                }
+                className="flex-1 bg-transparent text-sm text-foreground placeholder:text-zinc-400 focus:outline-none disabled:opacity-50 min-w-0"
+              />
+              <span className="hidden sm:inline-flex items-center rounded-full bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1 text-[10.5px] font-medium text-zinc-500 dark:text-zinc-400 shrink-0">
+                {admin ? "School AI" : "Draft"}
+              </span>
+              <button
+                type="button"
+                aria-label={listening ? "Stop voice input" : "Voice input"}
+                onClick={toggleVoiceInput}
+                disabled={isQuotaBlocked || isSending || threadError}
+                className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-colors cursor-pointer disabled:opacity-40 ${
+                  listening
+                    ? "bg-rose-500 text-white"
+                    : "text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100"
+                }`}
+              >
+                {listening ? <MicOff className="size-4" /> : <Mic className="size-4" />}
+              </button>
+              <button
+                type={isSending ? "button" : "submit"}
+                onClick={
+                  isSending
+                    ? (event) => {
+                        event.preventDefault();
+                        pending.current?.abort();
+                      }
+                    : undefined
+                }
+                disabled={
+                  !isSending &&
+                  (!promptInput.trim() ||
+                    isQuotaBlocked ||
+                    Boolean(availability) ||
+                    threadError ||
+                    loadingThread)
+                }
+                aria-label={isSending ? "Stop" : "Send"}
+                className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[#0d0d0f] dark:bg-white text-white dark:text-zinc-950 transition-colors hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:bg-zinc-200 dark:disabled:bg-zinc-800 disabled:text-zinc-400 cursor-pointer"
+              >
+                {isSending ? <Square className="size-3 fill-current" /> : <ArrowUp className="size-4" />}
+              </button>
+            </div>
           </div>
         </form>
       </div>

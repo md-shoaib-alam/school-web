@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Nutkhut ERP</title>
+  <defs>
+    <linearGradient id="tile" x2=".85" y2="1">
+      <stop stop-color="#0d9488"/>
+      <stop offset="1" stop-color="#06445b"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="8" fill="url(#tile)"/>
+  <path fill="#5fffe0" d="M20 22V10a4 4 0 0 1 4-4h2v18a2 2 0 0 1-2 2h-4Z"/>
+  <path fill="#fff" d="M6 26V8a2 2 0 0 1 2-2h4l14 18a2 2 0 0 1-2 2h-4l-8-10.3V22a4 4 0 0 1-4 4Z"/>
+</svg>

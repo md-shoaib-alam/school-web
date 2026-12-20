@@ -525,6 +525,7 @@ export async function fetchAllStudents(params: {
     if (params.search)  qs.set('search',  params.search);
 
     const res = await apiFetch(`/api/students?${qs.toString()}`);
+    if (!res.ok) throw new Error("Could not load students.");
     const data = await res.json();
     const items: any[] = Array.isArray(data) ? data : (data?.items ?? []);
     all.push(...items);

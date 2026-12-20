@@ -642,6 +642,7 @@ export function SuperAdminBulkAttendance() {
           const remarks = overriddenRemarks[date] || rangeRemarks;
           recordsToPost.push({
             studentId: student.id,
+            classId: student.classId,
             studentEmail: student.email || undefined,
             rollNumber: student.rollNumber || undefined,
             className: student.className || undefined,

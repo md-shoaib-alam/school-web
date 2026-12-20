@@ -91,6 +91,9 @@ export interface AttendanceRecordItem {
 }
 
 interface ClassRegisterViewProps {
+  periodMode: boolean;
+  offDates?: string[];
+  periodDates?: string[];
   classId: string;
   className: string;
   section: string;
@@ -176,6 +179,9 @@ const SEED_MONTH_ATTENDANCE: Record<
 };
 
 export function ClassRegisterView({
+  periodMode,
+  offDates,
+  periodDates,
   classId,
   className,
   section,
@@ -364,9 +370,12 @@ export function ClassRegisterView({
 
   // Month days list respecting academic session boundaries (matching Image 2)
   const days = useMemo(
-    () => getMonthDays(currentYearMonth, { sessionStartDate, sessionEndDate }),
-    [currentYearMonth, sessionStartDate, sessionEndDate]
+    () => getMonthDays(currentYearMonth, { sessionStartDate, sessionEndDate, offDates }),
+    [currentYearMonth, sessionStartDate, sessionEndDate, offDates]
   );
+  const today = new Date();
+  const todayKey = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
+  const canMark = (day: MonthDayInfo) => !periodMode && day.isWorkingDay && day.date <= todayKey && !periodDates?.includes(day.date);
   const workingDays = useMemo(() => countWorkingDays(days), [days]);
 
   // Merge server records with committed edits and active staged unsaved edits
@@ -695,9 +704,9 @@ export function ClassRegisterView({
 
       setUnsavedEdits((prev) => {
         const copy = { ...prev };
-        // If clicking the current status, toggle to unmarked ("none")
+        // Clicking the selected status reverts a staged edit.
         if (currentStatus === newStatus) {
-          copy[key] = "none";
+          delete copy[key];
         } else {
           copy[key] = newStatus;
         }
@@ -716,7 +725,9 @@ export function ClassRegisterView({
       setUnsavedEdits((prev) => {
         const copy = { ...prev };
         for (const s of students) {
-          copy[`${s.id}_${date}`] = status;
+          const key = `${s.id}_${date}`;
+          if (status === "none") delete copy[key];
+          else copy[key] = status;
         }
         return copy;
       });
@@ -728,7 +739,7 @@ export function ClassRegisterView({
           : status === "late"
           ? "Late"
           : "unmarked";
-      toast.info(`Marked all as ${label} for ${date} (unsaved)`);
+      toast.info(status === "none" ? `Reset changes for ${date}` : `Marked all as ${label} for ${date} (unsaved)`);
     },
     [students, isSaving]
   );
@@ -743,25 +754,21 @@ export function ClassRegisterView({
       // Group unsaved records by date
       const byDate = new Map<string, Array<{ studentId: string; status: string }>>();
       for (const [key, status] of Object.entries(unsavedEdits)) {
-        const [studentId, date] = key.split("_");
+        const studentId = key.slice(0, -11);
+        const date = key.slice(-10);
         if (!byDate.has(date)) byDate.set(date, []);
         byDate.get(date)!.push({ studentId, status });
       }
 
-      // Save each date batch via API
-      await Promise.all(
-        Array.from(byDate.entries()).map(([date, records]) =>
-          apiFetch("/api/attendance", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              classId,
-              date,
-              records,
-            }),
-          })
-        )
-      );
+      // All dates commit together, so a failed save can be retried without partial writes.
+      const response = await apiFetch("/api/attendance", {
+        method: "POST",
+        body: JSON.stringify({ days: Array.from(byDate, ([date, records]) => ({ classId, date, records })) }),
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw new Error(typeof body?.error === "string" ? body.error : "Could not save attendance.");
+      }
 
       // Commit to saved edits
       setSavedEdits((prev) => {
@@ -782,7 +789,7 @@ export function ClassRegisterView({
       onAttendanceChanged?.();
     } catch (err) {
       console.error("Save all error:", err);
-      toast.error("Failed to save changes. Please try again.");
+      toast.error(err instanceof Error ? err.message : "Failed to save changes. Please try again.");
     } finally {
       saveLockRef.current = false;
       setIsSaving(false);
@@ -863,6 +870,7 @@ export function ClassRegisterView({
 
   return (
     <div className="space-y-5 print:p-0">
+      {periodMode && <p className="text-sm text-muted-foreground">This register shows the daily summary. Edit Period 1 in Attendance to change it.</p>}
       {/* Unified Header: Back + Breadcrumb (left), Class pill (center), Actions (right) */}
       <div className="space-y-2.5">
         {/* Mobile Compact Header (< sm) */}
@@ -1313,7 +1321,7 @@ export function ClassRegisterView({
                           )}
 
                           {/* Day Column Bulk Action Dropdown matching Image 1 */}
-                          {!d.isOutsideSession && !isSunday ? (
+                          {canMark(d) ? (
                             <Popover>
                               <PopoverTrigger asChild>
                                 <button
@@ -1374,14 +1382,14 @@ export function ClassRegisterView({
                                 {/* Divider */}
                                 <div className="border-t border-slate-100 dark:border-zinc-800/80 my-1" />
 
-                                {/* Option 4: Clear all (this day) */}
+                                {/* Option 4: Reset changes for this day */}
                                 <button
                                   type="button"
                                   onClick={() => handleBulkMark(d.date, "none")}
                                   className="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-rose-50/60 dark:hover:bg-rose-950/20 transition-colors text-left text-xs font-semibold text-[#991b1b] dark:text-rose-400 cursor-pointer select-none"
                                 >
                                   <Trash2 className="size-4 text-[#991b1b] dark:text-rose-400 shrink-0 ml-1 mr-1" />
-                                  <span>Clear all (this day)</span>
+                                  <span>Reset changes for this day</span>
                                 </button>
                               </PopoverContent>
                             </Popover>
@@ -1622,8 +1630,8 @@ export function ClassRegisterView({
                                 <PopoverTrigger asChild>
                                   <button
                                     type="button"
-                                    disabled={isSaving}
-                                    title={`${student.name} - ${d.date}: ${
+                                    disabled={isSaving || !canMark(d)}
+                                    title={periodDates?.includes(d.date) ? "Recorded from the timetable" : `${student.name} - ${d.date}: ${
                                       status ? status.toUpperCase() : "Unmarked (click to select)"
                                     }`}
                                     className="relative focus:outline-hidden transition-transform active:scale-90 select-none cursor-pointer block mx-auto"

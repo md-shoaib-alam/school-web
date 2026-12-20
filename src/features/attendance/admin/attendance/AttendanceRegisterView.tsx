@@ -12,6 +12,7 @@ import { ClassRegisterView } from "./ClassRegisterView";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface AttendanceRegisterViewProps {
+  periodMode: boolean;
   basePath: string;
   initialTab: "register" | "summary";
   routeClassSlug?: string;
@@ -34,6 +35,7 @@ function getDefaultYearMonth(): string {
 }
 
 export function AttendanceRegisterView({
+  periodMode,
   basePath,
   initialTab,
   routeClassSlug,
@@ -184,6 +186,10 @@ export function AttendanceRegisterView({
   if (classSlug && selectedClass) {
     return (
       <ClassRegisterView
+        key={String(periodMode) + selectedClass.id + currentYearMonth}
+        periodMode={periodMode}
+        offDates={registerData?.offDates}
+        periodDates={registerData?.periodDates}
         classId={selectedClass.id}
         className={selectedClass.name}
         section={selectedClass.section}
@@ -209,6 +215,9 @@ export function AttendanceRegisterView({
           navigateRegister({ tab: activeTab, classSlug: slug, month: currentYearMonth })
         }
         onAttendanceChanged={() => {
+          for (const key of ["attendance-day-summary", "class-attendance-day", "teacher-attendance", "attendance-status"]) {
+            void queryClient.invalidateQueries({ queryKey: [key] });
+          }
           queryClient.invalidateQueries({
             queryKey: ["attendance-register-bundle", classSlug],
           });

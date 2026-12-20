@@ -3,7 +3,7 @@
 import { useAppStore } from '@/store/use-app-store';
 import { LoginScreen } from '@/features/identity/shared/login';
 import { AppLayout } from '@/components/layout/app-layout';
-import { apiFetch } from '@/lib/api';
+import { maintenanceQuery } from '@/lib/maintenance-query';
 import { MaintenanceScreen } from '@/features/errors/shared/error/maintenance';
 import { FullPageSkeleton } from '@/components/ui/full-page-skeleton';
 import { AccountSwitchOverlay } from '@/components/shared/account-switch-overlay';
@@ -19,15 +19,8 @@ export default function AuthenticatedLayout({
   const { isLoggedIn, currentUser } = useAppStore();
   const hydrated = useHydrated();
   const { data: settings, isLoading: maintenanceLoading } = useQuery({
-    queryKey: ["platform-settings", "maintenance", currentUser?.id],
+    ...maintenanceQuery(currentUser?.id),
     enabled: Boolean(isLoggedIn && currentUser && currentUser.role !== "super_admin"),
-    retry: false,
-    staleTime: 0,
-    queryFn: async ({ signal }) => {
-      const res = await apiFetch("/api/platform-settings", { signal });
-      const items = res.ok ? await res.json() : [];
-      return Array.isArray(items) ? items : [];
-    },
   });
   const maintenanceActive = settings?.find(item => item.key === "maintenance_mode")?.value === "true";
   const maintenanceMessage = settings?.find(item => item.key === "maintenance_message")?.value ?? "";

@@ -1,5 +1,8 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+import { useAttendanceSettings } from "../../settings";
+import { TeacherAttendance } from "../../teacher/take-attendance";
 import { useUrlSearch } from "@/hooks/use-url-search";
 import { useUrlTab } from "@/hooks/use-url-tab";
 import { useState, useMemo, useEffect, useRef } from "react";
@@ -39,6 +42,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { useAppStore } from "@/store/use-app-store";
 import { useAcademicYears } from "@/features/academics/hooks/use-academic-years";
 import { ClassDailyAttendanceView } from "./class-daily-attendance-view";
+import { isDateOutsideSession } from "./academic-session";
 import { AcademicSessionBanner } from "./academic-session-banner";
 import { AttendanceRegisterView } from "./AttendanceRegisterView";
 import { AdminStudentAttendanceReports } from "./AttendanceReportsView";
@@ -83,6 +87,8 @@ export function DailyMarkingView() {
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const { currentTenantId } = useAppStore();
+  const settings = useAttendanceSettings(currentTenantId);
+  const periodMode = settings.data?.mode === "period";
   const { academicYears = [] } = useAcademicYears();
 
   const [selectedDate, setSelectedDate] = useState<Date>(() => {
@@ -378,9 +384,13 @@ export function DailyMarkingView() {
       />
     );
   }
+  if (settings.error) return <div role="alert">{settings.error.message} <Button onClick={() => settings.refetch()}>Try again</Button></div>;
+  if (!settings.data) return <p role="status">Loading attendance settings…</p>;
+
   if (routeMode === "register" || routeMode === "summary") {
     return (
       <AttendanceRegisterView
+        periodMode={periodMode}
         basePath={attendanceBasePath}
         initialTab={routeMode}
         routeClassSlug={subSegments[1] ? decodeURIComponent(subSegments[1]) : undefined}
@@ -395,8 +405,19 @@ export function DailyMarkingView() {
   }
 
   if (activeClassRow) {
+    const backToClasses = () => {
+      const params = new URLSearchParams(searchParams?.toString() || "");
+      params.delete("classSlug");
+      params.delete("classId");
+      const q = params.toString();
+      router.push(q ? `${pathname}?${q}` : pathname, { scroll: false });
+    };
+    if (periodMode && !isDateOutsideSession(dateStr, session?.start, session?.end)) {
+      return <TeacherAttendance key={activeClassRow.id + dateStr} initialClassId={activeClassRow.id} initialDate={dateStr} onBack={backToClasses} />;
+    }
     return (
       <ClassDailyAttendanceView
+        key={activeClassRow.id + dateStr}
         classId={activeClassRow.id}
         className={activeClassRow.name}
         section={activeClassRow.section}
@@ -407,13 +428,7 @@ export function DailyMarkingView() {
         onSaved={() => {
           queryClient.invalidateQueries({ queryKey: ["attendance-day-summary", currentTenantId, dateStr] });
         }}
-        onBack={() => {
-          const params = new URLSearchParams(searchParams?.toString() || "");
-          params.delete("classSlug");
-          params.delete("classId");
-          const q = params.toString();
-          router.push(q ? `${pathname}?${q}` : pathname, { scroll: false });
-        }}
+        onBack={backToClasses}
       />
     );
   }
@@ -422,6 +437,11 @@ export function DailyMarkingView() {
 
   return (
     <div className="space-y-3 sm:space-y-4 px-1 py-1">
+      {periodMode && (
+        <p className="rounded-xl bg-teal-50 px-4 py-3 text-sm text-teal-900 dark:bg-teal-950 dark:text-teal-100">
+          Select a class to see its scheduled lessons. This overview shows attendance for the first lesson.
+        </p>
+      )}
       {/* Top Header with Calendar Date Picker */}
       <div className="flex flex-col sm:grid sm:grid-cols-[1fr_auto_1fr] items-stretch sm:items-center gap-2 sm:gap-2.5">
         <div className="flex items-center justify-between gap-2 sm:contents">

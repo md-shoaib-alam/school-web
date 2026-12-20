@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/lib/query-client";
-import { persistQueryClient } from "@tanstack/react-query-persist-client";
+import { persistQueryClient, type PersistedClient } from "@tanstack/react-query-persist-client";
 import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
 import { Toaster } from "sonner";
 import { SmoothScrollProvider } from "@/components/providers/smooth-scroll-provider";
@@ -37,6 +37,12 @@ function ToasterProvider() {
   );
 }
 
+function shouldPersistQuery(key: readonly unknown[], status: string) {
+  return status === "success" &&
+    !key.includes("tenant-resolution") && !key.includes("report-roster") &&
+    !/^(attendance-|teacher-attendance$|class-attendance-day$|fees$|fee-|family-billing$|family-transport$)/.test(String(key[0]));
+}
+
 export function Providers({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -66,6 +72,14 @@ export function Providers({ children }: { children: React.ReactNode }) {
     const persister = createSyncStoragePersister({
       storage: window.localStorage,
       key: "SCHOOL_SAAS_OFFLINE_CACHE",
+      deserialize: raw => {
+        // Older caches contain pending promises serialized as empty objects.
+        const cache: PersistedClient = JSON.parse(raw);
+        cache.clientState.queries = cache.clientState.queries.filter(query =>
+          shouldPersistQuery(query.queryKey, query.state.status)
+        );
+        return cache;
+      },
     });
 
     const [unsubscribe] = persistQueryClient({
@@ -73,9 +87,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       persister,
       maxAge: 30 * 60 * 1000, // 30 minutes
       dehydrateOptions: {
-        // Subscription/tenant status must never be restored from a stale offline
-        // copy; it is refetched fresh on every mount so renewals show immediately.
-        shouldDehydrateQuery: (query) => !query.queryKey.includes("tenant-resolution") && !query.queryKey.includes("report-roster") && !/^(fees$|fee-|family-billing$|family-transport$)/.test(String(query.queryKey[0])),
+        shouldDehydrateQuery: query => shouldPersistQuery(query.queryKey, query.state.status),
       },
     });
 

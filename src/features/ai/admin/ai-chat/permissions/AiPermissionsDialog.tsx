@@ -3,7 +3,7 @@
 import {PeopleAccess} from "./PeopleAccess";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ShieldCheck, Loader2, Save, Eye, Plus, Pencil, Trash2 } from "lucide-react";
+import { ShieldCheck, Loader2, Save, Eye, Plus, Pencil, Trash2, Users } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import {
@@ -60,6 +60,7 @@ export function AiPermissionsDialog({
   tenantId,
 }: AiPermissionsDialogProps) {
   const queryClient = useQueryClient();
+  const [activeTab, setActiveTab] = useState<"modules" | "people">("modules");
   const [draft, setDraft] = useState<Record<string, string[]>>({});
   const [saving, setSaving] = useState(false);
 
@@ -153,125 +154,172 @@ export function AiPermissionsDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-wrap items-center gap-2 pb-2 border-b border-border/60">
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground mr-1">
-            <ShieldCheck className="size-3.5 text-brand" />
-            Permissions:
-          </span>
-          <Button
+        <div className="inline-flex items-center gap-1 rounded-full bg-zinc-100 dark:bg-zinc-800/80 p-1 w-fit">
+          <button
             type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => applyPreset("read")}
-            className="h-7 rounded-lg text-xs cursor-pointer"
+            onClick={() => setActiveTab("modules")}
+            className={`inline-flex items-center gap-1.5 h-8 rounded-full px-3.5 text-xs font-semibold transition-all cursor-pointer ${
+              activeTab === "modules"
+                ? "bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 shadow-2xs"
+                : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
+            }`}
           >
-            Read Only (All)
-          </Button>
-          <Button
+            <ShieldCheck className="size-3.5" />
+            <span>Modules</span>
+          </button>
+          <button
             type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => applyPreset("full")}
-            className="h-7 rounded-lg text-xs cursor-pointer"
+            onClick={() => setActiveTab("people")}
+            className={`inline-flex items-center gap-1.5 h-8 rounded-full px-3.5 text-xs font-semibold transition-all cursor-pointer ${
+              activeTab === "people"
+                ? "bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 shadow-2xs"
+                : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
+            }`}
           >
-            Full Access (All)
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => applyPreset("clear")}
-            className="h-7 rounded-lg text-xs text-destructive hover:text-destructive cursor-pointer"
-          >
-            Clear All
-          </Button>
+            <Users className="size-3.5" />
+            <span>Teacher &amp; staff</span>
+          </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto divide-y divide-border/60 pr-1">
-          {open && tenantId && <PeopleAccess key={tenantId} tenantId={tenantId}/>}
-          {!data && !isLoading && <p role="alert">Could not load module permissions.</p>}
-          {isLoading ? (
-            <div className="flex items-center justify-center py-12 gap-2 text-xs text-muted-foreground">
-              <Loader2 className="size-4 animate-spin" />
-              Loading permissions...
+        {activeTab === "people" ? (
+          <div className="flex-1 overflow-y-auto pr-1">
+            {open && tenantId && <PeopleAccess key={tenantId} tenantId={tenantId} />}
+          </div>
+        ) : (
+          <>
+            <div className="flex flex-wrap items-center gap-2 pb-2 border-b border-border/60">
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground mr-1">
+                <ShieldCheck className="size-3.5 text-brand" />
+                Presets:
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => applyPreset("read")}
+                className="h-7 rounded-full text-xs cursor-pointer"
+              >
+                Read Only (All)
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => applyPreset("full")}
+                className="h-7 rounded-full text-xs cursor-pointer"
+              >
+                Full Access (All)
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => applyPreset("clear")}
+                className="h-7 rounded-full text-xs text-destructive hover:text-destructive cursor-pointer"
+              >
+                Clear All
+              </Button>
             </div>
-          ) : (
-            MODULE_META.map((mod) => {
-              const selected = draft[mod.key] || [];
-              const allSelected = ACTIONS.every((a) => selected.includes(a.key));
-              return (
-                <div
-                  key={mod.key}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 py-3"
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold text-foreground">
-                        {mod.label}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => toggleRowAll(mod.key)}
-                        className="text-[10px] font-medium text-brand hover:underline cursor-pointer"
-                      >
-                        {allSelected ? "Unselect all" : "Select all"}
-                      </button>
-                    </div>
-                    <p className="text-[11px] text-muted-foreground truncate">
-                      {mod.desc}
-                    </p>
-                  </div>
 
-                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                    {ACTIONS.map((act) => {
-                      const active = selected.includes(act.key);
-                      return (
-                        <button
-                          key={act.key}
-                          type="button"
-                          onClick={() => toggleAction(mod.key, act.key)}
-                          className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium border transition-colors cursor-pointer ${
-                            active
-                              ? act.key === "delete"
-                                ? "bg-destructive/10 text-destructive border-destructive/30"
-                                : "bg-brand/10 text-brand border-brand/30"
-                              : "bg-muted/40 text-muted-foreground border-border/60 hover:text-foreground"
-                          }`}
-                        >
-                          {act.icon}
-                          {act.label}
-                        </button>
-                      );
-                    })}
-                  </div>
+            <div className="flex-1 overflow-y-auto divide-y divide-border/60 pr-1">
+              {!data && !isLoading && <p role="alert">Could not load module permissions.</p>}
+              {isLoading ? (
+                <div className="flex items-center justify-center py-12 gap-2 text-xs text-muted-foreground">
+                  <Loader2 className="size-4 animate-spin" />
+                  Loading permissions...
                 </div>
-              );
-            })
-          )}
-        </div>
+              ) : (
+                MODULE_META.map((mod) => {
+                  const selected = draft[mod.key] || [];
+                  const allSelected = ACTIONS.every((a) => selected.includes(a.key));
+                  return (
+                    <div
+                      key={mod.key}
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 py-3"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-semibold text-foreground">
+                            {mod.label}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => toggleRowAll(mod.key)}
+                            className="text-[10px] font-medium text-brand hover:underline cursor-pointer"
+                          >
+                            {allSelected ? "Unselect all" : "Select all"}
+                          </button>
+                        </div>
+                        <p className="text-[11px] text-muted-foreground truncate">
+                          {mod.desc}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                        {ACTIONS.map((act) => {
+                          const active = selected.includes(act.key);
+                          return (
+                            <button
+                              key={act.key}
+                              type="button"
+                              onClick={() => toggleAction(mod.key, act.key)}
+                              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium border transition-colors cursor-pointer ${
+                                active
+                                  ? act.key === "delete"
+                                    ? "bg-destructive/10 text-destructive border-destructive/30"
+                                    : "bg-brand/10 text-brand border-brand/30"
+                                  : "bg-muted/40 text-muted-foreground border-border/60 hover:text-foreground"
+                              }`}
+                            >
+                              {act.icon}
+                              {act.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </>
+        )}
 
         <DialogFooter className="pt-2 border-t border-border/60">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-            disabled={saving}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            onClick={handleSave}
-            disabled={saving || isLoading || !data}
-            className="bg-brand hover:bg-brand/90 text-brand-foreground gap-1.5"
-          >
-            {saving ? (
-              <Loader2 className="size-3.5 animate-spin" />
-            ) : (
-              <Save className="size-3.5" />
-            )}
-            Save Permissions
-          </Button>
+          {activeTab === "people" ? (
+            <Button
+              type="button"
+              onClick={() => onOpenChange(false)}
+              className="rounded-full bg-[#0d0d0f] hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-950 px-5"
+            >
+              Done
+            </Button>
+          ) : (
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onOpenChange(false)}
+                disabled={saving}
+                className="rounded-full"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                onClick={handleSave}
+                disabled={saving || isLoading || !data}
+                className="rounded-full bg-brand hover:bg-brand/90 text-brand-foreground gap-1.5"
+              >
+                {saving ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <Save className="size-3.5" />
+                )}
+                Save Permissions
+              </Button>
+            </>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

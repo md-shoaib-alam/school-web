@@ -11,7 +11,7 @@ interface ResultsSummaryProps {
 
 export function ResultsSummary({ total, pass, fail, pending }: ResultsSummaryProps) {
   return (
-    <div className="sticky -top-4 lg:-top-6 z-20 -mx-4 px-4 lg:-mx-6 lg:px-6 py-1.5 bg-background/95 backdrop-blur-md grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
+    <div className="sticky -top-2.5 sm:-top-4 lg:-top-6 z-20 -mx-2.5 px-2.5 sm:-mx-4 sm:px-4 lg:-mx-6 lg:px-6 py-1.5 bg-background/95 backdrop-blur-md grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
       <Card className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs">
         <CardContent className="px-4 py-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">

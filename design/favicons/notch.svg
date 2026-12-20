@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Nutkhut ERP — Notch</title>
+  <defs><linearGradient id="g4" x2=".75" y2="1"><stop stop-color="#ff875c"/><stop offset="1" stop-color="#eb355c"/></linearGradient></defs>
+  <rect width="32" height="32" rx="9" fill="url(#g4)"/>
+  <path fill="#fff" d="M6 26V6h5l10 11V6h5v20h-5L11 15v11Z"/><path fill="#ffda9e" d="M14 6h5v5zM13 21l5 5h-5z"/>
+</svg>

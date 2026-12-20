@@ -4,6 +4,7 @@ import { useUrlSearch } from "@/hooks/use-url-search";
 import { useUrlTab } from "@/hooks/use-url-tab";
 import { useState, useMemo, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { exportExcel } from "@/lib/excel-export";
 import { apiFetch } from "@/lib/api";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
@@ -256,19 +257,12 @@ export function SchoolDetail({
   async function handleExport(dataType: string) {
     setExporting(true);
     try {
-      const res = await apiFetch("/api/exports", {
+      const saved = await exportExcel("/api/exports", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ tenantId, dataType }),
-      });
-      if (!res.ok) throw new Error("Export failed");
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${tenantSlug}_${dataType}.xlsx`;
-      a.click();
-      URL.revokeObjectURL(url);
+      }, `${tenantSlug}_${dataType}.xlsx`);
+      if (!saved) return;
       toast.success(`${dataType} exported to Excel successfully`);
     } catch {
       toast.error("Export failed");

@@ -2,8 +2,8 @@
 
 import { useUrlSearch } from "@/hooks/use-url-search";
 import { api, fetchAllStudents } from "@/lib/api";
-import { queryClient } from "@/lib/query-client";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useAttendanceSettings } from "../../settings";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect, useMemo } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AttendancePicker } from "./picker";
 import { FixedDock } from "@/components/shared/fixed-dock";
 import {
@@ -70,6 +69,7 @@ type AttendanceStatus = "present" | "absent" | "late" | "halfDay" | "leave" | "u
 interface AttendanceRecord {
   studentId: string;
   status: AttendanceStatus;
+  note?: string;
 }
 
 const STATUS_OPTIONS: Array<{
@@ -150,16 +150,23 @@ const getInitials = (name: string) =>
 // ─── Query keys ───────────────────────────────────────────────
 
 const studentsKey = (classId: string) => ["teacher-students", classId] as const;
-type PeriodSlot = { periodNumber: number; timetableId: string | null; subjectName: string | null; teacherName: string | null; startTime: string | null; endTime: string | null };
+type PeriodSlot = { periodNumber: number; timetableId: string; marked: number; lessonVersion: string; subjectName: string | null; teacherName: string | null; startTime: string | null; endTime: string | null };
 
 const DAY_NAMES = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 const DEFAULT_WORKING_DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 
 // ─── Component ────────────────────────────────────────────────
 
-export function TeacherAttendance() {
-  const [selectedClassId, setSelectedClassId] = useState<string>("");
+export function TeacherAttendance({ initialClassId = "", initialDate, onBack }: {
+  initialClassId?: string;
+  initialDate?: string;
+  onBack?: () => void;
+} = {}) {
+  const queryClient = useQueryClient();
+  const userId = useAppStore(state => state.currentUser?.id);
+  const [selectedClassId, setSelectedClassId] = useState<string>(initialClassId);
   const [date, setDate] = useState(() => {
+    if (initialDate) return initialDate;
     const now = new Date();
     const y = now.getFullYear();
     const m = String(now.getMonth() + 1).padStart(2, '0');
@@ -169,15 +176,11 @@ export function TeacherAttendance() {
   const currentTenantId = useAppStore((s) => s.currentTenantId);
   const sidebarOpen = useAppStore((s) => s.sidebarOpen);
   const [selectedPeriod, setSelectedPeriod] = useState(1);
-  const [mode, setMode] = useState<"pick" | "mark">("pick");
+  const [mode, setMode] = useState<"pick" | "mark">(initialClassId ? "mark" : "pick");
   const [search, setSearch] = useUrlSearch();
-  const { data: attendanceSettings, error: settingsError } = useQuery({
-    queryKey: ["attendance-settings", currentTenantId],
-    queryFn: () => api.get<{ mode: "daily" | "period"; periodCount: number; teacherClassScope: "assigned" | "all" }>("/period-attendance/settings"),
-    enabled: !!currentTenantId,
-  });
+  const { data: attendanceSettings, error: settingsError, refetch: retrySettings } = useAttendanceSettings(currentTenantId);
   const isPeriodMode = attendanceSettings?.mode === "period";
-  const periodNumber = isPeriodMode ? Math.min(selectedPeriod, attendanceSettings.periodCount) : 0;
+  const statusOptions = isPeriodMode ? STATUS_OPTIONS.filter(option => option.key === "present" || option.key === "absent") : STATUS_OPTIONS;
   const { data: workingDays = DEFAULT_WORKING_DAYS } = useQuery<string[]>({
     queryKey: ["working-days", currentTenantId],
     queryFn: async () => {
@@ -207,36 +210,32 @@ export function TeacherAttendance() {
 
   // ── Fetch classes ──────────────────────────────────────────
 
-  const { data: rawClasses, isLoading: classesLoading } = useQuery({
-    queryKey: ["teacher-classes", attendanceSettings?.teacherClassScope],
-    queryFn: async () => {
-      // Both branches follow the school's assignment rule; /classes/teaching
-      // counts class-teacher, subject and timetable assignments.
-      const data = await api.get<any>(attendanceSettings?.teacherClassScope === "all" ? "/classes?all=true" : "/classes/teaching");
-      return (Array.isArray(data) ? data : (data?.items ?? [])) as ClassInfo[];
-    },
-    staleTime: 5 * 60 * 1000,
-    select: (data) => data,
+  const { data: classes = [], isPending: classesLoading, error: classesError, refetch: retryClasses } = useQuery({
+    queryKey: ["attendance-classes", currentTenantId, userId, attendanceSettings?.teacherClassScope],
+    queryFn: () => api.get<ClassInfo[]>("/classes/teaching"),
+    enabled: !!attendanceSettings && mode === "mark",
+    staleTime: 0,
   });
-
-  const classes = useMemo(() => (Array.isArray(rawClasses) ? rawClasses : (rawClasses as any)?.items ?? []), [rawClasses]);
   const activeClassId = selectedClassId || classes[0]?.id || "";
-  const activeAttendanceKey = ["teacher-attendance", currentTenantId, activeClassId, date, periodNumber] as const;
-  const viewKey = JSON.stringify(activeAttendanceKey);
-  const { data: slotData } = useQuery({
-    queryKey: ["attendance-slots", currentTenantId, activeClassId, date],
+  const { data: slotData, error: slotError, refetch: retrySlots } = useQuery({
+    queryKey: ["attendance-slots", currentTenantId, userId, activeClassId, date],
     queryFn: () => api.get<{ periods: PeriodSlot[] }>(`/period-attendance/slots?classId=${encodeURIComponent(activeClassId)}&date=${date}`),
     enabled: isPeriodMode && !!activeClassId && mode === "mark",
+    staleTime: 0,
   });
-  const selectedSlot = slotData?.periods.find(slot => slot.periodNumber === periodNumber);
+  const selectedSlot = isPeriodMode ? slotData?.periods.find(slot => slot.periodNumber === selectedPeriod) ?? slotData?.periods[0] : undefined;
+  const periodNumber = selectedSlot?.periodNumber ?? 0;
+  const showRoster = !isPeriodMode || (!!selectedSlot && !slotError);
+  const activeAttendanceKey = ["teacher-attendance", currentTenantId, userId, activeClassId, date, periodNumber, selectedSlot?.lessonVersion] as const;
+  const viewKey = JSON.stringify(activeAttendanceKey);
 
   // ── Fetch students for selected class ─────────────────────
 
-  const { data: students = [], isLoading: studentsLoading } = useQuery({
+  const { data: students = [], isLoading: studentsLoading, error: studentsError, refetch: retryStudents } = useQuery({
     queryKey: studentsKey(activeClassId),
     queryFn: async () => {
       // Paginates internally — the server caps a page at 100 students.
-      const data = await fetchAllStudents({ classId: activeClassId });
+      const data = await fetchAllStudents({ classId: activeClassId, status: "active" });
       return data as StudentInfo[];
     },
     enabled: !!activeClassId && mode === "mark",
@@ -245,15 +244,15 @@ export function TeacherAttendance() {
 
   // ── Fetch existing attendance for class + date ─────────────
 
-  const { data: existingAttendance = [], isPending: attendanceLoading, error: attendanceError } = useQuery({
+  const { data: existingAttendance = [], isPending: attendanceLoading, error: attendanceError, refetch: retryAttendance } = useQuery({
     queryKey: activeAttendanceKey,
     queryFn: async () => {
       const endpoint = isPeriodMode ? `/period-attendance?periodNumber=${periodNumber}&` : "/attendance?";
       const res = await api.get<{ records: AttendanceRecord[] }>(`${endpoint}classId=${encodeURIComponent(activeClassId)}&date=${date}&limit=1000`);
       return res.records;
     },
-    enabled: !!activeClassId && !!attendanceSettings && mode === "mark",
-    staleTime: 30 * 1000, // 30 s - background refresh keeps it fresh
+    enabled: !!activeClassId && !!attendanceSettings && showRoster && mode === "mark",
+    staleTime: 0,
   });
 
   // ── Derive records from students + existing attendance ─────
@@ -263,14 +262,15 @@ export function TeacherAttendance() {
   const serverRecords = useMemo((): AttendanceRecord[] => {
     const list = Array.isArray(existingAttendance) ? existingAttendance : [];
     // Build O(1) lookup map for maximum scaling
-    const statusMap = new Map<string, string>();
+    const statusMap = new Map<string, AttendanceRecord>();
     list.forEach((a) => {
-      if (a?.studentId) statusMap.set(a.studentId, a.status);
+      if (a?.studentId) statusMap.set(a.studentId, a);
     });
 
     return students.map((s) => ({
       studentId: s.id,
-      status: (statusMap.get(s.id) as AttendanceStatus) || "unmarked",
+      status: statusMap.get(s.id)?.status ?? "unmarked",
+      note: statusMap.get(s.id)?.note,
     }));
   }, [students, existingAttendance]);
 
@@ -337,14 +337,21 @@ export function TeacherAttendance() {
   // ── Update a single student ────────────────────────────────
 
   const updateRecord = (studentId: string, status: AttendanceStatus) => {
-    setLocalOverrides((prev) => ({ ...prev, [studentId]: status }));
+    if (saveMutation.isPending || attendanceLoading || attendanceError) return;
+    setLocalOverrides(prev => {
+      const next = { ...prev };
+      if (status === "unmarked" || status === serverRecords.find(row => row.studentId === studentId)?.status) delete next[studentId];
+      else next[studentId] = status;
+      return next;
+    });
     setSaved(false);
     setSubmitted(false);
   };
 
   const markAll = (status: AttendanceStatus) => {
+    if (saveMutation.isPending || attendanceLoading || attendanceError) return;
     const overrides: Record<string, AttendanceStatus> = {};
-    students.forEach((s) => (overrides[s.id] = status));
+    for (const row of serverRecords) if (row.status !== status) overrides[row.studentId] = status;
     setLocalOverrides(overrides);
     setSaved(false);
     setSubmitted(false);
@@ -355,33 +362,43 @@ export function TeacherAttendance() {
   const saveMutation = useMutation({
     mutationFn: async () => {
       const payloadRecords = records
-        .filter((r) => r.status !== "unmarked")
+        .filter((r) => r.status !== "unmarked" && (r.studentId in localOverrides || r.studentId in studentNotes))
         .map((r) => ({
           studentId: r.studentId,
           status: r.status,
-          ...(studentNotes[r.studentId] ? { note: studentNotes[r.studentId] } : {}),
+          ...(!isPeriodMode && r.studentId in studentNotes ? { note: studentNotes[r.studentId] } : {}),
         }));
+      if (isPeriodMode && !selectedSlot) throw new Error("Select a scheduled lesson.");
       await api.post(isPeriodMode ? "/period-attendance" : "/attendance", {
         classId: activeClassId,
         date,
         records: payloadRecords,
-        ...(isPeriodMode ? { periodNumber, timetableId: selectedSlot?.timetableId ?? null } : {}),
+        ...(selectedSlot ? { periodNumber, timetableId: selectedSlot.timetableId, lessonVersion: selectedSlot.lessonVersion } : {}),
       });
       return { queryKey: activeAttendanceKey, viewKey, records: payloadRecords };
     },
     onSuccess: (result) => {
-      queryClient.setQueryData(result.queryKey, result.records);
+      queryClient.setQueryData<AttendanceRecord[]>(result.queryKey, previous => {
+        const byStudent = new Map(previous?.map(row => [row.studentId, row]));
+        for (const record of result.records) byStudent.set(record.studentId, { ...byStudent.get(record.studentId), ...record });
+        return Array.from(byStudent.values());
+      });
       queryClient.invalidateQueries({ queryKey: result.queryKey });
-      queryClient.invalidateQueries({ queryKey: ["attendance"] });
+      if (isPeriodMode) void retrySlots();
+      for (const key of ["attendance", "attendance-status", "attendance-day-summary", "class-attendance-day", "attendance-register-bundle"]) {
+        void queryClient.invalidateQueries({ queryKey: [key] });
+      }
       if (result.viewKey === viewKey) {
         setSaved(true);
         setSubmitted(true);
         setLastSavedTime(Date.now());
+        setStudentNotes({});
         setLocalOverrides({});
       }
       toast.success("Attendance saved!");
     },
     onError: (error: Error) => {
+      if (isPeriodMode && (error as Error & { status?: number }).status === 409) void retrySlots();
       toast.error(error.message || "Failed to save attendance. Please try again.");
       queryClient.invalidateQueries({ queryKey: ["attendance-settings", currentTenantId] });
     },
@@ -410,18 +427,18 @@ export function TeacherAttendance() {
 
   const selectedClass = classes.find((c) => c.id === activeClassId);
   
-  const unsavedCount = Object.keys(localOverrides).length;
+  const unsavedCount = records.filter(row => row.status !== "unmarked" && (row.studentId in localOverrides || row.studentId in studentNotes)).length;
   const hasExistingAttendance = existingAttendance.length > 0;
   const hasUnsavedChanges = unsavedCount > 0;
   const hasMarkedAny = records.some((r) => r.status !== "unmarked");
   const isAllUnmarked = unmarkedCount === totalCount && !hasExistingAttendance && !saved;
 
   // Has attendance already been recorded and nothing was modified?
-  const isAlreadySaved = !hasUnsavedChanges && (hasExistingAttendance || saved);
+  const isAlreadySaved = !attendanceError && !hasUnsavedChanges && (hasExistingAttendance || saved);
 
   // Allow saving whenever at least one student is marked and there are unsaved changes (matching School Admin)
   const canSubmit =
-    !!attendanceSettings && !settingsError && !attendanceError && !attendanceLoading && !studentsLoading &&
+    !!attendanceSettings && !settingsError && (!isPeriodMode || (!!selectedSlot && !slotError)) && !studentsError && !attendanceError && !attendanceLoading && !studentsLoading &&
     isWorkingDay &&
     markedCount > 0 &&
     (hasUnsavedChanges || (!hasExistingAttendance && !saved)) &&
@@ -455,13 +472,23 @@ export function TeacherAttendance() {
 
   // ── Picker screen ──────────────────────────────────────────
 
+  const canLeave = () => !saveMutation.isPending && (!hasUnsavedChanges || window.confirm("Discard unsaved attendance changes?"));
+  function goBack() {
+    if (!canLeave()) return;
+    if (onBack) onBack();
+    else setMode("pick");
+  }
+  if (settingsError) return <div role="alert">{settingsError.message} <Button onClick={() => retrySettings()}>Try again</Button></div>;
+  if (!attendanceSettings) return <Skeleton className="h-48 rounded-2xl" />;
   if (mode === "pick") {
     return (
       <AttendancePicker
         tenantId={currentTenantId}
         initialDate={date}
+        periodMode={isPeriodMode}
         disableDates={disableFutureDates}
         onPick={(pickedClassId, pickedDate) => {
+          setSelectedPeriod(1);
           setSelectedClassId(pickedClassId);
           setDate(pickedDate);
           setMode("mark");
@@ -470,6 +497,9 @@ export function TeacherAttendance() {
     );
   }
 
+  if (classesError || (!classesLoading && !selectedClass)) {
+    return <div role="alert" className="space-x-3">This class is unavailable. <Button onClick={() => retryClasses()}>Try again</Button><Button onClick={goBack}>Back</Button></div>;
+  }
   if (classesLoading) {
     return (
       <div className="space-y-6">
@@ -514,7 +544,7 @@ export function TeacherAttendance() {
           <div className="flex flex-wrap items-center justify-start gap-2">
             <button
               type="button"
-              onClick={() => setMode("pick")}
+              onClick={goBack}
               className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs hover:bg-slate-50 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer group"
             >
               <ArrowLeft className="size-3.5 text-[#0d9488] transition-transform group-hover:-translate-x-0.5" />
@@ -553,6 +583,8 @@ export function TeacherAttendance() {
                       <DropdownMenuItem
                         key={c.id}
                         onClick={() => {
+                          if (!canLeave()) return;
+                          setSelectedPeriod(1);
                           setSelectedClassId(c.id);
                           setLocalOverrides({});
                           setStudentNotes({});
@@ -586,10 +618,11 @@ export function TeacherAttendance() {
                 date={date ? new Date(date) : undefined}
                 disabled={disableFutureDates}
                 onChange={(d) => {
-                  if (d) {
+                  if (d && canLeave()) {
                     const y = d.getFullYear();
                     const m = String(d.getMonth() + 1).padStart(2, '0');
                     const day = String(d.getDate()).padStart(2, '0');
+                    setSelectedPeriod(1);
                     setDate(`${y}-${m}-${day}`);
                     setLocalOverrides({});
                     setStudentNotes({});
@@ -602,25 +635,48 @@ export function TeacherAttendance() {
           </div>
         </div>
 
-        {(settingsError || attendanceError) && <p role="alert" className="text-sm text-destructive">Could not load attendance settings or records. Reload the page before marking attendance.</p>}
+        {attendanceError && <div role="alert">Could not load attendance records. <Button onClick={() => retryAttendance()}>Try again</Button></div>}
 
         {isPeriodMode && (
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-            <Select value={String(periodNumber)} onValueChange={value => setSelectedPeriod(Number(value))} disabled={saveMutation.isPending}>
-              <SelectTrigger aria-label="Attendance period" className="w-full sm:w-64 rounded-full"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {Array.from({ length: attendanceSettings.periodCount }, (_, index) => {
-                  const slot = slotData?.periods[index];
-                  return <SelectItem key={index + 1} value={String(index + 1)}>Period {index + 1}{slot?.subjectName ? ` — ${slot.subjectName}` : ""}</SelectItem>;
-                })}
-              </SelectContent>
-            </Select>
-            <p className="text-xs text-muted-foreground">
-              {selectedSlot?.startTime ? `${selectedSlot.startTime}–${selectedSlot.endTime}${selectedSlot.teacherName ? ` · ${selectedSlot.teacherName}` : ""}` : "Numbered period — no timetable needed."}
-            </p>
-          </div>
+          <section aria-label="Class timetable" className="rounded-2xl border bg-card p-3 sm:p-4">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold">Class timetable</h2>
+              <span className="text-xs text-muted-foreground">{dateDisplay}</span>
+            </div>
+            {slotError ? (
+              <div role="alert" className="mt-3 text-sm">Could not load the timetable. <Button onClick={() => retrySlots()}>Try again</Button></div>
+            ) : !slotData ? (
+              <Skeleton className="mt-3 h-20 w-full rounded-xl" />
+            ) : !slotData.periods.length ? (
+              <p role="status" className="mt-3 text-sm text-muted-foreground">No lessons scheduled for this class on this date. Choose another date or update the class timetable.</p>
+            ) : (
+              <div className="mt-3 grid gap-2 grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+                {slotData.periods.map(slot => (
+                  <button
+                    key={slot.timetableId}
+                    type="button"
+                    aria-pressed={slot.periodNumber === periodNumber}
+                    disabled={saveMutation.isPending}
+                    onClick={() => {
+                      if (slot.periodNumber !== periodNumber && canLeave()) setSelectedPeriod(slot.periodNumber);
+                    }}
+                    className="rounded-xl border p-3 text-left text-xs transition-colors hover:border-teal-500 aria-pressed:border-teal-600 aria-pressed:bg-teal-50 dark:aria-pressed:bg-teal-950"
+                  >
+                    <span className="flex items-center justify-between gap-1 text-muted-foreground">
+                      Period {slot.periodNumber}
+                      {slot.marked > 0 && <span className="font-medium text-teal-700 dark:text-teal-300">{slot.marked} marked</span>}
+                    </span>
+                    <span className="mt-1 block font-semibold text-sm">{slot.subjectName || "Lesson"}</span>
+                    <span className="block tabular-nums">{slot.startTime} – {slot.endTime}</span>
+                    {slot.teacherName && <span className="mt-1 block truncate text-muted-foreground">{slot.teacherName}</span>}
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
         )}
 
+        {showRoster && <>
         {!isWorkingDay && (
           <div className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs sm:text-sm text-amber-800 dark:border-amber-700/60 dark:bg-amber-900/30 dark:text-amber-200">
             {date} is not a working day for this school. Attendance can only be marked on the working days configured in School Settings.
@@ -635,7 +691,7 @@ export function TeacherAttendance() {
             variant="outline"
             size="sm"
             onClick={() => markAll("present")}
-            disabled={students.length === 0}
+            disabled={!students.length || attendanceLoading || !!attendanceError || saveMutation.isPending}
             className="h-8 sm:h-8.5 px-2.5 sm:px-3.5 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 text-[11px] sm:text-xs font-medium gap-1 sm:gap-1.5 shadow-2xs shrink-0 whitespace-nowrap cursor-pointer"
           >
             <span className="hidden sm:inline-block size-1.5 rounded-full bg-emerald-500" />
@@ -648,7 +704,7 @@ export function TeacherAttendance() {
             variant="outline"
             size="sm"
             onClick={() => markAll("absent")}
-            disabled={students.length === 0}
+            disabled={!students.length || attendanceLoading || !!attendanceError || saveMutation.isPending}
             className="h-8 sm:h-8.5 px-2.5 sm:px-3.5 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 text-[11px] sm:text-xs font-medium gap-1 sm:gap-1.5 shadow-2xs shrink-0 whitespace-nowrap cursor-pointer"
           >
             <span className="hidden sm:inline-block size-1.5 rounded-full bg-rose-500" />
@@ -662,6 +718,7 @@ export function TeacherAttendance() {
             size="sm"
             onClick={() => {
               setLocalOverrides({});
+              setStudentNotes({});
               setSaved(false);
               setSubmitted(false);
             }}
@@ -698,7 +755,7 @@ export function TeacherAttendance() {
       </div>
 
       {/* Attendance List */}
-      {studentsLoading ? (
+      {attendanceLoading && !studentsError ? <Skeleton className="h-24 rounded-2xl" /> : studentsError ? <div role="alert">Could not load students. <Button onClick={() => retryStudents()}>Try again</Button></div> : studentsLoading ? (
         <div className="space-y-2.5">
           {[...Array(5)].map((_, i) => (
             <Skeleton key={i} className="h-16 rounded-2xl" />
@@ -755,7 +812,7 @@ export function TeacherAttendance() {
                         </div>
                       </div>
 
-                      <Popover>
+                      {!isPeriodMode && <Popover>
                         <PopoverTrigger asChild>
                           <Button
                             type="button"
@@ -763,9 +820,9 @@ export function TeacherAttendance() {
                             size="icon"
                             className={cn(
                               "size-8 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 shrink-0 cursor-pointer",
-                              studentNotes[student.id] && "text-[#0D9488] dark:text-[#2DD4BF]"
+                              (studentNotes[student.id] ?? record?.note) && "text-[#0D9488] dark:text-[#2DD4BF]"
                             )}
-                            title={studentNotes[student.id] ? "View/edit note" : "Add note"}
+                            title={(studentNotes[student.id] ?? record?.note) ? "View/edit note" : "Add note"}
                           >
                             <MessageSquare className="size-4" />
                           </Button>
@@ -776,7 +833,7 @@ export function TeacherAttendance() {
                           </span>
                           <textarea
                             rows={3}
-                            value={studentNotes[student.id] || ""}
+                            value={studentNotes[student.id] ?? record?.note ?? ""}
                             onChange={(e) =>
                               setStudentNotes((prev) => ({
                                 ...prev,
@@ -787,11 +844,11 @@ export function TeacherAttendance() {
                             className="w-full text-xs p-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 focus:outline-none focus:ring-1 focus:ring-teal-500"
                           />
                         </PopoverContent>
-                      </Popover>
+                      </Popover>}
                     </div>
 
-                    <div className="grid grid-cols-5 gap-1.5">
-                      {STATUS_OPTIONS.map((opt) => (
+                    <div className={isPeriodMode ? "grid grid-cols-2 gap-1.5" : "grid grid-cols-5 gap-1.5"}>
+                      {statusOptions.map((opt) => (
                         <button
                           key={opt.key}
                           type="button"
@@ -832,9 +889,9 @@ export function TeacherAttendance() {
                     <th className="px-4 py-3.5 text-[11px] font-semibold tracking-wider text-slate-500 dark:text-zinc-400 uppercase">
                       Status
                     </th>
-                    <th className="pr-6 py-3.5 text-right text-[11px] font-semibold tracking-wider text-slate-500 dark:text-zinc-400 uppercase w-20">
+                    {!isPeriodMode && <th className="pr-6 py-3.5 text-right text-[11px] font-semibold tracking-wider text-slate-500 dark:text-zinc-400 uppercase w-20">
                       Note
-                    </th>
+                    </th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/60">
@@ -881,7 +938,7 @@ export function TeacherAttendance() {
                           </td>
                           <td className="px-4 py-3 whitespace-nowrap">
                             <div className="flex items-center gap-1.5">
-                              {STATUS_OPTIONS.map((opt) => (
+                              {statusOptions.map((opt) => (
                                 <button
                                   key={opt.key}
                                   type="button"
@@ -900,7 +957,7 @@ export function TeacherAttendance() {
                               ))}
                             </div>
                           </td>
-                          <td className="pr-6 py-3 whitespace-nowrap text-right">
+                          {!isPeriodMode && <td className="pr-6 py-3 whitespace-nowrap text-right">
                             <Popover>
                               <PopoverTrigger asChild>
                                 <Button
@@ -909,9 +966,9 @@ export function TeacherAttendance() {
                                   size="icon"
                                   className={cn(
                                     "size-8 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 cursor-pointer",
-                                    studentNotes[student.id] && "text-[#0D9488] dark:text-[#2DD4BF]"
+                                    (studentNotes[student.id] ?? record?.note) && "text-[#0D9488] dark:text-[#2DD4BF]"
                                   )}
-                                  title={studentNotes[student.id] ? "View/edit note" : "Add note"}
+                                  title={(studentNotes[student.id] ?? record?.note) ? "View/edit note" : "Add note"}
                                 >
                                   <MessageSquare className="size-4" />
                                 </Button>
@@ -922,7 +979,7 @@ export function TeacherAttendance() {
                                 </span>
                                 <textarea
                                   rows={3}
-                                  value={studentNotes[student.id] || ""}
+                                  value={studentNotes[student.id] ?? record?.note ?? ""}
                                   onChange={(e) =>
                                     setStudentNotes((prev) => ({
                                       ...prev,
@@ -934,7 +991,7 @@ export function TeacherAttendance() {
                                 />
                               </PopoverContent>
                             </Popover>
-                          </td>
+                          </td>}
                         </tr>
                       );
                     })
@@ -945,17 +1002,18 @@ export function TeacherAttendance() {
           </div>
         </>
       )}
+      </>}
       </div>
 
       {/* Floating bottom capsule (matching School Admin UI) */}
-      {students.length > 0 && (
+      {showRoster && students.length > 0 && (
         <div className="sticky bottom-2 z-30 mx-auto w-full sm:w-fit max-w-full flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-1.5 sm:gap-3 rounded-2xl sm:rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md p-2 sm:px-3 sm:py-2 shadow-lg">
           {/* Left Status counts */}
           <div className="flex items-center justify-center gap-2 sm:gap-2.5 min-w-0">
             {!isOnline ? (
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/30 text-[11px] sm:text-xs font-medium text-red-600 dark:text-red-400">
                 <WifiOff className="size-3.5 shrink-0" />
-                <span>Offline · Saved locally</span>
+                <span>Offline · Changes pending</span>
               </div>
             ) : markedCount === 0 ? (
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-[11px] sm:text-xs font-medium text-slate-500 dark:text-zinc-400 tabular-nums">

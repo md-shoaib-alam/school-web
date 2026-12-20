@@ -12,6 +12,22 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  ApprovalCard,
+  BarChartCard,
+  ComputationBar,
+  FileReportCard,
+  HowToCard,
+  MetricResultCard,
+  ProfileCard,
+  TimetableCard,
+  type ShowcaseChartData,
+  type ShowcaseComputationData,
+  type ShowcaseFileData,
+  type ShowcaseHowToData,
+  type ShowcaseProfileData,
+  type ShowcaseTimetableData,
+} from "./ShowcaseCards";
 
 interface CardRow {
   label: string;
@@ -55,7 +71,14 @@ interface StructuredCard {
   tool?: string;
   access?: string;
   summary: string;
+  scope?: string;
   metric?: CardMetric;
+  profile?: ShowcaseProfileData;
+  computation?: ShowcaseComputationData;
+  chart?: ShowcaseChartData;
+  file?: ShowcaseFileData;
+  timetable?: ShowcaseTimetableData;
+  howto?: ShowcaseHowToData;
   rows?: CardRow[];
   table?: CardTable;
   actions?: CardAction[];
@@ -123,6 +146,11 @@ function tryParseStructuredCard(content: string): StructuredCard | null {
       Boolean(parsed.rows && Array.isArray(parsed.rows) && parsed.rows.length > 0) ||
       Boolean(parsed.table && Array.isArray(parsed.table.columns) && Array.isArray(parsed.table.rows)) ||
       Boolean((parsed as any).metric && typeof (parsed as any).metric.value === "string") ||
+      Boolean((parsed as any).profile && typeof (parsed as any).profile.name === "string") ||
+      Boolean((parsed as any).chart && Array.isArray((parsed as any).chart.bars)) ||
+      Boolean((parsed as any).file && typeof (parsed as any).file.filename === "string") ||
+      Boolean((parsed as any).timetable && Array.isArray((parsed as any).timetable.slots)) ||
+      Boolean((parsed as any).howto && Array.isArray((parsed as any).howto.steps)) ||
       Boolean((parsed as any).confirmAction) ||
       Boolean((parsed as any).restoreAction);
 
@@ -176,6 +204,7 @@ function tryParseStructuredCard(content: string): StructuredCard | null {
         tool: typeof parsed.tool === "string" ? parsed.tool : undefined,
         access: typeof parsed.access === "string" ? parsed.access : undefined,
         summary: rawSummary.trim() || (isErrorPayload ? "Something went wrong:" : "Details:"),
+        scope: typeof (parsed as any).scope === "string" ? (parsed as any).scope : undefined,
         metric:
           m && typeof m.value === "string"
             ? {
@@ -184,6 +213,30 @@ function tryParseStructuredCard(content: string): StructuredCard | null {
                 subtext: typeof m.subtext === "string" ? m.subtext : undefined,
                 tone: m.tone,
               }
+            : undefined,
+        profile:
+          (parsed as any).profile && typeof (parsed as any).profile.name === "string"
+            ? ((parsed as any).profile as ShowcaseProfileData)
+            : undefined,
+        computation:
+          (parsed as any).computation && typeof (parsed as any).computation.label === "string"
+            ? ((parsed as any).computation as ShowcaseComputationData)
+            : undefined,
+        chart:
+          (parsed as any).chart && Array.isArray((parsed as any).chart.bars)
+            ? ((parsed as any).chart as ShowcaseChartData)
+            : undefined,
+        file:
+          (parsed as any).file && typeof (parsed as any).file.filename === "string"
+            ? ((parsed as any).file as ShowcaseFileData)
+            : undefined,
+        timetable:
+          (parsed as any).timetable && Array.isArray((parsed as any).timetable.slots)
+            ? ((parsed as any).timetable as ShowcaseTimetableData)
+            : undefined,
+        howto:
+          (parsed as any).howto && Array.isArray((parsed as any).howto.steps)
+            ? ((parsed as any).howto as ShowcaseHowToData)
             : undefined,
         rows:
           genericRows && genericRows.length > 0
@@ -287,13 +340,17 @@ function SheetTable({
   table: CardTable;
   fullSize?: boolean;
 }) {
+  const rightAligned = table.columns.map((c) => isNumericPdfColumn(c));
+  const pendingCols = table.columns.map((c) => /\b(pending|due|unpaid|overdue)\b/i.test(c));
+  const paidCols = table.columns.map((c) => /\b(paid|collected)\b/i.test(c));
+
   return (
-    <table className={`w-full border-collapse ${fullSize ? "text-sm" : "text-xs"}`}>
-      <thead className="sticky top-0 z-10 bg-muted">
+    <table className={`w-full border-collapse ${fullSize ? "text-sm" : "text-[12.5px]"}`}>
+      <thead className="sticky top-0 z-10 bg-[#eef7f1] dark:bg-emerald-950/40">
         <tr>
           <th
-            className={`sticky left-0 z-20 bg-muted border-b border-r border-border/70 text-center font-semibold text-muted-foreground ${
-              fullSize ? "px-3 py-2.5 w-12" : "px-2.5 py-2 w-9"
+            className={`sticky left-0 z-20 bg-[#e6f3ea] dark:bg-emerald-950/60 border-b border-r border-black/[0.06] dark:border-zinc-800 text-center font-medium text-[#4d7c61] dark:text-emerald-300/80 ${
+              fullSize ? "px-3 py-2.5 w-12" : "px-2 py-2 w-9 text-[11px]"
             }`}
           >
             #
@@ -301,9 +358,9 @@ function SheetTable({
           {table.columns.map((col, ci) => (
             <th
               key={ci}
-              className={`border-b border-r last:border-r-0 border-border/70 text-left font-semibold text-foreground whitespace-nowrap ${
-                fullSize ? "px-4 py-2.5" : "px-3 py-2"
-              }`}
+              className={`border-b border-r last:border-r-0 border-black/[0.06] dark:border-zinc-800 font-semibold text-[#1e6b3d] dark:text-emerald-300 whitespace-nowrap ${
+                rightAligned[ci] ? "text-right" : "text-left"
+              } ${fullSize ? "px-4 py-2.5" : "px-3 py-2"}`}
             >
               {col}
             </th>
@@ -314,25 +371,38 @@ function SheetTable({
         {table.rows.map((row, ri) => (
           <tr
             key={ri}
-            className="even:bg-muted/25 hover:bg-muted/40 transition-colors"
+            className="even:bg-[#f8faf9] dark:even:bg-zinc-800/30 hover:bg-[#f1f6f3] dark:hover:bg-zinc-800/60 transition-colors"
           >
             <td
-              className={`sticky left-0 z-[1] bg-background border-b border-r border-border/60 text-center text-muted-foreground tabular-nums ${
-                fullSize ? "px-3 py-2.5 text-xs" : "px-2.5 py-2 text-[11px]"
+              className={`sticky left-0 z-[1] bg-[#fafafa] dark:bg-zinc-900 border-b border-r border-black/[0.05] dark:border-zinc-800 text-center text-zinc-400 tabular-nums ${
+                fullSize ? "px-3 py-2.5 text-xs" : "px-2 py-2 text-[11px]"
               }`}
             >
               {ri + 1}
             </td>
-            {table.columns.map((_, ci) => (
-              <td
-                key={ci}
-                className={`border-b border-r last:border-r-0 border-border/60 text-foreground whitespace-nowrap tabular-nums ${
-                  fullSize ? "px-4 py-2.5" : "px-3 py-2"
-                }`}
-              >
-                {row[ci] ?? "—"}
-              </td>
-            ))}
+            {table.columns.map((_, ci) => {
+              const val = row[ci] ?? "—";
+              const isPendingVal = pendingCols[ci] && /[1-9]/.test(val);
+              const isPaidVal = paidCols[ci] && /[1-9]/.test(val);
+              return (
+                <td
+                  key={ci}
+                  className={`border-b border-r last:border-r-0 border-black/[0.05] dark:border-zinc-800/80 whitespace-nowrap tabular-nums ${
+                    rightAligned[ci] ? "text-right" : "text-left"
+                  } ${
+                    isPendingVal
+                      ? "font-semibold text-amber-700 dark:text-amber-400"
+                      : isPaidVal
+                        ? "font-semibold text-emerald-700 dark:text-emerald-400"
+                        : rightAligned[ci]
+                          ? "font-medium text-zinc-900 dark:text-zinc-100"
+                          : "text-zinc-800 dark:text-zinc-200"
+                  } ${fullSize ? "px-4 py-2.5" : "px-3 py-2"}`}
+                >
+                  {val}
+                </td>
+              );
+            })}
           </tr>
         ))}
       </tbody>
@@ -377,10 +447,29 @@ async function downloadTableAsExcel(
   }
 }
 
+function sanitizePdfText(input: unknown): string {
+  return String(input ?? "")
+    .replace(/\*\*/g, "")
+    .replace(/`/g, "")
+    .replace(/₹/g, "Rs. ")
+    .replace(/[–—]/g, "-")
+    .replace(/[“”]/g, '"')
+    .replace(/[‘’]/g, "'")
+    .replace(/·/g, " | ")
+    .replace(/[^\x20-\x7E\xA0-\xFF]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function isNumericPdfColumn(header: string): boolean {
+  return /\b(pending|due|paid|amount|balance|total|billed|invoice|invoices|count|marks|score|rate|fee|fees|rs\.?)\b/i.test(header);
+}
+
 async function downloadTableAsPdf(
   table: CardTable,
   summary: string,
-  onExportStatus?: ExportStatusCallback
+  onExportStatus?: ExportStatusCallback,
+  schoolName?: string
 ) {
   onExportStatus?.({ state: "preparing", label: "Preparing PDF..." });
   try {
@@ -391,71 +480,262 @@ async function downloadTableAsPdf(
       unit: "pt",
       format: "a4",
     });
+    // Exact Fee Receipt (FeeDocument.tsx) design palette
+    const TEAL: [number, number, number] = [16, 121, 111];        // #10796f
+    const NAVY: [number, number, number] = [18, 28, 51];          // #121c33
+    const MUTED: [number, number, number] = [80, 100, 128];       // #506480
+    const SECTION_BG: [number, number, number] = [239, 244, 249]; // #eff4f9
+    const ZEBRA_BG: [number, number, number] = [246, 248, 251];   // #f6f8fb
+    const BORDER: [number, number, number] = [201, 214, 228];     // #c9d6e4
+    const ROW_BORDER: [number, number, number] = [214, 223, 235]; // #d6dfeb
+    const FOOTER_MUTED: [number, number, number] = [84, 102, 131];// #546683
+    const AMBER_BG: [number, number, number] = [254, 243, 199];   // #fef3c7
+    const AMBER_TEXT: [number, number, number] = [146, 64, 14];   // #92400e
+    const EMERALD_BG: [number, number, number] = [209, 250, 229]; // #d1fae5
+    const EMERALD_TEXT: [number, number, number] = [4, 120, 87];  // #047857
+
     const pageWidth = doc.internal.pageSize.getWidth();
     const pageHeight = doc.internal.pageSize.getHeight();
-    const margin = 32;
+    const margin = 34;
+    const footerReserve = 36;
     const usableWidth = pageWidth - margin * 2;
-    const headers = ["#", ...table.columns];
-    const colCount = headers.length;
+    const cleanColumns = table.columns.map(sanitizePdfText);
+    const headers = ["#", ...cleanColumns];
     const indexColW = 30;
-    const otherColW = (usableWidth - indexColW) / Math.max(1, colCount - 1);
-    const rowHeight = 20;
+    const otherTotalW = usableWidth - indexColW;
 
-    let y = margin;
-    doc.setFontSize(12);
-    doc.setFont("helvetica", "bold");
-    const titleLines = doc.splitTextToSize(summary || "Report", usableWidth);
-    doc.text(titleLines, margin, y + 12);
-    y += titleLines.length * 15 + 4;
+    const colWeights = cleanColumns.map((col) => {
+      if (/name|student|teacher|subject|email|description/i.test(col)) return 1.8;
+      if (/roll|invoices|count|grade|status|class|section/i.test(col)) return 0.9;
+      return 1.15;
+    });
+    const totalWeight = colWeights.reduce((a, b) => a + b, 0) || 1;
+    const colWidths = [indexColW, ...colWeights.map((w) => (w / totalWeight) * otherTotalW)];
+    const colAlignRight = [false, ...cleanColumns.map(isNumericPdfColumn)];
 
-    doc.setFontSize(8.5);
-    doc.setFont("helvetica", "normal");
-    doc.setTextColor(100);
-    doc.text(`${table.rows.length} row${table.rows.length === 1 ? "" : "s"} · ${table.columns.length} column${table.columns.length === 1 ? "" : "s"}`, margin, y + 8);
-    y += 18;
-    doc.setTextColor(20);
+    const sectionBarH = 22;
+    const headerHeight = 24;
+    const rowHeight = 21;
+    const cleanSummary = sanitizePdfText(summary) || "School Report";
+    const cleanSchool = sanitizePdfText(schoolName) || "School Report";
+    const isPendingReport = /pending|due|defaulter|unpaid|overdue|absent/i.test(cleanSummary);
+    const badgeLabel = isPendingReport ? "PENDING REPORT" : "SUMMARY REPORT";
+    const generatedAt = new Date().toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
 
-    const drawHeader = () => {
-      let x = margin;
-      doc.setFillColor(240, 242, 245);
-      doc.rect(margin, y, usableWidth, rowHeight, "F");
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(8.5);
-      headers.forEach((h, i) => {
-        const w = i === 0 ? indexColW : otherColW;
-        doc.setDrawColor(215);
-        doc.rect(x, y, w, rowHeight);
-        const label = doc.splitTextToSize(String(h), w - 8)[0] || "";
-        doc.text(label, x + 4, y + 13);
-        x += w;
-      });
-      y += rowHeight;
-      doc.setFont("helvetica", "normal");
+    const drawTopStripe = () => {
+      doc.setFillColor(...TEAL);
+      doc.rect(0, 0, pageWidth, 8, "F");
     };
 
-    drawHeader();
+    const drawDocumentHeader = () => {
+      drawTopStripe();
+      let y = 32;
+
+      // School Title (FeeDocument h1 style)
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(18);
+      doc.setTextColor(...NAVY);
+      doc.text(cleanSchool, margin, y);
+
+      // Right-aligned Report badge pill (FeeDocument status badge style)
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(7.5);
+      const badgeW = doc.getTextWidth(badgeLabel) + 18;
+      const badgeX = pageWidth - margin - badgeW;
+      doc.setFillColor(...(isPendingReport ? AMBER_BG : EMERALD_BG));
+      doc.roundedRect(badgeX, y - 13, badgeW, 18, 9, 9, "F");
+      doc.setTextColor(...(isPendingReport ? AMBER_TEXT : EMERALD_TEXT));
+      doc.text(badgeLabel, badgeX + badgeW / 2, y - 1, { align: "center" });
+
+      y += 14;
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9);
+      doc.setTextColor(...MUTED);
+      doc.text(`Generated on ${generatedAt}  |  Inkwelly AI`, margin, y);
+      y += 14;
+
+      // Header bottom divider (#c9d6e4)
+      doc.setDrawColor(...BORDER);
+      doc.setLineWidth(1.5);
+      doc.line(margin, y, pageWidth - margin, y);
+      y += 16;
+
+      // Two-column info strip matching FeeDocument .info
+      const splitX = margin + usableWidth * 0.68;
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(7.5);
+      doc.setTextColor(...MUTED);
+      doc.text("REPORT SUMMARY", margin, y);
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11.5);
+      doc.setTextColor(...NAVY);
+      const summaryLines = doc.splitTextToSize(cleanSummary, splitX - margin - 14);
+      doc.text(summaryLines, margin, y + 14);
+
+      // Vertical divider
+      const blockH = Math.max(30, summaryLines.length * 14 + 12);
+      doc.setDrawColor(...BORDER);
+      doc.setLineWidth(0.75);
+      doc.line(splitX, y - 6, splitX, y + blockH - 6);
+
+      // Right meta column
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(7.5);
+      doc.setTextColor(...MUTED);
+      doc.text("RECORDS", splitX + 16, y);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      doc.setTextColor(...NAVY);
+      doc.text(`${table.rows.length} rows`, splitX + 16, y + 14);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8.5);
+      doc.setTextColor(...MUTED);
+      doc.text(`${table.columns.length} columns`, splitX + 16, y + 27);
+
+      y += blockH + 10;
+      return y;
+    };
+
+    const drawTableHeader = (yPos: number, showSectionTitle: boolean) => {
+      let y = yPos;
+      if (showSectionTitle) {
+        // Section header strip (#eff4f9 with border #c9d6e4) matching FeeDocument h3
+        doc.setFillColor(...SECTION_BG);
+        doc.setDrawColor(...BORDER);
+        doc.setLineWidth(0.75);
+        doc.rect(margin, y, usableWidth, sectionBarH, "FD");
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8);
+        doc.setTextColor(...NAVY);
+        doc.text("REPORT DETAILS", margin + 9, y + 14);
+        y += sectionBarH;
+      }
+
+      // Column header row (#f6f8fb with uppercase #506480) matching FeeDocument th
+      let x = margin;
+      headers.forEach((h, i) => {
+        const w = colWidths[i]!;
+        doc.setFillColor(...ZEBRA_BG);
+        doc.setDrawColor(...ROW_BORDER);
+        doc.setLineWidth(0.5);
+        doc.rect(x, y, w, headerHeight, "FD");
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(7.5);
+        doc.setTextColor(...MUTED);
+        const label = doc.splitTextToSize(h.toUpperCase(), Math.max(12, w - 12))[0] || "";
+        if (colAlignRight[i]) {
+          doc.text(label, x + w - 7, y + 15, { align: "right" });
+        } else {
+          doc.text(label, x + 7, y + 15);
+        }
+        x += w;
+      });
+      return y + headerHeight;
+    };
+
+    let y = drawDocumentHeader();
+    y = drawTableHeader(y, true);
+
     table.rows.forEach((row, ri) => {
-      if (y + rowHeight > pageHeight - margin) {
+      if (y + rowHeight > pageHeight - margin - footerReserve) {
         doc.addPage();
-        y = margin;
-        drawHeader();
+        drawTopStripe();
+        y = drawTableHeader(26, false);
       }
-      if (ri % 2 === 1) {
-        doc.setFillColor(248, 249, 251);
-        doc.rect(margin, y, usableWidth, rowHeight, "F");
-      }
+
+      const isEven = ri % 2 === 1;
       let x = margin;
       headers.forEach((_, ci) => {
-        const w = ci === 0 ? indexColW : otherColW;
-        doc.setDrawColor(225);
+        const w = colWidths[ci]!;
+        if (isEven) {
+          doc.setFillColor(...ZEBRA_BG);
+          doc.rect(x, y, w, rowHeight, "F");
+        }
+        doc.setDrawColor(...ROW_BORDER);
+        doc.setLineWidth(0.45);
         doc.rect(x, y, w, rowHeight);
-        const raw = ci === 0 ? String(ri + 1) : String(row[ci - 1] ?? "—");
-        const text = doc.splitTextToSize(raw, w - 8)[0] || "";
-        doc.text(text, x + 4, y + 13);
+
+        const raw = ci === 0 ? String(ri + 1) : sanitizePdfText(row[ci - 1] ?? "-");
+        const text = doc.splitTextToSize(raw, Math.max(12, w - 12))[0] || "-";
+
+        if (ci === 0) {
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(7.5);
+          doc.setTextColor(...MUTED);
+        } else if (colAlignRight[ci]) {
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(8.5);
+          doc.setTextColor(...NAVY);
+        } else {
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(8.5);
+          doc.setTextColor(...NAVY);
+        }
+
+        if (colAlignRight[ci]) {
+          doc.text(text, x + w - 7, y + 13.5, { align: "right" });
+        } else {
+          doc.text(text, x + 7, y + 13.5);
+        }
         x += w;
       });
       y += rowHeight;
     });
+
+    // Teal-accented total/summary footer box on last page (matching FeeDocument footer .total)
+    const summaryMatch = cleanSummary.match(/Total:\s*(Rs\.\s*[\d,.]+)/i);
+    if (summaryMatch) {
+      const boxW = Math.min(240, usableWidth * 0.45);
+      const boxH = 54;
+      if (y + boxH + 16 > pageHeight - footerReserve) {
+        doc.addPage();
+        drawTopStripe();
+        y = 32;
+      } else {
+        y += 14;
+      }
+      const boxX = pageWidth - margin - boxW;
+      doc.setFillColor(255, 255, 255);
+      doc.setDrawColor(...BORDER);
+      doc.setLineWidth(0.75);
+      doc.roundedRect(boxX, y, boxW, boxH, 6, 6, "FD");
+      doc.setFillColor(...TEAL);
+      doc.rect(boxX, y, boxW, 3, "F");
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(7.5);
+      doc.setTextColor(...TEAL);
+      doc.text("TOTAL OUTSTANDING", boxX + 12, y + 18);
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(16);
+      doc.setTextColor(...NAVY);
+      doc.text(summaryMatch[1]!, boxX + 12, y + 38);
+    }
+
+    // Consistent page footer with Page X of Y
+    const pageCount = doc.getNumberOfPages();
+    for (let p = 1; p <= pageCount; p++) {
+      doc.setPage(p);
+      doc.setDrawColor(...BORDER);
+      doc.setLineWidth(0.5);
+      doc.line(margin, pageHeight - 32, pageWidth - margin, pageHeight - 32);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7.5);
+      doc.setTextColor(...FOOTER_MUTED);
+      doc.text(
+        `${cleanSchool}  |  Generated from authorized school records`,
+        margin,
+        pageHeight - 19
+      );
+      doc.text(`Page ${p} of ${pageCount}`, pageWidth - margin, pageHeight - 19, { align: "right" });
+    }
 
     doc.save(fileName);
     onExportStatus?.({ state: "done", label: "PDF downloaded" }, 2400);
@@ -485,17 +765,17 @@ function CardTableView({
 
   return (
     <>
-      <div className="space-y-2">
-        <div className="rounded-xl border border-border/80 bg-background/90 dark:bg-zinc-900/80 overflow-hidden shadow-2xs">
-          <div className="overflow-auto max-h-[340px]">
+      <div className="space-y-2.5">
+        <div className="rounded-2xl border border-black/[0.07] dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden shadow-[0_4px_18px_rgba(15,23,42,0.05)]">
+          <div className="overflow-auto max-h-[320px]">
             <SheetTable table={table} />
           </div>
-          <div className="px-3 py-1.5 bg-muted/40 border-t border-border/60 text-[11px] text-muted-foreground flex items-center justify-between gap-2">
-            <span>{rowCountLabel}</span>
+          <div className="px-3.5 py-2 bg-[#f7f8fa] dark:bg-zinc-900/80 border-t border-black/[0.06] dark:border-zinc-800 text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center justify-between gap-2">
+            <span className="font-medium tabular-nums">{rowCountLabel}</span>
             <button
               type="button"
               onClick={() => setExpanded(true)}
-              className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-black/[0.04] dark:hover:bg-zinc-800 transition-colors cursor-pointer"
               title="Open full-size Excel sheet view"
               aria-label="Open full-size Excel sheet view"
             >
@@ -505,26 +785,26 @@ function CardTableView({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => void downloadTableAsPdf(table, summary, onExportStatus)}
-              className="inline-flex items-center gap-1.5 h-8 rounded-xl border border-border bg-background hover:bg-muted px-3 text-xs font-medium text-foreground transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-8 rounded-full border border-black/[0.08] dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 px-3.5 text-xs font-medium text-zinc-800 dark:text-zinc-200 shadow-2xs transition-colors cursor-pointer"
               title="Download PDF"
               aria-label="Download table as PDF"
             >
-              <Download className="size-3.5" />
+              <Download className="size-3.5 text-rose-600 dark:text-rose-400" />
               <span>PDF</span>
             </button>
             <button
               type="button"
               onClick={() => void downloadTableAsExcel(table, summary, onExportStatus)}
-              className="inline-flex items-center gap-1.5 h-8 rounded-xl border border-border bg-background hover:bg-muted px-3 text-xs font-medium text-foreground transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-8 rounded-full border border-black/[0.08] dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 px-3.5 text-xs font-medium text-zinc-800 dark:text-zinc-200 shadow-2xs transition-colors cursor-pointer"
               title="Download Excel (.xlsx)"
               aria-label="Download table as Excel"
             >
-              <FileSpreadsheet className="size-3.5" />
+              <FileSpreadsheet className="size-3.5 text-emerald-600 dark:text-emerald-400" />
               <span>Excel</span>
             </button>
           </div>
@@ -538,7 +818,7 @@ function CardTableView({
                     if (act.prompt && onQuickSend) onQuickSend(act.prompt);
                     else if (act.route && onNavigate) onNavigate(act.route);
                   }}
-                  className="inline-flex items-center gap-1 h-8 rounded-xl border border-brand/30 bg-brand/10 hover:bg-brand/15 px-3 text-xs font-semibold text-brand transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 h-8 rounded-full bg-[#0d0d0f] hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 px-3.5 text-xs font-semibold text-white dark:text-zinc-950 transition-colors cursor-pointer"
                 >
                   <span>{act.label}</span>
                   {act.route ? <ArrowUpRight className="size-3.5" /> : null}
@@ -611,6 +891,7 @@ interface AiMessageContentProps {
   onQuickSend?: (text: string) => void;
   onExportStatus?: ExportStatusCallback;
   confirmDisabled?: boolean;
+  approvalStatus?: "pending" | "approved" | "cancelled" | "failed";
 }
 
 export function AiMessageContent({
@@ -620,107 +901,191 @@ export function AiMessageContent({
   onQuickSend,
   onExportStatus,
   confirmDisabled = false,
+  approvalStatus,
 }: AiMessageContentProps) {
   const [confirmHandled, setConfirmHandled] = useState(false);
+  const [localApprovalStatus, setLocalApprovalStatus] = useState<"pending" | "approved" | "cancelled" | "failed">("pending");
   const isConfirmDisabled = confirmHandled || confirmDisabled;
+  const effectiveApprovalStatus = approvalStatus ?? localApprovalStatus;
   const [restoring, setRestoring] = useState(false);
   const [restored, setRestored] = useState(false);
+  const [expandedFile, setExpandedFile] = useState(false);
   const card = tryParseStructuredCard(content);
 
   if (card) {
+    // Dedicated Inkwelly Approval Card (compact chat scale)
+    if (card.confirmAction && onQuickSend) {
+      const cleanSummary = card.summary.replace(/\*\*/g, "").trim();
+      const qIdx = cleanSummary.indexOf("?");
+      const shortTitle =
+        qIdx > 0 && qIdx < cleanSummary.length - 1
+          ? cleanSummary.slice(0, qIdx + 1).trim()
+          : cleanSummary;
+      const shortSubtitle =
+        qIdx > 0 && qIdx < cleanSummary.length - 1
+          ? cleanSummary.slice(qIdx + 1).trim()
+          : undefined;
+      return (
+        <ApprovalCard
+          title={shortTitle.replace(/^Are you sure you want to delete\s+/i, "Delete ")}
+          subtitle={shortSubtitle}
+          rows={(card.rows ?? []).map((r) => ({ label: r.label, value: r.value, tone: r.tone }))}
+          confirmLabel={
+            card.confirmAction.confirmLabel === "Yes, Confirm"
+              ? "Approve"
+              : card.confirmAction.confirmLabel
+          }
+          cancelLabel={card.confirmAction.cancelLabel || "Cancel"}
+          tone={card.confirmAction.tone}
+          status={effectiveApprovalStatus}
+          disabled={isConfirmDisabled}
+          onApprove={() => {
+            if (isConfirmDisabled) return;
+            setConfirmHandled(true);
+            setLocalApprovalStatus("approved");
+            onQuickSend(card.confirmAction!.confirmPrompt);
+          }}
+          onCancel={() => {
+            if (isConfirmDisabled) return;
+            setConfirmHandled(true);
+            setLocalApprovalStatus("cancelled");
+            onQuickSend(card.confirmAction!.cancelPrompt);
+          }}
+        />
+      );
+    }
+
     return (
       <div className="space-y-3">
-        <p className="text-sm leading-relaxed text-foreground">
-          {renderInlineBold(card.summary)}
-        </p>
+        {card.computation && <ComputationBar computation={card.computation} />}
 
-        {card.metric && (
-          <div className="rounded-xl border border-border/70 bg-background/80 dark:bg-zinc-900/70 px-4 py-3 space-y-1">
-            {card.metric.label && (
-              <p className="text-[11px] font-medium text-muted-foreground">
-                {card.metric.label}
-              </p>
-            )}
-            <p className={`text-2xl font-bold tracking-tight tabular-nums ${toneClass(card.metric.tone)}`}>
-              {card.metric.value}
-            </p>
-            {card.metric.subtext && (
-              <p className="text-xs text-muted-foreground">
-                {card.metric.subtext}
-              </p>
-            )}
-          </div>
-        )}
-
-        {card.table && card.table.columns.length > 0 && (
-          <CardTableView
-            table={card.table}
-            summary={card.summary}
-            actions={showActions ? card.actions : undefined}
-            onNavigate={onNavigate}
-            onQuickSend={onQuickSend}
-            onExportStatus={onExportStatus}
-          />
-        )}
-
-        {card.rows && card.rows.length > 0 && (
-          <div className="rounded-xl border border-border/70 bg-background/70 dark:bg-zinc-900/70 divide-y divide-border/60 overflow-hidden">
-            {card.rows.map((row, idx) => (
-              <div
-                key={`${row.label}-${idx}`}
-                className="flex items-center justify-between gap-4 px-3.5 py-2.5"
-              >
-                <span className="text-[13px] font-semibold text-foreground min-w-0 truncate">
-                  {row.label}
-                </span>
-                <div className="flex items-center gap-2 shrink-0">
-                  {row.tag && (
-                    <span className="rounded-md bg-muted px-2 py-0.5 text-[10.5px] font-semibold text-muted-foreground whitespace-nowrap">
-                      {row.tag}
-                    </span>
-                  )}
-                  {row.value && (
-                    <span className={`text-[13px] font-bold tabular-nums text-right whitespace-nowrap ${toneClass(row.tone)}`}>
-                      {row.value}
-                    </span>
-                  )}
+        {card.profile ? (
+          <ProfileCard profile={card.profile} />
+        ) : card.chart ? (
+          <BarChartCard chart={card.chart} />
+        ) : card.timetable ? (
+          <TimetableCard timetable={card.timetable} />
+        ) : card.howto ? (
+          <HowToCard howto={card.howto} onNavigate={onNavigate} />
+        ) : card.file && card.table && card.table.columns.length > 0 ? (
+          <>
+            <FileReportCard
+              file={card.file}
+              columns={card.table.columns}
+              rows={card.table.rows}
+              onDownload={() => {
+                if (card.file!.kind === "pdf") {
+                  void downloadTableAsPdf(
+                    card.table!,
+                    card.file!.title || card.summary,
+                    onExportStatus,
+                    card.file!.schoolName
+                  );
+                } else {
+                  void downloadTableAsExcel(card.table!, card.file!.title || card.summary, onExportStatus);
+                }
+              }}
+              onExpand={() => setExpandedFile(true)}
+            />
+            <Dialog open={expandedFile} onOpenChange={setExpandedFile}>
+              <DialogContent className="w-[96vw] max-w-[96vw] sm:max-w-[96vw] h-[90vh] flex flex-col p-0 gap-0 overflow-hidden">
+                <DialogHeader className="px-5 py-3.5 pr-12 border-b border-border/70 bg-muted/30 shrink-0 text-left">
+                  <div className="flex items-center justify-between gap-3 min-w-0">
+                    <div className="min-w-0">
+                      <DialogTitle className="text-sm font-semibold truncate">{card.file.filename}</DialogTitle>
+                      <DialogDescription className="text-xs truncate">{card.summary}</DialogDescription>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (card.file!.kind === "pdf") {
+                          void downloadTableAsPdf(
+                            card.table!,
+                            card.file!.title || card.summary,
+                            onExportStatus,
+                            card.file!.schoolName
+                          );
+                        } else {
+                          void downloadTableAsExcel(card.table!, card.file!.title || card.summary, onExportStatus);
+                        }
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#0d0d0f] dark:bg-white px-4 py-1.5 text-xs font-semibold text-white dark:text-zinc-950 cursor-pointer"
+                    >
+                      <Download className="size-3.5" />
+                      <span>Download</span>
+                    </button>
+                  </div>
+                </DialogHeader>
+                <div className="flex-1 min-h-0 overflow-auto bg-background">
+                  <SheetTable table={card.table} fullSize />
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
+              </DialogContent>
+            </Dialog>
+          </>
+        ) : (
+          <>
+            <p className="text-[14.5px] leading-relaxed text-zinc-900 dark:text-zinc-100">
+              {renderInlineBold(card.summary)}
+            </p>
 
-        {card.confirmAction && onQuickSend && (
-          <div className="flex flex-wrap items-center gap-2 pt-0.5">
-            <button
-              type="button"
-              disabled={isConfirmDisabled}
-              onClick={() => {
-                if (isConfirmDisabled) return;
-                setConfirmHandled(true);
-                onQuickSend(card.confirmAction!.confirmPrompt);
-              }}
-              className={`inline-flex items-center gap-1.5 h-8 rounded-xl px-3.5 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
-                card.confirmAction.tone === "danger"
-                  ? "bg-rose-600 text-white hover:bg-rose-700"
-                  : "bg-brand text-brand-foreground hover:opacity-90"
-              }`}
-            >
-              {card.confirmAction.confirmLabel}
-            </button>
-            <button
-              type="button"
-              disabled={isConfirmDisabled}
-              onClick={() => {
-                if (isConfirmDisabled) return;
-                setConfirmHandled(true);
-                onQuickSend(card.confirmAction!.cancelPrompt);
-              }}
-              className="inline-flex items-center gap-1.5 h-8 rounded-xl border border-border bg-background hover:bg-muted px-3.5 text-xs font-medium text-foreground transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {card.confirmAction.cancelLabel}
-            </button>
-          </div>
+            {card.scope && (
+              <p className="text-[12px] text-[#7f7f88] dark:text-zinc-400">
+                {card.scope}
+              </p>
+            )}
+
+            {card.metric && (
+              <MetricResultCard
+                label={card.metric.label}
+                value={card.metric.value}
+                subtext={card.metric.subtext}
+                tone={card.metric.tone}
+                durationMs={card.computation?.durationMs}
+              />
+            )}
+
+            {card.table && card.table.columns.length > 0 && (
+              <CardTableView
+                table={card.table}
+                summary={card.summary}
+                actions={showActions ? card.actions : undefined}
+                onNavigate={onNavigate}
+                onQuickSend={onQuickSend}
+                onExportStatus={onExportStatus}
+              />
+            )}
+
+            {card.rows && card.rows.length > 0 && (
+              <div className="w-full max-w-[460px] rounded-[20px] border border-black/[0.06] dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 divide-y divide-black/[0.06] dark:divide-zinc-800 shadow-[0_6px_24px_rgba(15,23,42,0.05)] overflow-hidden">
+                {card.rows.map((row, idx) => (
+                  <div
+                    key={`${row.label}-${idx}`}
+                    className="flex items-center justify-between gap-4 py-3"
+                  >
+                    <span className="text-[13.5px] font-medium text-[#7f7f88] dark:text-zinc-400 min-w-0 truncate">
+                      {row.label}
+                    </span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {row.tag && (
+                        <span className="rounded-full bg-zinc-100 dark:bg-zinc-800 px-2.5 py-0.5 text-[10.5px] font-semibold text-zinc-600 dark:text-zinc-300 whitespace-nowrap">
+                          {row.tag}
+                        </span>
+                      )}
+                      {row.value && (
+                        <span className={`text-[13.5px] font-semibold tabular-nums text-right whitespace-nowrap ${
+                          row.tone === "muted"
+                            ? "text-zinc-900 dark:text-zinc-100"
+                            : toneClass(row.tone)
+                        }`}>
+                          {row.value}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
         )}
 
         {card.restoreAction && (
@@ -749,7 +1114,7 @@ export function AiMessageContent({
                   setRestoring(false);
                 }
               }}
-              className="inline-flex items-center gap-1.5 h-8 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-1.5 h-9 rounded-full bg-[#16a34a] hover:bg-emerald-700 text-white px-4 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <RotateCcw className="size-3.5" />
               <span>{restored ? "Restored" : restoring ? "Restoring..." : card.restoreAction.label}</span>
@@ -758,7 +1123,7 @@ export function AiMessageContent({
               <button
                 type="button"
                 onClick={() => onNavigate(card.actions?.[0]?.route || "/students?trash=1")}
-                className="inline-flex items-center gap-1 h-8 rounded-xl border border-border bg-background hover:bg-muted px-3 text-xs font-medium text-foreground transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 h-9 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 px-3.5 text-xs font-medium text-zinc-900 dark:text-zinc-100 transition-colors cursor-pointer"
               >
                 <span>Open Trash</span>
                 <ArrowUpRight className="size-3.5" />
@@ -767,9 +1132,9 @@ export function AiMessageContent({
           </div>
         )}
 
-        {!(card.table && card.table.columns.length > 0) &&
-          !card.confirmAction &&
+        {!(card.table && !card.file && card.table.columns.length > 0) &&
           !card.restoreAction &&
+          !card.howto &&
           showActions &&
           card.actions &&
           card.actions.length > 0 &&
@@ -783,10 +1148,10 @@ export function AiMessageContent({
                   if (act.prompt && onQuickSend) onQuickSend(act.prompt);
                   else if (act.route && onNavigate) onNavigate(act.route);
                 }}
-                className="inline-flex items-center gap-1 rounded-xl border border-brand/30 bg-brand/10 hover:bg-brand/15 px-3 py-1.5 text-xs font-semibold text-brand transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 h-8 rounded-full border border-black/[0.08] dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 px-3.5 text-xs font-semibold text-zinc-800 dark:text-zinc-200 shadow-2xs transition-colors cursor-pointer"
               >
                 <span>{act.label}</span>
-                {act.route ? <ArrowUpRight className="size-3.5" /> : null}
+                {act.route ? <ArrowUpRight className="size-3.5 text-zinc-400" /> : null}
               </button>
             ))}
           </div>
