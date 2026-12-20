@@ -498,23 +498,25 @@ export function BarChartCard({ chart }: { chart: ShowcaseChartData }) {
         )}
       </div>
 
-      <div className="mt-5 flex items-end justify-between gap-2 h-28" role="img" aria-label={`${chart.title} bar chart`}>
+      <div className="mt-5 flex items-end justify-between gap-2" role="img" aria-label={`${chart.title} bar chart`}>
         {chart.bars.map((bar, idx) => {
-          const pct = Math.max(10, Math.round((bar.value / maxVal) * 100));
+          const pct = bar.value <= 0 ? 10 : Math.max(14, Math.round((bar.value / maxVal) * 100));
           return (
-            <div key={`${bar.label}-${idx}`} className="flex-1 flex flex-col items-center gap-1.5 min-w-0 h-full justify-end">
-              <span className="text-[11px] font-bold text-zinc-900 dark:text-zinc-100 tabular-nums whitespace-nowrap">
+            <div key={`${bar.label}-${idx}`} className="flex-1 flex flex-col items-center gap-1.5 min-w-0">
+              <span className="text-[11px] font-bold text-zinc-900 dark:text-zinc-100 tabular-nums whitespace-nowrap leading-none">
                 {bar.formatted}
               </span>
-              <div
-                className={`w-full max-w-[38px] rounded-[8px] transition-all duration-300 ${
-                  bar.highlighted
-                    ? "bg-[#7c3aed] dark:bg-violet-500 shadow-2xs"
-                    : "bg-[#ded7fe] dark:bg-violet-900/50"
-                }`}
-                style={{ height: `${pct}%` }}
-              />
-              <span className="text-[11px] text-[#7f7f88] dark:text-zinc-400 font-medium truncate w-full text-center">
+              <div className="h-20 w-full flex items-end justify-center">
+                <div
+                  className={`w-full max-w-[38px] rounded-[8px] transition-all duration-300 ${
+                    bar.highlighted
+                      ? "bg-[#7c3aed] dark:bg-violet-500 shadow-2xs"
+                      : "bg-[#ded7fe] dark:bg-violet-900/50"
+                  }`}
+                  style={{ height: `${pct}%` }}
+                />
+              </div>
+              <span className="text-[11px] text-[#7f7f88] dark:text-zinc-400 font-medium truncate w-full text-center leading-tight">
                 {bar.label}
               </span>
             </div>

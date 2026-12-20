@@ -242,6 +242,7 @@ function Chat() {
   const providerActivePill = useRef<HTMLDivElement>(null);
   const providerHoverPill = useRef<HTMLDivElement>(null);
   const placeProviderPill = usePillSlider(providerMenuRef);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
   const threadEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -373,7 +374,10 @@ function Chat() {
 
   useEffect(() => {
     if (messages.length > 0 || isSending) {
-      threadEndRef.current?.scrollIntoView({ behavior: "smooth" });
+      const el = messagesContainerRef.current;
+      if (el) {
+        el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+      }
     }
   }, [messages.length, isSending]);
 
@@ -1017,7 +1021,7 @@ function Chat() {
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-8">
+        <div ref={messagesContainerRef} className="flex-1 overflow-y-auto px-4 py-6 sm:px-8">
           {sidebarSection === "library" ? (
             <div className="mx-auto max-w-2xl space-y-4">
               <div>
