@@ -47,15 +47,15 @@ export function GridView({
               {workingDays.map((day, idx) => (
                 <th
                   key={day}
-                  className={`py-2.5 px-2 text-center text-xs ${
+                  className={`py-2.5 px-2 text-center text-xs min-w-[110px] ${
                     idx === currentDayIndex
-                      ? "bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 font-medium"
-                      : "text-muted-foreground font-normal"
+                      ? "bg-[#E6F4F1]/80 dark:bg-teal-950/30 text-[#0D9488] dark:text-teal-300 font-semibold"
+                      : "text-muted-foreground font-medium"
                   }`}
                 >
                   {DAY_LABELS[day]}
                   {idx === currentDayIndex && (
-                    <span className="ml-1.5 inline-block size-1.5 rounded-full bg-emerald-500" />
+                    <span className="ml-1.5 inline-block size-1.5 rounded-full bg-[#0D9488]" />
                   )}
                 </th>
               ))}
@@ -89,7 +89,7 @@ export function GridView({
                       key={day}
                       className={`py-2 px-1.5 align-top ${
                         dayIdx === currentDayIndex
-                          ? "bg-emerald-50/40 dark:bg-emerald-900/20"
+                          ? "bg-[#E6F4F1]/35 dark:bg-teal-950/15"
                           : ""
                       }`}
                     >
@@ -134,12 +134,12 @@ export function GridView({
                                   </div>
                                 )}
                                 {showActions && (
-                                  <div className="absolute -top-1.5 -right-1.5 flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                                  <div className="absolute top-1.5 right-1.5 flex items-center gap-0.5 rounded-full bg-white/95 dark:bg-zinc-900/95 p-0.5 shadow-sm border border-black/[0.06] dark:border-zinc-700 opacity-0 group-hover:opacity-100 transition-opacity">
                                     {canEdit && (
                                       <button
                                         type="button"
                                         onClick={() => onEditSlot(slot)}
-                                        className="size-5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center hover:bg-emerald-200 dark:hover:bg-emerald-800"
+                                        className="size-5 rounded-full text-[#0D9488] dark:text-teal-300 flex items-center justify-center hover:bg-[#E6F4F1] dark:hover:bg-teal-950/60 cursor-pointer"
                                         title="Edit slot"
                                       >
                                         <Pencil className="size-2.5" />
@@ -149,10 +149,10 @@ export function GridView({
                                       <button
                                         type="button"
                                         onClick={() => onDeleteSlot(slot.id)}
-                                        className="size-5 rounded-full bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400 flex items-center justify-center hover:bg-red-200 dark:hover:bg-red-800"
+                                        className="size-5 rounded-full text-rose-600 dark:text-rose-400 flex items-center justify-center hover:bg-rose-50 dark:hover:bg-rose-950/60 cursor-pointer"
                                         title="Delete slot"
                                       >
-                                        <Trash2 className="size-3" />
+                                        <Trash2 className="size-2.5" />
                                       </button>
                                     )}
                                   </div>

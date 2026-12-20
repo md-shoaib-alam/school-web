@@ -66,22 +66,21 @@ export function isBreakSlot(slot: {
   subjectId?: string;
   teacherId?: string;
 }): boolean {
-  if (slot.label && slot.label.trim().length > 0) return true;
-  if (!slot.subjectId && !slot.teacherId && !slot.subjectName) return true;
-  const name = (slot.subjectName || "").toLowerCase();
-  const label = (slot.label || "").toLowerCase();
-  return (
-    name.includes("break") ||
-    name.includes("lunch") ||
-    name.includes("recess") ||
-    name.includes("snack") ||
-    name.includes("interval") ||
-    label.includes("break") ||
-    label.includes("lunch") ||
-    label.includes("recess") ||
-    label.includes("snack") ||
-    label.includes("interval")
-  );
+  const text = `${slot.label || ""} ${slot.subjectName || ""}`.toLowerCase().trim();
+  const isBreakKeyword =
+    text.includes("break") ||
+    text.includes("lunch") ||
+    text.includes("recess") ||
+    text.includes("snack") ||
+    text.includes("interval") ||
+    text.includes("tea") ||
+    text.includes("coffee");
+  if (isBreakKeyword) return true;
+  // A slot with a teacher assigned (like "Regular Class") is a class period, not a meal break.
+  if (slot.teacherId) return false;
+  if (slot.subjectId || slot.subjectName) return false;
+  if (slot.label && slot.label.trim().length > 0 && !/\bclass\b/i.test(slot.label)) return true;
+  return !slot.subjectId && !slot.teacherId && !slot.subjectName;
 }
 
 export function getBreakIcon(slot: { label?: string; subjectName?: string }) {
