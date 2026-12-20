@@ -18,9 +18,18 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { AttendancePicker } from "./picker";
 import { FixedDock } from "@/components/shared/fixed-dock";
 import {
+  AlertCircle,
   CalendarDays,
   Save,
   CheckCircle,
@@ -178,9 +187,10 @@ export function TeacherAttendance({ initialClassId = "", initialDate, onBack }: 
   const [selectedPeriod, setSelectedPeriod] = useState(1);
   const [mode, setMode] = useState<"pick" | "mark">(initialClassId ? "mark" : "pick");
   const [search, setSearch] = useUrlSearch();
+  const [discardDialogOpen, setDiscardDialogOpen] = useState(false);
   const { data: attendanceSettings, error: settingsError, refetch: retrySettings } = useAttendanceSettings(currentTenantId);
   const isPeriodMode = attendanceSettings?.mode === "period";
-  const statusOptions = isPeriodMode ? STATUS_OPTIONS.filter(option => option.key === "present" || option.key === "absent") : STATUS_OPTIONS;
+  const statusOptions = isPeriodMode ? STATUS_OPTIONS.filter(option => option.key !== "halfDay") : STATUS_OPTIONS;
   const { data: workingDays = DEFAULT_WORKING_DAYS } = useQuery<string[]>({
     queryKey: ["working-days", currentTenantId],
     queryFn: async () => {
@@ -472,7 +482,14 @@ export function TeacherAttendance({ initialClassId = "", initialDate, onBack }: 
 
   // ── Picker screen ──────────────────────────────────────────
 
-  const canLeave = () => !saveMutation.isPending && (!hasUnsavedChanges || window.confirm("Discard unsaved attendance changes?"));
+  const canLeave = () => {
+    if (saveMutation.isPending) return false;
+    if (hasUnsavedChanges) {
+      setDiscardDialogOpen(true);
+      return false;
+    }
+    return true;
+  };
   function goBack() {
     if (!canLeave()) return;
     if (onBack) onBack();
@@ -650,27 +667,50 @@ export function TeacherAttendance({ initialClassId = "", initialDate, onBack }: 
             ) : !slotData.periods.length ? (
               <p role="status" className="mt-3 text-sm text-muted-foreground">No lessons scheduled for this class on this date. Choose another date or update the class timetable.</p>
             ) : (
-              <div className="mt-3 grid gap-2 grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
-                {slotData.periods.map(slot => (
-                  <button
-                    key={slot.timetableId}
-                    type="button"
-                    aria-pressed={slot.periodNumber === periodNumber}
-                    disabled={saveMutation.isPending}
-                    onClick={() => {
-                      if (slot.periodNumber !== periodNumber && canLeave()) setSelectedPeriod(slot.periodNumber);
-                    }}
-                    className="rounded-xl border p-3 text-left text-xs transition-colors hover:border-teal-500 aria-pressed:border-teal-600 aria-pressed:bg-teal-50 dark:aria-pressed:bg-teal-950"
-                  >
-                    <span className="flex items-center justify-between gap-1 text-muted-foreground">
-                      Period {slot.periodNumber}
-                      {slot.marked > 0 && <span className="font-medium text-teal-700 dark:text-teal-300">{slot.marked} marked</span>}
-                    </span>
-                    <span className="mt-1 block font-semibold text-sm">{slot.subjectName || "Lesson"}</span>
-                    <span className="block tabular-nums">{slot.startTime} – {slot.endTime}</span>
-                    {slot.teacherName && <span className="mt-1 block truncate text-muted-foreground">{slot.teacherName}</span>}
-                  </button>
-                ))}
+              <div className="mt-2.5 flex gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                {slotData.periods.map(slot => {
+                  const isActive = slot.periodNumber === periodNumber;
+                  return (
+                    <button
+                      key={slot.timetableId}
+                      type="button"
+                      aria-pressed={isActive}
+                      disabled={saveMutation.isPending}
+                      onClick={() => {
+                        if (slot.periodNumber !== periodNumber && canLeave()) setSelectedPeriod(slot.periodNumber);
+                      }}
+                      className={cn(
+                        "flex-1 min-w-[148px] rounded-xl border px-3 py-2.5 text-left text-xs transition-all cursor-pointer disabled:opacity-50",
+                        isActive
+                          ? "border-[#0D9488] bg-[#E6F4F1]/70 dark:bg-teal-950/50 dark:border-teal-600 shadow-2xs"
+                          : "border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 hover:border-[#0D9488]/50 hover:bg-slate-50/70 dark:hover:bg-zinc-800/60"
+                      )}
+                    >
+                      <span className="flex items-center justify-between gap-1.5 text-[10.5px] font-medium text-muted-foreground">
+                        <span className="inline-flex items-center gap-1">
+                          {isActive && <span className="size-1.5 rounded-full bg-[#0D9488]" />}
+                          P{slot.periodNumber}
+                        </span>
+                        {slot.marked > 0 && (
+                          <span className="rounded-full bg-[#E6F4F1] dark:bg-teal-950 px-1.5 py-0.5 text-[9.5px] font-semibold text-[#0D9488] dark:text-teal-300 tabular-nums">
+                            {slot.marked}
+                          </span>
+                        )}
+                      </span>
+                      <span className="mt-1 block font-semibold text-[13px] text-foreground truncate">
+                        {slot.subjectName || "Lesson"}
+                      </span>
+                      <span className="mt-0.5 block text-[11px] text-muted-foreground tabular-nums">
+                        {slot.startTime} – {slot.endTime}
+                      </span>
+                      {slot.teacherName && (
+                        <span className="mt-0.5 block truncate text-[10.5px] text-muted-foreground/80">
+                          {slot.teacherName}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             )}
           </section>
@@ -847,7 +887,7 @@ export function TeacherAttendance({ initialClassId = "", initialDate, onBack }: 
                       </Popover>}
                     </div>
 
-                    <div className={isPeriodMode ? "grid grid-cols-2 gap-1.5" : "grid grid-cols-5 gap-1.5"}>
+                    <div className={isPeriodMode ? "grid grid-cols-4 gap-1.5" : "grid grid-cols-5 gap-1.5"}>
                       {statusOptions.map((opt) => (
                         <button
                           key={opt.key}
@@ -880,13 +920,13 @@ export function TeacherAttendance({ initialClassId = "", initialDate, onBack }: 
                     <th className="pl-6 py-3.5 text-[11px] font-semibold tracking-wider text-slate-500 dark:text-zinc-400 uppercase w-14">
                       #
                     </th>
-                    <th className="px-4 py-3.5 text-[11px] font-semibold tracking-wider text-slate-500 dark:text-zinc-400 uppercase w-2/5">
+                    <th className="px-4 py-3.5 text-[11px] font-semibold tracking-wider text-slate-500 dark:text-zinc-400 uppercase">
                       Student
                     </th>
-                    <th className="px-4 py-3.5 text-[11px] font-semibold tracking-wider text-slate-500 dark:text-zinc-400 uppercase w-24">
+                    <th className="px-4 py-3.5 text-[11px] font-semibold tracking-wider text-slate-500 dark:text-zinc-400 uppercase w-32">
                       Roll
                     </th>
-                    <th className="px-4 py-3.5 text-[11px] font-semibold tracking-wider text-slate-500 dark:text-zinc-400 uppercase">
+                    <th className={cn("py-3.5 text-[11px] font-semibold tracking-wider text-slate-500 dark:text-zinc-400 uppercase text-right", isPeriodMode ? "pr-6 w-52" : "px-4 w-56")}>
                       Status
                     </th>
                     {!isPeriodMode && <th className="pr-6 py-3.5 text-right text-[11px] font-semibold tracking-wider text-slate-500 dark:text-zinc-400 uppercase w-20">
@@ -936,8 +976,8 @@ export function TeacherAttendance({ initialClassId = "", initialDate, onBack }: 
                           <td className="px-4 py-3 whitespace-nowrap text-xs font-medium text-slate-500 dark:text-zinc-400 font-mono">
                             {student.rollNumber || "—"}
                           </td>
-                          <td className="px-4 py-3 whitespace-nowrap">
-                            <div className="flex items-center gap-1.5">
+                          <td className={cn("py-3 whitespace-nowrap", isPeriodMode ? "pr-6" : "px-4")}>
+                            <div className="flex items-center justify-end gap-1.5">
                               {statusOptions.map((opt) => (
                                 <button
                                   key={opt.key}
@@ -1106,6 +1146,44 @@ export function TeacherAttendance({ initialClassId = "", initialDate, onBack }: 
           </div>
         </div>
       )}
+
+      {/* Custom In-App Discard Unsaved Changes Alert Dialog */}
+      <AlertDialog open={discardDialogOpen} onOpenChange={setDiscardDialogOpen}>
+        <AlertDialogContent className="sm:max-w-[360px] rounded-2xl border border-black/[0.08] dark:border-zinc-800 px-5 py-4 gap-0 shadow-xl">
+          <div className="flex items-center gap-3 text-left w-full">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200/80 dark:border-amber-800/60 text-amber-600 dark:text-amber-400">
+              <AlertCircle className="size-4.5" />
+            </span>
+            <div className="min-w-0 flex-1 text-left">
+              <AlertDialogTitle className="text-[14.5px] font-semibold tracking-tight text-foreground leading-tight text-left">
+                Discard unsaved changes?
+              </AlertDialogTitle>
+              <AlertDialogDescription className="text-[12.5px] text-muted-foreground mt-0.5 leading-snug text-left">
+                {unsavedCount > 0
+                  ? `${unsavedCount} unsaved ${unsavedCount === 1 ? "change" : "changes"} will be lost.`
+                  : "Your unsaved changes will be lost."}
+              </AlertDialogDescription>
+            </div>
+          </div>
+          <div className="mt-4 flex items-center justify-end gap-2 w-full">
+            <AlertDialogCancel className="mt-0 h-9 rounded-full px-4 text-xs font-medium cursor-pointer">
+              Keep editing
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setDiscardDialogOpen(false);
+                setLocalOverrides({});
+                setStudentNotes({});
+                if (onBack) onBack();
+                else setMode("pick");
+              }}
+              className="h-9 rounded-full bg-rose-600 hover:bg-rose-700 text-white px-5 text-xs font-semibold cursor-pointer"
+            >
+              Discard
+            </AlertDialogAction>
+          </div>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

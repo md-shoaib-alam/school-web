@@ -388,10 +388,10 @@ export function StatusCards({ loading, data, onNavigate }: StatusCardsProps) {
       </Card>
 
       {/* 3. Quick Actions (3 cols on desktop) */}
-      <Card className="lg:col-span-3 border  bg-card rounded-2xl shadow-sm py-4 px-5 h-full flex flex-col justify-between">
+      <Card className="lg:col-span-3 border border-border/70 bg-card rounded-2xl shadow-2xs py-4 px-5 h-full flex flex-col justify-between">
         <CardHeader className="p-0 pb-1">
           <CardTitle className="text-base font-bold flex items-center gap-2 text-foreground">
-            <Zap className="size-4 text-emerald-500" /> Quick Actions
+            <Zap className="size-4 text-[#0D9488]" /> Quick Actions
           </CardTitle>
           <CardDescription className="text-xs text-muted-foreground mt-0.5">
             Frequent administrative operations
@@ -399,38 +399,38 @@ export function StatusCards({ loading, data, onNavigate }: StatusCardsProps) {
         </CardHeader>
         <CardContent className="p-0 flex flex-col justify-between flex-1 gap-2 pt-2">
           <ActionButton
-            icon={<Plus className="size-4 text-white" />}
+            icon={<Plus className="size-4" />}
             label="Add New School"
             sub="Register a new tenant"
-            gradient="from-emerald-500 to-teal-600"
+            iconClass="bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
             onClick={() => onNavigate("tenants")}
           />
           <ActionButton
-            icon={<IndianRupee className="size-4 text-white" />}
+            icon={<IndianRupee className="size-4" />}
             label="View Billing"
             sub="Revenue & invoices"
-            gradient="from-purple-500 to-indigo-600"
+            iconClass="bg-[#f0ecff] text-[#6d28d9] dark:bg-violet-950/60 dark:text-violet-300"
             onClick={() => onNavigate("billing")}
           />
           <ActionButton
-            icon={<FileDown className="size-4 text-white" />}
+            icon={<FileDown className="size-4" />}
             label="Export Report"
             sub="Download analytics"
-            gradient="from-amber-500 to-orange-600"
+            iconClass="bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
             onClick={() => onNavigate("platform-analytics")}
           />
           <ActionButton
-            icon={<UserCog className="size-4 text-white" />}
+            icon={<UserCog className="size-4" />}
             label="Manage Users"
             sub="Platform staff"
-            gradient="from-teal-500 to-cyan-600"
+            iconClass="bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300"
             onClick={() => onNavigate("users")}
           />
           <ActionButton
-            icon={<ClipboardList className="size-4 text-white" />}
+            icon={<ClipboardList className="size-4" />}
             label="Audit Logs"
             sub="Security & activity"
-            gradient="from-slate-600 to-slate-800"
+            iconClass="bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
             onClick={() => onNavigate("audit-logs")}
           />
         </CardContent>
@@ -443,36 +443,36 @@ function ActionButton({
   icon,
   label,
   sub,
-  gradient,
+  iconClass,
   onClick,
 }: {
   icon: React.ReactNode;
   label: string;
   sub: string;
-  gradient: string;
+  iconClass: string;
   onClick: () => void;
 }) {
   return (
     <button
       onClick={onClick}
-      className="w-full group flex items-center justify-between p-2.5 rounded-xl border  bg-muted hover:bg-muted dark:hover:bg-slate-800/60 transition-all text-left"
+      className="w-full group flex items-center justify-between p-2.5 rounded-xl border border-black/[0.06] dark:border-zinc-800 bg-white dark:bg-zinc-900/60 hover:bg-zinc-50 dark:hover:bg-zinc-800/70 transition-all text-left cursor-pointer"
     >
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 min-w-0">
         <div
-          className={`size-9 rounded-xl bg-gradient-to-br ${gradient} flex items-center justify-center shrink-0 shadow-xs`}
+          className={`size-9 rounded-xl flex items-center justify-center shrink-0 ${iconClass}`}
         >
           {icon}
         </div>
         <div className="min-w-0">
-          <p className="font-bold text-xs text-foreground leading-tight">
+          <p className="font-semibold text-xs text-foreground leading-tight">
             {label}
           </p>
-          <p className="text-[11px] text-muted-foreground font-medium truncate">
+          <p className="text-[11px] text-muted-foreground truncate mt-0.5">
             {sub}
           </p>
         </div>
       </div>
-      <ChevronRight className="size-4 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-all" />
+      <ChevronRight className="size-4 shrink-0 text-muted-foreground/70 group-hover:text-foreground group-hover:translate-x-0.5 transition-all" />
     </button>
   );
 }
