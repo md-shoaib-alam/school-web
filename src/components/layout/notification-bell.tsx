@@ -62,18 +62,24 @@ function UserBell({ currentUserId }: { currentUserId: string }) {
   const [open, setOpen] = useState(false);
   const [loadingList, setLoadingList] = useState(false);
 
+  const openRef = useRef(false);
   const unreadRef = useRef(0);
   useEffect(() => {
     unreadRef.current = unread;
   }, [unread]);
 
+  const countVersion = useRef(0);
+  const listVersion = useRef(0);
   const refreshCount = useCallback(async () => {
+    const version = ++countVersion.current;
     if (!currentUserId) return;
     try {
       const res = await apiFetch("/api/notifications/count");
       if (res.ok) {
         const data = await res.json();
-        setUnread(Number(data?.unread) || 0);
+        if (version !== countVersion.current) return;
+        unreadRef.current = Number(data?.unread) || 0;
+        setUnread(unreadRef.current);
       }
     } catch {
       // Badge refresh is best-effort; the next poll retries.
@@ -82,17 +88,18 @@ function UserBell({ currentUserId }: { currentUserId: string }) {
 
   const loadList = useCallback(async () => {
     if (!currentUserId) return;
+    const version = ++listVersion.current;
     setLoadingList(true);
     try {
       const res = await apiFetch("/api/notifications");
       if (res.ok) {
         const data = await res.json();
-        setItems(Array.isArray(data) ? data : []);
+        if (version === listVersion.current) setItems(Array.isArray(data) ? data : []);
       }
     } catch {
       // Keep whatever list is already shown.
     } finally {
-      setLoadingList(false);
+      if (version === listVersion.current) setLoadingList(false);
     }
   }, [currentUserId]);
 
@@ -100,38 +107,44 @@ function UserBell({ currentUserId }: { currentUserId: string }) {
   // the tab is visible only — 60s with unreads, 5min when at zero, zero
   // requests for backgrounded tabs.
   useEffect(() => {
-    let cancelled = false;
-    let timer: ReturnType<typeof setTimeout> | null = null;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let generation = 0;
+    let pushQueued = false;
 
-    const scheduleNext = () => {
+    function schedule(delay: number, updateList = false) {
+      clearTimeout(timer);
+      pushQueued = false;
+      const current = ++generation;
+      if (document.visibilityState !== "visible") return;
+      pushQueued = updateList;
       timer = setTimeout(async () => {
-        if (cancelled) return;
-        if (document.visibilityState === "visible") await refreshCount();
-        if (!cancelled) scheduleNext();
-      }, unreadRef.current === 0 ? SLOW_POLL_MS : FAST_POLL_MS);
-    };
+        if (current !== generation || document.visibilityState !== "visible") return;
+        pushQueued = false;
+        if (openRef.current && updateList) void loadList();
+        await refreshCount();
+        if (current === generation) schedule(unreadRef.current ? FAST_POLL_MS : SLOW_POLL_MS);
+      }, delay);
+    }
 
-    timer = setTimeout(async () => {
-      await refreshCount();
-      if (!cancelled) scheduleNext();
-    }, 0);
-
-    const onVisibility = () => {
-      if (document.visibilityState === "visible") void refreshCount();
+    // Merge push bursts. Hidden tabs refresh once on return.
+    const onVisibility = () => schedule(0, true);
+    const onRefreshEvent = () => {
+      // Keep the first deadline even when pushes arrive continuously.
+      if (!pushQueued) schedule(150, true);
     };
-    const onRefreshEvent = () => void refreshCount();
+    schedule(0);
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener(NOTIFICATIONS_REFRESH_EVENT, onRefreshEvent);
-
     return () => {
-      cancelled = true;
-      if (timer) clearTimeout(timer);
+      generation++;
+      clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener(NOTIFICATIONS_REFRESH_EVENT, onRefreshEvent);
     };
-  }, [currentUserId, refreshCount]);
+  }, [currentUserId, refreshCount, loadList]);
 
   const onOpenChange = (next: boolean) => {
+    openRef.current = next;
     setOpen(next);
     if (next) void loadList();
   };
@@ -140,8 +153,10 @@ function UserBell({ currentUserId }: { currentUserId: string }) {
     if (item.isRead) return;
 
     setItems((prev) => prev.map((n) => (n.id === item.id ? { ...n, isRead: true } : n)));
-    setUnread((prev) => Math.max(0, prev - 1));
-    unreadRef.current = Math.max(0, unreadRef.current - 1);
+    if (item.type !== "platform_notice") {
+      setUnread((prev) => Math.max(0, prev - 1));
+      unreadRef.current = Math.max(0, unreadRef.current - 1);
+    }
 
     try {
       await apiFetch(`/api/notifications/${encodeURIComponent(item.id)}/read`, { method: "PATCH" });
@@ -168,7 +183,7 @@ function UserBell({ currentUserId }: { currentUserId: string }) {
 
   const dismiss = async (item: NotificationItem) => {
     setHiddenIds((prev) => new Set(prev).add(item.id));
-    if (!item.isRead) {
+    if (!item.isRead && item.type !== "platform_notice") {
       setUnread((prev) => Math.max(0, prev - 1));
       unreadRef.current = Math.max(0, unreadRef.current - 1);
     }
@@ -289,7 +304,7 @@ function UserBell({ currentUserId }: { currentUserId: string }) {
                 tabIndex={0}
                 onClick={() => void openItem(item)}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
+                  if (e.currentTarget === e.target && (e.key === "Enter" || e.key === " ")) {
                     e.preventDefault();
                     void openItem(item);
                   }

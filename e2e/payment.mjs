@@ -1,10 +1,11 @@
+import { jsPDF } from "jspdf";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { existsSync } from "node:fs";
 
 const build = await Bun.build({
   entrypoints: ["e2e/payment.tsx"], target: "browser",
-  define: { "process.env.NODE_ENV": '"production"' },
+  define: { "process.env": "{}", "process.env.NODE_ENV": '"production"' },
   plugins: [{ name: "local-transport", setup(builder) {
     builder.onResolve({filter:/^@\/store\/use-app-store$/}, () => ({path:"store", namespace:"store"}));
     builder.onLoad({filter:/.*/,namespace:"store"},()=>({loader:"js",contents:'export const useAppStore=()=>({currentTenantName:"Greenwood School"})'}));
@@ -41,6 +42,7 @@ let scholarship = false;
 const receipts = [];
 const manual = [];
 const students = Array.from({ length: 101 }, (_, i) => ({id: String(i), name: 'Pupil '+i, rollNumber: String(i), className:'Grade 5', classId:'c'}));
+const pdf = new jsPDF().text("Test fee document", 10, 10).output("arraybuffer");
 const server = Bun.serve({ hostname: "127.0.0.1", port: 0, async fetch(req) {
   const url = new URL(req.url);
   const json = Response.json;
@@ -59,11 +61,12 @@ const server = Bun.serve({ hostname: "127.0.0.1", port: 0, async fetch(req) {
     }
     return new Response(await res.arrayBuffer(),{status:res.status,headers:{"content-type":"application/json"}});
   }
-  if(url.pathname.startsWith("/api/public/")) return new Response("%PDF preview fixture", {headers:{"content-type":"application/pdf"}});
+  if(url.pathname.startsWith("/api/public/")) return new Response(pdf, {headers:{"content-type":"application/pdf"}});
   switch (url.pathname) {
     case "/check-payments":
     case "/check-receipt":
-    case "/": return new Response('<div id="root"></div><script src="/bundle.js"></script>', {headers:{'content-type':'text/html'}});
+    case "/": return new Response('<div id="root"></div><script type="module" src="/bundle.js"></script>', {headers:{'content-type':'text/html'}});
+    case "/pdfjs-dist/build/pdf.worker.min.mjs": return new Response(Bun.file("node_modules/pdfjs-dist/build/pdf.worker.min.mjs"), {headers:{"content-type":"text/javascript"}});
     case "/bundle.js": return new Response(build.outputs[0]);
     case "/api/classes": return json([{id:'c', name:'Grade 5', section:'A'}]);
     case "/api/students": {
@@ -135,7 +138,7 @@ try {
     await page.getByText("PREVIOUS", {exact:true}).waitFor();
     assert.equal(new URL(page.url()).searchParams.get("search"),"ADM100");
     await page.getByTitle("Preview invoice PDF").last().click();
-    await page.locator('iframe[title="Invoice PDF"]').waitFor();
+    await page.locator('canvas[aria-label="Invoice page 1 of 1"]').waitFor();
     await page.getByRole("dialog").filter({hasText:"Download PDF"}).getByRole("button",{name:"Close"}).click();
     await page.locator("dd").filter({hasText:/^₹80$/}).waitFor();
   }
@@ -149,7 +152,7 @@ try {
   await page.getByText(port ? liveReceipt : 'R1', {exact:true}).waitFor();
   if (!port) {
     await page.getByTitle("Preview receipt PDF").last().click();
-    await page.locator('iframe[title="Receipt PDF"]').waitFor();
+    await page.locator('canvas[aria-label="Receipt page 1 of 1"]').waitFor();
     await page.getByRole("dialog").filter({hasText:"Download PDF"}).getByRole("button",{name:"Close"}).click();
   }
   assert.equal(receipts.length, 2);
