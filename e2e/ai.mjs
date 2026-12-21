@@ -78,7 +78,7 @@ try {
   }
   await visit("admin");
   await button("Permissions").click();
-  await page.getByText(/Teacher and staff access/).click();
+  await button("Teacher & staff").click();
   await button("Allow").click();
   await button("Revoke").waitFor();
   assert(allowed);

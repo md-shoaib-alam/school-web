@@ -23,7 +23,7 @@ const mocks = {
 const build = await Bun.build({
   entrypoints: ["e2e/fee-tabs.tsx"],
   target: "browser",
-  define: { "process.env.NODE_ENV": '"production"' },
+  define: { "process.env": "{}", "process.env.NODE_ENV": '"production"' },
   plugins: [
     {
       name: "school",
@@ -47,7 +47,7 @@ const server = Bun.serve({
       return Response.json([{id:"fixture",_count:{messages:0},title:"Ticket "+status,status,createdAt:new Date().toISOString(),priority:"medium"}]);
     }
     if (new URL(req.url).pathname === "/app.js") return new Response(build.outputs[0]);
-    return new Response('<div id="root"></div><script src="/app.js"></script>', {
+    return new Response('<div id="root"></div><script type="module" src="/app.js"></script>', {
       headers: { "Content-Type": "text/html" },
     });
   },

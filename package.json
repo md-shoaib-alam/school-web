@@ -9,7 +9,7 @@
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
     "test": "bun test src",
-    "test:browser": "bun --no-env-file e2e/payment.mjs && bun --no-env-file e2e/operations.mjs && bun --no-env-file e2e/ai.mjs && bun --no-env-file e2e/fee-tabs.mjs",
+    "test:browser": "bun --no-env-file e2e/notification-export.mjs && bun --no-env-file e2e/payment.mjs && bun --no-env-file e2e/operations.mjs && bun --no-env-file e2e/ai.mjs && bun --no-env-file e2e/fee-tabs.mjs",
     "doctor": "react-doctor"
   },
   "dependencies": {
