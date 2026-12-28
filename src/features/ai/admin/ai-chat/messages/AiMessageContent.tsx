@@ -926,6 +926,13 @@ export function AiMessageContent({
           ? cleanSummary.slice(qIdx + 1).trim()
           : undefined;
       return (
+        <div className="min-w-0 max-w-full space-y-2">
+          {card.table && card.table.rows.length > 0 && (
+            <div role="region" aria-label="Proposed changes" tabIndex={0}
+              className="max-h-[42dvh] max-w-full overflow-auto rounded-xl border bg-background">
+              <SheetTable table={card.table} />
+            </div>
+          )}
         <ApprovalCard
           title={shortTitle.replace(/^Are you sure you want to delete\s+/i, "Delete ")}
           subtitle={shortSubtitle}
@@ -952,6 +959,7 @@ export function AiMessageContent({
             onQuickSend(card.confirmAction!.cancelPrompt);
           }}
         />
+        </div>
       );
     }
 

@@ -54,7 +54,7 @@ const server = Bun.serve({
       });
     if (path.endsWith("/permissions")) return Response.json({ permissions: { students: ["view"] } });
     if (path.endsWith("/status"))
-      return Response.json({ aiEnabled: true, tokensUsed: 1, monthlyTokenLimit: 200, providers: [{provider:"groq",label:"Groq",model:"fixture"}] });
+      return Response.json({ aiEnabled: true, permissions: {students:["view"], attendance:["view"], classes:["view"]}, tokensUsed: 1, monthlyTokenLimit: 200, providers: [{provider:"groq",label:"Groq",model:"fixture"}] });
     if (req.method === "POST") {
       if ((await req.json()).prompt === "slow") await Bun.sleep(2000);
       return Response.json({ error: "Fixture provider unavailable" }, { status: 502 });
@@ -77,6 +77,17 @@ try {
     await page.getByText("School AI access is required.").waitFor();
   }
   await visit("admin");
+  await button("Show more").click();
+  await button("Skills").click();
+  await button("Run Daily attendance").waitFor();
+  assert.equal(await button("Run Outstanding balances").count(), 0);
+  await page.setViewportSize({ width: 320, height: 650 });
+  await page.getByRole("searchbox").fill("attendance daily");
+  assert.equal(await button("Run Absentees").count(), 0);
+  await button("Edit question for Daily attendance").click();
+  assert.equal(await page.getByRole("textbox").first().inputValue(), "Show attendance summary today");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await visit("admin");
   await button("Permissions").click();
   await button("Teacher & staff").click();
   await button("Allow").click();
@@ -85,6 +96,10 @@ try {
   await visit("teacher");
   await page.getByText(/Guidance and drafts only/).waitFor();
   assert.equal(await button("Permissions").count(), 0);
+  await button("Show more").click();
+  await button("Skills").click();
+  assert.equal(await button("Run Daily attendance").count(), 0);
+  await button("Edit question for Revision lesson").click();
   const input = page.getByRole("textbox").first();
   await input.fill("hello");
   await button("Send").click();
