@@ -156,22 +156,21 @@ export function Header({ items, resolvedScreen, layoutPref = "comprehensive", on
         {/* Date Display Chip */}
         <div
           className={cn(
-            "items-center gap-1.5 sm:gap-2.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl bg-muted border  text-xs font-medium text-foreground shadow-2xs select-none whitespace-nowrap shrink-0",
+            "items-center gap-2 h-8.5 sm:h-9 px-3 sm:px-3.5 rounded-full bg-card/80 border border-border/70 text-xs font-medium text-foreground shadow-2xs select-none whitespace-nowrap shrink-0",
             shouldShowDashboard ? "hidden md:flex" : "flex",
             !effectiveIsMinimal && "hidden sm:flex"
           )}
           suppressHydrationWarning
         >
-          <Calendar className="size-3.5 text-brand shrink-0" />
-          {/* Compact on mobile: Wed, 16 Sep */}
-          <span className="sm:hidden font-semibold text-foreground">
+          <Calendar className="size-3.5 text-brand dark:text-blue-400 shrink-0" />
+          {/* Compact on mobile: Tue, 29 Dec */}
+          <span className="sm:hidden font-medium text-foreground">
             {dates.shortWeekday}, {dates.compact}
           </span>
-          {/* Full on sm+: Wednesday, 16 September 2026 */}
-          <span className="hidden sm:inline font-semibold text-foreground">
-            {dates.weekday},
-          </span>
-          <span className="hidden sm:inline text-muted-foreground">
+          {/* Full on sm+: Tuesday, 29 December 2026 */}
+          <span className="hidden sm:inline text-muted-foreground tabular-nums">
+            <span className="font-semibold text-foreground">{dates.weekday}</span>
+            <span className="mx-1.5 text-border dark:text-zinc-600" aria-hidden="true">•</span>
             {dates.date}
           </span>
         </div>

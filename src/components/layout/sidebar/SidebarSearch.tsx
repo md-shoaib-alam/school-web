@@ -68,6 +68,8 @@ export function SidebarSearch({ value, onChange, sidebarOpen, onSubmit }: Sideba
         <input
           ref={box}
           type="search"
+          spellCheck={false}
+          autoComplete="off"
           value={value}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={(event) => {

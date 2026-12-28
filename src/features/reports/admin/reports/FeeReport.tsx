@@ -132,8 +132,8 @@ export function FeeReport() {
     {
       label: "Total Fees",
       value: `₹${summary.totalFees.toLocaleString()}`,
-      icon: <IndianRupee className="size-4.5 text-[#0D9488] dark:text-teal-300" aria-hidden="true" />,
-      iconBg: "bg-[#E6F4F1] dark:bg-teal-950/60",
+      icon: <IndianRupee className="size-4.5 text-brand dark:text-blue-300" aria-hidden="true" />,
+      iconBg: "bg-brand/10 dark:bg-brand/20",
       badgeClass: "bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300",
       sub: `${recordCount.toLocaleString()} records`,
       span: "col-span-2 sm:col-span-1",
@@ -141,9 +141,9 @@ export function FeeReport() {
     {
       label: "Collected",
       value: `₹${summary.collected.toLocaleString()}`,
-      icon: <IndianRupee className="size-4.5 text-[#0D9488] dark:text-teal-300" aria-hidden="true" />,
-      iconBg: "bg-[#E6F4F1] dark:bg-teal-950/60",
-      badgeClass: "bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300",
+      icon: <IndianRupee className="size-4.5 text-brand dark:text-blue-300" aria-hidden="true" />,
+      iconBg: "bg-brand/10 dark:bg-brand/20",
+      badgeClass: "bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300",
       sub: `${collectionPct}% collected`,
       span: "",
     },
@@ -221,7 +221,7 @@ export function FeeReport() {
             </div>
             <div className="flex items-center gap-3 text-xs font-medium text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
-                <span className="size-2 rounded-full bg-[#0D9488]" />
+                <span className="size-2 rounded-full bg-brand" />
                 Collected
               </span>
               <span className="inline-flex items-center gap-1.5">
@@ -236,7 +236,7 @@ export function FeeReport() {
             <ChartSkeleton />
           ) : typeBreakdown.length === 0 ? (
             <div className="text-center py-10 sm:py-12 text-muted-foreground">
-              <div className="size-11 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center mx-auto mb-3">
+              <div className="size-11 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center mx-auto mb-3">
                 <IndianRupee className="size-5" aria-hidden="true" />
               </div>
               <p className="text-sm font-medium text-foreground">No fee data available</p>
@@ -358,7 +358,7 @@ export function FeeReport() {
                       <Button
                         variant="outline"
                         size="icon"
-                        className="size-9 rounded-full border-slate-200/80 dark:border-zinc-800 text-[#0D9488] hover:bg-[#E6F4F1]/60 dark:text-teal-300"
+                        className="size-9 rounded-full border-slate-200/80 dark:border-zinc-800 text-brand hover:bg-brand/10/60 dark:text-blue-300"
                         aria-label={`View ${f.studentName}'s profile`}
                         onClick={() =>
                           router.push(
@@ -406,7 +406,7 @@ export function FeeReport() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="size-8 rounded-full hover:text-[#0D9488] hover:bg-[#E6F4F1]/70 dark:hover:bg-teal-950/50"
+                            className="size-8 rounded-full hover:text-brand hover:bg-brand/10/70 dark:hover:bg-teal-950/50"
                             aria-label={`View ${f.studentName}'s profile`}
                             onClick={() =>
                               router.push(

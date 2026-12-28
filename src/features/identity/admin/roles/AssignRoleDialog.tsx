@@ -75,7 +75,7 @@ export function AssignRoleDialog({
         {/* Header */}
         <DialogHeader className="px-5 py-4 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50 shrink-0 text-left">
           <div className="flex items-center gap-3 pr-6">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300">
               <Users className="size-4.5" />
             </span>
             <div className="min-w-0">
@@ -99,7 +99,7 @@ export function AssignRoleDialog({
 
         {loading ? (
           <div className="flex-1 flex flex-col items-center justify-center py-14 gap-2">
-            <Loader2 className="size-6 animate-spin text-[#0D9488]" />
+            <Loader2 className="size-6 animate-spin text-brand" />
             <p className="text-xs text-muted-foreground">Loading staff...</p>
           </div>
         ) : (
@@ -114,7 +114,7 @@ export function AssignRoleDialog({
                 >
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-foreground">Assigned Staff</span>
-                    <span className="inline-flex items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] px-2 py-0.5 text-[10.5px] font-semibold tabular-nums">
+                    <span className="inline-flex items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 px-2 py-0.5 text-[10.5px] font-semibold tabular-nums">
                       {assignedUsers.length}
                     </span>
                   </div>
@@ -137,7 +137,7 @@ export function AssignRoleDialog({
                         {assignedUsers.map((user) => (
                           <div
                             key={user.id}
-                            className="flex items-center gap-2.5 px-3 py-2 rounded-xl border border-[#0D9488]/20 bg-[#E6F4F1]/50 dark:bg-[#0D9488]/10"
+                            className="flex items-center gap-2.5 px-3 py-2 rounded-xl border border-brand/20 bg-brand/10/50 dark:bg-brand/10"
                           >
                             <Avatar className="size-8 shrink-0">
                               <AvatarFallback
@@ -252,7 +252,7 @@ export function AssignRoleDialog({
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="h-7.5 shrink-0 rounded-full px-2.5 text-[11px] font-semibold bg-[#E6F4F1] text-[#0F766E] hover:bg-[#0D9488] hover:text-white dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] dark:hover:bg-[#0D9488] dark:hover:text-white gap-1 transition-colors cursor-pointer"
+                              className="h-7.5 shrink-0 rounded-full px-2.5 text-[11px] font-semibold bg-brand/10 text-brand hover:bg-brand hover:text-white dark:bg-brand/20 dark:text-blue-300 dark:hover:bg-brand dark:hover:text-white gap-1 transition-colors cursor-pointer"
                               onClick={() => onAssignChange(user.id, activeRole!.id)}
                               disabled={assigningLoading === user.id}
                             >
@@ -270,7 +270,7 @@ export function AssignRoleDialog({
                       })}
                       {visibleCount < filteredAvailable.length && (
                         <div className="flex justify-center py-2">
-                          <Loader2 className="size-4 animate-spin text-[#0D9488]" />
+                          <Loader2 className="size-4 animate-spin text-brand" />
                         </div>
                       )}
                     </>
@@ -283,7 +283,7 @@ export function AssignRoleDialog({
             <div className="px-5 py-3.5 border-t border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50 shrink-0 flex justify-end">
               <Button
                 onClick={() => onOpenChange(false)}
-                className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold px-6 shadow-xs cursor-pointer"
+                className="h-9 rounded-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold px-6 shadow-xs cursor-pointer"
               >
                 Done
               </Button>

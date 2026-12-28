@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="6.5 6.5 51 51" width="64" height="64" fill="none">
+  <title>Vidya AI</title>
+  <defs>
+    <linearGradient id="vShimmer" x1="-24" y1="20" x2="40" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0A61EE"/>
+      <stop offset="40%" stop-color="#2563EB"/>
+      <stop offset="55%" stop-color="#93C5FD"/>
+      <stop offset="70%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#0A61EE"/>
+      <animate attributeName="x1" values="-24;48;-24" dur="4.2s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="24;96;24" dur="4.2s" repeatCount="indefinite"/>
+    </linearGradient>
+    <linearGradient id="frameGrad" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#93C5FD" stop-opacity="0.92"/>
+      <stop offset="42%" stop-color="#3B82F6" stop-opacity="0.46"/>
+      <stop offset="100%" stop-color="#0A61EE" stop-opacity="0.76"/>
+    </linearGradient>
+    <linearGradient id="sparkGrad" x1="28" y1="18" x2="36" y2="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#93C5FD"/>
+      <stop offset="100%" stop-color="#0A61EE"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Slowly rotating 8-lobe Material 3 scalloped badge -->
+  <g>
+    <animateTransform attributeName="transform" type="rotate" from="0 32 32" to="360 32 32" dur="14s" repeatCount="indefinite"/>
+    <path d="M 32 8.7 L 33.5 9.06 L 34.89 10.04 L 36.1 11.4 L 37.14 12.83 L 38.11 14 L 39.16 14.72 L 40.41 14.95 L 41.93 14.81 L 43.67 14.54 L 45.48 14.43 L 47.16 14.71 L 48.48 15.52 L 49.29 16.84 L 49.57 18.52 L 49.46 20.33 L 49.19 22.08 L 49.05 23.59 L 49.28 24.84 L 50 25.89 L 51.17 26.86 L 52.6 27.9 L 53.96 29.11 L 54.94 30.5 L 55.3 32 L 54.94 33.5 L 53.96 34.89 L 52.6 36.1 L 51.17 37.14 L 50 38.11 L 49.28 39.16 L 49.05 40.41 L 49.19 41.93 L 49.46 43.67 L 49.57 45.48 L 49.29 47.16 L 48.48 48.48 L 47.16 49.29 L 45.48 49.57 L 43.67 49.46 L 41.93 49.19 L 40.41 49.05 L 39.16 49.28 L 38.11 50 L 37.14 51.17 L 36.1 52.6 L 34.89 53.96 L 33.5 54.94 L 32 55.3 L 30.5 54.94 L 29.11 53.96 L 27.9 52.6 L 26.86 51.17 L 25.89 50 L 24.84 49.28 L 23.59 49.05 L 22.07 49.19 L 20.33 49.46 L 18.52 49.57 L 16.84 49.29 L 15.52 48.48 L 14.71 47.16 L 14.43 45.48 L 14.54 43.67 L 14.81 41.93 L 14.95 40.41 L 14.72 39.16 L 14 38.11 L 12.83 37.14 L 11.4 36.1 L 10.04 34.89 L 9.06 33.5 L 8.7 32 L 9.06 30.5 L 10.04 29.11 L 11.4 27.9 L 12.83 26.86 L 14 25.89 L 14.72 24.84 L 14.95 23.59 L 14.81 22.07 L 14.54 20.33 L 14.43 18.52 L 14.71 16.84 L 15.52 15.52 L 16.84 14.71 L 18.52 14.43 L 20.33 14.54 L 22.07 14.81 L 23.59 14.95 L 24.84 14.72 L 25.89 14 L 26.86 12.83 L 27.9 11.4 L 29.11 10.04 L 30.5 9.06 Z" stroke="url(#frameGrad)" stroke-width="2.2" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Uniform-width symmetrical V with smooth flowing light shimmer -->
+  <path d="M22.5 26.2 L32 42.4 L41.5 26.2" stroke="url(#vShimmer)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Smoothly rotating diamond spark centered cleanly at (32, 22.8) — no zoom -->
+  <g transform="translate(32 22.8)">
+    <path d="M0 -3.9 L1.1 -1.1 L3.9 0 L1.1 1.1 L0 3.9 L-1.1 1.1 L-3.9 0 L-1.1 -1.1 Z" fill="url(#sparkGrad)">
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="5s" repeatCount="indefinite"/>
+    </path>
+  </g>
+</svg>

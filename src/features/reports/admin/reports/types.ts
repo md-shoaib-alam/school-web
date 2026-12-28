@@ -41,10 +41,10 @@ export const attendanceChartConfig = {
 } satisfies ChartConfig;
 
 export const gradeChartConfig = {
-  count: { label: "Students", color: "#0d9488" },
+  count: { label: "Students", color: "#0a61ee" },
 } satisfies ChartConfig;
 
 export const feeBreakdownConfig = {
-  collected: { label: "Collected", color: "#0d9488" },
+  collected: { label: "Collected", color: "#0a61ee" },
   pending: { label: "Pending", color: "#f59e0b" },
 } satisfies ChartConfig;

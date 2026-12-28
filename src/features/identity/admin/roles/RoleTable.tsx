@@ -28,7 +28,7 @@ import type { RoleRecord } from "./types";
 
 const ACTION_COLORS: Record<string, string> = {
   view: "bg-muted text-foreground ",
-  create: "bg-emerald-50 text-emerald-700 border-emerald-100/70 dark:bg-emerald-950/20 dark:text-emerald-400 dark:border-emerald-900/30",
+  create: "bg-brand/10 text-emerald-700 border-emerald-100/70 dark:bg-emerald-950/20 dark:text-blue-300 dark:border-emerald-900/30",
   edit: "bg-amber-50 text-amber-700 border-amber-100/70 dark:bg-amber-950/20 dark:text-amber-400 dark:border-amber-900/30",
   delete: "bg-rose-50 text-rose-700 border-rose-100/70 dark:bg-rose-950/20 dark:text-rose-400 dark:border-rose-900/30",
 };
@@ -93,7 +93,7 @@ export function RoleTable({ roles, allStaff = [], onEdit, onAssign, onDelete }: 
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="size-8 rounded-full text-[#0D9488] hover:bg-[#E6F4F1]/60 cursor-pointer"
+                    className="size-8 rounded-full text-brand hover:bg-brand/10/60 cursor-pointer"
                     onClick={() => onEdit(role)}
                   >
                     <Pencil className="size-3.5" />
@@ -137,7 +137,7 @@ export function RoleTable({ roles, allStaff = [], onEdit, onAssign, onDelete }: 
                   <Users className="size-3 text-muted-foreground" />
                   {role.userCount} staff
                 </span>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E6F4F1] dark:bg-teal-950/50 text-[11px] font-semibold text-[#0F766E] dark:text-teal-300">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand/10 dark:bg-brand/20 text-[11px] font-semibold text-brand dark:text-blue-300">
                   <Shield className="size-3" />
                   {permCount} permissions
                 </span>
@@ -150,7 +150,7 @@ export function RoleTable({ roles, allStaff = [], onEdit, onAssign, onDelete }: 
       {/* Desktop Table (>= sm) */}
       <div className="hidden sm:block overflow-x-auto">
       <Table>
-        <TableHeader className="bg-[#E6F4F1]/60 dark:bg-[#0D9488]/10">
+        <TableHeader className="bg-brand/10/60 dark:bg-brand/10">
           <TableRow>
             <TableHead className="w-[250px]">Role Name</TableHead>
             <TableHead>Staff Assigned</TableHead>
@@ -240,7 +240,7 @@ export function RoleTable({ roles, allStaff = [], onEdit, onAssign, onDelete }: 
                         </Badge>
                       </PopoverTrigger>
                       <PopoverContent className="w-80 p-4 space-y-3 bg-popover/95 backdrop-blur-md shadow-xl border  rounded-xl" align="start">
-                        <div className="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-bold uppercase tracking-wider mb-1">
+                        <div className="flex items-center gap-1.5 text-xs text-brand dark:text-blue-300 font-bold uppercase tracking-wider mb-1">
                           <Shield className="size-3.5" />
                           <span>Granted Permissions</span>
                         </div>
@@ -291,7 +291,7 @@ export function RoleTable({ roles, allStaff = [], onEdit, onAssign, onDelete }: 
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="size-8 text-emerald-500 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-900/30"
+                      className="size-8 text-emerald-500 hover:text-emerald-700 hover:bg-brand/10 dark:hover:bg-emerald-900/30"
                       onClick={() => onEdit(role)}
                     >
                       <Pencil className="size-4" />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useReducer, useMemo, useEffect, useState } from "react";
+import { useReducer, useMemo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { 
   useCustomRoles, 
@@ -13,8 +13,9 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Shield, LayoutGrid, List, Search, X } from "lucide-react";
+import { Plus, RotateCcw, Shield, LayoutGrid, List, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { usePillSlider } from "@/lib/pill-slider";
 import { toast } from "sonner";
 import { useAppStore } from "@/store/use-app-store";
 
@@ -130,6 +131,44 @@ export function AdminRoles() {
     viewMode, dialogOpen, editingRole, saving, assignOpen, activeRole,
     assigningLoading, searchQuery, name, description, color, permissions
   } = state;
+
+  const viewBoxRef = useRef<HTMLDivElement>(null);
+  const viewActivePillRef = useRef<HTMLDivElement>(null);
+  const viewHoverPillRef = useRef<HTMLDivElement>(null);
+  const viewHoveredRef = useRef<HTMLElement | null>(null);
+  const placeViewPill = usePillSlider(viewBoxRef);
+
+  useLayoutEffect(() => {
+    const box = viewBoxRef.current;
+    if (!box || (box.offsetWidth === 0 && box.offsetHeight === 0)) return;
+    const activeEl = box.querySelector<HTMLElement>("[data-nav][data-active='true']");
+    placeViewPill(viewActivePillRef.current, activeEl);
+    placeViewPill(
+      viewHoverPillRef.current,
+      viewHoveredRef.current && !viewHoveredRef.current.dataset.active ? viewHoveredRef.current : null
+    );
+  }, [viewMode]);
+
+  useLayoutEffect(() => {
+    if (typeof ResizeObserver === "undefined") return;
+    const box = viewBoxRef.current;
+    if (!box) return;
+    const observer = new ResizeObserver(() => {
+      if (box.offsetWidth === 0 && box.offsetHeight === 0) return;
+      placeViewPill(
+        viewActivePillRef.current,
+        box.querySelector<HTMLElement>("[data-nav][data-active='true']"),
+        true
+      );
+      placeViewPill(
+        viewHoverPillRef.current,
+        viewHoveredRef.current && !viewHoveredRef.current.dataset.active ? viewHoveredRef.current : null,
+        true
+      );
+    });
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, []);
 
   // --- Queries ---
   const { 
@@ -262,20 +301,20 @@ export function AdminRoles() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
         <div className="flex items-center justify-between gap-2">
           <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
-            <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+            <span className="grid size-5 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300">
               <Shield className="size-3.5" />
             </span>
             <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
               Roles &amp; Permissions
             </h1>
-            <span className="inline-flex items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] px-2 py-0.5 text-[10.5px] font-semibold tabular-nums leading-none">
+            <span className="inline-flex items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 px-2 py-0.5 text-[10.5px] font-semibold tabular-nums leading-none">
               {roles.length}
             </span>
           </div>
 
           <Button
             onClick={() => router.push(`/${slug}/roles/create`)}
-            className="sm:hidden bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold h-9 px-3.5 rounded-full gap-1.5 shadow-xs transition-all shrink-0 cursor-pointer"
+            className="sm:hidden bg-brand hover:bg-brand/90 text-white text-xs font-semibold h-9 px-3.5 rounded-full gap-1.5 shadow-xs transition-all shrink-0 cursor-pointer"
           >
             <Plus className="size-3.5 stroke-[2.5]" />
             <span>Create Role</span>
@@ -284,51 +323,83 @@ export function AdminRoles() {
 
         <div className="flex items-center gap-2 flex-nowrap">
           {/* Search roles */}
-          <div className="relative flex-1 sm:w-56 min-w-0">
+          <div className="relative flex-1 sm:w-60 lg:w-64 min-w-0">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
             <Input
               placeholder="Search roles..."
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
-              className="pl-9 pr-8 h-9 text-xs rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 shadow-2xs"
+              className="pl-9 pr-8 h-9 text-xs rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 shadow-2xs focus-visible:ring-0 focus-visible:border-brand dark:focus-visible:border-brand"
             />
             {roleFilter && (
               <button
                 type="button"
+                aria-label="Clear search"
                 onClick={() => setRoleFilter("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 size-5 flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
               >
-                <X className="size-3.5" />
+                <X className="size-3" strokeWidth={2.5} />
               </button>
             )}
           </div>
 
           {/* View mode toggle */}
-          <div className="inline-flex items-center p-0.5 h-9 bg-slate-100/90 dark:bg-zinc-800/80 rounded-full border border-slate-200/70 dark:border-zinc-700/70 shrink-0">
+          <div
+            ref={viewBoxRef}
+            className="relative inline-flex items-center p-1 gap-0.5 h-9 bg-white dark:bg-zinc-900 rounded-full border border-slate-200/90 dark:border-zinc-800 shadow-2xs shrink-0 select-none"
+            onPointerOver={(event) => {
+              const target = (event.target as HTMLElement).closest<HTMLElement>("[data-nav]");
+              viewHoveredRef.current = target ?? null;
+              placeViewPill(
+                viewHoverPillRef.current,
+                target && !target.dataset.active ? target : null
+              );
+            }}
+            onPointerLeave={() => {
+              viewHoveredRef.current = null;
+              placeViewPill(viewHoverPillRef.current, null);
+            }}
+          >
+            <div
+              ref={viewHoverPillRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-slate-100 dark:bg-zinc-800 opacity-0 will-change-transform"
+            />
+            <div
+              ref={viewActivePillRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-brand/10 dark:bg-brand/20 opacity-0 will-change-transform"
+            />
             <button
               type="button"
+              data-nav=""
+              data-active={viewMode === 'grid' ? "true" : undefined}
+              aria-pressed={viewMode === 'grid'}
               onClick={() => toggleView('grid')}
               className={cn(
-                "inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3 text-xs font-medium rounded-full transition-all cursor-pointer",
+                "relative z-10 inline-flex items-center justify-center gap-1.5 h-full px-2.5 sm:px-3 text-xs leading-none rounded-full transition-colors cursor-pointer",
                 viewMode === 'grid'
-                  ? "bg-white dark:bg-zinc-900 text-[#0F766E] dark:text-[#2DD4BF] shadow-2xs font-semibold"
-                  : "text-slate-600 dark:text-zinc-400 hover:text-foreground"
+                  ? "text-brand dark:text-blue-300 font-semibold"
+                  : "text-slate-600 dark:text-zinc-400 hover:text-foreground font-medium"
               )}
             >
-              <LayoutGrid className="size-3.5" />
+              <LayoutGrid className="size-3.5 shrink-0" />
               <span className="hidden sm:inline">Grid</span>
             </button>
             <button
               type="button"
+              data-nav=""
+              data-active={viewMode === 'table' ? "true" : undefined}
+              aria-pressed={viewMode === 'table'}
               onClick={() => toggleView('table')}
               className={cn(
-                "inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3 text-xs font-medium rounded-full transition-all cursor-pointer",
+                "relative z-10 inline-flex items-center justify-center gap-1.5 h-full px-2.5 sm:px-3 text-xs leading-none rounded-full transition-colors cursor-pointer",
                 viewMode === 'table'
-                  ? "bg-white dark:bg-zinc-900 text-[#0F766E] dark:text-[#2DD4BF] shadow-2xs font-semibold"
-                  : "text-slate-600 dark:text-zinc-400 hover:text-foreground"
+                  ? "text-brand dark:text-blue-300 font-semibold"
+                  : "text-slate-600 dark:text-zinc-400 hover:text-foreground font-medium"
               )}
             >
-              <List className="size-3.5" />
+              <List className="size-3.5 shrink-0" />
               <span className="hidden sm:inline">Table</span>
             </button>
           </div>
@@ -336,7 +407,7 @@ export function AdminRoles() {
           {/* Create Role Button (Desktop) */}
           <Button
             onClick={() => router.push(`/${slug}/roles/create`)}
-            className="hidden sm:inline-flex bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold h-9 px-4 rounded-full gap-1.5 shadow-xs transition-all shrink-0 cursor-pointer"
+            className="hidden sm:inline-flex bg-brand hover:bg-brand/90 text-white text-xs font-semibold h-9 px-4 rounded-full gap-1.5 shadow-xs transition-all shrink-0 cursor-pointer"
           >
             <Plus className="size-3.5 stroke-[2.5]" />
             <span>Create Role</span>
@@ -346,27 +417,41 @@ export function AdminRoles() {
 
       {/* Roles Display */}
       {displayedRoles.length === 0 ? (
-        <Card className="border-dashed rounded-2xl bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800">
-          <CardContent className="flex flex-col items-center justify-center py-14 text-muted-foreground">
-            <div className="size-11 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center mb-3">
-              <Shield className="size-5" />
+        <Card className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs">
+          <CardContent className="flex flex-col items-center justify-center px-6 py-16 sm:py-20 text-center">
+            <div className="size-14 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-8 ring-brand/5 dark:ring-brand/10 flex items-center justify-center mb-5">
+              <Shield className="size-6" />
             </div>
-            <p className="text-sm font-bold text-foreground">
-              {roleFilter ? "No matching roles found" : "No custom roles yet"}
-            </p>
-            <p className="text-xs text-muted-foreground mt-1 max-w-xs text-center">
+            <h3 className="text-base sm:text-lg font-semibold text-foreground tracking-tight">
+              {roleFilter ? "No matching roles" : "No custom roles yet"}
+            </h3>
+            <p className="mt-1.5 max-w-sm text-xs sm:text-sm text-muted-foreground leading-relaxed">
               {roleFilter
-                ? `No roles match "${roleFilter}".`
-                : "Create a role to manage staff access."}
+                ? `No roles match "${roleFilter}". Try a different search term or clear your filter.`
+                : "Create custom roles to control what staff members can view and manage across your school."}
             </p>
-            {!roleFilter && (
-              <Button
-                onClick={() => router.push(`/${slug}/roles/create`)}
-                className="mt-4 bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold h-9 px-4 rounded-full shadow-xs cursor-pointer"
-              >
-                <Plus className="size-3.5 mr-1.5" /> Create Role
-              </Button>
-            )}
+            <div className="mt-6">
+              {roleFilter ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setRoleFilter("")}
+                  className="h-9 rounded-full px-4 text-xs font-semibold gap-1.5 border-slate-200/90 dark:border-zinc-700 cursor-pointer"
+                >
+                  <RotateCcw className="size-3.5" />
+                  Clear search
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  onClick={() => router.push(`/${slug}/roles/create`)}
+                  className="bg-brand hover:bg-brand/90 text-brand-foreground text-xs font-semibold h-9 px-4 rounded-full gap-1.5 shadow-xs cursor-pointer"
+                >
+                  <Plus className="size-3.5" />
+                  Create Role
+                </Button>
+              )}
+            </div>
           </CardContent>
         </Card>
       ) : viewMode === 'grid' ? (

@@ -69,18 +69,17 @@ interface AiMessageItem {
   createdAt: string;
 }
 
-/** The Inkwelly asterisk brand mark, same path the login header uses. */
-function InkwellyMark({ className }: { className?: string }) {
+/** The Vidya AI standalone animated SVG brand mark. */
+function VidyaMark({ className }: { className?: string }) {
   return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      xmlns="http://www.w3.org/2000/svg"
+    <img
+      src="/icons/vidya-ai.svg"
+      alt=""
       aria-hidden
-    >
-      <path d="M12 2a1.5 1.5 0 0 1 1.5 1.5v3.636l2.571-2.571a1.5 1.5 0 1 1 2.122 2.121L15.621 9.257H19.25a1.5 1.5 0 1 1 0 3h-3.629l2.571 2.571a1.5 1.5 0 1 1-2.121 2.122L13.5 14.379v3.621a1.5 1.5 0 1 1-3 0v-3.621l-2.571 2.571a1.5 1.5 0 1 1-2.122-2.121L8.379 12.257H4.75a1.5 1.5 0 1 1 0-3h3.629L5.808 6.686a1.5 1.5 0 1 1 2.121-2.122L10.5 7.136V3.5A1.5 1.5 0 0 1 12 2z" />
-    </svg>
+      width={24}
+      height={24}
+      className={className}
+    />
   );
 }
 
@@ -677,7 +676,7 @@ function Chat() {
       )}
 
       <aside
-        aria-label="Inkwelly AI navigation"
+        aria-label="Vidya AI navigation"
         className={`shrink-0 overflow-hidden bg-sidebar transition-all duration-300 ease-out
           absolute inset-y-0 left-0 z-40 shadow-2xl border-r border-sidebar-border
           lg:static lg:z-auto lg:shadow-none
@@ -688,10 +687,10 @@ function Chat() {
           }`}
       >
         <div className="flex h-full flex-col" style={{ width: SIDEBAR_W }}>
-          <div className="flex items-center gap-2.5 px-4 py-4">
-            <InkwellyMark className="size-6 shrink-0 text-foreground" />
-            <span className="text-sm font-semibold tracking-tight text-foreground">
-              Inkwelly <span className="text-muted-foreground">AI</span>
+          <div className="flex items-center gap-2 px-4 py-4">
+            <VidyaMark className="size-7 shrink-0" />
+            <span className="text-[15px] font-semibold tracking-tight text-foreground">
+              Vidya <span className="text-muted-foreground">AI</span>
             </span>
             <span className="rounded-md bg-brand/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-brand">
               Beta
@@ -920,7 +919,7 @@ function Chat() {
         </div>
       </aside>
 
-      <div className="relative min-w-0 flex-1 flex flex-col bg-[#f6f6f9] dark:bg-zinc-950">
+      <div className="relative min-w-0 flex-1 flex flex-col bg-card">
         {!open && (
           <button
             type="button"
@@ -932,12 +931,12 @@ function Chat() {
           </button>
         )}
 
-        <div className="flex items-center justify-between border-b border-black/[0.06] dark:border-zinc-800/80 bg-white/80 dark:bg-zinc-900/80 backdrop-blur px-6 py-3 pl-16 lg:pl-6 gap-3">
+        <div className="flex items-center justify-between border-b border-border/60 bg-card px-5 sm:px-6 py-3 pl-16 lg:pl-6 gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <AiOrb size="md" state={statusError ? "error" : orbState} label={assistantLabel} colorToken="--brand" />
             <div className="min-w-0">
               <div className="flex items-center gap-2 min-w-0">
-                <h2 className="text-sm font-semibold text-foreground truncate">
+                <h2 className="text-sm font-semibold tracking-tight text-foreground truncate">
                   {sidebarSection === "library"
                     ? "Report Library"
                     : sidebarSection === "scheduled"
@@ -949,12 +948,12 @@ function Chat() {
                           : "New chat"}
                 </h2>
                 {currentTenantName && (
-                  <span className="hidden sm:inline-flex items-center rounded-full bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 text-[10.5px] font-medium text-zinc-600 dark:text-zinc-300 shrink-0">
+                  <span className="hidden sm:inline-flex items-center rounded-full border border-border/70 bg-muted/60 px-2.5 py-0.5 text-[10.5px] font-medium leading-none text-muted-foreground shrink-0">
                     {currentTenantName}
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-muted-foreground truncate">{assistantLabel}</p>
+              <p className="mt-0.5 text-[11px] leading-tight text-muted-foreground/90 truncate">{assistantLabel}</p>
             </div>
           </div>
 
@@ -964,8 +963,9 @@ function Chat() {
                 <button
                   type="button"
                   onClick={() => setProviderMenuOpen((v) => !v)}
-                  className="inline-flex items-center gap-1.5 h-8 rounded-full border border-border bg-card hover:bg-accent/60 px-3 text-xs font-medium text-foreground shadow-2xs transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 h-8.5 rounded-full border border-border/80 bg-card/80 hover:bg-accent/60 hover:border-brand/40 px-3.5 text-xs font-medium text-foreground shadow-2xs transition-colors cursor-pointer"
                 >
+                  <span className="size-1.5 rounded-full bg-brand shrink-0" aria-hidden="true" />
                   <span className="truncate max-w-[160px]">
                     {activeProvider === "auto"
                       ? `Auto (${aiStatus.providers[0]?.label})`
@@ -1167,8 +1167,8 @@ function Chat() {
             </div>
           ) : showWelcome ? (
             <div className="flex h-full flex-col items-center justify-center text-center px-4">
-              <div className="mb-4">
-                <AiOrb size="lg" state={statusError ? "error" : orbState} label={assistantLabel} colorToken="--brand" />
+              <div className="mb-4 flex items-center justify-center">
+                <VidyaMark className="size-14 sm:size-16 lg:size-20" />
               </div>
               <h2 className="text-2xl font-bold tracking-tight text-foreground">How can I help today?</h2>
               <p className="mt-1.5 max-w-md text-xs text-muted-foreground">

@@ -99,8 +99,8 @@ export function AttendanceReport() {
       label: "Total Records",
       value: summary.total.toLocaleString(),
       sub: selectedClass === "all" ? "All classes" : "Selected class",
-      icon: <BarChart3 className="size-4.5 text-[#0D9488] dark:text-teal-300" aria-hidden="true" />,
-      iconBg: "bg-[#E6F4F1] dark:bg-teal-950/60",
+      icon: <BarChart3 className="size-4.5 text-brand dark:text-blue-300" aria-hidden="true" />,
+      iconBg: "bg-brand/10 dark:bg-brand/20",
       badgeClass: "bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300",
       span: "col-span-2 lg:col-span-1",
     },
@@ -108,9 +108,9 @@ export function AttendanceReport() {
       label: "Present",
       value: summary.present.toLocaleString(),
       sub: `${summary.presentPct}%`,
-      icon: <TrendingUp className="size-4.5 text-[#0D9488] dark:text-teal-300" aria-hidden="true" />,
-      iconBg: "bg-[#E6F4F1] dark:bg-teal-950/60",
-      badgeClass: "bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300",
+      icon: <TrendingUp className="size-4.5 text-brand dark:text-blue-300" aria-hidden="true" />,
+      iconBg: "bg-brand/10 dark:bg-brand/20",
+      badgeClass: "bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300",
       span: "",
     },
     {
@@ -209,7 +209,7 @@ export function AttendanceReport() {
             </div>
             <div className="flex items-center gap-3 text-xs font-medium text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
-                <span className="size-2 rounded-full bg-[#0D9488]" />
+                <span className="size-2 rounded-full bg-brand" />
                 Present
               </span>
               <span className="inline-flex items-center gap-1.5">
@@ -223,12 +223,16 @@ export function AttendanceReport() {
           {loading || !recharts ? (
             <ChartSkeleton />
           ) : dailyData.length === 0 ? (
-            <div className="text-center py-10 sm:py-12 text-muted-foreground">
-              <div className="size-11 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center mx-auto mb-3">
-                <BarChart3 className="size-5" aria-hidden="true" />
+            <div className="flex flex-col items-center justify-center px-6 py-14 sm:py-16 text-center">
+              <div className="size-14 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-8 ring-brand/5 dark:ring-brand/10 flex items-center justify-center mb-5">
+                <BarChart3 className="size-6" aria-hidden="true" />
               </div>
-              <p className="text-sm font-medium text-foreground">No attendance data yet</p>
-              <p className="text-xs mt-0.5">Try selecting another class.</p>
+              <h3 className="text-base font-semibold text-foreground tracking-tight">
+                No attendance data yet
+              </h3>
+              <p className="mt-1.5 max-w-sm text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                Attendance records from the last 7 days will appear here once marked. Try selecting another class.
+              </p>
             </div>
           ) : (
             <ChartContainer

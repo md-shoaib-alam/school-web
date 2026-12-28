@@ -27,7 +27,7 @@ export function SidebarHeader({
   return (
     <div
       className={cn(
-        "relative h-14 sm:h-16 flex items-center border-b bg-sidebar overflow-hidden px-3.5 transition-all duration-300 ease-spring",
+        "relative min-h-14 sm:min-h-16 py-2 flex items-center border-b bg-sidebar overflow-hidden px-3.5 transition-all duration-300 ease-spring",
         isModernUI ? "" : "mt-3 mb-2 bg-card border shadow-sm mx-3 p-3 rounded-xl"
       )}
     >

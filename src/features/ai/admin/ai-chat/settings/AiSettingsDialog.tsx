@@ -223,7 +223,7 @@ export function AiSettingsDialog({
       <DialogContent className="sm:max-w-lg rounded-3xl p-6 max-h-[88vh] flex flex-col">
         <DialogHeader className="space-y-1.5">
           <DialogTitle className="flex items-center gap-2.5 text-base font-bold">
-            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300">
               <Settings className="size-4" />
             </span>
             AI Settings
@@ -255,7 +255,7 @@ export function AiSettingsDialog({
           <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/50 p-3.5 space-y-3.5">
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-start gap-2.5 min-w-0">
-                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white dark:bg-zinc-800 border border-slate-200/80 dark:border-zinc-700 text-[#0D9488] dark:text-teal-300 mt-0.5">
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white dark:bg-zinc-800 border border-slate-200/80 dark:border-zinc-700 text-brand dark:text-blue-300 mt-0.5">
                   <KeyRound className="size-3.5" />
                 </span>
                 <div className="min-w-0">
@@ -273,14 +273,14 @@ export function AiSettingsDialog({
                 checked={useOwnKey}
                 onCheckedChange={handleToggleMode}
                 disabled={savingMode || isLoading}
-                className="data-[state=checked]:bg-[#0D9488]"
+                className="data-[state=checked]:bg-brand"
                 aria-label="Use Own API Key"
               />
             </div>
 
             {isLoading ? (
               <div className="flex items-center justify-center py-6 gap-2 text-xs text-muted-foreground">
-                <Loader2 className="size-4 animate-spin text-[#0D9488]" />
+                <Loader2 className="size-4 animate-spin text-brand" />
                 Loading API settings...
               </div>
             ) : providers.length > 0 ? (
@@ -298,15 +298,15 @@ export function AiSettingsDialog({
                         aria-label={p.label}
                         className={`group relative inline-flex items-center h-9 px-2.5 rounded-full text-xs font-medium border transition-all duration-200 cursor-pointer ${
                           selected
-                            ? "border-[#0D9488]/60 bg-[#E6F4F1] text-[#0D9488] dark:border-teal-700 dark:bg-teal-950/60 dark:text-teal-300 shadow-2xs"
-                            : "border-slate-200/80 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:border-[#0D9488]/40 hover:bg-slate-50 dark:hover:bg-zinc-800"
+                            ? "border-brand/60 bg-brand/10 text-brand dark:border-blue-500/40 dark:bg-brand/20 dark:text-blue-300 shadow-2xs"
+                            : "border-slate-200/80 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:border-brand/40 hover:bg-slate-50 dark:hover:bg-zinc-800"
                         }`}
                       >
                         <span className="relative flex size-4 items-center justify-center shrink-0">
                           {renderProviderIcon(p.provider)}
                           {p.hasKey && p.isEnabled && (
                             <span
-                              className="absolute -top-1 -right-1 size-2 rounded-full bg-[#0D9488] ring-2 ring-white dark:ring-zinc-900"
+                              className="absolute -top-1 -right-1 size-2 rounded-full bg-brand ring-2 ring-white dark:ring-zinc-900"
                               aria-hidden="true"
                             />
                           )}
@@ -337,7 +337,7 @@ export function AiSettingsDialog({
                         <Switch
                           checked={enabledInput}
                           onCheckedChange={setEnabledInput}
-                          className="data-[state=checked]:bg-[#0D9488]"
+                          className="data-[state=checked]:bg-brand"
                         />
                       </div>
                     </div>
@@ -376,7 +376,7 @@ export function AiSettingsDialog({
                             disabled={Boolean(loadingModels[activeConfig.provider])}
                             onClick={() => fetchModelsForProvider(activeConfig.provider, apiKeyInput)}
                             aria-label={`Refresh ${activeConfig.label} models`}
-                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0D9488] hover:text-[#0F766E] dark:text-teal-300 disabled:opacity-50 cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand hover:text-brand dark:text-blue-300 disabled:opacity-50 cursor-pointer"
                           >
                             <RefreshCw
                               className={`size-3 ${loadingModels[activeConfig.provider] ? "animate-spin" : ""}`}
@@ -417,7 +417,7 @@ export function AiSettingsDialog({
                       type="button"
                       onClick={handleSaveProvider}
                       disabled={savingKey || (!activeConfig.hasKey && !apiKeyInput.trim() && enabledInput)}
-                      className="w-full h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold gap-1.5 shadow-2xs cursor-pointer disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:opacity-100"
+                      className="w-full h-9 rounded-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold gap-1.5 shadow-2xs cursor-pointer disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:opacity-100"
                     >
                       {savingKey ? (
                         <Loader2 className="size-3.5 animate-spin" />

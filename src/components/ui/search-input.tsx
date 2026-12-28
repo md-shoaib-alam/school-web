@@ -84,7 +84,7 @@ export function SearchInput({
         className={cn(
           "h-9 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs",
           "pl-9.5 text-sm placeholder:text-slate-400",
-          "focus-visible:ring-0 focus-visible:border-brand",
+          "focus-visible:ring-0 focus-visible:border-brand dark:focus-visible:border-brand",
           "[&::-webkit-search-cancel-button]:hidden",
           hasValue ? "pr-9" : "pr-4",
           inputClassName,

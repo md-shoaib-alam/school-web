@@ -18,7 +18,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Pencil, Trash2, Shield, Phone, Eye, MoreVertical, Mail } from "lucide-react";
+import { Pencil, Trash2, Shield, Phone, Eye, MoreVertical, Mail, Users } from "lucide-react";
 import { StaffMember } from "./types";
 import { getInitials, roleBadgeStyle } from "./utils";
 import { LazyMotion, domMax, m } from "framer-motion";
@@ -59,8 +59,16 @@ export function StaffTable({
       {/* Mobile Card List */}
       <div className="sm:hidden space-y-2.5 mb-4">
         {staff.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-8 text-center text-sm text-muted-foreground">
-            No staff members found.
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs px-6 py-14 text-center">
+            <div className="size-12 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-8 ring-brand/5 dark:ring-brand/10 flex items-center justify-center mb-4">
+              <Users className="size-5" />
+            </div>
+            <h3 className="text-sm font-semibold text-foreground tracking-tight">
+              No staff members found
+            </h3>
+            <p className="mt-1 max-w-xs text-xs text-muted-foreground leading-relaxed">
+              Add a staff member or try adjusting your search to find existing records.
+            </p>
           </div>
         ) : (
           staff.map((member) => (
@@ -174,9 +182,19 @@ export function StaffTable({
               </TableHeader>
               <TableBody>
                 {staff.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={5} className="h-40 text-center text-muted-foreground">
-                      No staff members found.
+                  <TableRow className="hover:bg-transparent">
+                    <TableCell colSpan={5} className="px-6 py-16 text-center">
+                      <div className="flex flex-col items-center justify-center">
+                        <div className="size-14 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-8 ring-brand/5 dark:ring-brand/10 flex items-center justify-center mb-5">
+                          <Users className="size-6" />
+                        </div>
+                        <h3 className="text-base font-semibold text-foreground tracking-tight">
+                          No staff members found
+                        </h3>
+                        <p className="mt-1.5 max-w-sm text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                          Add a staff member or try adjusting your search to find existing records.
+                        </p>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ) : (
