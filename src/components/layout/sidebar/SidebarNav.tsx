@@ -10,7 +10,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronRight, SearchX } from "lucide-react";
 import type { NavItem } from "../nav-config";
 import { filterNavGroups, groupNavItems } from "../nav-sections";
 import { useAppStore } from "@/store/use-app-store";
@@ -166,7 +166,8 @@ export function SidebarNav({
       ref={nav}
       data-lenis-scroll-container
       className={cn(
-        "relative flex-1 overflow-y-auto p-3 sidebar-scrollbar overscroll-contain touch-pan-y",
+        "relative flex-1 p-3 sidebar-scrollbar overscroll-contain touch-pan-y",
+        groups.length === 0 ? "overflow-y-hidden" : "overflow-y-auto",
         // no-scrollbar is a plain class in globals.css, so it takes no lg: variant. On phones a
         // closed drawer is off screen anyway.
         !sidebarOpen && "lg:px-2 no-scrollbar",
@@ -187,17 +188,26 @@ export function SidebarNav({
           <div
             ref={hoverPill}
             aria-hidden="true"
-            className="pointer-events-none absolute left-0 top-0 z-0 rounded-xl bg-accent opacity-0 will-change-transform"
+            className={cn(
+              "pointer-events-none absolute left-0 top-0 z-0 rounded-xl bg-accent opacity-0 will-change-transform",
+              groups.length === 0 && "hidden",
+            )}
           />
           <div
             ref={groupPill}
             aria-hidden="true"
-            className="pointer-events-none absolute left-0 top-0 z-0 rounded-xl bg-brand/10 opacity-0 shadow-xs will-change-transform"
+            className={cn(
+              "pointer-events-none absolute left-0 top-0 z-0 rounded-xl bg-brand/10 opacity-0 shadow-xs will-change-transform",
+              groups.length === 0 && "hidden",
+            )}
           />
           <div
             ref={activePill}
             aria-hidden="true"
-            className="pointer-events-none absolute left-0 top-0 z-0 rounded-xl bg-brand opacity-0 shadow-xs will-change-transform"
+            className={cn(
+              "pointer-events-none absolute left-0 top-0 z-0 rounded-xl bg-brand opacity-0 shadow-xs will-change-transform",
+              groups.length === 0 && "hidden",
+            )}
           />
         </>
       )}
@@ -351,9 +361,22 @@ export function SidebarNav({
         </div>
         ))}
         {q && sidebarOpen && groups.length === 0 && (
-          <p className="px-3 py-6 text-xs text-muted-foreground">
-            Nothing in the menu matches &ldquo;{query}&rdquo;.
-          </p>
+          <div className="flex flex-col items-center justify-center px-4 py-10 text-center">
+            <div className="size-10 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-4 ring-brand/5 dark:ring-brand/10 flex items-center justify-center mb-3">
+              <SearchX className="size-4.5" />
+            </div>
+            <p className="text-xs font-semibold text-foreground">No menu items found</p>
+            <p className="mt-1 text-[11px] text-muted-foreground leading-relaxed max-w-[180px] break-words">
+              Nothing matches &ldquo;{query}&rdquo;.
+            </p>
+            <p className="mt-3 inline-flex items-center gap-1.5 text-[11px] text-muted-foreground/80">
+              <span>Press</span>
+              <kbd className="inline-flex h-5 items-center rounded-[5px] border border-border/80 bg-background/80 px-1.5 font-sans text-[10px] font-medium leading-none text-foreground shadow-[0_1px_0_0_rgba(0,0,0,0.06)] dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-200 dark:shadow-none">
+                Esc
+              </kbd>
+              <span>to clear</span>
+            </p>
+          </div>
         )}
       </div>
     </nav>

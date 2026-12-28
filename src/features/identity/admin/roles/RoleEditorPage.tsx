@@ -84,7 +84,7 @@ export function RoleEditorPage({
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [color, setColor] = useState("#0D9488");
+  const [color, setColor] = useState("#0A61EE");
   const [permissions, setPermissions] = useState<Record<string, string[]>>({});
   const [initialized, setInitialized] = useState(mode === "create");
   const [saving, setSaving] = useState(false);
@@ -92,7 +92,7 @@ export function RoleEditorPage({
   if (mode === "edit" && editingRole && !initialized) {
       setName(editingRole.name);
       setDescription(editingRole.description || "");
-      setColor(editingRole.color || "#0D9488");
+      setColor(editingRole.color || "#0A61EE");
       setPermissions(parsePermissions(editingRole.permissions));
       setInitialized(true);
   }
@@ -114,7 +114,7 @@ export function RoleEditorPage({
         <p className="text-sm font-semibold text-foreground">Role not found</p>
         <Button
           onClick={() => router.push(`/${slug}/roles`)}
-          className="rounded-full h-9 px-4 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white"
+          className="rounded-full h-9 px-4 text-xs font-semibold bg-brand hover:bg-brand/90 text-white"
         >
           Back to Roles
         </Button>
@@ -205,12 +205,12 @@ export function RoleEditorPage({
             onClick={() => router.push(`/${slug}/roles`)}
             className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs hover:bg-slate-50 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer group"
           >
-            <ArrowLeft className="size-3.5 text-[#0D9488] transition-transform group-hover:-translate-x-0.5" />
+            <ArrowLeft className="size-3.5 text-brand transition-transform group-hover:-translate-x-0.5" />
             <span>Back</span>
           </button>
 
           <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
-            <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+            <span className="grid size-5 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300">
               <Shield className="size-3.5" />
             </span>
             <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
@@ -233,7 +233,7 @@ export function RoleEditorPage({
             size="sm"
             onClick={() => void handleSave()}
             disabled={saving || !name.trim()}
-            className="h-9 rounded-full px-5 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white gap-1.5 shadow-xs cursor-pointer"
+            className="h-9 rounded-full px-5 text-xs font-semibold bg-brand hover:bg-brand/90 text-white gap-1.5 shadow-xs cursor-pointer"
           >
             {saving && <Loader2 className="size-3.5 animate-spin" />}
             {mode === "edit" ? "Save Changes" : "Create Role"}
@@ -244,7 +244,7 @@ export function RoleEditorPage({
       {/* Quick Starter Templates (Create Mode) */}
       {mode === "create" && (
         <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5 sm:p-4 shadow-2xs space-y-2.5">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-brand dark:text-blue-300">
             <Sparkles className="size-3.5" />
             <span>Quick Templates</span>
           </div>
@@ -254,7 +254,7 @@ export function RoleEditorPage({
                 key={tpl.name}
                 type="button"
                 onClick={() => applyTemplate(tpl)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-700 bg-slate-50/70 dark:bg-zinc-800/50 hover:border-[#0D9488]/40 hover:bg-[#E6F4F1]/60 dark:hover:bg-[#0D9488]/15 px-3 py-1.5 text-xs font-medium text-foreground transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-700 bg-slate-50/70 dark:bg-zinc-800/50 hover:border-brand/40 hover:bg-brand/10/60 dark:hover:bg-brand/15 px-3 py-1.5 text-xs font-medium text-foreground transition-colors cursor-pointer"
               >
                 <span
                   className="size-2 rounded-full shrink-0"
@@ -274,7 +274,7 @@ export function RoleEditorPage({
           <CardHeader className="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50 flex flex-row flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <CardTitle className="text-sm font-bold">Permissions</CardTitle>
-              <span className="inline-flex items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums">
+              <span className="inline-flex items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums">
                 {totalPermissions} selected
               </span>
             </div>
@@ -284,7 +284,7 @@ export function RoleEditorPage({
                 variant="outline"
                 size="sm"
                 onClick={handleSelectAll}
-                className="h-7.5 rounded-full px-3 text-[11px] font-semibold border-[#0D9488]/30 text-[#0D9488] hover:bg-[#E6F4F1] cursor-pointer"
+                className="h-7.5 rounded-full px-3 text-[11px] font-semibold border-brand/30 text-brand hover:bg-brand/10 cursor-pointer"
               >
                 Select All
               </Button>
@@ -309,7 +309,7 @@ export function RoleEditorPage({
                   <div key={mod.key} className="p-3.5 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+                        <div className="size-8 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
                           {mod.icon}
                         </div>
                         <span className="font-semibold text-sm text-foreground truncate">{mod.label}</span>
@@ -317,7 +317,7 @@ export function RoleEditorPage({
                       <button
                         type="button"
                         onClick={() => toggleRowAll(mod.key)}
-                        className="text-[11px] font-semibold text-[#0D9488] shrink-0"
+                        className="text-[11px] font-semibold text-brand shrink-0"
                       >
                         {PERMISSION_ACTIONS.every((a) => modPerms.includes(a)) ? "None" : "All"}
                       </button>
@@ -333,7 +333,7 @@ export function RoleEditorPage({
                             className={cn(
                               "h-8 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer",
                               checked
-                                ? "bg-[#0D9488] text-white border-[#0D9488]"
+                                ? "bg-brand text-white border-brand"
                                 : "bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 border-slate-200 dark:border-zinc-700"
                             )}
                           >
@@ -361,7 +361,7 @@ export function RoleEditorPage({
                         className="w-16 xl:w-20 px-2 py-3 text-center text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400"
                       >
                         <div className="inline-flex flex-col items-center gap-0.5">
-                          <Icon className="size-3.5 text-[#0D9488]" />
+                          <Icon className="size-3.5 text-brand" />
                           <span>{label}</span>
                         </div>
                       </th>
@@ -383,11 +383,11 @@ export function RoleEditorPage({
                             className="flex items-center gap-3 text-left group cursor-pointer max-w-full"
                             title="Toggle all permissions for this module"
                           >
-                            <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+                            <div className="size-8 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
                               {mod.icon}
                             </div>
                             <div className="min-w-0">
-                              <p className="font-semibold text-sm text-foreground group-hover:text-[#0D9488] transition-colors">
+                              <p className="font-semibold text-sm text-foreground group-hover:text-brand transition-colors">
                                 {mod.label}
                               </p>
                               <p className="text-[11px] text-muted-foreground truncate max-w-[200px] xl:max-w-xs">
@@ -407,8 +407,8 @@ export function RoleEditorPage({
                                 className={cn(
                                   "size-6 rounded-lg border inline-flex items-center justify-center transition-all cursor-pointer",
                                   checked
-                                    ? "bg-[#0D9488] border-[#0D9488] text-white shadow-2xs"
-                                    : "bg-white dark:bg-zinc-900 border-slate-300 dark:border-zinc-700 hover:border-[#0D9488]/60"
+                                    ? "bg-brand border-brand text-white shadow-2xs"
+                                    : "bg-white dark:bg-zinc-900 border-slate-300 dark:border-zinc-700 hover:border-brand/60"
                                 )}
                               >
                                 {checked && <Check className="size-3.5 stroke-[3]" />}
@@ -479,7 +479,7 @@ export function RoleEditorPage({
                       title={preset}
                       className={cn(
                         "size-8 rounded-full flex items-center justify-center transition-transform cursor-pointer",
-                        active && "ring-2 ring-offset-2 ring-[#0D9488] scale-105"
+                        active && "ring-2 ring-offset-2 ring-brand scale-105"
                       )}
                       style={{ backgroundColor: preset }}
                     >

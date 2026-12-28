@@ -29,7 +29,7 @@ export function WorkingDaysSettingsCard({
         </span>
       </CardHeader>
       <CardContent className="p-4 sm:p-5 pt-0 space-y-3.5">
-        <div className="grid grid-cols-2 min-[380px]:grid-cols-3 sm:grid-cols-4 gap-2">
+        <div className="flex flex-wrap gap-2">
           {ALL_DAYS.map((day) => {
             const isSelected = workingDays.has(day.key);
             const isLastSelected = isSelected && workingDays.size <= 1;

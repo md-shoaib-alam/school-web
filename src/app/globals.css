@@ -364,8 +364,13 @@
 
 .dark [data-sonner-toast][data-type='success'],
 [data-sonner-toaster][data-theme="dark"] [data-sonner-toast][data-type='success'] {
-  border-color: rgba(6, 95, 70, 0.65) !important;
-  color: #6ee7b7 !important;
+  border-color: rgba(52, 211, 153, 0.25) !important;
+  color: #f4f4f5 !important;
+}
+
+.dark [data-sonner-toast][data-type='success'] [data-icon],
+[data-sonner-toaster][data-theme="dark"] [data-sonner-toast][data-type='success'] [data-icon] {
+  color: #34d399 !important;
 }
 
 [data-sonner-toast][data-type='error'],
@@ -378,8 +383,15 @@
 .dark [data-sonner-toast][data-type='destructive'],
 [data-sonner-toaster][data-theme="dark"] [data-sonner-toast][data-type='error'],
 [data-sonner-toaster][data-theme="dark"] [data-sonner-toast][data-type='destructive'] {
-  border-color: rgba(136, 19, 55, 0.65) !important;
-  color: #fda4af !important;
+  border-color: rgba(251, 113, 133, 0.25) !important;
+  color: #f4f4f5 !important;
+}
+
+.dark [data-sonner-toast][data-type='error'] [data-icon],
+.dark [data-sonner-toast][data-type='destructive'] [data-icon],
+[data-sonner-toaster][data-theme="dark"] [data-sonner-toast][data-type='error'] [data-icon],
+[data-sonner-toaster][data-theme="dark"] [data-sonner-toast][data-type='destructive'] [data-icon] {
+  color: #fb7185 !important;
 }
 
 [data-sonner-toast][data-type='warning'] {
@@ -389,19 +401,29 @@
 
 .dark [data-sonner-toast][data-type='warning'],
 [data-sonner-toaster][data-theme="dark"] [data-sonner-toast][data-type='warning'] {
-  border-color: rgba(146, 64, 14, 0.65) !important;
-  color: #fcd34d !important;
+  border-color: rgba(251, 191, 36, 0.25) !important;
+  color: #f4f4f5 !important;
+}
+
+.dark [data-sonner-toast][data-type='warning'] [data-icon],
+[data-sonner-toaster][data-theme="dark"] [data-sonner-toast][data-type='warning'] [data-icon] {
+  color: #fbbf24 !important;
 }
 
 [data-sonner-toast][data-type='info'] {
-  border-color: rgba(153, 246, 228, 0.95) !important;
-  color: #0f766e !important;
+  border-color: rgba(147, 197, 253, 0.95) !important;
+  color: #0a61ee !important;
 }
 
 .dark [data-sonner-toast][data-type='info'],
 [data-sonner-toaster][data-theme="dark"] [data-sonner-toast][data-type='info'] {
-  border-color: rgba(17, 94, 89, 0.65) !important;
-  color: #5eead4 !important;
+  border-color: rgba(96, 165, 250, 0.3) !important;
+  color: #f4f4f5 !important;
+}
+
+.dark [data-sonner-toast][data-type='info'] [data-icon],
+[data-sonner-toaster][data-theme="dark"] [data-sonner-toast][data-type='info'] [data-icon] {
+  color: #60a5fa !important;
 }
 
 /* Toast Cursor custom rules */

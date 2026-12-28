@@ -555,7 +555,7 @@ async function downloadTableAsPdf(
       doc.setFont("helvetica", "normal");
       doc.setFontSize(9);
       doc.setTextColor(...MUTED);
-      doc.text(`Generated on ${generatedAt}  |  Inkwelly AI`, margin, y);
+      doc.text(`Generated on ${generatedAt}  |  Vidya AI`, margin, y);
       y += 14;
 
       // Header bottom divider (#c9d6e4)
@@ -1122,7 +1122,7 @@ export function AiMessageContent({
                   setRestoring(false);
                 }
               }}
-              className="inline-flex items-center gap-1.5 h-9 rounded-full bg-[#16a34a] hover:bg-emerald-700 text-white px-4 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-1.5 h-9 rounded-full bg-brand hover:bg-brand/90 text-brand-foreground px-4 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <RotateCcw className="size-3.5" />
               <span>{restored ? "Restored" : restoring ? "Restoring..." : card.restoreAction.label}</span>

@@ -115,7 +115,16 @@ export function AttendanceSettingsCard() {
               >
                 {save.isPending ? "Saving…" : "Save attendance settings"}
               </Button>
-              {hasChanges && <Button variant="ghost" disabled={save.isPending} onClick={() => setDraft(null)}>Discard changes</Button>}
+              {hasChanges && (
+                <Button
+                  variant="outline"
+                  disabled={save.isPending}
+                  onClick={() => setDraft(null)}
+                  className="h-9 rounded-full px-4 text-xs font-medium cursor-pointer"
+                >
+                  Discard changes
+                </Button>
+              )}
             </div>
           </>
         )}

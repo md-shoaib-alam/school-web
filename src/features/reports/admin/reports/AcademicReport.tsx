@@ -65,14 +65,14 @@ export function AcademicReport() {
 
   const getPerformanceColor = (avg: number, max: number) => {
     const pct = max > 0 ? (avg / max) * 100 : 0;
-    if (pct >= 80) return "text-[#0D9488] dark:text-teal-300";
+    if (pct >= 80) return "text-brand dark:text-blue-300";
     if (pct >= 60) return "text-amber-600 dark:text-amber-400";
     return "text-rose-600 dark:text-rose-400";
   };
 
   const getPerformanceBar = (avg: number, max: number) => {
     const pct = max > 0 ? (avg / max) * 100 : 0;
-    if (pct >= 80) return "bg-[#0D9488]";
+    if (pct >= 80) return "bg-brand";
     if (pct >= 60) return "bg-amber-500";
     return "bg-rose-500";
   };
@@ -80,7 +80,7 @@ export function AcademicReport() {
   const getPerformanceBadge = (avg: number, max: number) => {
     const pct = max > 0 ? (avg / max) * 100 : 0;
     if (pct >= 80)
-      return "bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 border-[#0D9488]/20";
+      return "bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 border-brand/20";
     if (pct >= 60)
       return "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200/80 dark:border-amber-800/60";
     return "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200/80 dark:border-rose-800/60";
@@ -108,7 +108,7 @@ export function AcademicReport() {
               <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">Subjects</p>
               <p className="text-xl sm:text-2xl font-bold mt-1 tabular-nums">{loading ? "—" : subjectAverages.length}</p>
             </div>
-            <div className="size-9 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
               <GraduationCap className="size-4.5" aria-hidden="true" />
             </div>
           </CardContent>
@@ -119,7 +119,7 @@ export function AcademicReport() {
               <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">Total Graded</p>
               <p className="text-xl sm:text-2xl font-bold mt-1 tabular-nums">{loading ? "—" : totalGraded.toLocaleString()}</p>
             </div>
-            <div className="size-9 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center shrink-0">
+            <div className="size-9 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
               <BarChart3 className="size-4.5" aria-hidden="true" />
             </div>
           </CardContent>
@@ -135,7 +135,7 @@ export function AcademicReport() {
                 </p>
               )}
             </div>
-            <Badge className="rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 border border-[#0D9488]/20 text-[11px] font-semibold shadow-none shrink-0">
+            <Badge className="rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 border border-brand/20 text-[11px] font-semibold shadow-none shrink-0">
               {topSubject?.highestGrade || "—"}
             </Badge>
           </CardContent>
@@ -155,7 +155,7 @@ export function AcademicReport() {
             <ChartSkeleton />
           ) : subjectAverages.length === 0 ? (
             <div className="text-center py-10 sm:py-12 text-muted-foreground">
-              <div className="size-11 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center mx-auto mb-3">
+              <div className="size-11 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center mx-auto mb-3">
                 <GraduationCap className="size-5" aria-hidden="true" />
               </div>
               <p className="text-sm font-medium text-foreground">No grade data available</p>
@@ -212,7 +212,7 @@ export function AcademicReport() {
             <TableSkeleton rows={6} />
           ) : subjectAverages.length === 0 ? (
             <div className="text-center py-10 sm:py-12 text-muted-foreground">
-              <div className="size-11 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center mx-auto mb-3">
+              <div className="size-11 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center mx-auto mb-3">
                 <BarChart3 className="size-5" aria-hidden="true" />
               </div>
               <p className="text-sm font-medium text-foreground">No subject data available</p>
@@ -230,7 +230,7 @@ export function AcademicReport() {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center shrink-0">
+                          <div className="size-8 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
                             <GraduationCap className="size-4" aria-hidden="true" />
                           </div>
                           <div className="min-w-0">
@@ -285,7 +285,7 @@ export function AcademicReport() {
                         <TableRow key={row.subject} className="border-slate-100 dark:border-zinc-800 hover:bg-slate-50/70 dark:hover:bg-zinc-900/40">
                           <TableCell className="px-5 py-3.5 font-semibold">
                             <div className="flex items-center gap-2.5">
-                              <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center shrink-0">
+                              <div className="size-8 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
                                 <GraduationCap className="size-4" aria-hidden="true" />
                               </div>
                               <span>{row.subject}</span>
