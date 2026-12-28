@@ -282,7 +282,7 @@ export function RoadmapPanel() {
                     placeholder="e.g. Dynamic Timetable Conflict Detector"
                     value={newTitle}
                     onChange={e => setNewTitle(e.target.value)}
-                    className="bg-muted border  h-9.5 rounded-md text-xs font-medium focus-visible:ring-1 focus-visible:ring-teal-500"
+                    className="bg-muted border  h-9.5 rounded-md text-xs font-medium focus-visible:ring-1 focus-visible:ring-brand"
                   />
                 </div>
                 <div className="space-y-1.5 text-left">
@@ -292,7 +292,7 @@ export function RoadmapPanel() {
                     placeholder="e.g. Q3 2026, July 2026"
                     value={newTarget}
                     onChange={e => setNewTarget(e.target.value)}
-                    className="bg-muted border  h-9.5 rounded-md text-xs font-medium focus-visible:ring-1 focus-visible:ring-teal-500"
+                    className="bg-muted border  h-9.5 rounded-md text-xs font-medium focus-visible:ring-1 focus-visible:ring-brand"
                   />
                 </div>
               </div>
@@ -330,7 +330,7 @@ export function RoadmapPanel() {
                     placeholder="Starter: Excluded. Standard: 1 classroom. Premium: Unlimited."
                     value={newNotes}
                     onChange={e => setNewNotes(e.target.value)}
-                    className="bg-muted border  h-9.5 rounded-md text-xs font-medium focus-visible:ring-1 focus-visible:ring-teal-500"
+                    className="bg-muted border  h-9.5 rounded-md text-xs font-medium focus-visible:ring-1 focus-visible:ring-brand"
                   />
                 </div>
               </div>

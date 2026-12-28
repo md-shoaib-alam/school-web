@@ -106,9 +106,9 @@ export function ParentsTableView({
             >
               <div className="flex items-start justify-between gap-2.5">
                 <div className="flex items-center gap-3 min-w-0">
-                  <Avatar className="size-10 shrink-0 border border-[#0D9488]/15">
+                  <Avatar className="size-10 shrink-0 border border-brand/15">
                     {parent.avatar && <AvatarImage src={parent.avatar} alt={parent.name} className="object-cover" />}
-                    <AvatarFallback className="bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] text-xs font-bold">
+                    <AvatarFallback className="bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 text-xs font-bold">
                       {initials}
                     </AvatarFallback>
                   </Avatar>
@@ -118,7 +118,7 @@ export function ParentsTableView({
                     </h3>
                     {parent.email && (
                       <div className="flex items-center gap-1 text-[11px] text-muted-foreground truncate mt-0.5">
-                        <Mail className="size-3 shrink-0 text-[#0D9488]" />
+                        <Mail className="size-3 shrink-0 text-brand" />
                         <span className="truncate">{parent.email}</span>
                       </div>
                     )}
@@ -128,7 +128,7 @@ export function ParentsTableView({
                   <Button
                     variant="outline"
                     size="sm"
-                    className="h-7 px-2.5 rounded-full text-[11px] font-medium border-[#0D9488]/30 text-[#0D9488] hover:bg-[#E6F4F1] dark:border-[#0D9488]/40 dark:text-[#2DD4BF] dark:hover:bg-[#0D9488]/15 gap-1"
+                    className="h-7 px-2.5 rounded-full text-[11px] font-medium border-brand/30 text-brand hover:bg-brand/10 dark:border-brand/40 dark:text-blue-300 dark:hover:bg-brand/20 gap-1"
                     onClick={() => onLinkOpen(parent)}
                   >
                     <LinkIcon className="size-3" />
@@ -166,7 +166,7 @@ export function ParentsTableView({
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5 mt-2.5 pt-2.5 border-t border-slate-100 dark:border-zinc-800/80">
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] px-2.5 py-0.5 text-[11px] font-medium">
+                <span className="inline-flex items-center gap-1 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 px-2.5 py-0.5 text-[11px] font-medium">
                   <Users className="size-3" />
                   {parent.children.length} {parent.children.length === 1 ? "Child" : "Children"}
                 </span>
@@ -217,9 +217,9 @@ export function ParentsTableView({
                     >
                       <td className="px-4 sm:px-6 py-3.5">
                         <div className="flex items-center gap-3">
-                          <Avatar className="size-9 shrink-0 border border-[#0D9488]/15">
+                          <Avatar className="size-9 shrink-0 border border-brand/15">
                             {parent.avatar && <AvatarImage src={parent.avatar} alt={parent.name} className="object-cover" />}
-                            <AvatarFallback className="bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] text-xs font-bold">
+                            <AvatarFallback className="bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 text-xs font-bold">
                               {initials}
                             </AvatarFallback>
                           </Avatar>
@@ -244,7 +244,7 @@ export function ParentsTableView({
                             <Badge
                               key={child.id}
                               variant="secondary"
-                              className="rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] border-0 text-[11px] font-medium px-2.5 py-0.5"
+                              className="rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 border-0 text-[11px] font-medium px-2.5 py-0.5"
                             >
                               {child.name}
                             </Badge>
@@ -264,7 +264,7 @@ export function ParentsTableView({
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="size-8 rounded-full text-muted-foreground hover:text-[#0D9488] hover:bg-[#E6F4F1] dark:hover:bg-[#0D9488]/15 shrink-0"
+                              className="size-8 rounded-full text-muted-foreground hover:text-brand hover:bg-brand/10 dark:hover:bg-brand/20 shrink-0"
                               onClick={() => onView(parent)}
                               title="View Details"
                             >
@@ -273,7 +273,7 @@ export function ParentsTableView({
                             <Button
                               variant="outline"
                               size="sm"
-                              className="h-8 rounded-full gap-1.5 text-xs border-[#0D9488]/30 text-[#0D9488] hover:bg-[#E6F4F1] hover:text-[#0F766E] dark:border-[#0D9488]/40 dark:text-[#2DD4BF] dark:hover:bg-[#0D9488]/15 px-3 shrink-0"
+                              className="h-8 rounded-full gap-1.5 text-xs border-brand/30 text-brand hover:bg-brand/10 hover:text-brand dark:border-brand/40 dark:text-blue-300 dark:hover:bg-brand/20 px-3 shrink-0"
                               onClick={() => onLinkOpen(parent)}
                               title="Link Child"
                             >
@@ -283,7 +283,7 @@ export function ParentsTableView({
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="size-8 rounded-full text-muted-foreground hover:text-[#0D9488] hover:bg-[#E6F4F1] dark:hover:bg-[#0D9488]/15 shrink-0"
+                              className="size-8 rounded-full text-muted-foreground hover:text-brand hover:bg-brand/10 dark:hover:bg-brand/20 shrink-0"
                               onClick={() => onEdit(parent)}
                               title="Edit Parent"
                             >
@@ -315,7 +315,7 @@ export function ParentsTableView({
                                 </Button>
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end" className="w-44 rounded-2xl">
-                                <DropdownMenuItem onClick={() => onLinkOpen(parent)} className="cursor-pointer text-[#0D9488] focus:text-[#0F766E] focus:bg-[#E6F4F1]">
+                                <DropdownMenuItem onClick={() => onLinkOpen(parent)} className="cursor-pointer text-brand focus:text-brand focus:bg-brand/10">
                                   <LinkIcon className="mr-2 h-4 w-4" />
                                   <span>Link Child</span>
                                 </DropdownMenuItem>

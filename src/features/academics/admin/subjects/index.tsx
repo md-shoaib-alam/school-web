@@ -278,7 +278,7 @@ export function AdminSubjects() {
         {canCreate && (
           <Button
             size="sm"
-            className="rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white shrink-0 h-9 px-3.5 text-xs font-semibold shadow-2xs cursor-pointer"
+            className="rounded-full bg-brand hover:bg-brand/90 text-brand-foreground shrink-0 h-9 px-3.5 text-xs font-semibold shadow-2xs cursor-pointer"
             onClick={() => dispatch({ type: 'SET_CREATE_OPEN', payload: true })}
           >
             <Plus className="size-3.5 mr-1" aria-hidden="true" /> Add Subject
@@ -321,7 +321,7 @@ export function AdminSubjects() {
                 key={c.id}
                 type="button"
                 onClick={() => dispatch({ type: 'SET_CLASS_FILTER', payload: c.id })}
-                className="group relative flex flex-col items-center justify-center gap-2 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-4 sm:py-5 text-center shadow-2xs hover:border-[#0D9488]/60 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488] transition-all duration-200 active:scale-[0.98] cursor-pointer overflow-hidden"
+                className="group relative flex flex-col items-center justify-center gap-2 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-4 sm:py-5 text-center shadow-2xs hover:border-[#0D9488]/60 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand transition-all duration-200 active:scale-[0.98] cursor-pointer overflow-hidden"
               >
                 <span className="size-10 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 group-hover:bg-[#d5ece7] dark:group-hover:bg-teal-900/60 flex items-center justify-center transition-colors duration-200">
                   <School className="size-4 text-[#0D9488] dark:text-teal-300" aria-hidden="true" />

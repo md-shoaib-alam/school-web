@@ -80,7 +80,7 @@ export function StaffAttendanceList({
                   placeholder={`Search ${isTeacher ? 'teachers' : 'staff'}...`}
                   value={searchQuery}
                   onChange={(e) => onSearchChange(e.target.value)}
-                  className="pl-9 pr-8 h-9 sm:h-8.5 w-full rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs shadow-2xs focus-visible:ring-[#0d9488]"
+                  className="pl-9 pr-8 h-9 sm:h-8.5 w-full rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs shadow-2xs focus-visible:ring-brand"
                 />
                 {searchQuery.length > 0 && (
                   <button

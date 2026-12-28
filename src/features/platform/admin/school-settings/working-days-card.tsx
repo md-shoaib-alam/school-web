@@ -19,7 +19,7 @@ export function WorkingDaysSettingsCard({
     <Card className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs py-0 gap-0">
       <CardHeader className="p-4 sm:p-5 pb-3 flex flex-row items-center justify-between gap-2 space-y-0">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300">
             <CalendarDays className="size-4" aria-hidden="true" />
           </span>
           <CardTitle className="text-sm sm:text-base font-semibold truncate">Working Days</CardTitle>
@@ -38,10 +38,10 @@ export function WorkingDaysSettingsCard({
               <label
                 key={day.key}
                 className={`
-                  flex items-center gap-2 px-2.5 py-2 rounded-xl border cursor-pointer transition-colors min-w-0
+                  flex items-center gap-2 px-3 py-2 rounded-full border cursor-pointer transition-colors min-w-0
                   ${
                     isSelected
-                      ? "border-[#0D9488]/50 bg-[#E6F4F1]/50 dark:bg-teal-950/20"
+                      ? "border-brand/50 bg-brand/5 dark:bg-brand/15"
                       : "border-slate-200/80 dark:border-zinc-800 hover:bg-muted/50"
                   }
                   ${isLastSelected && !isSelected ? "opacity-50 pointer-events-none" : ""}
@@ -51,7 +51,7 @@ export function WorkingDaysSettingsCard({
                   checked={isSelected}
                   onCheckedChange={() => onToggleDay(day.key)}
                   disabled={isLastSelected && isSelected}
-                  className="size-3.5 data-[state=checked]:bg-[#0D9488] data-[state=checked]:border-[#0D9488] shrink-0"
+                  className="size-4 rounded-full shrink-0"
                 />
                 <span className="text-xs font-medium text-foreground truncate">
                   {day.label}
@@ -72,7 +72,7 @@ export function WorkingDaysSettingsCard({
               key={label}
               type="button"
               onClick={() => onQuickSelect(days)}
-              className="rounded-full bg-[#E6F4F1]/70 dark:bg-teal-950/50 text-[#0D9488] dark:text-teal-300 hover:bg-[#E6F4F1] px-2.5 py-0.5 text-[11px] font-semibold transition-colors cursor-pointer"
+              className="rounded-full bg-brand/10/70 dark:bg-brand/20 text-brand dark:text-blue-300 hover:bg-brand/10 px-2.5 py-0.5 text-[11px] font-semibold transition-colors cursor-pointer"
             >
               {label}
             </button>

@@ -76,7 +76,7 @@ export function FeeSectionTabs({
         data-active={isActive ? "true" : undefined}
         aria-selected={isActive}
         onClick={(event) => navigateTab(event, tab.id)}
-        className={`relative z-10 inline-flex items-center justify-center gap-1.5 sm:gap-2 h-9 px-1.5 sm:px-3 lg:px-4 min-w-0 rounded-full text-[11px] sm:text-[13px] font-semibold whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]/50 ${
+        className={`relative z-10 inline-flex items-center justify-center gap-1.5 sm:gap-2 h-9 px-1.5 sm:px-3 lg:px-4 min-w-0 rounded-full text-[11px] sm:text-[13px] font-semibold whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
           isActive
             ? "text-white font-bold"
             : "text-slate-600 dark:text-zinc-400 hover:text-[#0D9488] dark:hover:text-teal-300"
@@ -144,7 +144,7 @@ export function FeeSectionTabs({
             aria-label={settings.label}
             aria-selected={active === settings.id}
             onClick={(event) => navigateTab(event, settings.id)}
-            className={`shrink-0 inline-flex items-center justify-center gap-2 size-[46px] sm:w-auto sm:h-[46px] sm:px-4 rounded-full border shadow-2xs text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D9488]/50 ${
+            className={`shrink-0 inline-flex items-center justify-center gap-2 size-[46px] sm:w-auto sm:h-[46px] sm:px-4 rounded-full border shadow-2xs text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
               active === settings.id
                 ? "border-[#0D9488] bg-[#0D9488] text-white font-bold shadow-sm shadow-[#0D9488]/25"
                 : "border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:text-[#0D9488] dark:hover:text-teal-300 hover:bg-[#E6F4F1]/60 dark:hover:bg-teal-950/40"

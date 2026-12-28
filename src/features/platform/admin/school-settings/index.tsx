@@ -4,9 +4,11 @@ import { apiFetch } from "@/lib/api";
 import React, { useEffect, useCallback, useReducer } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Loader2, Save, CheckCircle2, Settings } from "lucide-react";
+import { Check, Loader2, Settings } from "lucide-react";
 import { toast } from "sonner";
 import { useAppStore } from "@/store/use-app-store";
+import { FixedDock } from "@/components/shared/fixed-dock";
+import { cn } from "@/lib/utils";
 
 // Import modular types, cards, and reducers from school-settings/ subfolder
 import {
@@ -23,7 +25,7 @@ import { ClassSettingsCard } from "./class-settings-card";
 import { AttendanceSettingsCard } from "./attendance-settings-card";
 
 export function AdminSchoolSettings() {
-  const { currentTenantId } = useAppStore();
+  const { currentTenantId, sidebarOpen } = useAppStore();
   const [state, dispatch] = useReducer(settingsReducer, initialState);
 
   const fetchSettings = useCallback(async () => {
@@ -144,11 +146,11 @@ export function AdminSchoolSettings() {
   }
 
   return (
-    <div className="space-y-4 sm:space-y-5">
+    <div className="space-y-4 sm:space-y-5 pb-20">
       {/* Page Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
         <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
-          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+          <span className="grid size-5 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 shrink-0">
             <Settings className="size-3.5" aria-hidden="true" />
           </span>
           <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
@@ -161,70 +163,94 @@ export function AdminSchoolSettings() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-        <AttendanceSettingsCard key={currentTenantId} />
+        <div className="flex flex-col gap-4 min-w-0">
+          <AttendanceSettingsCard key={currentTenantId} />
 
-        <WorkingDaysSettingsCard
-          workingDays={state.workingDays}
-          onToggleDay={toggleDay}
-          onQuickSelect={quickSelect}
-        />
-
-        <MarksheetSettingsCard
-          defaultMarksheetTemplateId={state.defaultMarksheetTemplateId}
-          enableModalMarksheetPreview={state.enableModalMarksheetPreview}
-          onTemplateChange={handleTemplateChange}
-          onToggleMarksheetPreview={handleToggleMarksheetPreview}
-        />
-
-        <ClassSettingsCard
-          enableGradeSelection={state.enableGradeSelection}
-          onToggleGradeSelection={handleToggleGradeSelection}
-        />
-
-        <PrintSheetSettingsCard
-          enableModalTabulationPreview={state.enableModalTabulationPreview}
-          onToggleTabulationPreview={handleToggleTabulationPreview}
-        />
-
-        <AdmitCardSettingsCard
-          enableModalAdmitCardPreview={state.enableModalAdmitCardPreview}
-          onToggleAdmitCardPreview={handleToggleAdmitCardPreview}
-        />
-      </div>
-
-      {/* Summary and Save Footer */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3.5 sm:p-4 bg-card border border-slate-200/80 dark:border-zinc-800 rounded-2xl shadow-2xs">
-        <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground">
-          <CheckCircle2
-            className={`size-4 shrink-0 ${
-              state.hasChanges ? "text-amber-500" : "text-[#0D9488] dark:text-teal-300"
-            }`}
+          <MarksheetSettingsCard
+            defaultMarksheetTemplateId={state.defaultMarksheetTemplateId}
+            enableModalMarksheetPreview={state.enableModalMarksheetPreview}
+            onTemplateChange={handleTemplateChange}
+            onToggleMarksheetPreview={handleToggleMarksheetPreview}
           />
-          {state.hasChanges ? (
-            <span>You have unsaved changes.</span>
-          ) : (
-            <span>All changes saved.</span>
-          )}
         </div>
 
-        <Button
-          onClick={handleSave}
-          disabled={state.saving || !state.hasChanges}
-          className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold px-5 w-full sm:w-auto cursor-pointer"
-        >
-          {state.saving ? (
-            <>
-              <Loader2 className="size-3.5 mr-1.5 animate-spin" />
-              Saving…
-            </>
-          ) : (
-            <>
-              <Save className="size-3.5 mr-1.5" />
-              Save Changes
-            </>
-          )}
-        </Button>
+        <div className="flex flex-col gap-4 min-w-0">
+          <WorkingDaysSettingsCard
+            workingDays={state.workingDays}
+            onToggleDay={toggleDay}
+            onQuickSelect={quickSelect}
+          />
+
+          <ClassSettingsCard
+            enableGradeSelection={state.enableGradeSelection}
+            onToggleGradeSelection={handleToggleGradeSelection}
+          />
+
+          <PrintSheetSettingsCard
+            enableModalTabulationPreview={state.enableModalTabulationPreview}
+            onToggleTabulationPreview={handleToggleTabulationPreview}
+          />
+
+          <AdmitCardSettingsCard
+            enableModalAdmitCardPreview={state.enableModalAdmitCardPreview}
+            onToggleAdmitCardPreview={handleToggleAdmitCardPreview}
+          />
+        </div>
       </div>
+
+      {/* Floating Capsule Save Bar (matching Attendance) */}
+      <FixedDock
+        className={cn(
+          "fixed bottom-5 sm:bottom-6 z-40 pointer-events-none px-2.5 sm:px-4 transition-[left,right] duration-300 ease-spring",
+          sidebarOpen ? "left-0 right-0 lg:left-[298px] lg:right-2.5" : "left-0 right-0 lg:left-[82px] lg:right-2.5"
+        )}
+      >
+        <div className="pointer-events-auto flex justify-center w-full">
+          <div
+            role="status"
+            aria-live="polite"
+            className="w-fit max-w-full flex items-center justify-center gap-2 sm:gap-2.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md px-2 sm:px-2.5 py-1.5 shadow-lg animate-in slide-in-from-bottom-2 duration-300"
+          >
+            <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-[11px] sm:text-xs font-medium text-slate-600 dark:text-zinc-300 whitespace-nowrap">
+              <span
+                className={cn(
+                  "size-1.5 rounded-full shrink-0",
+                  state.hasChanges ? "bg-amber-500" : "bg-brand"
+                )}
+              />
+              <span>
+                {state.hasChanges ? "Unsaved changes" : "All changes saved"}
+              </span>
+            </div>
+
+            {!state.hasChanges && !state.saving ? (
+              <div className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 border border-brand/20 select-none cursor-default whitespace-nowrap shrink-0">
+                <Check className="size-3.5 shrink-0" />
+                <span>Saved</span>
+              </div>
+            ) : (
+              <Button
+                type="button"
+                onClick={handleSave}
+                disabled={state.saving || !state.hasChanges}
+                className="h-7.5 sm:h-8 px-3 sm:px-4 rounded-full bg-brand hover:bg-brand/90 text-brand-foreground text-[11px] sm:text-xs font-semibold gap-1.5 shadow-xs cursor-pointer active:scale-[0.97] disabled:opacity-70 whitespace-nowrap shrink-0"
+              >
+                {state.saving ? (
+                  <>
+                    <Loader2 className="size-3.5 animate-spin" />
+                    <span>Saving…</span>
+                  </>
+                ) : (
+                  <>
+                    <Check className="size-3.5" />
+                    <span>Save Changes</span>
+                  </>
+                )}
+              </Button>
+            )}
+          </div>
+        </div>
+      </FixedDock>
     </div>
   );
 }

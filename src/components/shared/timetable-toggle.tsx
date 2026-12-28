@@ -95,7 +95,7 @@ export function TimetableToggle({
       <div
         ref={activePill}
         aria-hidden="true"
-        className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-[#0D9488] opacity-0 shadow-2xs will-change-transform"
+        className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-brand opacity-0 shadow-2xs will-change-transform"
       />
 
       {TABS.map(({ key, icon: Icon, label }) => {

@@ -58,7 +58,7 @@ export function StaffCard({ member, onEdit, onDelete, onView, canEdit, canDelete
               <Button 
                 size="icon" 
                 variant="ghost" 
-                className="size-8 rounded-full text-muted-foreground hover:text-[#0D9488] hover:bg-[#E6F4F1] dark:hover:bg-[#0D9488]/15"
+                className="size-8 rounded-full text-muted-foreground hover:text-brand hover:bg-brand/10 dark:hover:bg-brand/20"
                 onClick={() => onEdit(member)}
                 title="Edit Staff"
               >
@@ -83,13 +83,13 @@ export function StaffCard({ member, onEdit, onDelete, onView, canEdit, canDelete
           <div className="flex flex-wrap items-center gap-1.5 min-w-0">
             {member.phone && (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-zinc-800 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-300">
-                <Phone className="size-3 shrink-0 text-[#0D9488]" />
+                <Phone className="size-3 shrink-0 text-brand" />
                 <span>{member.phone}</span>
               </span>
             )}
             {member.email && (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-zinc-800 px-2.5 py-1 text-xs font-medium text-slate-600 dark:text-zinc-300 max-w-full min-w-0">
-                <Mail className="size-3 shrink-0 text-[#0D9488]" />
+                <Mail className="size-3 shrink-0 text-brand" />
                 <span className="truncate">{member.email}</span>
               </span>
             )}

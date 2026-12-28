@@ -186,7 +186,7 @@ export function RoleDialog({
                     placeholder="e.g. Finance Manager"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="pl-9 rounded-xl h-10 text-xs sm:text-sm bg-card border-border font-medium placeholder:text-muted-foreground focus-visible:ring-emerald-500"
+                    className="pl-9 rounded-xl h-10 text-xs sm:text-sm bg-card border-border font-medium placeholder:text-muted-foreground focus-visible:ring-brand"
                   />
                 </div>
               </div>

@@ -186,7 +186,7 @@ export function NewLeaveRequestDialog({
           <Button
             onClick={onSubmit}
             disabled={isSubmitting}
-            className="h-10 sm:h-9 rounded-full px-5 bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold gap-1.5 shadow-2xs"
+            className="h-10 sm:h-9 rounded-full px-5 bg-brand hover:bg-brand/90 text-brand-foreground text-xs font-semibold gap-1.5 shadow-2xs"
           >
             {isSubmitting ? (
               <>

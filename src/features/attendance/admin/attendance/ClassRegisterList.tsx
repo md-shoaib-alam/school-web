@@ -58,7 +58,7 @@ export function ClassRegisterList({
           placeholder="Search classes..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="pl-10 h-9 rounded-full bg-white dark:bg-zinc-950 border-slate-200/90 dark:border-zinc-800 text-xs sm:text-sm shadow-2xs focus-visible:ring-[#0D9488]"
+          className="pl-10 h-9 rounded-full bg-white dark:bg-zinc-950 border-slate-200/90 dark:border-zinc-800 text-xs sm:text-sm shadow-2xs focus-visible:ring-brand"
         />
       </div>
 

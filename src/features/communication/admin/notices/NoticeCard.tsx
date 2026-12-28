@@ -64,7 +64,7 @@ export function NoticeCard({
               <span className={`size-1.5 rounded-full ${priority.dot}`} />
               {priority.label}
             </span>
-            <span className="inline-flex items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] px-2.5 py-0.5 text-[10.5px] font-semibold capitalize">
+            <span className="inline-flex items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 px-2.5 py-0.5 text-[10.5px] font-semibold capitalize">
               {notice.targetRole === "all" ? "Everyone" : notice.targetRole}
             </span>
           </div>
@@ -74,7 +74,7 @@ export function NoticeCard({
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-7.5 rounded-full text-muted-foreground hover:text-[#0D9488] hover:bg-[#E6F4F1] dark:hover:bg-[#0D9488]/15 cursor-pointer"
+                className="size-7.5 rounded-full text-muted-foreground hover:text-brand hover:bg-brand/10 dark:hover:bg-brand/20 cursor-pointer"
                 onClick={() => onEdit(notice)}
                 title="Edit"
               >
@@ -87,13 +87,13 @@ export function NoticeCard({
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="size-7.5 rounded-full text-muted-foreground hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer"
+                    className="size-7.5 rounded-full text-muted-foreground hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
                     title="Delete"
                   >
                     <Trash2 className="size-3.5" />
                   </Button>
                 </AlertDialogTrigger>
-                <AlertDialogContent className="rounded-3xl">
+                <AlertDialogContent className="rounded-3xl bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800">
                   <AlertDialogHeader>
                     <AlertDialogTitle>Delete Notice</AlertDialogTitle>
                     <AlertDialogDescription>
@@ -101,11 +101,11 @@ export function NoticeCard({
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel className="rounded-full">Cancel</AlertDialogCancel>
+                    <AlertDialogCancel className="rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 text-foreground cursor-pointer">Cancel</AlertDialogCancel>
                     <AlertDialogAction
                       onClick={() => onDelete(notice.id)}
                       disabled={deleting}
-                      className="rounded-full bg-rose-600 hover:bg-rose-700 text-white"
+                      className="rounded-full bg-red-600 hover:bg-red-700 text-white cursor-pointer"
                     >
                       {deleting ? "Deleting…" : "Delete"}
                     </AlertDialogAction>
@@ -128,11 +128,11 @@ export function NoticeCard({
 
       <div className="flex items-center justify-between gap-2 px-4 sm:px-5 py-2.5 border-t border-slate-100 dark:border-zinc-800/80 bg-slate-50/50 dark:bg-zinc-800/20 text-[11px] text-muted-foreground">
         <span className="inline-flex items-center gap-1.5 truncate">
-          <User className="size-3 text-[#0D9488] shrink-0" />
+          <User className="size-3 text-brand shrink-0" />
           <span className="truncate font-medium">{notice.authorName}</span>
         </span>
         <span className="inline-flex items-center gap-1.5 shrink-0 tabular-nums" suppressHydrationWarning>
-          <Calendar className="size-3 text-[#0D9488] shrink-0" />
+          <Calendar className="size-3 text-brand shrink-0" />
           {formatNoticeDate(notice.createdAt)}
         </span>
       </div>

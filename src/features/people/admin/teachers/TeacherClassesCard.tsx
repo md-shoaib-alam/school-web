@@ -105,7 +105,7 @@ export function TeacherClassesCard({
               size="sm"
               onClick={addSelected}
               disabled={!selectedClass}
-              className="h-9 px-3 text-xs bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl"
+              className="h-9 px-3 text-xs bg-brand hover:bg-brand/90 text-brand-foreground rounded-xl"
             >
               Add
             </Button>

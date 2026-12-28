@@ -34,7 +34,7 @@ export function SidebarHeader({
       {/* Brand logo + School name: smoothly shrinks and fades on collapse without snapping */}
       <div
         className={cn(
-          "flex items-center gap-3 min-w-0 transition-all duration-300 ease-spring overflow-hidden",
+          "flex items-center gap-2.5 min-w-0 transition-all duration-300 ease-spring overflow-hidden",
           sidebarOpen
             ? "flex-1 opacity-100 max-w-[210px]"
             : "w-0 max-w-0 opacity-0 pointer-events-none"
@@ -42,10 +42,10 @@ export function SidebarHeader({
       >
         <div
           className={cn(
-            "size-10 rounded-xl flex items-center justify-center text-white shadow-xs overflow-hidden shrink-0",
+            "size-9 rounded-xl flex items-center justify-center text-white shadow-2xs overflow-hidden shrink-0",
             isSuperAdmin
               ? "bg-gradient-to-br from-brand to-indigo-700 shadow-brand/20"
-              : "border bg-card",
+              : "border border-border/60 bg-white dark:border-white/10 dark:bg-zinc-800/80",
           )}
         >
           {!isSuperAdmin ? (
@@ -56,14 +56,19 @@ export function SidebarHeader({
               loading="eager"
             />
           ) : (
-            <GraduationCap className="size-6 text-white" />
+            <GraduationCap className="size-5 text-white" />
           )}
         </div>
 
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 pr-1">
           <h2
+            title={
+              isSuperAdmin
+                ? "SchoolConnect"
+                : tenantName || currentUser?.tenantName || "Demo Academy"
+            }
             className={cn(
-              "font-normal text-base leading-tight whitespace-nowrap truncate",
+              "font-semibold text-[13px] tracking-tight leading-snug line-clamp-2",
               isSuperAdmin
                 ? "text-brand"
                 : "text-foreground",
@@ -87,7 +92,7 @@ export function SidebarHeader({
           variant="ghost"
           size="icon"
           aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
-          className="size-8 transition-all duration-200 hover:scale-105 active:scale-95 shrink-0 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent"
+          className="size-7.5 shrink-0 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent cursor-pointer"
           onClick={onToggle}
         >
           {sidebarOpen ? (

@@ -162,7 +162,7 @@ export function Step1BasicDetails({
           <div className="relative">
             <FileText className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-[#0D9488]" />
             <Input
-              className="pl-10 h-11 bg-card  rounded-xl text-sm font-normal text-foreground focus-visible:ring-[#0D9488]"
+              className="pl-10 h-11 bg-card  rounded-xl text-sm font-normal text-foreground focus-visible:ring-brand"
               value={examName}
               onChange={(e) => setExamName(e.target.value)}
               placeholder="e.g. Midterm Examination 2026 or Annual Final Exam"
@@ -333,7 +333,7 @@ export function Step1BasicDetails({
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Details or guidelines for this examination..."
             rows={3}
-            className="w-full rounded-2xl border  bg-card p-3 text-xs sm:text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[#0D9488] text-foreground resize-none"
+            className="w-full rounded-2xl border  bg-card p-3 text-xs sm:text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand text-foreground resize-none"
           />
         </div>
       </div>

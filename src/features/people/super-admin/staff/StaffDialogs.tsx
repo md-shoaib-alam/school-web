@@ -80,7 +80,7 @@ export function StaffDialogs({
               <UserRound className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground opacity-50" />
               <Input
                 id="staff-name"
-                className="pl-11 h-11 rounded-xl border-2 focus-visible:ring-teal-500/20 focus-visible:border-teal-500 font-bold"
+                className="pl-11 h-11 rounded-xl border-2 focus-visible:ring-brand focus-visible:border-brand font-bold"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 placeholder="Enter member name"
@@ -96,7 +96,7 @@ export function StaffDialogs({
                 <Input
                   id="staff-email"
                   type="email"
-                  className="pl-11 h-11 rounded-xl border-2 focus-visible:ring-teal-500/20 focus-visible:border-teal-500 font-bold"
+                  className="pl-11 h-11 rounded-xl border-2 focus-visible:ring-brand focus-visible:border-brand font-bold"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   placeholder="name@schoolsaas.com"
@@ -114,7 +114,7 @@ export function StaffDialogs({
               <Input
                 id="staff-password"
                 type={showPassword ? "text" : "password"}
-                className="pl-11 pr-11 h-11 rounded-xl border-2 focus-visible:ring-teal-500/20 focus-visible:border-teal-500 font-bold"
+                className="pl-11 pr-11 h-11 rounded-xl border-2 focus-visible:ring-brand focus-visible:border-brand font-bold"
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                 placeholder={editingStaff ? "Leave blank to keep current" : "Minimum 6 characters"}
@@ -135,7 +135,7 @@ export function StaffDialogs({
               <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground opacity-50" />
               <Input
                 id="staff-phone"
-                className="pl-11 h-11 rounded-xl border-2 focus-visible:ring-teal-500/20 focus-visible:border-teal-500 font-bold"
+                className="pl-11 h-11 rounded-xl border-2 focus-visible:ring-brand focus-visible:border-brand font-bold"
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                 placeholder="+1 (555) 000-0000"

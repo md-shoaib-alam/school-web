@@ -926,7 +926,7 @@ export function SuperAdminBulkAttendance() {
                 Before uploading spreadsheets or generating date ranges, you must associate a school context using the selector above.
               </p>
             </div>
-            <Button onClick={() => setSchoolPopoverOpen(true)} className="h-9 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold gap-1.5 cursor-pointer mt-1 shadow-xs">
+            <Button onClick={() => setSchoolPopoverOpen(true)} className="h-9 px-4 rounded-xl bg-brand hover:bg-brand/90 text-brand-foreground text-xs font-semibold gap-1.5 cursor-pointer mt-1 shadow-xs">
               <Search className="size-3.5" /> Select School Now
             </Button>
           </CardContent>

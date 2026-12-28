@@ -96,7 +96,7 @@ export function ExpensesTable({
           size="sm"
           onClick={onExport}
           aria-label="Export expenses"
-          className="h-9 px-3 sm:px-4 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-[#E6F4F1]/50 hover:text-[#0D9488] text-xs font-semibold shadow-2xs gap-1.5 shrink-0"
+          className="h-9 px-3 sm:px-4 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-brand/10 hover:text-brand text-xs font-semibold shadow-2xs gap-1.5 shrink-0"
         >
           <Download className="size-3.5" />
           <span className="hidden sm:inline">Export</span>
@@ -119,7 +119,7 @@ export function ExpensesTable({
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <Badge variant="outline" className="rounded-full text-[10px] font-semibold border-[#0D9488]/25 bg-[#E6F4F1]/60 text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
+                      <Badge variant="outline" className="rounded-full text-[10px] font-semibold border-brand/25 bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300">
                         {e.category?.name || "Uncategorized"}
                       </Badge>
                       <Badge
@@ -150,7 +150,7 @@ export function ExpensesTable({
                     variant="outline"
                     size="sm"
                     onClick={() => onEdit(e)}
-                    className="h-7 px-3 rounded-full text-xs text-[#0D9488] border-[#0D9488]/30 hover:bg-[#E6F4F1]/60"
+                    className="h-7 px-3 rounded-full text-xs text-brand border-brand/30 hover:bg-brand/10"
                   >
                     <Edit2 className="size-3 mr-1" /> Edit
                   </Button>
@@ -203,13 +203,13 @@ export function ExpensesTable({
                     {formatExpenseDate(e.date)}
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline" className="rounded-full font-medium border-[#0D9488]/25 text-[#0D9488] bg-[#E6F4F1]/60 dark:bg-teal-950/60 dark:text-teal-300">
+                    <Badge variant="outline" className="rounded-full font-medium border-brand/25 text-brand bg-brand/10 dark:bg-brand/20 dark:text-blue-300">
                       {e.category?.name || "Uncategorized"}
                     </Badge>
                   </TableCell>
                   <TableCell className="max-w-[200px] truncate text-sm">{e.description}</TableCell>
                   <TableCell className="capitalize text-xs text-muted-foreground">
-                    {e.paymentMethod}
+                    {e.paymentMethod?.replaceAll("_", " ")}
                   </TableCell>
                   <TableCell className="font-bold tabular-nums">₹{e.amount.toLocaleString()}</TableCell>
                   <TableCell>

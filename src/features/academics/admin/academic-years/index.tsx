@@ -218,7 +218,7 @@ export function AcademicYearsScreen() {
           <DialogTrigger asChild>
             <Button
               onClick={() => handleOpenDialog()}
-              className="h-9 rounded-full px-3.5 sm:px-4 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-2xs shrink-0 cursor-pointer"
+              className="h-9 rounded-full px-3.5 sm:px-4 text-xs font-semibold bg-brand hover:bg-brand/90 text-brand-foreground shadow-2xs shrink-0 cursor-pointer"
             >
               <Plus className="size-3.5 mr-1.5" />
               <span className="sm:hidden">Add Year</span>
@@ -272,7 +272,7 @@ export function AcademicYearsScreen() {
                 </div>
               </div>
               <DialogFooter className="pt-2">
-                <Button type="submit" disabled={isCreating || isUpdating} className="h-10 w-full rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold cursor-pointer">
+                <Button type="submit" disabled={isCreating || isUpdating} className="h-10 w-full rounded-full bg-brand hover:bg-brand/90 text-brand-foreground font-semibold cursor-pointer">
                   {isCreating || isUpdating ? "Saving..." : (editingYear ? "Update Year" : "Create Year")}
                 </Button>
               </DialogFooter>

@@ -1192,7 +1192,7 @@ export function ClassRegisterView({
               placeholder="Search students..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-9 pr-8 h-8.5 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs shadow-2xs focus-visible:ring-[#0d9488]"
+              className="pl-9 pr-8 h-8.5 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs shadow-2xs focus-visible:ring-brand"
             />
             {search.length > 0 && (
               <button
@@ -2008,7 +2008,7 @@ export function ClassRegisterView({
                 placeholder="Search by name or roll number..."
                 value={summarySearch}
                 onChange={(e) => setSummarySearch(e.target.value)}
-                className="pl-10 pr-9 h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs text-slate-800 dark:text-zinc-200 placeholder:text-slate-400 shadow-2xs focus-visible:ring-[#0d9488]"
+                className="pl-10 pr-9 h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs text-slate-800 dark:text-zinc-200 placeholder:text-slate-400 shadow-2xs focus-visible:ring-brand"
               />
               {summarySearch.length > 0 && (
                 <button

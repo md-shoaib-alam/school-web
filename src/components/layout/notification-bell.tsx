@@ -3,7 +3,7 @@
 import { toast } from "sonner";
 import { downloadReport } from "@/lib/excel-export";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bell, Check, CreditCard, Trash2, UserX, X } from "lucide-react";
+import { Bell, CalendarX2, Check, CreditCard, Megaphone, Trash2, UserX, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { apiFetch } from "@/lib/api";
@@ -36,17 +36,44 @@ function timeAgo(value: string | Date): string {
   if (hours < 24) return `${hours}h ago`;
   const days = Math.floor(hours / 24);
   if (days < 7) return `${days}d ago`;
-  return new Date(value).toLocaleDateString();
+  return new Date(value).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 }
 
-function typeTint(type: string): { icon: React.ReactNode; cls: string } {
-  if (type === "absence" || type === "attendance_alert") {
-    return { icon: <UserX className="size-[19px]" />, cls: "bg-destructive/10 text-destructive" };
+function typeTint(type: string, title = ""): { icon: React.ReactNode; cls: string } {
+  const lowerType = type.toLowerCase();
+  const lowerTitle = title.toLowerCase();
+  if (lowerType.includes("absence") || lowerType.includes("attendance")) {
+    return {
+      icon: <UserX className="size-[18px]" />,
+      cls: "bg-destructive/10 text-destructive border border-destructive/20 dark:bg-red-500/15 dark:text-red-300 dark:border-red-500/25",
+    };
   }
-  if (type === "fee" || type === "fee_due" || type === "subscription" || type === "subscription_alert") {
-    return { icon: <CreditCard className="size-[19px]" />, cls: "bg-warning/10 text-warning" };
+  if (lowerType.includes("fee") || lowerType.includes("subscription") || lowerType.includes("payment")) {
+    return {
+      icon: <CreditCard className="size-[18px]" />,
+      cls: "bg-amber-500/10 text-amber-600 border border-amber-500/20 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/25",
+    };
   }
-  return { icon: <Bell className="size-[19px]" />, cls: "bg-brand/10 text-brand" };
+  if (lowerType.includes("leave") || lowerTitle.includes("leave")) {
+    return {
+      icon: <CalendarX2 className="size-[18px]" />,
+      cls: "bg-brand/10 text-brand border border-brand/15 dark:bg-brand/20 dark:text-blue-300 dark:border-blue-400/25",
+    };
+  }
+  if (lowerType.includes("notice") || lowerTitle.includes("notice")) {
+    return {
+      icon: <Megaphone className="size-[18px]" />,
+      cls: "bg-brand/10 text-brand border border-brand/15 dark:bg-brand/20 dark:text-blue-300 dark:border-blue-400/25",
+    };
+  }
+  return {
+    icon: <Bell className="size-[18px]" />,
+    cls: "bg-brand/10 text-brand border border-brand/15 dark:bg-brand/20 dark:text-blue-300 dark:border-blue-400/25",
+  };
 }
 
 export function NotificationBell() {
@@ -236,7 +263,7 @@ function UserBell({ currentUserId }: { currentUserId: string }) {
           aria-expanded={open}
           className={cn(
             "relative size-8.5 sm:size-9 shrink-0 rounded-xl border bg-card/80 text-foreground hover:bg-muted shadow-2xs cursor-pointer p-0",
-            open && "ring-2 ring-brand ring-offset-2 ring-offset-background"
+            open && "border-brand bg-brand/5 text-brand"
           )}
         >
           <Bell className="size-4" strokeWidth={1.9} />
@@ -252,51 +279,58 @@ function UserBell({ currentUserId }: { currentUserId: string }) {
         collisionPadding={12}
         sideOffset={10}
         className={cn(
-          "w-[calc(100vw-1.5rem)] sm:w-[400px] overflow-hidden rounded-[24px] border-border p-0 gap-0",
-          "bg-[radial-gradient(120%_100%_at_80%_0%,var(--card),var(--background)_62%)]",
-          "shadow-[0_26px_50px_-16px_rgba(0,0,0,0.35)] dark:shadow-[0_26px_50px_-16px_rgba(0,0,0,0.65)]"
+          "w-[calc(100vw-1.5rem)] sm:w-[400px] overflow-hidden rounded-2xl border border-border p-0 gap-0 bg-popover",
+          "shadow-[0_24px_48px_-16px_rgba(0,0,0,0.28)] dark:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.65)]"
         )}
       >
-        <div className="flex items-center justify-between border-b border-border px-4 pt-4 pb-3">
-          <h2 className="text-base font-semibold tracking-tight">Notifications</h2>
-          <div className="flex gap-1">
+        <div className="flex items-center justify-between border-b border-border/80 px-4 py-3">
+          <div className="flex items-center gap-2">
+            <h2 className="text-sm font-semibold tracking-tight text-foreground">Notifications</h2>
+            {unread > 0 && (
+              <span className="rounded-full bg-brand/10 dark:bg-brand/20 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-brand dark:text-blue-300 tabular-nums">
+                {unread}
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-1">
             <Button
               variant="ghost"
               size="sm"
-              className="h-8 gap-1.5 rounded-[10px] px-2 text-[13px] text-muted-foreground hover:text-foreground"
+              className="h-7.5 gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer"
               onClick={markAllRead}
               disabled={items.length === 0}
               title="Mark all as read"
             >
-              <Check className="size-4" /> Read all
+              <Check className="size-3.5" /> Read all
             </Button>
             <Button
               variant="ghost"
               size="sm"
-              className="h-8 gap-1.5 rounded-[10px] px-2 text-[13px] text-muted-foreground hover:text-foreground"
+              className="h-7.5 gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
               onClick={clearAll}
               disabled={items.length === 0}
               title="Clear all notifications"
             >
-              <Trash2 className="size-4" /> Clear
+              <Trash2 className="size-3.5" /> Clear
             </Button>
           </div>
         </div>
 
         <div className="max-h-[420px] overflow-y-auto [scrollbar-width:thin] [scrollbar-color:var(--border)_transparent]">
           {loadingList && visibleItems.length === 0 && (
-            <div className="px-4 py-9 text-center text-sm text-muted-foreground">Loading…</div>
+            <div className="px-4 py-10 text-center text-xs text-muted-foreground">Loading…</div>
           )}
           {!loadingList && visibleItems.length === 0 && (
-            <div className="px-5 py-9 text-center">
-              <span className="mx-auto mb-3 grid size-12 place-items-center rounded-2xl bg-brand/10 text-brand">
+            <div className="px-5 py-10 text-center">
+              <span className="mx-auto mb-3 grid size-12 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-8 ring-brand/5">
                 <Check className="size-5" strokeWidth={2} />
               </span>
-              <p className="text-sm text-muted-foreground">You're all caught up</p>
+              <p className="text-sm font-semibold text-foreground">All caught up</p>
+              <p className="mt-1 text-xs text-muted-foreground">You have no new notifications right now.</p>
             </div>
           )}
           {visibleItems.map((item) => {
-            const tint = typeTint(item.type);
+            const tint = typeTint(item.type, item.title);
             return (
               <div
                 key={item.id}
@@ -311,38 +345,41 @@ function UserBell({ currentUserId }: { currentUserId: string }) {
                 }}
                 className={cn(
                   "group relative flex items-start gap-3 border-b border-border/60 px-4 py-3.5 transition-colors last:border-b-0 cursor-pointer hover:bg-muted/60 outline-none focus-visible:bg-muted/70",
-                  !item.isRead ? "bg-brand/5 hover:bg-brand/10" : "opacity-80 hover:opacity-100"
+                  !item.isRead ? "bg-brand/5 hover:bg-brand/10" : "opacity-85 hover:opacity-100"
                 )}
               >
-                <span
-                  className={cn(
-                    "mt-3.5 size-2 shrink-0 rounded-full transition-colors",
-                    item.isRead ? "bg-transparent" : "bg-brand shadow-[0_0_8px_var(--brand)]"
-                  )}
-                />
-                <span className={cn("grid size-[38px] shrink-0 place-items-center rounded-xl", tint.cls)}>
+                <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", tint.cls)}>
                   {tint.icon}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-semibold tracking-tight">{item.title}</div>
-                  <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-muted-foreground">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-1.5 min-w-0 pt-0.5">
+                      {!item.isRead && (
+                        <span className="size-1.5 shrink-0 rounded-full bg-brand" aria-hidden="true" />
+                      )}
+                      <div className="truncate text-[13px] font-semibold tracking-tight text-foreground">
+                        {item.title}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      aria-label="Dismiss notification"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        dismiss(item);
+                      }}
+                      className="size-6 shrink-0 -mr-1 -mt-0.5 rounded-full inline-flex items-center justify-center text-muted-foreground/70 transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand cursor-pointer"
+                    >
+                      <X className="size-3.5" />
+                    </button>
+                  </div>
+                  <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-zinc-300">
                     {item.content}
                   </p>
-                  <div className="mt-1.5 text-xs text-muted-foreground/80">
+                  <div className="mt-1.5 text-[11px] font-medium text-muted-foreground tabular-nums">
                     {timeAgo(item.createdAt)}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  aria-label="Dismiss notification"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    dismiss(item);
-                  }}
-                  className="absolute right-2 top-2 rounded-md p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-accent hover:text-foreground focus:opacity-100 group-hover:opacity-100 cursor-pointer"
-                >
-                  <X className="size-3.5" />
-                </button>
               </div>
             );
           })}

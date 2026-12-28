@@ -209,7 +209,7 @@ export function EditSlotDialog({
               !form.startTime ||
               !form.endTime
             }
-            className="bg-emerald-600 hover:bg-emerald-700 text-white"
+            className="bg-brand hover:bg-brand/90 text-brand-foreground"
           >
             {saving && (
               <Loader2 className="size-4 mr-1.5 animate-spin" />

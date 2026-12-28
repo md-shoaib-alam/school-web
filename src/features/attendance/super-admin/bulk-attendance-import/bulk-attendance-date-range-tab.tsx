@@ -189,7 +189,7 @@ export function BulkAttendanceDateRangeTab({
                           setSelectedStudent(null);
                         }
                       }}
-                      className="w-full h-8.5 rounded-xl border  bg-background px-3 py-1 text-xs shadow-2xs focus:outline-none focus:ring-1 focus:ring-teal-500 cursor-pointer text-foreground"
+                      className="w-full h-8.5 rounded-xl border  bg-background px-3 py-1 text-xs shadow-2xs focus:outline-none focus:ring-1 focus:ring-brand cursor-pointer text-foreground"
                     >
                       <option value="all">All Classes ({uniqueClasses.length})</option>
                       {uniqueClasses.map((cls) => (
@@ -355,7 +355,7 @@ export function BulkAttendanceDateRangeTab({
                     id="range-status"
                     value={rangeStatus}
                     onChange={e => setRangeStatus(e.target.value)}
-                    className="w-full h-8.5 rounded-xl border  bg-background px-3 py-1 text-xs shadow-2xs focus:outline-none focus:ring-1 focus:ring-teal-500 cursor-pointer text-foreground"
+                    className="w-full h-8.5 rounded-xl border  bg-background px-3 py-1 text-xs shadow-2xs focus:outline-none focus:ring-1 focus:ring-brand cursor-pointer text-foreground"
                   >
                     <option value="present">Present</option>
                     <option value="absent">Absent</option>
@@ -378,7 +378,7 @@ export function BulkAttendanceDateRangeTab({
                 <Button
                   onClick={handleRangeImport}
                   disabled={generatingRange || activeRangeDatesCount === 0 || isRangeTooLarge || (!allStudentsMode && !selectedStudent)}
-                  className="w-full h-8.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer shadow-xs gap-1.5"
+                  className="w-full h-8.5 rounded-xl bg-brand hover:bg-brand/90 text-brand-foreground text-xs font-semibold cursor-pointer shadow-xs gap-1.5"
                 >
                   {generatingRange ? (
                     <>

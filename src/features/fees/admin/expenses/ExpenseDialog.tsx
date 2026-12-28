@@ -194,7 +194,7 @@ export function ExpenseDialog({
           </div>
 
           <DialogFooter className="pt-2">
-            <Button type="submit" className="w-full h-10 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold" disabled={isSaving}>
+            <Button type="submit" className="w-full h-10 rounded-full bg-brand hover:bg-brand/90 text-brand-foreground font-semibold" disabled={isSaving}>
               {isSaving ? "Saving..." : (editingExpense ? "Update Expense" : "Add Expense")}
             </Button>
           </DialogFooter>

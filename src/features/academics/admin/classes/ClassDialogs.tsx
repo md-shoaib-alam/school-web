@@ -486,7 +486,7 @@ export function ClassDialogs({
               Cancel
             </Button>
             <Button
-              className="h-12 rounded-xl px-6 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[15px]"
+              className="h-12 rounded-xl px-6 bg-brand hover:bg-brand/90 text-brand-foreground font-bold text-[15px]"
               onClick={onAdd}
               disabled={adding || !addFormData.name || !addFormData.section || (!enableGradeSelection ? !getMappedGradeFromName(addFormData.name) : !addFormData.grade)}
             >
@@ -510,7 +510,7 @@ export function ClassDialogs({
               Cancel
             </Button>
             <Button
-              className="h-12 rounded-xl px-6 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[15px]"
+              className="h-12 rounded-xl px-6 bg-brand hover:bg-brand/90 text-brand-foreground font-bold text-[15px]"
               onClick={onEdit}
               disabled={editing || !editData.name || !editData.section || (!enableGradeSelection ? !getMappedGradeFromName(editData.name) : !editData.grade)}
             >

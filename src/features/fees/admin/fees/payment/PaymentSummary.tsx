@@ -76,7 +76,7 @@ export function PaymentSummary({
               type="number" min="0" step="0.01"
               inputMode="decimal"
 
-              className="pl-8 h-10 sm:h-11 rounded-full text-sm sm:text-base font-bold border border-[#0D9488]/35 focus-visible:ring-[#0D9488] bg-white dark:bg-zinc-900 tabular-nums"
+              className="pl-8 h-10 sm:h-11 rounded-full text-sm sm:text-base font-bold border border-[#0D9488]/35 focus-visible:ring-brand bg-white dark:bg-zinc-900 tabular-nums"
               value={displayPaidAmount === 0 ? '' : String(displayPaidAmount)}
               onChange={(e) => {
                 const digits = e.target.value;

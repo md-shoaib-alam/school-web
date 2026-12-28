@@ -431,7 +431,7 @@ export function StudentDialog({
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder="e.g. Rahul Sharma"
-                    className="pl-9 h-10 text-xs rounded-xl bg-muted focus-visible:ring-emerald-500"
+                    className="pl-9 h-10 text-xs rounded-xl bg-muted focus-visible:ring-brand"
                   />
                 </div>
               </div>
@@ -945,7 +945,7 @@ export function StudentDialog({
                 !formData.rollNumber ||
                 (formData.transportEnabled && (!formData.routeId || !formData.pickupPoint))
               }
-              className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl px-5 h-10 gap-1.5 shadow-sm"
+              className="bg-brand hover:bg-brand/90 text-brand-foreground font-semibold text-xs rounded-xl px-5 h-10 gap-1.5 shadow-sm"
             >
               {submitting ? (
                 <>

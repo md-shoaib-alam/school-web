@@ -4,8 +4,9 @@ import { useUrlSearch } from "@/hooks/use-url-search";
 import { apiFetch } from "@/lib/api";
 import { useState, useMemo } from "react";
 import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Megaphone, Eye } from "lucide-react";
+import { Megaphone, Eye, Plus, RotateCcw } from "lucide-react";
 import type { NoticeInfo } from "@/types";
 import { toast } from "sonner";
 import { useModulePermissions } from "@/features/identity/hooks/use-permissions";
@@ -151,12 +152,51 @@ export function AdminNotices() {
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <Card className="py-0 gap-0 rounded-2xl border border-dashed border-slate-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 shadow-none">
-          <CardContent className="py-14 text-center text-muted-foreground">
-            <div className="size-12 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center mx-auto mb-3">
-              <Megaphone className="size-5" />
+        <Card className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs">
+          <CardContent className="flex flex-col items-center justify-center px-6 py-16 sm:py-20 text-center">
+            <div className="size-14 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-8 ring-brand/5 dark:ring-brand/10 flex items-center justify-center mb-5">
+              <Megaphone className="size-6" />
             </div>
-            <p className="text-sm font-semibold text-foreground">No notices found</p>
+            <h3 className="text-base sm:text-lg font-semibold text-foreground tracking-tight">
+              {search.trim() || priorityFilter !== "all"
+                ? "No matching notices"
+                : "No notices yet"}
+            </h3>
+            <p className="mt-1.5 max-w-sm text-xs sm:text-sm text-muted-foreground leading-relaxed">
+              {search.trim() || priorityFilter !== "all"
+                ? "Try adjusting your search or priority filter to see other announcements."
+                : "Share school announcements, events, and important updates with students, teachers, and parents."}
+            </p>
+            <div className="mt-6 flex items-center gap-2.5">
+              {search.trim() || priorityFilter !== "all" ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setSearch("");
+                    setPriorityFilter("all");
+                  }}
+                  className="h-9 rounded-full px-4 text-xs font-semibold gap-1.5 border-slate-200/90 dark:border-zinc-700 cursor-pointer"
+                >
+                  <RotateCcw className="size-3.5" />
+                  Clear filters
+                </Button>
+              ) : (
+                canCreate && (
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      setForm({ ...emptyForm });
+                      setCreateOpen(true);
+                    }}
+                    className="h-9 rounded-full bg-brand hover:bg-brand/90 text-brand-foreground px-4 text-xs font-semibold gap-1.5 shadow-xs cursor-pointer"
+                  >
+                    <Plus className="size-3.5" />
+                    Create Notice
+                  </Button>
+                )
+              )}
+            </div>
           </CardContent>
         </Card>
       ) : (

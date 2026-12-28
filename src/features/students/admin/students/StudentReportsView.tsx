@@ -846,7 +846,7 @@ function CreateTemplateView({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Describe what this report template is for..."
-                  className="w-full p-3 text-xs rounded-2xl border border-slate-200/90 bg-white dark:border-zinc-700 dark:bg-zinc-800 focus:outline-hidden focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/15 resize-none"
+                  className="w-full p-3 text-xs rounded-2xl border border-slate-200/90 bg-white dark:border-zinc-700 dark:bg-zinc-800 focus:outline-hidden focus:border-brand focus:ring-2 focus:ring-brand resize-none"
                 />
               </div>
             </div>

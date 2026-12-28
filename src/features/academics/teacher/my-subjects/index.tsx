@@ -374,7 +374,7 @@ function Header({
           onClick={() => switchView("grid")}
           className={`size-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
             view === "grid"
-              ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
+              ? "bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300"
               : "text-slate-500 hover:text-slate-800 dark:text-zinc-400"
           }`}
           title="Grid view"
@@ -387,7 +387,7 @@ function Header({
           onClick={() => switchView("table")}
           className={`size-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
             view === "table"
-              ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
+              ? "bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300"
               : "text-slate-500 hover:text-slate-800 dark:text-zinc-400"
           }`}
           title="Table view"

@@ -102,7 +102,7 @@ export function NoticeDialogs({
         <DialogContent className="sm:max-w-lg rounded-3xl p-5 sm:p-6">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2.5 text-base font-bold">
-              <span className="grid size-8 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+              <span className="grid size-8 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300">
                 <Megaphone className="size-4" />
               </span>
               Create Notice
@@ -112,7 +112,7 @@ export function NoticeDialogs({
           <NoticeFormFields value={form} onChange={setForm} />
           <DialogFooter className="gap-2 sm:gap-2">
             <Button variant="outline" className="rounded-full h-9 px-4 text-xs" onClick={() => setCreateOpen(false)}>Cancel</Button>
-            <Button className="rounded-full h-9 px-5 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white cursor-pointer" onClick={onCreate} disabled={creating || !form.title || !form.content}>
+            <Button className="rounded-full h-9 px-5 text-xs font-semibold bg-brand hover:bg-brand/90 text-brand-foreground cursor-pointer" onClick={onCreate} disabled={creating || !form.title || !form.content}>
               {creating && <Loader2 className="size-3.5 mr-1.5 animate-spin" />}
               {creating ? "Creating..." : "Create Notice"}
             </Button>
@@ -124,7 +124,7 @@ export function NoticeDialogs({
         <DialogContent className="sm:max-w-lg rounded-3xl p-5 sm:p-6">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2.5 text-base font-bold">
-              <span className="grid size-8 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+              <span className="grid size-8 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300">
                 <Megaphone className="size-4" />
               </span>
               Edit Notice
@@ -134,7 +134,7 @@ export function NoticeDialogs({
           <NoticeFormFields value={editForm} onChange={setEditForm} />
           <DialogFooter className="gap-2 sm:gap-2">
             <Button variant="outline" className="rounded-full h-9 px-4 text-xs" onClick={() => setEditOpen(false)}>Cancel</Button>
-            <Button className="rounded-full h-9 px-5 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white cursor-pointer" onClick={onEdit} disabled={updating || !editForm.title || !editForm.content}>
+            <Button className="rounded-full h-9 px-5 text-xs font-semibold bg-brand hover:bg-brand/90 text-brand-foreground cursor-pointer" onClick={onEdit} disabled={updating || !editForm.title || !editForm.content}>
               {updating && <Loader2 className="size-3.5 mr-1.5 animate-spin" />}
               {updating ? "Saving..." : "Save Changes"}
             </Button>

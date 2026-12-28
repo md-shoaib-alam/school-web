@@ -2,7 +2,6 @@
 
 import { useState, useMemo, useRef, useCallback } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { Check, ChevronsUpDown, Loader2 } from "lucide-react";
 import { useClassesInfinite } from "@/lib/graphql/hooks/academic.hooks";
@@ -83,12 +82,12 @@ export function ClassSelect({
         </Button>
       </PopoverTrigger>
       <PopoverContent 
-        className="w-[200px] p-0 border  bg-card shadow-xl" 
+        className="w-[160px] p-0 border  bg-card shadow-xl" 
         align="start"
         onWheel={(e) => e.stopPropagation()}
         onTouchMove={(e) => e.stopPropagation()}
       >
-        <ScrollArea className="h-64 p-1">
+        <div className="max-h-64 overflow-y-auto p-1">
           <HoverList pillClassName="rounded-lg">
             {showAllOption && (
               <button
@@ -138,7 +137,7 @@ export function ClassSelect({
               </>
             )}
           </HoverList>
-        </ScrollArea>
+        </div>
       </PopoverContent>
     </Popover>
   );

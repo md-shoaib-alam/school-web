@@ -77,7 +77,7 @@ export function AttendanceFooter({
               type="button"
               onClick={onSave}
               disabled={isSaving || !hasChanges}
-              className="inline-flex items-center gap-1 sm:gap-1.5 h-7.5 sm:h-8 px-3 sm:px-4 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-[11px] sm:text-xs font-semibold shadow-xs transition-all cursor-pointer active:scale-[0.97] disabled:opacity-70 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 sm:gap-1.5 h-7.5 sm:h-8 px-3 sm:px-4 rounded-full bg-brand hover:bg-brand/90 text-brand-foreground text-[11px] sm:text-xs font-semibold shadow-xs transition-all cursor-pointer active:scale-[0.97] disabled:opacity-70 whitespace-nowrap shrink-0"
             >
               {isSaving ? (
                 <>

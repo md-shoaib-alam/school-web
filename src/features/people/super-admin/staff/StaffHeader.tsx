@@ -84,7 +84,7 @@ export function StaffHeader({
 
         {canCreate && (
           <Button
-            className="h-9 px-4 text-xs font-semibold rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white shrink-0 gap-1.5 shadow-xs cursor-pointer"
+            className="h-9 px-4 text-xs font-semibold rounded-full bg-brand hover:bg-brand/90 text-brand-foreground shrink-0 gap-1.5 shadow-xs cursor-pointer"
             onClick={onAddClick}
           >
             <Plus className="size-3.5" />

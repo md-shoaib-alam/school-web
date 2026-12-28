@@ -26,8 +26,8 @@ export function TicketStats({ stats }: TicketStatsProps) {
                 {stats.open}
               </p>
             </div>
-            <div className="size-10 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 flex items-center justify-center">
-              <AlertCircle className="size-4.5 text-[#0D9488] dark:text-teal-300" />
+            <div className="size-10 rounded-full bg-brand/10 dark:bg-brand/20 flex items-center justify-center">
+              <AlertCircle className="size-4.5 text-brand dark:text-blue-300" />
             </div>
           </div>
         </CardContent>

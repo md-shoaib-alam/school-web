@@ -345,13 +345,13 @@ export function AdminClasses() {
             value={classSearch}
             onChange={(e) => setClassSearch(e.target.value)}
             placeholder="Search class or teacher..."
-            className="h-9 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 pl-9.5 text-sm shadow-2xs focus-visible:ring-[#0d9488] focus-visible:border-[#0d9488]"
+            className="h-9 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 pl-9.5 text-sm shadow-2xs focus-visible:ring-brand focus-visible:border-brand"
             aria-label="Search class or teacher"
           />
         </div>
         {canCreate && (
           <Button
-            className="h-9 px-3.5 bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold text-xs rounded-full shadow-2xs shrink-0 flex items-center gap-1.5"
+            className="h-9 px-3.5 bg-brand hover:bg-brand/90 text-brand-foreground font-semibold text-xs rounded-full shadow-2xs shrink-0 flex items-center gap-1.5"
             onClick={() => dispatch({ type: "TOGGLE_ADD", payload: true })}
           >
             <Plus className="size-3.5" />

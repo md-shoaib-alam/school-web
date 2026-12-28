@@ -33,7 +33,7 @@ export function ClassesHeader({
             onClick={() => setViewMode("table")}
             className={`size-7 rounded-full p-0 ${
               viewMode === "table"
-                ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
+                ? "bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300"
                 : "text-slate-500 hover:text-slate-800 dark:text-zinc-400"
             }`}
             aria-label="Table view"
@@ -46,7 +46,7 @@ export function ClassesHeader({
             onClick={() => setViewMode("grid")}
             className={`size-7 rounded-full p-0 ${
               viewMode === "grid"
-                ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
+                ? "bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300"
                 : "text-slate-500 hover:text-slate-800 dark:text-zinc-400"
             }`}
             aria-label="Grid view"
@@ -56,7 +56,7 @@ export function ClassesHeader({
         </div>
         {canCreate && (
           <Button
-            className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-4 text-xs font-semibold shrink-0 shadow-2xs cursor-pointer"
+            className="h-9 rounded-full bg-brand hover:bg-brand/90 text-brand-foreground px-4 text-xs font-semibold shrink-0 shadow-2xs cursor-pointer"
             onClick={onAddClick}
           >
             <Plus className="size-3.5 mr-1.5" />

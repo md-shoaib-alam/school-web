@@ -1,12 +1,123 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <title>Nutkhut ERP</title>
   <defs>
-    <linearGradient id="tile" x2=".85" y2="1">
-      <stop stop-color="#0d9488"/>
-      <stop offset="1" stop-color="#06445b"/>
+    <!-- Deep glass brand blue base (brand: #0A61EE) -->
+    <linearGradient id="bg" x1="0.1" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#2B82FF"/>
+      <stop offset="46%" stop-color="#0A61EE"/>
+      <stop offset="100%" stop-color="#04297A"/>
     </linearGradient>
+    <!-- Top specular glass bloom -->
+    <radialGradient id="topBloom" cx="42%" cy="4%" r="60%">
+      <stop offset="0%" stop-color="#93C5FD" stop-opacity="0.58"/>
+      <stop offset="55%" stop-color="#3B82F6" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#0A61EE" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Bottom caustic glass bounce light -->
+    <radialGradient id="caustic" cx="56%" cy="92%" r="48%">
+      <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#04297A" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Subtle diagonal glass reflection across the upper tile -->
+    <linearGradient id="tileSheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="34%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <!-- Outer crisp glass rim -->
+    <linearGradient id="rim" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.72"/>
+      <stop offset="36%" stop-color="#93C5FD" stop-opacity="0.24"/>
+      <stop offset="72%" stop-color="#3B82F6" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#93C5FD" stop-opacity="0.38"/>
+    </linearGradient>
+    <!-- Translucent frosted-glass right stem -->
+    <linearGradient id="glassStem" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.88"/>
+      <stop offset="38%" stop-color="#7CC4FF" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#2563EB" stop-opacity="0.36"/>
+    </linearGradient>
+    <linearGradient id="glassStemSheen" x1="0" y1="0" x2="1" y2="0.3">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.36"/>
+      <stop offset="35%" stop-color="#FFFFFF" stop-opacity="0.04"/>
+      <stop offset="75%" stop-color="#0A2E80" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#041F5C" stop-opacity="0.22"/>
+    </linearGradient>
+    <linearGradient id="glassStemRim" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.82"/>
+      <stop offset="36%" stop-color="#BFDBFE" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+    </linearGradient>
+    <!-- Frosted white glass left stem -->
+    <linearGradient id="leftStem" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0%" stop-color="#D7E8FF" stop-opacity="0.92"/>
+      <stop offset="28%" stop-color="#EFF6FF" stop-opacity="0.96"/>
+      <stop offset="70%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#E6F0FF" stop-opacity="0.96"/>
+    </linearGradient>
+    <!-- Liquid-glass white folded ribbon -->
+    <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.99"/>
+      <stop offset="52%" stop-color="#F5FAFF" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#DCEBFF" stop-opacity="0.93"/>
+    </linearGradient>
+    <linearGradient id="ribbonRim" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#93C5FD" stop-opacity="0.45"/>
+    </linearGradient>
+    <clipPath id="tileClip">
+      <rect width="64" height="64" rx="16"/>
+    </clipPath>
+    <clipPath id="stemClip">
+      <rect x="38.5" y="13.5" width="9.5" height="30.5" rx="3.2"/>
+    </clipPath>
+    <filter id="glassShadow" x="-18%" y="-18%" width="136%" height="136%">
+      <feDropShadow dx="0" dy="2" stdDeviation="1.8" flood-color="#031A52" flood-opacity="0.4"/>
+    </filter>
   </defs>
-  <rect width="32" height="32" rx="8" fill="url(#tile)"/>
-  <path fill="#5fffe0" d="M20 22V10a4 4 0 0 1 4-4h2v18a2 2 0 0 1-2 2h-4Z"/>
-  <path fill="#fff" d="M6 26V8a2 2 0 0 1 2-2h4l14 18a2 2 0 0 1-2 2h-4l-8-10.3V22a4 4 0 0 1-4 4Z"/>
+
+  <!-- Glass Squircle Tile -->
+  <g clip-path="url(#tileClip)">
+    <rect width="64" height="64" rx="16" fill="url(#bg)"/>
+    <rect width="64" height="64" rx="16" fill="url(#topBloom)"/>
+    <rect width="64" height="64" rx="16" fill="url(#caustic)"/>
+    <!-- Soft curved top-left glass reflection -->
+    <ellipse cx="22" cy="8" rx="36" ry="22" fill="url(#tileSheen)"/>
+  </g>
+  <!-- Crisp dual-tone glass rim -->
+  <rect x="0.55" y="0.55" width="62.9" height="62.9" rx="15.45" fill="none" stroke="url(#rim)" stroke-width="1.1"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="0.6"/>
+
+  <!-- Right translucent frosted-glass vertical stem -->
+  <g filter="url(#glassShadow)">
+    <g clip-path="url(#stemClip)">
+      <rect x="38.5" y="13.5" width="9.5" height="30.5" rx="3.2" fill="url(#glassStem)"/>
+      <rect x="38.5" y="13.5" width="9.5" height="30.5" rx="3.2" fill="url(#glassStemSheen)"/>
+      <!-- Soft angled specular glint inside the glass -->
+      <path d="M37 22 L50 14 L50 19 L37 27 Z" fill="#FFFFFF" opacity="0.1"/>
+      <rect x="38.85" y="13.85" width="8.8" height="29.8" rx="2.85" fill="none" stroke="url(#glassStemRim)" stroke-width="0.75"/>
+    </g>
+  </g>
+
+  <!-- Left frosted-glass vertical stem -->
+  <g filter="url(#glassShadow)">
+    <rect x="16" y="18.5" width="8.4" height="31.5" rx="3" fill="url(#leftStem)"/>
+    <rect x="16.35" y="18.85" width="7.7" height="30.8" rx="2.65" fill="none" stroke="url(#ribbonRim)" stroke-width="0.6"/>
+  </g>
+
+  <!-- Main continuous liquid-glass white ribbon -->
+  <g filter="url(#glassShadow)">
+    <path
+      d="M16 23 C16 15.8 21.8 11.9 27.6 15.1 C29.2 16 30.6 17.5 31.8 19.6 L41.9 37.1 C43.2 39.4 45.8 39.7 48 37.8 L48 40.8 C48 46.2 43.9 50.4 38.4 50.4 C34.8 50.4 31.7 48.5 29.7 45.1 L22.1 31.8 C20.4 28.8 18.6 25.7 16 23 Z"
+      fill="url(#ribbon)"
+    />
+    <!-- Inner specular rim along the molded glass ribbon -->
+    <path
+      d="M16 23 C16 15.8 21.8 11.9 27.6 15.1 C29.2 16 30.6 17.5 31.8 19.6 L41.9 37.1 C43.2 39.4 45.8 39.7 48 37.8 L48 40.8 C48 46.2 43.9 50.4 38.4 50.4 C34.8 50.4 31.7 48.5 29.7 45.1 L22.1 31.8 C20.4 28.8 18.6 25.7 16 23 Z"
+      fill="none"
+      stroke="url(#ribbonRim)"
+      stroke-width="0.55"
+    />
+  </g>
 </svg>

@@ -185,11 +185,11 @@ export function SidebarFooter({
                   onMouseEnter={preloadAi}
                   onTouchStart={preloadAi}
                   onClick={() => onNavigate("ai")}
-                  className="w-full h-8 px-2 text-[11px] font-semibold rounded-xl bg-brand hover:bg-brand/90 text-brand-foreground gap-1 shadow-2xs cursor-pointer focus-visible:ring-2 focus-visible:ring-brand/50"
+                  className="w-full h-8 px-2.5 text-[11px] font-semibold rounded-full bg-brand hover:bg-brand/90 text-brand-foreground gap-1 shadow-2xs cursor-pointer focus-visible:ring-1 focus-visible:ring-brand"
                 >
                   <Sparkles className="size-3.5 shrink-0" />
                   <span className="truncate">Ask AI</span>
-                  <span className="rounded bg-brand-foreground/20 px-1 py-0.5 text-[9px] font-bold uppercase tracking-wider leading-none">
+                  <span className="rounded-full bg-white/20 px-1.5 py-[2px] text-[8.5px] font-bold uppercase tracking-wider leading-none text-white">
                     Beta
                   </span>
                 </Button>
@@ -199,7 +199,7 @@ export function SidebarFooter({
                 size="sm"
                 onClick={() => onNavigate(supportTarget)}
                 className={cn(
-                  "w-full h-8 px-2 font-semibold rounded-xl bg-card text-brand hover:bg-accent shadow-2xs cursor-pointer",
+                  "w-full h-8 px-2.5 font-medium rounded-full border-border/80 bg-background text-foreground hover:bg-accent hover:text-foreground dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-200 dark:hover:bg-white/[0.08] shadow-none cursor-pointer",
                   showAskAi ? "text-[11px]" : "text-xs"
                 )}
               >

@@ -42,10 +42,16 @@ export function TicketTable({ tickets, loading, onOpenDetail }: TicketTableProps
 
   if (tickets.length === 0) {
     return (
-      <div className="py-16 text-center text-muted-foreground">
-        <Ticket className="size-12 mx-auto mb-3 opacity-30" />
-        <p className="font-medium">No tickets found</p>
-        <p className="text-sm mt-1">Create a new ticket to get started</p>
+      <div className="flex flex-col items-center justify-center px-6 py-16 sm:py-20 text-center">
+        <div className="size-14 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-8 ring-brand/5 dark:ring-brand/10 flex items-center justify-center mb-5">
+          <Ticket className="size-6" />
+        </div>
+        <h3 className="text-base sm:text-lg font-semibold text-foreground tracking-tight">
+          No tickets yet
+        </h3>
+        <p className="mt-1.5 max-w-sm text-xs sm:text-sm text-muted-foreground leading-relaxed">
+          Create a new support ticket to track issues, questions, or requests from your school.
+        </p>
       </div>
     );
   }

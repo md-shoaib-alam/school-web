@@ -58,8 +58,8 @@ export function TeacherCard({
       <CardContent className="flex flex-col gap-3.5 p-4 sm:p-5">
         {/* Header */}
         <div className="flex items-center gap-3">
-          <Avatar className="size-10 shrink-0 border border-[#0D9488]/15">
-            <AvatarFallback className="rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-xs font-bold text-[#0D9488] dark:text-[#2DD4BF] border-0">
+          <Avatar className="size-10 shrink-0 border border-brand/15">
+            <AvatarFallback className="rounded-full bg-brand/10 dark:bg-brand/20 text-xs font-bold text-brand dark:text-blue-300 border-0">
               {initials}
             </AvatarFallback>
           </Avatar>
@@ -75,7 +75,7 @@ export function TeacherCard({
               <button
                 type="button"
                 aria-label={`Edit ${teacher.name}`}
-                className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-[#E6F4F1] hover:text-[#0D9488] dark:hover:bg-[#0D9488]/15 cursor-pointer"
+                className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-brand/10 hover:text-brand dark:hover:bg-brand/20 cursor-pointer"
                 onClick={() => onEdit(teacher)}
               >
                 <Pencil className="size-3.5" aria-hidden="true" />
@@ -127,13 +127,13 @@ export function TeacherCard({
           <div className="flex flex-wrap items-center gap-1.5 min-w-0">
             {teacher.phone && (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-zinc-800 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-300">
-                <Phone className="size-3 shrink-0 text-[#0D9488]" aria-hidden="true" />
+                <Phone className="size-3 shrink-0 text-brand" aria-hidden="true" />
                 <span>{teacher.phone}</span>
               </span>
             )}
             {teacher.email && (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-zinc-800 px-2.5 py-1 text-xs font-medium text-slate-600 dark:text-zinc-300 max-w-full min-w-0">
-                <Mail className="size-3 shrink-0 text-[#0D9488]" aria-hidden="true" />
+                <Mail className="size-3 shrink-0 text-brand" aria-hidden="true" />
                 <span className="truncate"><HighlightText text={teacher.email} query={highlight} /></span>
               </span>
             )}
