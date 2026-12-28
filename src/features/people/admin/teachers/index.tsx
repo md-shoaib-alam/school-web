@@ -561,7 +561,7 @@ export function AdminTeachers() {
           type="button"
           onClick={handleOpenAdd}
           aria-label="Add Teacher"
-          className={`fixed bottom-6 right-5 z-40 sm:hidden inline-flex items-center gap-1.5 h-11 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-5 text-xs font-semibold shadow-lg transition-all duration-200 cursor-pointer ${
+          className={`fixed bottom-6 right-5 z-40 sm:hidden inline-flex items-center gap-1.5 h-11 rounded-full bg-brand hover:bg-brand/90 text-brand-foreground px-5 text-xs font-semibold shadow-lg transition-all duration-200 cursor-pointer ${
             showFab
               ? "translate-y-0 opacity-100 pointer-events-auto"
               : "translate-y-4 opacity-0 pointer-events-none"

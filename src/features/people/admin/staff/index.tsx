@@ -501,7 +501,7 @@ export function AdminStaff() {
                   className={cn(
                     "h-7 rounded-full px-3 gap-1.5 text-xs font-medium",
                     viewMode === 'table'
-                      ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
+                      ? "bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300"
                       : "text-slate-500 hover:text-slate-800 dark:text-zinc-400"
                   )}
                   onClick={() => toggleView('table')}
@@ -515,7 +515,7 @@ export function AdminStaff() {
                   className={cn(
                     "h-7 rounded-full px-3 gap-1.5 text-xs font-medium",
                     viewMode === 'grid'
-                      ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
+                      ? "bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300"
                       : "text-slate-500 hover:text-slate-800 dark:text-zinc-400"
                   )}
                   onClick={() => toggleView('grid')}
@@ -526,8 +526,8 @@ export function AdminStaff() {
               </div>
 
               {canCreate && (
-                <Button className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-4 text-xs font-semibold shrink-0 shadow-2xs cursor-pointer" onClick={handleOpenCreate}>
-                  <Plus className="size-3.5 mr-1.5" /> Add Staff
+                <Button className="h-9 rounded-full bg-brand hover:bg-brand/90 text-brand-foreground px-4 text-xs font-semibold shrink-0 gap-1.5 shadow-2xs cursor-pointer" onClick={handleOpenCreate}>
+                  <Plus className="size-3.5" /> Add Staff
                 </Button>
               )}
               <DropdownMenu>
@@ -635,7 +635,7 @@ export function AdminStaff() {
           type="button"
           onClick={handleOpenCreate}
           aria-label="Add Staff"
-          className={`fixed bottom-6 right-5 z-40 sm:hidden inline-flex items-center gap-1.5 h-11 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-5 text-xs font-semibold shadow-lg transition-all duration-200 cursor-pointer ${
+          className={`fixed bottom-6 right-5 z-40 sm:hidden inline-flex items-center gap-1.5 h-11 rounded-full bg-brand hover:bg-brand/90 text-brand-foreground px-5 text-xs font-semibold shadow-lg transition-all duration-200 cursor-pointer ${
             showFab
               ? "translate-y-0 opacity-100 pointer-events-auto"
               : "translate-y-4 opacity-0 pointer-events-none"

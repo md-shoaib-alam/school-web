@@ -326,7 +326,7 @@ export function BulkAttendanceSpreadsheetUploadTab({
                     <Button
                       onClick={handleConfirmImport}
                       disabled={importingData || parsedRows.filter(r => r.isValid).length === 0}
-                      className="h-8.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer shadow-xs gap-1.5 shrink-0"
+                      className="h-8.5 px-4 rounded-xl bg-brand hover:bg-brand/90 text-brand-foreground text-xs font-semibold cursor-pointer shadow-xs gap-1.5 shrink-0"
                     >
                       {importingData ? (
                         <>

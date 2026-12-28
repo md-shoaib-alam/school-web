@@ -54,7 +54,7 @@ export function ParentSelect({ parents, value, onChange, disabled, loading }: Pa
           aria-expanded={open}
           className={cn(
             "flex h-9 w-full items-center justify-between gap-2 rounded-xl border bg-muted px-3 text-xs text-foreground",
-            "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500",
+            "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand",
             disabled && "cursor-not-allowed opacity-60"
           )}
         >

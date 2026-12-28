@@ -59,7 +59,7 @@ function ChildRow({
 }) {
   return (
     <div className="flex items-center gap-3 rounded-2xl border border-slate-200/70 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 py-2.5 pl-3 pr-2.5">
-      <span className="flex size-9 flex-none items-center justify-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-xs font-bold text-[#0D9488] dark:text-teal-300">
+      <span className="flex size-9 flex-none items-center justify-center rounded-full bg-brand/10 dark:bg-brand/20 text-xs font-bold text-brand dark:text-blue-300">
         {initials(child.name, "S")}
       </span>
       <div className="min-w-0 flex-1">
@@ -104,7 +104,7 @@ export function ParentCard({
         <div className="flex items-center gap-3.5">
           <Avatar className="size-[54px] shrink-0 border border-border">
             {parent.avatar && <AvatarImage src={parent.avatar} alt={parent.name} className="object-cover" />}
-            <AvatarFallback className="bg-muted text-sm font-bold text-emerald-600 dark:text-emerald-400">
+            <AvatarFallback className="bg-brand/10 dark:bg-brand/20 text-sm font-bold text-brand dark:text-blue-300">
               {initials(parent.name, "P")}
             </AvatarFallback>
           </Avatar>
@@ -183,7 +183,7 @@ export function ParentCard({
         {/* Children header + Link Child */}
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
-            Children <b className="font-bold text-[#0D9488] dark:text-teal-300">{parent.children.length}</b>
+            Children <b className="font-bold text-brand dark:text-blue-300">{parent.children.length}</b>
           </span>
           <button
             type="button"
@@ -191,7 +191,7 @@ export function ParentCard({
               e.stopPropagation();
               onLinkOpen(parent);
             }}
-            className="flex h-8 items-center gap-1.5 rounded-full border border-[#0D9488]/30 bg-[#E6F4F1]/70 dark:bg-teal-950/60 px-3 text-xs font-semibold text-[#0D9488] dark:text-teal-300 transition-colors hover:bg-[#E6F4F1]"
+            className="flex h-8 items-center gap-1.5 rounded-full border border-brand/30 bg-brand/10 dark:bg-brand/20 px-3 text-xs font-semibold text-brand dark:text-blue-300 transition-colors hover:bg-brand/15"
           >
             <Link2 className="size-[15px]" aria-hidden />
             Link Child

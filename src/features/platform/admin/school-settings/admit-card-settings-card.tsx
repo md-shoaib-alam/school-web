@@ -16,7 +16,7 @@ export function AdmitCardSettingsCard({
     <Card className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs py-0 gap-0">
       <CardHeader className="p-4 sm:p-5 pb-3 space-y-0">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300">
             <IdCard className="size-4" aria-hidden="true" />
           </span>
           <CardTitle className="text-sm sm:text-base font-semibold truncate">

@@ -74,7 +74,7 @@ export function TimetableHeader({
           value={selectedClass}
           onValueChange={onClassChange}
           placeholder="Select Class"
-          className="flex-1 min-w-0 h-9 rounded-full lg:w-56"
+          className="flex-1 min-w-0 h-9 rounded-full lg:w-40"
         />
 
         {canEdit && (
@@ -86,7 +86,7 @@ export function TimetableHeader({
             onClick={onSettingsClick}
             title="Timetable Settings"
           >
-            <Settings className="size-3.5 sm:mr-1.5" aria-hidden="true" />
+            <Settings className="size-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">Settings</span>
           </Button>
         )}
@@ -95,9 +95,9 @@ export function TimetableHeader({
           <Button
             size="sm"
             onClick={onManageClick}
-            className="h-9 rounded-full px-3.5 sm:px-4 text-xs font-semibold bg-[#0D9488] text-white hover:bg-[#0F766E] shadow-2xs transition-colors shrink-0 cursor-pointer"
+            className="h-9 rounded-full px-3.5 sm:px-4 text-xs font-semibold bg-brand text-brand-foreground hover:bg-brand/90 shadow-2xs transition-colors shrink-0 cursor-pointer"
           >
-            <Plus className="size-3.5 mr-1.5" aria-hidden="true" />
+            <Plus className="size-3.5" aria-hidden="true" />
             <span>Manage</span>
           </Button>
         )}

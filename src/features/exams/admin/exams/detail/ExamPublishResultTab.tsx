@@ -326,7 +326,7 @@ export function ExamPublishResultTab({ exam, onSuccessPublished }: ExamPublishRe
                     value={scheduledDateTime}
                     onChange={(e) => setScheduledDateTime(e.target.value)}
                     min={new Date().toISOString().slice(0, 16)}
-                    className="h-9.5 w-full max-w-xs rounded-full border border-slate-200 dark:border-zinc-700 bg-background px-3.5 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-[#0D9488]/40 focus:border-[#0D9488]"
+                    className="h-9.5 w-full max-w-xs rounded-full border border-slate-200 dark:border-zinc-700 bg-background px-3.5 text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand"
                   />
                   <p className="text-[11px] text-muted-foreground">
                     Automatically becomes visible to students &amp; parents at this time.

@@ -117,7 +117,7 @@ export function CustomReportBuilder({
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full h-10 bg-card border  rounded-xl px-3 text-xs font-medium text-foreground focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+              className="w-full h-10 bg-card border  rounded-xl px-3 text-xs font-medium text-foreground focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand"
             >
               <option value="all">All Status</option>
               <option value="active">Active</option>
@@ -136,7 +136,7 @@ export function CustomReportBuilder({
             <select
               value={exportFormat}
               onChange={(e) => setExportFormat(e.target.value as ExportFormat)}
-              className="w-full h-10 bg-card border  rounded-xl px-3 text-xs font-medium text-foreground focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+              className="w-full h-10 bg-card border  rounded-xl px-3 text-xs font-medium text-foreground focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand"
             >
               <option value="csv">CSV Spreadsheet</option>
               <option value="excel">Excel Workbook</option>

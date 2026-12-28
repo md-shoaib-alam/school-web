@@ -174,7 +174,7 @@ export function WorkingDaysDialog({
             type="button"
             onClick={onSave}
             disabled={saving}
-            className="h-9 rounded-full px-5 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-2xs cursor-pointer"
+            className="h-9 rounded-full px-5 text-xs font-semibold bg-brand hover:bg-brand/90 text-brand-foreground shadow-2xs cursor-pointer"
           >
             {saving && (
               <Loader2 className="size-3.5 mr-1.5 animate-spin" />

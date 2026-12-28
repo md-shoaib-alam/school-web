@@ -172,7 +172,7 @@ export function TeacherLeaves() {
           </h1>
         </div>
         <Button
-          className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-3.5 sm:px-4 text-xs font-semibold shadow-2xs gap-1.5 shrink-0 cursor-pointer whitespace-nowrap"
+          className="h-9 rounded-full bg-brand hover:bg-brand/90 text-brand-foreground px-3.5 sm:px-4 text-xs font-semibold shadow-2xs gap-1.5 shrink-0 cursor-pointer whitespace-nowrap"
           onClick={() => setApplyOpen(true)}
         >
           <Plus className="size-3.5" strokeWidth={2.5} />
@@ -410,7 +410,7 @@ export function TeacherLeaves() {
               Cancel
             </Button>
             <Button
-              className="rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold"
+              className="rounded-full bg-brand hover:bg-brand/90 text-brand-foreground font-semibold"
               onClick={handleApply}
               disabled={submitting}
             >

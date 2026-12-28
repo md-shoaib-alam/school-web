@@ -278,7 +278,7 @@ export function AttendancePicker({
           className={cn(
             "shrink-0 h-9 sm:h-8.5 px-4 rounded-full text-xs font-semibold gap-1.5 shadow-xs transition-all",
             classId
-              ? "bg-[#0D9488] hover:bg-[#0F766E] text-white cursor-pointer"
+              ? "bg-brand hover:bg-brand/90 text-brand-foreground cursor-pointer"
               : "bg-muted text-muted-foreground cursor-not-allowed opacity-60",
           )}
         >

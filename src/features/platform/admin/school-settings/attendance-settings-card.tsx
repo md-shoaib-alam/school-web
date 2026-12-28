@@ -40,7 +40,7 @@ export function AttendanceSettingsCard() {
     <Card className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs py-0 gap-0">
       <CardHeader className="p-4 sm:p-5 pb-3 space-y-1">
         <div className="flex items-center gap-2.5">
-          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300">
             <UserCheck className="size-4" aria-hidden="true" />
           </span>
           <CardTitle className="text-sm sm:text-base font-semibold">Student attendance</CardTitle>
@@ -71,8 +71,8 @@ export function AttendanceSettingsCard() {
             <fieldset disabled={save.isPending} className="grid gap-2 sm:grid-cols-2">
               <legend className="mb-2 text-xs font-medium text-muted-foreground">Attendance mode</legend>
               {(["daily", "period"] as const).map(mode => (
-                <label key={mode} className="flex items-start gap-2 rounded-xl border p-3 cursor-pointer has-checked:border-teal-600 has-checked:bg-teal-50 dark:has-checked:bg-teal-950">
-                  <input type="radio" name="attendance-mode" className="mt-1 accent-teal-600"
+                <label key={mode} className="flex items-start gap-2 rounded-xl border p-3 cursor-pointer has-checked:border-brand has-checked:bg-brand/10 dark:has-checked:bg-brand/20">
+                  <input type="radio" name="attendance-mode" className="mt-1 accent-brand"
                     checked={value.mode === mode}
                     onChange={() => setDraft({ ...value, mode })} />
                   <span className="space-y-1">
@@ -87,7 +87,7 @@ export function AttendanceSettingsCard() {
                 <div className="rounded-xl bg-muted/60 p-3 text-xs leading-relaxed text-muted-foreground">
                   <p>Each class follows its own timetable for the selected day. Breaks are skipped. Days without lessons have no attendance to mark.</p>
                   <p className="mt-1">The first lesson sets the daily register and parent summary.</p>
-                  {slug && <Link href={`/${encodeURIComponent(slug)}/timetable`} className="mt-2 inline-flex items-center gap-1.5 font-semibold text-teal-700 hover:underline dark:text-teal-300">
+                  {slug && <Link href={`/${encodeURIComponent(slug)}/timetable`} className="mt-2 inline-flex items-center gap-1.5 font-semibold text-brand hover:underline dark:text-blue-300">
                     <CalendarDays className="size-4" /> View timetable
                   </Link>}
                 </div>
@@ -100,9 +100,9 @@ export function AttendanceSettingsCard() {
                   <SelectTrigger id="attendance-teacher-class-scope" className="h-9 w-full rounded-full border-slate-200/90 dark:border-zinc-800 px-3.5 text-xs sm:text-sm shadow-2xs">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="rounded-2xl">
-                    <SelectItem value="assigned" className="rounded-xl text-xs sm:text-sm">Only assigned classes</SelectItem>
-                    <SelectItem value="all" className="rounded-xl text-xs sm:text-sm">Any class in this school</SelectItem>
+                  <SelectContent className="rounded-xl p-1 border-slate-200/90 dark:border-zinc-800 shadow-lg">
+                    <SelectItem value="assigned" className="rounded-lg px-3 py-2 text-xs sm:text-sm">Only assigned classes</SelectItem>
+                    <SelectItem value="all" className="rounded-lg px-3 py-2 text-xs sm:text-sm">Any class in this school</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -111,7 +111,7 @@ export function AttendanceSettingsCard() {
               <Button
                 onClick={() => save.mutate(value)}
                 disabled={!hasChanges || save.isPending || isFetching}
-                className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold px-4 w-full sm:w-auto cursor-pointer"
+                className="h-9 rounded-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold px-4 w-full sm:w-auto cursor-pointer"
               >
                 {save.isPending ? "Saving…" : "Save attendance settings"}
               </Button>

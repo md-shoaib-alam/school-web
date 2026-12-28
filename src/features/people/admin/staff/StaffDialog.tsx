@@ -214,7 +214,7 @@ export function StaffDialog({
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       placeholder="Enter full name"
-                      className="pl-9 h-10 text-xs rounded-xl bg-muted  focus-visible:ring-emerald-500"
+                      className="pl-9 h-10 text-xs rounded-xl bg-muted  focus-visible:ring-brand"
                     />
                   </div>
                 </div>
@@ -235,7 +235,7 @@ export function StaffDialog({
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       placeholder="staff@school.com"
                       disabled={!isCreate}
-                      className="pl-9 h-10 text-xs rounded-xl bg-muted  focus-visible:ring-emerald-500 disabled:opacity-75 disabled:cursor-not-allowed"
+                      className="pl-9 h-10 text-xs rounded-xl bg-muted  focus-visible:ring-brand disabled:opacity-75 disabled:cursor-not-allowed"
                     />
                   </div>
                 </div>
@@ -260,7 +260,7 @@ export function StaffDialog({
                   value={formData.customRoleId || "none"}
                   onValueChange={(v) => setFormData({ ...formData, customRoleId: v === "none" ? "" : v })}
                 >
-                  <SelectTrigger className="h-10 text-xs rounded-xl bg-muted  focus-visible:ring-emerald-500">
+                  <SelectTrigger className="h-10 text-xs rounded-xl bg-muted  focus-visible:ring-brand">
                     <SelectValue placeholder="Select a role" />
                   </SelectTrigger>
                   <SelectContent>
@@ -325,7 +325,7 @@ export function StaffDialog({
                   onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                   placeholder="Enter full office or home address"
                   maxLength={200}
-                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-muted border  focus:outline-none focus:ring-1 focus:ring-emerald-500 text-foreground resize-none"
+                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-muted border  focus:outline-none focus:ring-1 focus:ring-brand text-foreground resize-none"
                 />
               </div>
             </div>
@@ -497,7 +497,7 @@ export function StaffDialog({
                       value={formData.password}
                       onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                       placeholder="Set login password (default: changeme123)"
-                      className="pl-9 pr-10 h-10 text-xs rounded-xl bg-muted  focus-visible:ring-emerald-500"
+                      className="pl-9 pr-10 h-10 text-xs rounded-xl bg-muted  focus-visible:ring-brand"
                     />
                     <button
                       type="button"
@@ -579,7 +579,7 @@ export function StaffDialog({
             <Button
               type="submit"
               disabled={submitting || !isFormValid}
-              className="h-9 px-5 text-xs rounded-full font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white gap-1.5 shadow-2xs cursor-pointer disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:opacity-100"
+              className="h-9 px-5 text-xs rounded-full font-semibold bg-brand hover:bg-brand/90 text-brand-foreground gap-1.5 shadow-2xs cursor-pointer disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:opacity-100"
             >
               {submitting ? (
                 <>

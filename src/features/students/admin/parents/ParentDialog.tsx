@@ -197,7 +197,7 @@ export function EditParentDialog({
                     value={editForm.name || ""}
                     onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
                     placeholder="Enter full name"
-                    className="pl-9 h-9 text-xs rounded-xl bg-muted  focus-visible:ring-emerald-500"
+                    className="pl-9 h-9 text-xs rounded-xl bg-muted  focus-visible:ring-brand"
                   />
                 </div>
               </div>
@@ -265,7 +265,7 @@ export function EditParentDialog({
                   value={editForm.occupation || ""}
                   onChange={(e) => setEditForm({ ...editForm, occupation: e.target.value })}
                   placeholder="e.g. Engineer, Business"
-                  className="h-9 text-xs rounded-xl bg-muted  focus-visible:ring-emerald-500"
+                  className="h-9 text-xs rounded-xl bg-muted  focus-visible:ring-brand"
                 />
               </div>
             </div>
@@ -295,7 +295,7 @@ export function EditParentDialog({
                     value={editForm.email || ""}
                     onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
                     placeholder="parent@example.com"
-                    className="pl-9 h-9 text-xs rounded-xl bg-muted  focus-visible:ring-emerald-500"
+                    className="pl-9 h-9 text-xs rounded-xl bg-muted  focus-visible:ring-brand"
                   />
                 </div>
               </div>
@@ -365,7 +365,7 @@ export function EditParentDialog({
                   onChange={(e) => setEditForm({ ...editForm, address: e.target.value })}
                   placeholder="Enter full address"
                   maxLength={200}
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-muted border  focus:outline-none focus:ring-1 focus:ring-emerald-500 text-foreground resize-none"
+                  className="w-full px-3 py-2 text-xs rounded-xl bg-muted border  focus:outline-none focus:ring-1 focus:ring-brand text-foreground resize-none"
                 />
               </div>
             </div>

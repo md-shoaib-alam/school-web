@@ -72,8 +72,8 @@ export function StaffTable({
             >
               <div className="flex items-start justify-between gap-2.5">
                 <div className="flex items-center gap-3 min-w-0">
-                  <Avatar className="size-10 shrink-0 border border-[#0D9488]/15">
-                    <AvatarFallback className="bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] text-xs font-bold">
+                  <Avatar className="size-10 shrink-0 border border-brand/15">
+                    <AvatarFallback className="bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 text-xs font-bold">
                       {getInitials(member.name)}
                     </AvatarFallback>
                   </Avatar>
@@ -92,7 +92,7 @@ export function StaffTable({
                     </div>
                     {member.email && (
                       <div className="flex items-center gap-1 text-[11px] text-muted-foreground truncate mt-0.5">
-                        <Mail className="size-3 shrink-0 text-[#0D9488]" />
+                        <Mail className="size-3 shrink-0 text-brand" />
                         <span className="truncate">{member.email}</span>
                       </div>
                     )}
@@ -148,7 +148,7 @@ export function StaffTable({
                 )}
                 {member.phone && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 px-2.5 py-0.5 text-[11px] font-medium">
-                    <Phone className="size-3 text-[#0D9488]" />
+                    <Phone className="size-3 text-brand" />
                     {member.phone}
                   </span>
                 )}
@@ -195,8 +195,8 @@ export function StaffTable({
                     >
                       <TableCell className="px-6 py-3.5">
                         <div className="flex items-center gap-3">
-                          <Avatar className="size-9 shrink-0 border border-[#0D9488]/15">
-                            <AvatarFallback className="bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] text-xs font-bold">
+                          <Avatar className="size-9 shrink-0 border border-brand/15">
+                            <AvatarFallback className="bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 text-xs font-bold">
                               {getInitials(member.name)}
                             </AvatarFallback>
                           </Avatar>
@@ -210,7 +210,7 @@ export function StaffTable({
                       </TableCell>
                       <TableCell className="px-6 py-3.5">
                         <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-zinc-300 font-medium">
-                          <Phone className="size-3.5 text-[#0D9488] shrink-0" />
+                          <Phone className="size-3.5 text-brand shrink-0" />
                           <span>{member.phone || "No phone"}</span>
                         </div>
                       </TableCell>
@@ -251,7 +251,7 @@ export function StaffTable({
                             <Button
                               size="icon"
                               variant="ghost"
-                              className="size-8 rounded-full text-muted-foreground hover:text-[#0D9488] hover:bg-[#E6F4F1] dark:hover:bg-[#0D9488]/15"
+                              className="size-8 rounded-full text-muted-foreground hover:text-brand hover:bg-brand/10 dark:hover:bg-brand/20"
                               onClick={() => onView(member)}
                               title="View Details"
                             >
@@ -261,7 +261,7 @@ export function StaffTable({
                               <Button
                                 size="icon"
                                 variant="ghost"
-                                className="size-8 rounded-full text-muted-foreground hover:text-[#0D9488] hover:bg-[#E6F4F1] dark:hover:bg-[#0D9488]/15"
+                                className="size-8 rounded-full text-muted-foreground hover:text-brand hover:bg-brand/10 dark:hover:bg-brand/20"
                                 onClick={() => onEdit(member)}
                                 title="Edit Staff"
                               >

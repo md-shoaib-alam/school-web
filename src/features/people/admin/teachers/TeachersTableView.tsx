@@ -75,8 +75,8 @@ export function TeachersTableView({
             >
               <div className="flex items-start justify-between gap-2.5">
                 <div className="flex items-center gap-3 min-w-0">
-                  <Avatar className="size-10 shrink-0 border border-[#0D9488]/15">
-                    <AvatarFallback className="bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] text-xs font-bold">
+                  <Avatar className="size-10 shrink-0 border border-brand/15">
+                    <AvatarFallback className="bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 text-xs font-bold">
                       {initials}
                     </AvatarFallback>
                   </Avatar>
@@ -86,7 +86,7 @@ export function TeachersTableView({
                     </h3>
                     {teacher.email && (
                       <div className="flex items-center gap-1 text-[11px] text-muted-foreground truncate mt-0.5">
-                        <Mail className="size-3 shrink-0 text-[#0D9488]" />
+                        <Mail className="size-3 shrink-0 text-brand" />
                         <span className="truncate"><HighlightText text={teacher.email} query={highlight} /></span>
                       </div>
                     )}
@@ -126,7 +126,7 @@ export function TeachersTableView({
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5 mt-2.5 pt-2.5 border-t border-slate-100 dark:border-zinc-800/80">
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] px-2.5 py-0.5 text-[11px] font-medium">
+                <span className="inline-flex items-center gap-1 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 px-2.5 py-0.5 text-[11px] font-medium">
                   <Briefcase className="size-3" />
                   {teacher.experience ? teacher.experience.replace(/^1\s+years$/i, "1 year") : "New"}
                 </span>
@@ -171,8 +171,8 @@ export function TeachersTableView({
                         >
                           <TableCell className="px-4 py-3.5 sm:px-6">
                             <div className="flex items-center gap-3 min-w-0">
-                              <Avatar className="size-9 shrink-0 border border-[#0D9488]/15">
-                                <AvatarFallback className="bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] text-xs font-bold">
+                              <Avatar className="size-9 shrink-0 border border-brand/15">
+                                <AvatarFallback className="bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 text-xs font-bold">
                                   {initials}
                                 </AvatarFallback>
                               </Avatar>
@@ -202,7 +202,7 @@ export function TeachersTableView({
                                   variant="ghost" 
                                   size="icon" 
                                   aria-label={`View ${teacher.name}`}
-                                  className="size-8 rounded-full text-muted-foreground hover:text-[#0D9488] hover:bg-[#E6F4F1] dark:hover:bg-[#0D9488]/15" 
+                                  className="size-8 rounded-full text-muted-foreground hover:text-brand hover:bg-brand/10 dark:hover:bg-brand/20" 
                                   onClick={() => onView(teacher)}
                                   title="View Details"
                                 >
@@ -213,7 +213,7 @@ export function TeachersTableView({
                                     variant="ghost"
                                     size="icon"
                                     aria-label={`Edit ${teacher.name}`}
-                                    className="size-8 rounded-full text-muted-foreground hover:text-[#0D9488] hover:bg-[#E6F4F1] dark:hover:bg-[#0D9488]/15"
+                                    className="size-8 rounded-full text-muted-foreground hover:text-brand hover:bg-brand/10 dark:hover:bg-brand/20"
                                     onClick={() => onEdit(teacher)}
                                     title="Edit Teacher"
                                   >

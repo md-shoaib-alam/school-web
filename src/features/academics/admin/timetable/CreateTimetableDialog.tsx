@@ -382,7 +382,7 @@ export function CreateTimetableDialog({
         {/* Fixed Footer */}
         <div className="p-6 pt-4 border-t shrink-0 flex items-center justify-end gap-3 bg-background">
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>Cancel</Button>
-          <Button onClick={onSave} disabled={saving} className="bg-emerald-600 hover:bg-emerald-700 text-white min-w-[140px]">
+          <Button onClick={onSave} disabled={saving} className="bg-brand hover:bg-brand/90 text-brand-foreground min-w-[140px]">
              {saving ? <><Loader2 className="size-4 mr-2 animate-spin" /> Saving...</> : `Save ${totalPeriodCount} Periods`}
           </Button>
         </div>

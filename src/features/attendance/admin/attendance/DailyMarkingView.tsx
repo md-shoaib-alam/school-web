@@ -484,7 +484,7 @@ export function DailyMarkingView() {
             <PopoverTrigger asChild>
               <button
                 type="button"
-                className="inline-flex flex-1 sm:flex-initial h-9 items-center justify-between sm:justify-start gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-[12px] font-medium text-slate-700 dark:text-zinc-200 shadow-sm hover:bg-slate-50 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+                className="inline-flex flex-1 sm:flex-initial h-9 items-center justify-between sm:justify-start gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-[12px] font-medium text-slate-700 dark:text-zinc-200 shadow-sm hover:bg-slate-50 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
                 <span className="inline-flex items-center gap-2">
                   <CalendarIcon className="size-3.5 text-slate-500 dark:text-zinc-400" />
@@ -523,7 +523,7 @@ export function DailyMarkingView() {
               <button
                 type="button"
                 aria-label="More attendance options"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 shadow-sm hover:bg-slate-50 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 shadow-sm hover:bg-slate-50 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
                 <MoreHorizontal className="size-4" />
               </button>
@@ -627,7 +627,7 @@ export function DailyMarkingView() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search classes..."
-              className="w-full h-8.5 pl-9 pr-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-[12px] text-slate-800 dark:text-zinc-200 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/40 shadow-2xs"
+              className="w-full h-8.5 pl-9 pr-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-[12px] text-slate-800 dark:text-zinc-200 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand shadow-2xs"
             />
             {searchQuery.length > 0 && (
               <button
@@ -901,7 +901,7 @@ export function DailyMarkingView() {
                             "inline-flex items-center gap-1 rounded-md px-3 py-1 text-[11.5px] font-semibold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed",
                             row.status === "marked"
                               ? "border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800"
-                              : "bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-2xs",
+                              : "bg-brand hover:bg-brand/90 text-brand-foreground shadow-2xs",
                           )}
                         >
                           <span>{row.status === "off-day" ? "Off-day" : row.status === "marked" ? "Edit" : "Mark"}</span>

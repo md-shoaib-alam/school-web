@@ -73,7 +73,7 @@ export function LeaveFilterBar({
             value={searchQuery}
             onChange={e => onSearchQueryChange(e.target.value)}
             placeholder={`Search by ${activeTab === 'student' ? 'student name or reason...' : activeTab === 'teacher' ? 'teacher name or reason...' : 'staff name or reason...'}`}
-            className="pl-9.5 pr-9 h-9 rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs shadow-2xs focus-visible:ring-[#0d9488] focus-visible:border-[#0d9488]"
+            className="pl-9.5 pr-9 h-9 rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs shadow-2xs focus-visible:ring-brand focus-visible:border-brand"
           />
           {searchQuery.length > 0 && (
             <button
@@ -179,7 +179,7 @@ export function LeaveFilterBar({
             <span>Reset</span>
           </Button>
           <Button
-            className="w-full sm:w-auto h-9 px-4 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold shadow-2xs gap-1.5 cursor-pointer"
+            className="w-full sm:w-auto h-9 px-4 rounded-full bg-brand hover:bg-brand/90 text-brand-foreground text-xs font-semibold shadow-2xs gap-1.5 cursor-pointer"
             onClick={onApplyFilters}
           >
             <Filter className="size-3.5" />

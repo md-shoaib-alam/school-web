@@ -32,7 +32,7 @@ export function MinimalDashboard({
             placeholder="Search actions..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full h-9 pl-9 pr-4 text-xs sm:text-sm rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-[#0D9488]/20 focus:border-[#0D9488] text-foreground shadow-2xs transition-all"
+            className="w-full h-9 pl-9 pr-4 text-xs sm:text-sm rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand text-foreground shadow-2xs transition-all"
           />
         </div>
       </div>

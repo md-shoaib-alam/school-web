@@ -276,7 +276,7 @@ export function AccountMenu({ currentUser, initials, onNavigate, onPasswordChang
             </div>
 
             <DropdownMenuItem className="gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium" onSelect={() => onNavigate("profile")}>
-              <User className="size-4 text-blue-500" />
+              <User className="size-4 text-muted-foreground" />
               My Profile
             </DropdownMenuItem>
 
@@ -285,14 +285,14 @@ export function AccountMenu({ currentUser, initials, onNavigate, onPasswordChang
                 className="gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium"
                 onSelect={() => openSheet("appearance")}
               >
-                {resolved === "dark" ? <Moon className="size-4 text-blue-400" /> : <Sun className="size-4 text-amber-500" />}
+                {resolved === "dark" ? <Moon className="size-4 text-muted-foreground" /> : <Sun className="size-4 text-muted-foreground" />}
                 Appearance
                 <ChevronRight className="ml-auto size-4 text-muted-foreground" />
               </DropdownMenuItem>
             ) : (
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger className="gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium">
-                  {resolved === "dark" ? <Moon className="size-4 text-blue-400" /> : <Sun className="size-4 text-amber-500" />}
+                  {resolved === "dark" ? <Moon className="size-4 text-muted-foreground" /> : <Sun className="size-4 text-muted-foreground" />}
                   Appearance
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent className="w-44">
@@ -304,7 +304,7 @@ export function AccountMenu({ currentUser, initials, onNavigate, onPasswordChang
             )}
 
             <DropdownMenuItem className="gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium" onSelect={onPasswordChange}>
-              <KeyRound className="size-4 text-orange-500" />
+              <KeyRound className="size-4 text-muted-foreground" />
               Change Password
             </DropdownMenuItem>
 
@@ -313,12 +313,12 @@ export function AccountMenu({ currentUser, initials, onNavigate, onPasswordChang
                 <DropdownMenuSeparator className="my-1" />
                 {isAdmin && (
                   <DropdownMenuItem className="gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium" onSelect={() => onNavigate("school-subscription")}>
-                    <Crown className="size-4 text-amber-500" />
+                    <Crown className="size-4 text-muted-foreground" />
                     My Subscription
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuItem className="gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium" onSelect={() => onNavigate(isSuperAdmin ? "settings" : "school-settings")}>
-                  <SettingsIcon className="size-4 text-blue-500" />
+                  <SettingsIcon className="size-4 text-muted-foreground" />
                   {isSuperAdmin ? "Platform Settings" : "School Settings"}
                 </DropdownMenuItem>
               </>
@@ -326,7 +326,7 @@ export function AccountMenu({ currentUser, initials, onNavigate, onPasswordChang
 
             <DropdownMenuSeparator className="my-1" />
             <DropdownMenuItem className="gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium" onSelect={() => onNavigate(isSuperAdmin ? "settings" : "tickets")}>
-              <LifeBuoy className="size-4 text-emerald-500" />
+              <LifeBuoy className="size-4 text-muted-foreground" />
               Help &amp; Support
             </DropdownMenuItem>
           </HoverList>
@@ -338,7 +338,7 @@ export function AccountMenu({ currentUser, initials, onNavigate, onPasswordChang
                 className="gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium"
                 onSelect={() => openSheet("accounts")}
               >
-                <ArrowLeftRight className="size-4 text-blue-600 dark:text-blue-400" />
+                <ArrowLeftRight className="size-4 text-muted-foreground" />
                 Switch account
                 <span className="ml-auto text-[10px] font-semibold text-muted-foreground">
                   {accounts.length}/{MAX_ACCOUNTS}
@@ -348,7 +348,7 @@ export function AccountMenu({ currentUser, initials, onNavigate, onPasswordChang
             ) : (
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger className="gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium">
-                  <ArrowLeftRight className="size-4 text-blue-600 dark:text-blue-400" />
+                  <ArrowLeftRight className="size-4 text-muted-foreground" />
                   Switch account
                   <span className="ml-auto text-[10px] font-semibold text-muted-foreground">
                     {accounts.length}/{MAX_ACCOUNTS}

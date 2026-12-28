@@ -117,7 +117,7 @@ export function SubjectDialogs({
           <SubjectFormFields value={form} onChange={setForm} classes={classes} teachers={teachers} />
           <DialogFooter>
             <Button variant="outline" onClick={() => setCreateOpen(false)}>Cancel</Button>
-            <Button onClick={onCreate} disabled={creating} className="bg-emerald-600 hover:bg-emerald-700 text-white">
+            <Button onClick={onCreate} disabled={creating} className="bg-brand hover:bg-brand/90 text-brand-foreground">
               {creating && <Loader2 className="size-4 mr-2 animate-spin" />}
               {creating ? "Creating..." : "Create Subject"}
             </Button>
@@ -135,7 +135,7 @@ export function SubjectDialogs({
           <SubjectFormFields value={editForm} onChange={setEditForm} classes={classes} teachers={teachers} />
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditOpen(false)}>Cancel</Button>
-            <Button onClick={onEdit} disabled={updating} className="bg-emerald-600 hover:bg-emerald-700 text-white">
+            <Button onClick={onEdit} disabled={updating} className="bg-brand hover:bg-brand/90 text-brand-foreground">
               {updating && <Loader2 className="size-4 mr-2 animate-spin" />}
               {updating ? "Saving..." : "Save Changes"}
             </Button>

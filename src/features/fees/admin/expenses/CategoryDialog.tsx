@@ -41,7 +41,7 @@ export function CategoryDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
-        <Button variant="outline" className="h-9 px-3.5 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-[#E6F4F1]/50 hover:text-[#0D9488] text-xs font-semibold shadow-2xs gap-1.5">
+        <Button variant="outline" className="h-9 px-3.5 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-brand/10 hover:text-brand text-xs font-semibold shadow-2xs gap-1.5">
           <Tag className="size-3.5" />
           <span>Categories</span>
         </Button>
@@ -71,7 +71,7 @@ export function CategoryDialog({
               className="h-10 rounded-full px-4"
             />
           </div>
-          <Button type="submit" className="w-full h-10 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold" disabled={isCreating}>
+          <Button type="submit" className="w-full h-10 rounded-full bg-brand hover:bg-brand/90 text-brand-foreground font-semibold" disabled={isCreating}>
             {isCreating ? "Adding..." : "Add Category"}
           </Button>
         </form>

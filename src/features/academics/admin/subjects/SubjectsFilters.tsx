@@ -31,7 +31,7 @@ export function SubjectsFilters({
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" />
             <Input
               placeholder="Search subjects…"
-              className="h-9 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 pl-9.5 pr-9 w-full text-sm shadow-2xs focus-visible:ring-[#0d9488] focus-visible:border-[#0d9488]"
+              className="h-9 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 pl-9.5 pr-9 w-full text-sm shadow-2xs focus-visible:ring-brand focus-visible:border-brand"
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
             />
@@ -63,7 +63,7 @@ export function SubjectsFilters({
                 onClick={() => setViewMode("table")}
                 className={`size-7 rounded-full p-0 ${
                   viewMode === "table"
-                    ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
+                    ? "bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300"
                     : "text-slate-500 hover:text-slate-800 dark:text-zinc-400"
                 }`}
               >
@@ -75,7 +75,7 @@ export function SubjectsFilters({
                 onClick={() => setViewMode("grid")}
                 className={`size-7 rounded-full p-0 ${
                   viewMode === "grid"
-                    ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
+                    ? "bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300"
                     : "text-slate-500 hover:text-slate-800 dark:text-zinc-400"
                 }`}
               >
@@ -93,7 +93,7 @@ export function SubjectsFilters({
             onClick={() => setViewMode("table")}
             className={`size-7 rounded-full p-0 ${
               viewMode === "table"
-                ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
+                ? "bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300"
                 : "text-slate-500 hover:text-slate-800 dark:text-zinc-400"
             }`}
           >
@@ -105,7 +105,7 @@ export function SubjectsFilters({
             onClick={() => setViewMode("grid")}
             className={`size-7 rounded-full p-0 ${
               viewMode === "grid"
-                ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
+                ? "bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300"
                 : "text-slate-500 hover:text-slate-800 dark:text-zinc-400"
             }`}
           >

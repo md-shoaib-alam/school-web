@@ -36,7 +36,7 @@ export function ClassesFilterBar({
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search class or teacher..."
-            className="h-9 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 pl-9.5 pr-9 text-sm shadow-2xs focus-visible:ring-[#0d9488] focus-visible:border-[#0d9488]"
+            className="h-9 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 pl-9.5 pr-9 text-sm shadow-2xs focus-visible:ring-brand focus-visible:border-brand"
             aria-label="Search class or teacher"
           />
           {search.length > 0 && (

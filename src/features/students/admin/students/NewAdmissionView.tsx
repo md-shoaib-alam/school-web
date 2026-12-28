@@ -35,7 +35,7 @@ import { toSquareDataUrl } from "@/lib/image-utils";
 
 const labelCls = "text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400";
 const fieldCls =
-  "h-10 text-[13px] rounded-xl bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-700 shadow-none focus-visible:ring-1 focus-visible:ring-teal-500";
+  "h-10 text-[13px] rounded-xl bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-700 shadow-none focus-visible:ring-1 focus-visible:ring-brand";
 const required = <span className="text-red-500 ml-0.5">*</span>;
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
@@ -596,7 +596,7 @@ export function NewAdmissionView({
                 onChange={(e) => set("remarks")(e.target.value)}
                 placeholder="Additional notes about the admission..."
                 rows={5}
-                className="text-[13px] rounded-xl bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-700 shadow-none focus-visible:ring-1 focus-visible:ring-teal-500"
+                className="text-[13px] rounded-xl bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-700 shadow-none focus-visible:ring-1 focus-visible:ring-brand"
               />
             </Field>
           </div>

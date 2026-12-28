@@ -210,7 +210,7 @@ export function AdminTickets() {
           {tickets.length} total tickets
         </div>
         <Button 
-          className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-4 text-xs font-semibold shadow-2xs cursor-pointer whitespace-nowrap" 
+          className="h-9 rounded-full bg-brand hover:bg-brand/90 text-brand-foreground px-4 text-xs font-semibold shadow-2xs cursor-pointer whitespace-nowrap" 
           onClick={() => dispatch({ type: "SET_CREATE_OPEN", open: true })}
         >
           <Plus className="size-3.5 mr-1.5" />New Ticket

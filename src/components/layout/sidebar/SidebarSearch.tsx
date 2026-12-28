@@ -63,8 +63,8 @@ export function SidebarSearch({ value, onChange, sidebarOpen, onSubmit }: Sideba
 
   return (
     <div className="px-3 pt-2 pb-1">
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+      <div className="group relative">
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground/80 transition-colors group-focus-within:text-brand" />
         <input
           ref={box}
           type="search"
@@ -81,9 +81,9 @@ export function SidebarSearch({ value, onChange, sidebarOpen, onSubmit }: Sideba
               else box.current?.blur();
             }
           }}
-          placeholder="Search"
+          placeholder="Search…"
           aria-label="Search the menu"
-          className="h-10 w-full rounded-xl border bg-muted pl-9 pr-14 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 [&::-webkit-search-cancel-button]:appearance-none"
+          className="h-9 w-full rounded-full border border-border/70 bg-muted/60 pl-9 pr-14 text-[13px] text-foreground placeholder:text-muted-foreground/80 transition-colors hover:bg-muted/80 focus-visible:border-brand focus-visible:bg-background focus-visible:outline-none [&::-webkit-search-cancel-button]:appearance-none"
         />
         {value ? (
           <button
@@ -93,13 +93,14 @@ export function SidebarSearch({ value, onChange, sidebarOpen, onSubmit }: Sideba
               box.current?.focus();
             }}
             aria-label="Clear search"
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-muted-foreground transition-colors hover:text-foreground"
+            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground cursor-pointer"
           >
             <X className="size-3.5" />
           </button>
         ) : (
-          <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md border bg-background/60 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-            ⌘K
+          <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-5 items-center gap-0.5 rounded-[5px] border border-border/80 bg-background/80 px-1.5 font-sans text-[10px] font-medium leading-none text-muted-foreground shadow-[0_1px_0_0_rgba(0,0,0,0.06)] select-none dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-300 dark:shadow-none">
+            <span className="text-[11px] leading-none">⌘</span>
+            <span>K</span>
           </kbd>
         )}
       </div>

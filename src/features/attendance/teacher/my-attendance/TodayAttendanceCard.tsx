@@ -211,7 +211,7 @@ export function TodayAttendanceCard({
               <Button
                 type="button"
                 onClick={onOpenQRScan}
-                className="w-full h-10 rounded-full text-xs sm:text-sm font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-2xs transition-all gap-2 cursor-pointer active:scale-95"
+                className="w-full h-10 rounded-full text-xs sm:text-sm font-semibold bg-brand hover:bg-brand/90 text-brand-foreground shadow-2xs transition-all gap-2 cursor-pointer active:scale-95"
               >
                 <QrCode className="size-4" />
                 <span>Scan School QR to Check In</span>

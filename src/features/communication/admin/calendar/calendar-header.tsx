@@ -39,7 +39,7 @@ export function CalendarHeader({
       {/* Title & Actions Top Row */}
       <div className="p-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row gap-2.5 sm:gap-4 justify-between items-start sm:items-center">
         <div className="flex items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
-          <div className="size-8 sm:size-9 shrink-0 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center">
+          <div className="size-8 sm:size-9 shrink-0 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center">
             <CalendarDays className="size-4" />
           </div>
           <div className="min-w-0">
@@ -73,7 +73,7 @@ export function CalendarHeader({
 
             {canCreate && (
               <Button 
-                className="bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-2xs rounded-full h-9 px-4 text-xs font-semibold flex items-center shrink-0 cursor-pointer whitespace-nowrap" 
+                className="bg-brand hover:bg-brand/90 text-brand-foreground shadow-2xs rounded-full h-9 px-4 text-xs font-semibold flex items-center shrink-0 cursor-pointer whitespace-nowrap" 
                 onClick={openCreateDialog}
               >
                 <Plus className="size-3.5 mr-1.5 stroke-[2.5]" />

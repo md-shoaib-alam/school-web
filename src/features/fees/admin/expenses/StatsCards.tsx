@@ -34,9 +34,9 @@ export function StatsCards({ stats }: StatsCardsProps) {
           </p>
         </div>
 
-        <div className="flex-1 shrink-0 min-w-[140px] rounded-2xl border border-[#0D9488]/25 bg-white dark:bg-zinc-900 p-3 shadow-2xs flex flex-col justify-between gap-2">
+        <div className="flex-1 shrink-0 min-w-[140px] rounded-2xl border border-brand/25 bg-white dark:bg-zinc-900 p-3 shadow-2xs flex flex-col justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="size-7 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center shrink-0">
+            <span className="size-7 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
               <Calendar className="size-3.5" />
             </span>
             <span className="text-[11px] font-medium text-muted-foreground">This Month</span>
@@ -79,7 +79,7 @@ export function StatsCards({ stats }: StatsCardsProps) {
 
         <Card className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs py-0 gap-0">
           <CardContent className="p-4 sm:p-5 flex items-center gap-3.5">
-            <div className="size-10 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center shrink-0">
+            <div className="size-10 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
               <Calendar className="size-5" />
             </div>
             <div className="min-w-0">

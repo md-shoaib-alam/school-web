@@ -779,7 +779,7 @@ export function TeacherAttendance({ initialClassId = "", initialDate, onBack }: 
             placeholder="Search by name or roll no..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-10 pr-9 h-8.5 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs shadow-2xs focus-visible:ring-[#0d9488]"
+            className="pl-10 pr-9 h-8.5 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs shadow-2xs focus-visible:ring-brand"
           />
           {search.length > 0 && (
             <button
@@ -881,7 +881,7 @@ export function TeacherAttendance({ initialClassId = "", initialDate, onBack }: 
                               }))
                             }
                             placeholder="Reason for absence or remark..."
-                            className="w-full text-xs p-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                            className="w-full text-xs p-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 focus:outline-none focus:ring-1 focus:ring-brand"
                           />
                         </PopoverContent>
                       </Popover>}
@@ -1027,7 +1027,7 @@ export function TeacherAttendance({ initialClassId = "", initialDate, onBack }: 
                                     }))
                                   }
                                   placeholder="Reason for absence or remark..."
-                                  className="w-full text-xs p-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                                  className="w-full text-xs p-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 focus:outline-none focus:ring-1 focus:ring-brand"
                                 />
                               </PopoverContent>
                             </Popover>
@@ -1125,7 +1125,7 @@ export function TeacherAttendance({ initialClassId = "", initialDate, onBack }: 
                 className={cn(
                   "w-full sm:w-auto h-8 sm:h-8.5 px-3.5 sm:px-4 rounded-full text-[11px] sm:text-xs font-semibold gap-1.5 shadow-xs transition-all whitespace-nowrap",
                   canSubmit
-                    ? "bg-[#0D9488] hover:bg-[#0F766E] text-white cursor-pointer"
+                    ? "bg-brand hover:bg-brand/90 text-brand-foreground cursor-pointer"
                     : "bg-muted text-muted-foreground cursor-not-allowed opacity-60"
                 )}
               >

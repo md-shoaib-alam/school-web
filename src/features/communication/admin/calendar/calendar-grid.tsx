@@ -204,7 +204,7 @@ export function CalendarGrid({
                   "aspect-square sm:aspect-[1/0.95] min-h-[42px] sm:min-h-[50px] rounded-xl border flex flex-col items-center justify-center relative overflow-hidden transition-all duration-150 cursor-pointer active:scale-95",
                   cellBg,
                   isSelected &&
-                    "border-2 border-[#0D9488] ring-2 ring-[#0D9488]/20 shadow-xs z-10 font-bold bg-[#E6F4F1]/60 dark:bg-teal-950/40"
+                    "border-2 border-brand ring-2 ring-brand/20 shadow-xs z-10 font-bold bg-brand/10 dark:bg-brand/20"
                 )}
               >
                 {/* Weekend diagonal hatch overlay */}
@@ -215,7 +215,7 @@ export function CalendarGrid({
                   className={cn(
                     "text-xs sm:text-[13.5px] font-mono tracking-tight font-medium relative z-1",
                     isSelected
-                      ? "font-bold text-[#0D9488] dark:text-teal-300"
+                      ? "font-bold text-brand dark:text-blue-300"
                       : isDayToday
                         ? "font-bold text-foreground"
                         : ""
@@ -226,7 +226,7 @@ export function CalendarGrid({
 
                 {/* Today indicator dot in top-right */}
                 {isDayToday && (
-                  <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-[#0D9488] shadow-xs z-1" />
+                  <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-brand shadow-xs z-1" />
                 )}
 
                 {/* Event dots container */}

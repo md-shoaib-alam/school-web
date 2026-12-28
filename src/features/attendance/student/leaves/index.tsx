@@ -175,8 +175,8 @@ export function StudentLeaves() {
           </h2>
           <p className="text-muted-foreground text-sm mt-1">View and manage your leave requests</p>
         </div>
-        <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => setApplyOpen(true)}>
-          <Plus className="size-4 mr-2" />
+        <Button className="bg-brand hover:bg-brand/90 text-brand-foreground gap-1.5" onClick={() => setApplyOpen(true)}>
+          <Plus className="size-4" />
           Apply for Leave
         </Button>
       </div>
@@ -414,7 +414,7 @@ export function StudentLeaves() {
               Cancel
             </Button>
             <Button
-              className="bg-emerald-600 hover:bg-emerald-700"
+              className="bg-brand hover:bg-brand/90 text-brand-foreground"
               onClick={handleApply}
               disabled={submitting}
             >

@@ -73,7 +73,7 @@ export function EmptyTimetableState({
       {noClassSelected && firstClass && onClassSelect ? (
         <Button
           onClick={() => onClassSelect(firstClass.id)}
-          className="mt-6 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-xl h-10 px-5 shadow-md shadow-emerald-600/20 hover:shadow-lg hover:shadow-emerald-600/35 transition-all duration-200 inline-flex items-center gap-2 cursor-pointer active:scale-95"
+          className="mt-6 bg-brand hover:bg-brand/90 text-brand-foreground font-medium rounded-xl h-10 px-5 shadow-md hover:shadow-lg transition-all duration-200 inline-flex items-center gap-2 cursor-pointer active:scale-95"
         >
           <CalendarDays className="size-4" />
           <span>View {firstClassLabel} Timetable</span>
@@ -82,7 +82,7 @@ export function EmptyTimetableState({
         canCreate && (
           <Button
             onClick={handleManage}
-            className="mt-6 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-xl h-10 px-5 shadow-md shadow-emerald-600/20 hover:shadow-lg hover:shadow-emerald-600/35 transition-all duration-200 inline-flex items-center gap-2 cursor-pointer active:scale-95"
+            className="mt-6 bg-brand hover:bg-brand/90 text-brand-foreground font-medium rounded-xl h-10 px-5 shadow-md hover:shadow-lg transition-all duration-200 inline-flex items-center gap-2 cursor-pointer active:scale-95"
           >
             <Plus className="size-4" />
             <span>Manage Timetable</span>
@@ -155,7 +155,7 @@ export function EmptyTimetableState({
             <Button
               type="button"
               onClick={() => setGuideOpen(false)}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs h-9 px-4"
+              className="bg-brand hover:bg-brand/90 text-brand-foreground rounded-xl text-xs h-9 px-4"
             >
               Got it
             </Button>

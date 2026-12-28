@@ -391,7 +391,7 @@ export function ClassDailyAttendanceView({
         <Button
           type="button"
           onClick={onBack}
-          className="mt-5 h-9 gap-1.5 rounded-lg bg-[#0D9488] px-4 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#0F766E] cursor-pointer"
+          className="mt-5 h-9 gap-1.5 rounded-lg bg-brand px-4 text-xs font-semibold text-brand-foreground shadow-xs transition-colors hover:bg-brand/90 cursor-pointer"
         >
           <span>Back to today</span>
           <ArrowUpRight className="size-3.5" />
@@ -511,7 +511,7 @@ export function ClassDailyAttendanceView({
             placeholder="Search by name, roll, or admission no."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-10 pr-9 h-8.5 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs shadow-2xs focus-visible:ring-[#0d9488]"
+            className="pl-10 pr-9 h-8.5 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs shadow-2xs focus-visible:ring-brand"
           />
           {search.length > 0 && (
             <button
@@ -637,7 +637,7 @@ export function ClassDailyAttendanceView({
                           }))
                         }
                         placeholder="Reason for absence or remark..."
-                        className="w-full text-xs p-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                        className="w-full text-xs p-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 focus:outline-none focus:ring-1 focus:ring-brand"
                       />
                     </PopoverContent>
                   </Popover>
@@ -846,7 +846,7 @@ export function ClassDailyAttendanceView({
                                 }))
                               }
                               placeholder="Reason for absence or remark..."
-                              className="w-full text-xs p-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                              className="w-full text-xs p-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 focus:outline-none focus:ring-1 focus:ring-brand"
                             />
                           </PopoverContent>
                         </Popover>
@@ -929,7 +929,7 @@ export function ClassDailyAttendanceView({
               size="sm"
               disabled={isSaving}
               onClick={handleSaveAll}
-              className="w-full sm:w-auto h-8 sm:h-8.5 px-3.5 sm:px-4 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-[11px] sm:text-xs font-semibold gap-1.5 shadow-xs transition-all cursor-pointer whitespace-nowrap"
+              className="w-full sm:w-auto h-8 sm:h-8.5 px-3.5 sm:px-4 rounded-full bg-brand hover:bg-brand/90 text-brand-foreground text-[11px] sm:text-xs font-semibold gap-1.5 shadow-xs transition-all cursor-pointer whitespace-nowrap"
             >
               <Check className="size-3.5" />
               <span>{isSaving ? "Saving..." : `Save ${unsavedCount} ${unsavedCount === 1 ? "change" : "changes"}`}</span>

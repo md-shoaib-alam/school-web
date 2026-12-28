@@ -22,7 +22,7 @@ export function LeaveManagementHero({ roleLabel: _roleLabel, onNewLeaveRequest }
 
       <Button
         onClick={onNewLeaveRequest}
-        className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-3.5 sm:px-4 text-xs font-semibold shadow-2xs gap-1.5 shrink-0 cursor-pointer whitespace-nowrap"
+        className="h-9 rounded-full bg-brand hover:bg-brand/90 text-brand-foreground px-3.5 sm:px-4 text-xs font-semibold shadow-2xs gap-1.5 shrink-0 cursor-pointer whitespace-nowrap"
       >
         <Plus className="size-3.5" strokeWidth={2.5} />
         <span className="sm:hidden">New</span>

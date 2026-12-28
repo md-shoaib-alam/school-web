@@ -863,7 +863,7 @@ export function AdminAiConnect({
                 value={newLabel}
                 onChange={(e) => setNewLabel(e.target.value)}
                 placeholder="Key label (e.g. Office Mac, Principal Claude)"
-                className="w-full sm:flex-1 min-w-0 h-10 shrink-0 rounded-full border border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 text-xs text-foreground placeholder:text-slate-400 focus:outline-none focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/15 transition-all"
+                className="w-full sm:flex-1 min-w-0 h-10 shrink-0 rounded-full border border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 text-xs text-foreground placeholder:text-slate-400 focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand transition-all"
               />
               <button
                 type="submit"

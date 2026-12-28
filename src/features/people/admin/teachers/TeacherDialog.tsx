@@ -252,7 +252,7 @@ export function TeacherDialog({
                       value={formData.name || ""}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       placeholder="Enter full name"
-                      className="pl-9 h-9 text-xs rounded-xl bg-muted  focus-visible:ring-emerald-500"
+                      className="pl-9 h-9 text-xs rounded-xl bg-muted  focus-visible:ring-brand"
                     />
                   </div>
                 </div>
@@ -346,7 +346,7 @@ export function TeacherDialog({
                     value={formData.experience || ""}
                     onChange={(e) => setFormData({ ...formData, experience: e.target.value })}
                     placeholder="e.g., 5 years"
-                    className="pl-9 h-9 text-xs rounded-xl bg-muted  focus-visible:ring-emerald-500"
+                    className="pl-9 h-9 text-xs rounded-xl bg-muted  focus-visible:ring-brand"
                   />
                 </div>
               </div>
@@ -395,14 +395,14 @@ export function TeacherDialog({
                   value={formData.nationality || ""}
                   onChange={(e) => setFormData({ ...formData, nationality: e.target.value })}
                   placeholder="e.g. Indian"
-                  className="h-9 text-xs rounded-xl bg-muted  focus-visible:ring-emerald-500"
+                  className="h-9 text-xs rounded-xl bg-muted  focus-visible:ring-brand"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <Label className="text-xs font-semibold text-foreground">Religion</Label>
                 <Select value={formData.religion || undefined} onValueChange={(v) => setFormData({ ...formData, religion: v })}>
-                  <SelectTrigger className="h-9 text-xs rounded-xl bg-muted  focus-visible:ring-emerald-500">
+                  <SelectTrigger className="h-9 text-xs rounded-xl bg-muted  focus-visible:ring-brand">
                     <SelectValue placeholder="Select religion" />
                   </SelectTrigger>
                   <SelectContent>
@@ -441,7 +441,7 @@ export function TeacherDialog({
                     value={formData.email || ""}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     placeholder="teacher@school.com"
-                    className="pl-9 h-9 text-xs rounded-xl bg-muted  focus-visible:ring-emerald-500"
+                    className="pl-9 h-9 text-xs rounded-xl bg-muted  focus-visible:ring-brand"
                   />
                 </div>
               </div>
@@ -503,7 +503,7 @@ export function TeacherDialog({
                   onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                   placeholder="Enter full address"
                   maxLength={200}
-                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-muted border  focus:outline-none focus:ring-1 focus:ring-emerald-500 text-foreground resize-none"
+                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-muted border  focus:outline-none focus:ring-1 focus:ring-brand text-foreground resize-none"
                 />
               </div>
             </div>
@@ -584,7 +584,7 @@ export function TeacherDialog({
                   value={formData.department || ""}
                   onChange={(e) => setFormData({ ...formData, department: e.target.value })}
                   placeholder="e.g. Science, Administration"
-                  className="h-9 text-xs rounded-xl bg-muted  focus-visible:ring-emerald-500"
+                  className="h-9 text-xs rounded-xl bg-muted  focus-visible:ring-brand"
                 />
               </div>
 
@@ -594,7 +594,7 @@ export function TeacherDialog({
                   value={formData.designation || ""}
                   onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
                   placeholder="e.g. Senior Faculty Member"
-                  className="h-9 text-xs rounded-xl bg-muted  focus-visible:ring-emerald-500"
+                  className="h-9 text-xs rounded-xl bg-muted  focus-visible:ring-brand"
                 />
               </div>
 
@@ -635,7 +635,7 @@ export function TeacherDialog({
                   onChange={(e) => setFormData({ ...formData, panNumber: e.target.value.toUpperCase() })}
                   placeholder="ABCDE1234F"
                   maxLength={10}
-                  className="h-9 text-xs rounded-xl bg-muted font-mono focus-visible:ring-emerald-500"
+                  className="h-9 text-xs rounded-xl bg-muted font-mono focus-visible:ring-brand"
                 />
               </div>
 
@@ -646,7 +646,7 @@ export function TeacherDialog({
                   onChange={(e) => setFormData({ ...formData, aadhaarNumber: e.target.value.replace(/[^0-9]/g, "").slice(0, 12) })}
                   placeholder="12-digit number"
                   inputMode="numeric"
-                  className="h-9 text-xs rounded-xl bg-muted font-mono focus-visible:ring-emerald-500"
+                  className="h-9 text-xs rounded-xl bg-muted font-mono focus-visible:ring-brand"
                 />
               </div>
 
@@ -738,7 +738,7 @@ export function TeacherDialog({
               type="submit"
               size="sm"
               disabled={submitting || !isFormValid}
-              className="h-9 px-5 text-xs rounded-xl font-semibold bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 shadow-sm shadow-emerald-600/20"
+              className="h-9 px-5 text-xs rounded-xl font-semibold bg-brand hover:bg-brand/90 text-brand-foreground gap-1.5 shadow-sm"
             >
               {submitting ? (
                 <>

@@ -195,7 +195,7 @@ export function CreateParentDialog({
                       value={createForm.name || ""}
                       onChange={(e) => setCreateForm({ ...createForm, name: e.target.value })}
                       placeholder="Enter full name"
-                      className="pl-9 h-9 text-xs rounded-xl bg-muted  focus-visible:ring-emerald-500"
+                      className="pl-9 h-9 text-xs rounded-xl bg-muted  focus-visible:ring-brand"
                     />
                   </div>
                 </div>
@@ -266,7 +266,7 @@ export function CreateParentDialog({
                   value={createForm.occupation || ""}
                   onChange={(e) => setCreateForm({ ...createForm, occupation: e.target.value })}
                   placeholder="e.g. Engineer, Business"
-                  className="h-9 text-xs rounded-xl bg-muted  focus-visible:ring-emerald-500"
+                  className="h-9 text-xs rounded-xl bg-muted  focus-visible:ring-brand"
                 />
               </div>
             </div>
@@ -298,7 +298,7 @@ export function CreateParentDialog({
                     value={createForm.email || ""}
                     onChange={(e) => setCreateForm({ ...createForm, email: e.target.value })}
                     placeholder="parent@example.com"
-                    className="pl-9 h-9 text-xs rounded-xl bg-muted  focus-visible:ring-emerald-500"
+                    className="pl-9 h-9 text-xs rounded-xl bg-muted  focus-visible:ring-brand"
                   />
                 </div>
               </div>
@@ -370,7 +370,7 @@ export function CreateParentDialog({
                   onChange={(e) => setCreateForm({ ...createForm, address: e.target.value })}
                   placeholder="Enter full address"
                   maxLength={200}
-                  className="w-full px-3 py-2 text-xs rounded-xl bg-muted border  focus:outline-none focus:ring-1 focus:ring-emerald-500 text-foreground resize-none"
+                  className="w-full px-3 py-2 text-xs rounded-xl bg-muted border  focus:outline-none focus:ring-1 focus:ring-brand text-foreground resize-none"
                 />
               </div>
             </div>
@@ -397,7 +397,7 @@ export function CreateParentDialog({
                     value={createForm.username || ""}
                     onChange={(e) => setCreateForm({ ...createForm, username: e.target.value })}
                     placeholder="Auto-generate"
-                    className="pl-7 h-9 text-xs rounded-xl bg-muted text-foreground  focus-visible:ring-emerald-500"
+                    className="pl-7 h-9 text-xs rounded-xl bg-muted text-foreground  focus-visible:ring-brand"
                   />
                 </div>
               </div>
@@ -414,7 +414,7 @@ export function CreateParentDialog({
                     value={createForm.password || ""}
                     onChange={(e) => setCreateForm({ ...createForm, password: e.target.value })}
                     placeholder="Set login password (default: changeme123)"
-                    className="pl-9 pr-9 h-9 text-xs rounded-xl bg-muted  focus-visible:ring-emerald-500"
+                    className="pl-9 pr-9 h-9 text-xs rounded-xl bg-muted  focus-visible:ring-brand"
                   />
                   <button
                     type="button"
@@ -452,7 +452,7 @@ export function CreateParentDialog({
             <Button
               type="submit"
               disabled={creating || !isFormValid}
-              className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold text-xs px-5 gap-1.5 shadow-2xs cursor-pointer disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:opacity-100"
+              className="h-9 rounded-full bg-brand hover:bg-brand/90 text-brand-foreground font-semibold text-xs px-5 gap-1.5 shadow-2xs cursor-pointer disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:opacity-100"
             >
               {creating ? (
                 <>

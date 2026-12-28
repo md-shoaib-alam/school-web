@@ -84,7 +84,7 @@ export function SearchInput({
         className={cn(
           "h-9 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs",
           "pl-9.5 text-sm placeholder:text-slate-400",
-          "focus-visible:ring-[#0d9488] focus-visible:border-[#0d9488]",
+          "focus-visible:ring-0 focus-visible:border-brand",
           "[&::-webkit-search-cancel-button]:hidden",
           hasValue ? "pr-9" : "pr-4",
           inputClassName,
@@ -101,7 +101,7 @@ export function SearchInput({
             "text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200",
             "hover:bg-slate-100 dark:hover:bg-zinc-800",
             "transition-colors duration-150",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0d9488]",
+            "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand",
           )}
         >
           <X className="size-3.5" strokeWidth={2.5} />

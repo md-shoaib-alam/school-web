@@ -1449,7 +1449,7 @@ function Chat() {
 
       {/* Delete Conversation Confirmation Dialog */}
       <Dialog open={Boolean(deleteTarget)} onOpenChange={(v) => !v && setDeleteTarget(null)}>
-        <DialogContent className="sm:max-w-md rounded-2xl">
+        <DialogContent className="sm:max-w-md rounded-3xl bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800">
           <DialogHeader>
             <DialogTitle>Delete conversation?</DialogTitle>
             <DialogDescription>
@@ -1462,16 +1462,15 @@ function Chat() {
               variant="outline"
               onClick={() => setDeleteTarget(null)}
               disabled={isDeleting}
-              className="rounded-xl"
+              className="h-9 rounded-full px-4 text-xs font-semibold bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer"
             >
               Cancel
             </Button>
             <Button
               type="button"
-              variant="destructive"
               onClick={handleConfirmDelete}
               disabled={isDeleting}
-              className="rounded-xl"
+              className="h-9 rounded-full px-5 text-xs font-semibold bg-red-600 hover:bg-red-700 text-white cursor-pointer"
             >
               {isDeleting ? "Deleting..." : "Delete"}
             </Button>

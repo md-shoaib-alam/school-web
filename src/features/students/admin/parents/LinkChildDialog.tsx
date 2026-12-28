@@ -331,7 +331,7 @@ export function LinkChildDialog({
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" />
           <Input
             placeholder="Search by name, roll number or class..."
-            className="h-9 rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 pl-9.5 pr-9 text-xs shadow-2xs focus-visible:ring-[#0d9488] focus-visible:border-[#0d9488]"
+            className="h-9 rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 pl-9.5 pr-9 text-xs shadow-2xs focus-visible:ring-brand focus-visible:border-brand"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
