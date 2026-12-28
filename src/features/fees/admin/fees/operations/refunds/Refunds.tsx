@@ -35,7 +35,7 @@ export function Refunds({ requests, send, userId }: { requests: Refund[]; send: 
         {/* Right column on desktop: Request a refund */}
         <section className="lg:col-span-5 lg:order-2 min-w-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-card p-4 sm:p-5 shadow-2xs space-y-4">
           <div className="flex items-center gap-2.5">
-            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300">
               <RotateCcw className="size-4" aria-hidden="true" />
             </span>
             <h2 className="text-sm sm:text-base font-semibold tracking-tight text-foreground">
@@ -82,7 +82,7 @@ export function Refunds({ requests, send, userId }: { requests: Refund[]; send: 
                 className="h-10 sm:h-9 rounded-full bg-background px-3.5 text-sm text-foreground"
               />
             </label>
-            <Button className="h-10 sm:h-9 w-full rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold cursor-pointer">
+            <Button className="h-10 sm:h-9 w-full rounded-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold cursor-pointer">
               Request full refund
             </Button>
           </form>
@@ -92,7 +92,7 @@ export function Refunds({ requests, send, userId }: { requests: Refund[]; send: 
         <section className="lg:col-span-7 lg:order-1 min-w-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-card shadow-2xs overflow-hidden">
           <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300">
                 <Receipt className="size-4" aria-hidden="true" />
               </span>
               <h2 className="text-sm sm:text-base font-semibold tracking-tight text-foreground truncate">
@@ -122,7 +122,7 @@ export function Refunds({ requests, send, userId }: { requests: Refund[]; send: 
                   className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5 sm:p-4 shadow-2xs space-y-2.5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <strong className="font-mono text-sm font-bold text-[#0D9488] dark:text-teal-300 break-all">
+                    <strong className="font-mono text-sm font-bold text-brand dark:text-blue-300 break-all">
                       {number}
                     </strong>
                     <div className="flex items-center gap-2 shrink-0">
@@ -194,7 +194,7 @@ export function Refunds({ requests, send, userId }: { requests: Refund[]; send: 
                             />
                           </label>
                           <Button
-                            className="sm:col-span-2 h-10 sm:h-9 w-full rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold cursor-pointer"
+                            className="sm:col-span-2 h-10 sm:h-9 w-full rounded-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold cursor-pointer"
                             value="approve"
                           >
                             Approve and record
@@ -242,7 +242,7 @@ export function Refunds({ requests, send, userId }: { requests: Refund[]; send: 
           <AlertDialogFooter>
             <AlertDialogCancel className="rounded-full">Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold"
+              className="rounded-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold"
               onClick={() => {
                 if (review)
                   send({

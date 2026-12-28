@@ -8,7 +8,7 @@ export const fields = (e: FormEvent<HTMLFormElement>) => {
   return new FormData(e.currentTarget);
 };
 export const row =
-  "flex flex-col sm:flex-row sm:flex-wrap gap-4 sm:items-end py-2 [&>label]:grid [&>label]:gap-2 [&>label]:text-sm [&>label]:font-medium [&>label]:min-w-0 [&>label]:flex-1 [&>label:has(input[type=checkbox])]:flex [&>label:has(input[type=checkbox])]:items-center [&_input[type=checkbox]]:accent-teal-600 [&>button]:rounded-full";
+  "flex flex-col sm:flex-row sm:flex-wrap gap-4 sm:items-end py-2 [&>label]:grid [&>label]:gap-2 [&>label]:text-sm [&>label]:font-medium [&>label]:min-w-0 [&>label]:flex-1 [&>label:has(input[type=checkbox])]:flex [&>label:has(input[type=checkbox])]:items-center [&_input[type=checkbox]]:accent-brand [&>button]:rounded-full";
 export const panel = "rounded-2xl border p-4 sm:p-5 space-y-3 bg-card shadow-2xs";
 export type Send = (input: Record<string, unknown>) => void;
-export const primary = "rounded-full bg-teal-600 text-white hover:bg-teal-700";
+export const primary = "rounded-full bg-brand text-white hover:bg-brand/90";

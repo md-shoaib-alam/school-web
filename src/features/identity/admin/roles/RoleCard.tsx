@@ -27,7 +27,7 @@ interface RoleCardProps {
 
 const ACTION_COLORS: Record<string, string> = {
   view: "bg-muted text-foreground ",
-  create: "bg-brand/10 text-emerald-700 border-emerald-100/70 dark:bg-emerald-950/20 dark:text-blue-300 dark:border-emerald-900/30",
+  create: "bg-emerald-50 text-emerald-700 border-emerald-200/70 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-800/50",
   edit: "bg-amber-50 text-amber-700 border-amber-100/70 dark:bg-amber-950/20 dark:text-amber-400 dark:border-amber-900/30",
   delete: "bg-rose-50 text-rose-700 border-rose-100/70 dark:bg-rose-950/20 dark:text-rose-400 dark:border-rose-900/30",
 };

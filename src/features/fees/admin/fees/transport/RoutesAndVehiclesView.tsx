@@ -62,7 +62,7 @@ export function RoutesAndVehiclesView({
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         <Card className="rounded-2xl border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs py-0">
           <CardContent className="p-3.5 sm:p-4 flex items-center gap-3">
-            <div className="size-9 sm:size-10 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center shrink-0">
+            <div className="size-9 sm:size-10 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
               <MapIcon className="size-4 sm:size-5" />
             </div>
             <div className="min-w-0">
@@ -118,7 +118,7 @@ export function RoutesAndVehiclesView({
         <Card className="xl:col-span-2 min-w-0 rounded-2xl border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden py-0 gap-0">
           <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0 px-4 py-3.5 sm:px-6 sm:py-4 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="size-9 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center shrink-0">
+              <div className="size-9 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
                 <MapIcon className="size-4" />
               </div>
               <div className="min-w-0">
@@ -128,7 +128,7 @@ export function RoutesAndVehiclesView({
             </div>
             <Button
               size="sm"
-              className="h-9 rounded-full px-3.5 sm:px-4 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-2xs shrink-0 cursor-pointer"
+              className="h-9 rounded-full px-3.5 sm:px-4 text-xs font-semibold bg-brand hover:bg-brand/90 text-white shadow-2xs shrink-0 cursor-pointer"
               onClick={onAddRoute}
             >
               <Plus className="size-3.5 mr-1" />
@@ -162,13 +162,13 @@ export function RoutesAndVehiclesView({
                           <div className="min-w-0">
                             <Link
                               href={`/${slug}/transport-fee/${encodeURIComponent(r.name)}`}
-                              className="font-semibold text-sm text-foreground hover:text-[#0D9488] transition-colors truncate block"
+                              className="font-semibold text-sm text-foreground hover:text-brand transition-colors truncate block"
                             >
                               {r.name}
                             </Link>
                             <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-0.5">
                               <span className="inline-flex items-center gap-1">
-                                <Bus className="size-3 text-[#0D9488]" />
+                                <Bus className="size-3 text-brand" />
                                 {r.vehicle?.number || "No vehicle"}
                               </span>
                               <span>·</span>
@@ -178,7 +178,7 @@ export function RoutesAndVehiclesView({
                               </span>
                             </div>
                           </div>
-                          <span className="text-xs font-semibold text-[#0D9488] dark:text-teal-300 tabular-nums shrink-0">
+                          <span className="text-xs font-semibold text-brand dark:text-blue-300 tabular-nums shrink-0">
                             {getRouteFeeDisplay(r)}
                           </span>
                         </div>
@@ -191,7 +191,7 @@ export function RoutesAndVehiclesView({
                           >
                             <Badge
                               variant="outline"
-                              className="rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 border-[#0D9488]/20 text-[#0D9488] dark:text-teal-300 text-[11px] font-semibold px-2.5 py-0.5"
+                              className="rounded-full bg-brand/10 dark:bg-brand/20 border-brand/20 text-brand dark:text-blue-300 text-[11px] font-semibold px-2.5 py-0.5"
                             >
                               {studentCount} {studentCount === 1 ? "Student" : "Students"}
                             </Badge>
@@ -200,7 +200,7 @@ export function RoutesAndVehiclesView({
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="size-8 rounded-full text-[#0D9488] hover:bg-[#E6F4F1]/70 dark:hover:bg-teal-950/50 cursor-pointer"
+                              className="size-8 rounded-full text-brand hover:bg-brand/15 dark:hover:bg-brand/25 cursor-pointer"
                               onClick={() => router.push(`/${slug}/transport-fee/${encodeURIComponent(r.name)}`)}
                               title="View Route Details"
                             >
@@ -243,7 +243,7 @@ export function RoutesAndVehiclesView({
                             <TableCell className="pl-6 py-3.5">
                               <Link
                                 href={`/${slug}/transport-fee/${encodeURIComponent(r.name)}`}
-                                className="font-semibold text-sm text-foreground hover:text-[#0D9488] dark:hover:text-teal-300 transition-colors cursor-pointer block"
+                                className="font-semibold text-sm text-foreground hover:text-brand dark:hover:text-blue-300 transition-colors cursor-pointer block"
                               >
                                 {r.name}
                               </Link>
@@ -254,7 +254,7 @@ export function RoutesAndVehiclesView({
                             <TableCell className="py-3.5">
                               {r.vehicle?.number ? (
                                 <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
-                                  <Bus className="size-3.5 text-[#0D9488] shrink-0" />
+                                  <Bus className="size-3.5 text-brand shrink-0" />
                                   {r.vehicle.number}
                                 </span>
                               ) : (
@@ -273,7 +273,7 @@ export function RoutesAndVehiclesView({
                               >
                                 <Badge
                                   variant="outline"
-                                  className="rounded-full bg-[#E6F4F1] border-[#0D9488]/20 text-[#0D9488] hover:bg-[#D5EDE7] dark:bg-teal-950/60 dark:border-teal-800 dark:text-teal-300 dark:hover:bg-teal-950/80 transition-colors font-semibold text-xs px-2.5 py-0.5"
+                                  className="rounded-full bg-brand/10 border-brand/20 text-brand hover:bg-brand/15 dark:bg-brand/20 dark:border-blue-500/40 dark:text-blue-300 dark:hover:bg-brand/30 transition-colors font-semibold text-xs px-2.5 py-0.5"
                                 >
                                   {studentCount} {studentCount === 1 ? "Student" : "Students"}
                                 </Badge>
@@ -284,7 +284,7 @@ export function RoutesAndVehiclesView({
                                 <Button
                                   variant="ghost"
                                   size="icon"
-                                  className="size-8 rounded-full text-[#0D9488] hover:text-[#0F766E] hover:bg-[#E6F4F1] dark:hover:bg-teal-950/50 cursor-pointer"
+                                  className="size-8 rounded-full text-brand hover:bg-brand/15 dark:hover:bg-brand/25 cursor-pointer"
                                   onClick={() => router.push(`/${slug}/transport-fee/${encodeURIComponent(r.name)}`)}
                                   title="View Route Details"
                                 >
@@ -363,7 +363,7 @@ export function RoutesAndVehiclesView({
                         variant="outline"
                         className={`rounded-full border-0 text-[11px] font-semibold capitalize px-2.5 py-0.5 ${
                           isActive
-                            ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
+                            ? "bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300"
                             : "bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400"
                         }`}
                       >
