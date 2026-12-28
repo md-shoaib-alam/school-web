@@ -48,6 +48,7 @@ import { usePillSlider } from "@/lib/pill-slider";
 import { useAppStore } from "@/store/use-app-store";
 import { toast } from "sonner";
 import AiConnectModal from "./settings/AiConnectModal";
+import { availableSkills } from "./skills";
 import { AiPermissionsDialog } from "./permissions/AiPermissionsDialog";
 import { AiSettingsDialog } from "./settings/AiSettingsDialog";
 import { AiMessageContent } from "./messages/AiMessageContent";
@@ -87,14 +88,6 @@ const SIDEBAR_W = 280;
 
 type SidebarSection = "chat" | "library" | "scheduled" | "skills";
 
-const DEFAULT_SKILLS = [
-  { name: "Student Strength by Class", prompt: "Show student count by class", frequency: "On demand" },
-  { name: "Fee Defaulters (Excel)", prompt: "Excel of fee defaulters, class-wise", frequency: "On demand" },
-  { name: "Fee Collection Trend", prompt: "Show fee collection for the last 6 months", frequency: "On demand" },
-  { name: "Teacher Status Summary", prompt: "How many teachers are active and inactive?", frequency: "On demand" },
-  { name: "Outstanding Fees Summary", prompt: "Show pending fees summary", frequency: "On demand" },
-];
-
 function detectApprovalStatus(
   messages: AiMessageItem[],
   idx: number,
@@ -107,8 +100,15 @@ function detectApprovalStatus(
     const next = messages[idx + 1];
     if (!next || next.role !== "user") return "pending";
     const nextText = next.content.trim();
-    if (nextText === parsed.confirmAction.confirmPrompt || /^yes,\s*confirm/i.test(nextText)) {
+    if (nextText === parsed.confirmAction.confirmPrompt) {
       const outcome = messages[idx + 2];
+      if (outcome && parsed.pending?.revision) {
+        try {
+          return JSON.parse(outcome.content).tool?.endsWith(".saved") ? "approved" : "failed";
+        } catch {
+          return "failed";
+        }
+      }
       if (outcome && /could not|failed|error|no change was made|permission/i.test(outcome.content)) {
         return "failed";
       }
@@ -117,7 +117,7 @@ function detectApprovalStatus(
     if (nextText === parsed.confirmAction.cancelPrompt || /^cancel\b/i.test(nextText)) {
       return "cancelled";
     }
-    return "pending";
+    return "cancelled";
   } catch {
     return undefined;
   }
@@ -313,6 +313,7 @@ function Chat() {
     aiEnabled: boolean;
     quotaExceeded: boolean;
     useOwnKey?: boolean;
+    permissions?: Record<string, string[]>;
     providers: Array<{ provider: string; label: string; model: string }>;
   }>({
     queryKey: ["ai-chat-status", currentTenantId, currentUser?.id, currentUser?.role],
@@ -394,10 +395,18 @@ function Chat() {
     : !aiStatus ? "Checking AI availability…"
     : !aiStatus.aiEnabled ? "AI is disabled for this school."
     : isQuotaBlocked ? "Monthly AI limit reached."
-    : !aiStatus.providers.length ? (aiStatus.useOwnKey
+    : !admin && !aiStatus.providers.length ? (aiStatus.useOwnKey
       ? "No school provider enabled. Check AI Settings or switch to the platform key."
       : "No platform provider enabled. Contact your super admin.")
     : null;
+  const [skillSearch, setSkillSearch] = useState("");
+  const skills = availableSkills(admin, aiStatus?.permissions);
+  const quickPrompts = skills.filter(skill => skill.reads || aiStatus?.providers.length).slice(0, 6).map(skill => skill.prompt);
+  const visibleSkills = skills.filter(skill =>
+    skillSearch.toLowerCase().trim().split(/\s+/).every(word =>
+      `${skill.group} ${skill.name} ${skill.prompt}`.toLowerCase().includes(word),
+    ),
+  );
   const assistantLabel = availability ?? AI_ORB_LABELS[orbState];
 
   const sendMessageText = async (rawText: string) => {
@@ -414,6 +423,7 @@ function Chat() {
     )
       return;
 
+    setSidebarSection("chat");
     sendingRef.current = true;
     setIsSending(true);
     setPromptInput("");
@@ -452,6 +462,11 @@ function Chat() {
         return;
       }
       const id = json.conversation.id;
+      if (/"tool":"(timetable|events|classes|subjects)\.saved"/.test(json.reply ?? "")) {
+        void queryClient.invalidateQueries({
+          predicate: ({ queryKey }) => /timetable|classes|subjects|events|dashboard|attendance/i.test(String(queryKey[0])),
+        });
+      }
       queryClient.setQueryData(["ai-chat-thread", currentTenantId, currentUser?.id, currentUser?.role, id], {
         conversation: json.conversation,
         messages: [...(threadData?.messages ?? []), ...json.messages],
@@ -733,7 +748,10 @@ function Chat() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setSidebarSection("skills")}
+                  onClick={() => {
+                    setSidebarSection("skills");
+                    if (window.innerWidth < 1024) setOpen(false);
+                  }}
                   className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-1.5 text-[13px] font-medium transition-colors cursor-pointer ${
                     sidebarSection === "skills"
                       ? "bg-sidebar-accent text-foreground"
@@ -869,7 +887,7 @@ function Chat() {
               })() : (
                 <div className="flex items-center gap-2">
                   <Link2 className="size-4 shrink-0" />
-                  <span className="truncate">{availability}</span>
+                  <span className="truncate">{availability ?? "School reports only"}</span>
                 </div>
               )}
             </div>
@@ -1091,7 +1109,10 @@ function Chat() {
                 </p>
                 <button
                   type="button"
-                  onClick={() => setSidebarSection("skills")}
+                  onClick={() => {
+                    setSidebarSection("skills");
+                    if (window.innerWidth < 1024) setOpen(false);
+                  }}
                   className="inline-flex items-center h-9 rounded-full bg-[#0d0d0f] dark:bg-white px-4 text-xs font-semibold text-white dark:text-zinc-950 cursor-pointer"
                 >
                   Open Skills
@@ -1103,28 +1124,44 @@ function Chat() {
               <div>
                 <h3 className="text-lg font-bold tracking-tight text-foreground">Skills</h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Reusable school queries powered by your live authorized data.
+                  {admin ? "Edit the example details to match your school. Review changes before saving." : "Start a school draft without accessing student records."}
                 </p>
               </div>
+              <input type="search" aria-label="Search skills" placeholder="Search skills" value={skillSearch}
+                onChange={event => setSkillSearch(event.target.value)}
+                className="w-full rounded-xl border bg-background px-3 py-2 text-sm focus-visible:outline-brand" />
+              {availability && <p role="status" className="text-xs text-muted-foreground">{availability}</p>}
+              {admin && aiStatus && !aiStatus.providers.length && (
+                <p className="text-xs text-muted-foreground">Reports and action templates are available. Connect an AI provider for drafts and guides.</p>
+              )}
+              {!visibleSkills.length && <p role="status" className="text-sm text-muted-foreground">No matching skills. Try a shorter search.</p>}
               <div className="grid gap-3 sm:grid-cols-2">
-                {DEFAULT_SKILLS.map((skill) => (
-                  <button
-                    key={skill.name}
-                    type="button"
-                    onClick={() => {
-                      setSidebarSection("chat");
-                      void sendMessageText(skill.prompt);
-                    }}
-                    className="text-left rounded-[20px] border border-black/[0.06] dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 shadow-[0_4px_16px_rgba(15,23,42,0.04)] hover:border-brand/40 transition-colors cursor-pointer space-y-1.5"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-semibold text-foreground">{skill.name}</p>
-                      <span className="rounded-full bg-[#ebf8f0] dark:bg-emerald-950/60 px-2 py-0.5 text-[10px] font-semibold text-[#15803d] dark:text-emerald-300 shrink-0">
-                        {skill.frequency}
-                      </span>
+                {visibleSkills.map(skill => (
+                  <div key={skill.name} className="flex min-w-0 flex-col rounded-[20px] border border-black/[0.06] bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                    <span className="text-xs font-medium text-brand">{skill.group}</span>
+                    <h4 className="mt-1 text-sm font-semibold">{skill.name}</h4>
+                    <p className="mt-1 flex-1 text-xs text-muted-foreground">{skill.prompt}</p>
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <button type="button" aria-label={`Run ${skill.name}`}
+                        disabled={Boolean(availability) || loadingThread || threadError || isSending || (!skill.reads && !aiStatus?.providers.length)}
+                        onClick={() => {
+                          setSidebarSection("chat");
+                          void sendMessageText(skill.prompt);
+                        }}
+                        className="rounded-full bg-foreground px-3 py-2 text-xs font-medium text-background disabled:opacity-40">
+                        {skill.write ? "Preview" : skill.reads ? "Run report" : "Ask AI"}
+                      </button>
+                      <button type="button" aria-label={`Edit question for ${skill.name}`}
+                        onClick={() => {
+                          setSidebarSection("chat");
+                          setPromptInput(skill.prompt);
+                          inputRef.current?.focus();
+                        }}
+                        className="rounded-full px-3 py-2 text-xs font-medium hover:bg-muted">
+                        Edit question
+                      </button>
                     </div>
-                    <p className="text-xs text-muted-foreground">{skill.prompt}</p>
-                  </button>
+                  </div>
                 ))}
               </div>
             </div>
@@ -1140,16 +1177,7 @@ function Chat() {
                   : "Guidance and drafts only. School records are unavailable."))}
               </p>
               <div className="mt-5 flex flex-wrap justify-center gap-2 max-w-xl">
-                {(admin
-                  ? [
-                      "Show student count by class",
-                      "Show pending fees summary",
-                      "How many teachers are active?",
-                      "Excel of fee defaulters, class-wise",
-                      "Show fee collection for the last 6 months",
-                    ]
-                  : ["Draft a class announcement", "Plan a revision lesson"]
-                ).map((q) => (
+                {quickPrompts.map((q) => (
                   <button
                     key={q}
                     type="button"
@@ -1304,16 +1332,11 @@ function Chat() {
           )}
           <div ref={quickMenuRef} className="relative mx-auto max-w-[560px]">
             {quickMenuOpen && (
-              <div className="absolute bottom-full left-0 mb-2 w-64 rounded-2xl border border-black/[0.08] dark:border-zinc-800 bg-white dark:bg-zinc-900 p-1.5 shadow-lg z-30">
+              <div className="absolute bottom-full left-0 mb-2 max-h-[45dvh] w-64 max-w-full overflow-y-auto rounded-2xl border border-black/[0.08] dark:border-zinc-800 bg-white dark:bg-zinc-900 p-1.5 shadow-lg z-30">
                 <p className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Quick prompts
                 </p>
-                {[
-                  "Show student count by class",
-                  "Show pending fees summary",
-                  "How many teachers are active?",
-                  "Excel of fee defaulters, class-wise",
-                ].map((q) => (
+                {quickPrompts.map((q) => (
                   <button
                     key={q}
                     type="button"
