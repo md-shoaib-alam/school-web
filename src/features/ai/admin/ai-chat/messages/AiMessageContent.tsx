@@ -929,7 +929,7 @@ export function AiMessageContent({
         <div className="min-w-0 max-w-full space-y-2">
           {card.table && card.table.rows.length > 0 && (
             <div role="region" aria-label="Proposed changes" tabIndex={0}
-              className="max-h-[42dvh] max-w-full overflow-auto rounded-xl border bg-background">
+              className="max-h-[42dvh] max-w-full overflow-auto rounded-xl border bg-background [&_td]:max-w-[32ch] [&_td]:whitespace-pre-wrap [&_td]:break-words">
               <SheetTable table={card.table} />
             </div>
           )}

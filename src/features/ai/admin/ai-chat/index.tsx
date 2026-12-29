@@ -97,11 +97,12 @@ function detectApprovalStatus(
     const parsed = JSON.parse(msg.content);
     if (!parsed?.confirmAction) return undefined;
     const next = messages[idx + 1];
-    if (!next || next.role !== "user") return "pending";
+    if (!next || next.role !== "user") return parsed.consumed ? "failed" : "pending";
     const nextText = next.content.trim();
     if (nextText === parsed.confirmAction.confirmPrompt) {
       const outcome = messages[idx + 2];
-      if (outcome && parsed.pending?.revision) {
+      if (!outcome) return "pending";
+      if (parsed.pending?.revision) {
         try {
           return JSON.parse(outcome.content).tool?.endsWith(".saved") ? "approved" : "failed";
         } catch {
@@ -461,9 +462,9 @@ function Chat() {
         return;
       }
       const id = json.conversation.id;
-      if (/"tool":"(timetable|events|classes|subjects)\.saved"/.test(json.reply ?? "")) {
+      if (/"tool":"(timetable|events|classes|subjects|notices|tickets)\.saved"/.test(json.reply ?? "")) {
         void queryClient.invalidateQueries({
-          predicate: ({ queryKey }) => /timetable|classes|subjects|events|dashboard|attendance/i.test(String(queryKey[0])),
+          predicate: ({ queryKey }) => /timetable|classes|subjects|events|calendar|dashboard|attendance|notices|tickets/i.test(String(queryKey[0])),
         });
       }
       queryClient.setQueryData(["ai-chat-thread", currentTenantId, currentUser?.id, currentUser?.role, id], {
