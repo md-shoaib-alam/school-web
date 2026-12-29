@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 960" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <pattern id="grid" width="192" height="112" patternUnits="userSpaceOnUse">
+      <path d="M0 0L192 112M0 112L192 0" fill="none" stroke="#958470" stroke-opacity=".16"/>
+    </pattern>
+    <linearGradient id="porcelain" x2=".8" y2="1">
+      <stop stop-color="#fffefa"/><stop offset="1" stop-color="#f5eee4"/>
+    </linearGradient>
+    <linearGradient id="sand" x2="1" y2=".7">
+      <stop stop-color="#fff5df"/><stop offset="1" stop-color="#ecd7b8"/>
+    </linearGradient>
+    <filter id="lift" x="-60%" y="-70%" width="220%" height="260%">
+      <feDropShadow dx="6" dy="15" stdDeviation="13" flood-color="#6c5c49" flood-opacity=".18"/>
+    </filter>
+    <g id="tile" filter="url(#lift)">
+      <path fill="#dbd2c6" d="M-96 0V7L0 63L96 7V0Z"/>
+      <path fill="#f6f1eb" d="M-96 0V7L0 63V56Z"/>
+      <path stroke="#fff" d="M-96 0L0-56L96 0L0 56Z"/>
+    </g>
+  </defs>
+  <rect width="1600" height="960" fill="url(#grid)"/>
+  <g fill="url(#porcelain)">
+    <use href="#tile" x="96" y="280"/>
+    <use href="#tile" x="288" y="280"/>
+    <use href="#tile" x="192" y="336"/>
+    <use href="#tile" x="0" y="448"/>
+    <use href="#tile" x="96" y="504"/>
+    <use href="#tile" x="384" y="448" fill="url(#sand)"/>
+    <use href="#tile" x="288" y="616"/>
+    <use href="#tile" x="96" y="728"/>
+    <use href="#tile" x="1440" y="168"/>
+    <use href="#tile" x="1344" y="336"/>
+    <use href="#tile" x="1536" y="448"/>
+    <use href="#tile" x="1248" y="504"/>
+    <use href="#tile" x="1440" y="504" fill="url(#sand)"/>
+    <use href="#tile" x="1344" y="560"/>
+    <use href="#tile" x="1440" y="616"/>
+    <use href="#tile" x="1152" y="672"/>
+    <use href="#tile" x="1536" y="784"/>
+  </g>
+</svg>

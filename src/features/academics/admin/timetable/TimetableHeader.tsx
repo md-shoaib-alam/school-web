@@ -40,21 +40,21 @@ export function TimetableHeader({
   onManageClick,
 }: TimetableHeaderProps) {
   return (
-    <div className="flex flex-col lg:flex-row gap-3 sm:gap-4 items-start lg:items-center justify-between">
+    <div className="flex flex-col lg:flex-row gap-2.5 sm:gap-4 items-stretch lg:items-center justify-between w-full min-w-0">
       {/* Top row on mobile: Title on left, View Switcher on right */}
-      <div className="flex items-center justify-between gap-3 w-full lg:w-auto">
-        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-          <div className="size-9 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center shrink-0">
-            <Calendar className="size-4" />
-          </div>
-          <div className="min-w-0">
-            <h2 className="text-base sm:text-lg font-semibold leading-tight truncate">Weekly Timetable</h2>
-            {currentClass && (
-              <p className="text-xs sm:text-sm text-muted-foreground truncate">
-                {`${currentClass.name}-${currentClass.section}`}
-              </p>
-            )}
-          </div>
+      <div className="flex items-center justify-between gap-2 w-full lg:w-auto min-w-0">
+        <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs min-w-0">
+          <span className="grid size-5 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 shrink-0">
+            <Calendar className="size-3.5" />
+          </span>
+          <h2 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap truncate">
+            Weekly Timetable
+          </h2>
+          {currentClass && (
+            <span className="hidden sm:inline-flex items-center rounded-full bg-brand/10 dark:bg-brand/20 px-2 py-0.5 text-[10.5px] font-semibold leading-none text-brand dark:text-blue-300 whitespace-nowrap shrink-0">
+              {`${currentClass.name}-${currentClass.section}`}
+            </span>
+          )}
         </div>
 
         {/* View Switcher on mobile (< lg) */}

@@ -6,9 +6,10 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Plus, List, LayoutGrid, Trash2, MoreHorizontal } from "lucide-react";
+import { Plus, List, LayoutGrid, Trash2, MoreHorizontal, Sparkles } from "lucide-react";
 
 interface TeachersHeaderProps {
   search: string;
@@ -17,6 +18,7 @@ interface TeachersHeaderProps {
   setViewMode: (mode: "table" | "grid") => void;
   canCreate: boolean;
   onAddClick: () => void;
+  onAiDashboardClick?: () => void;
   onTrashClick?: () => void;
 }
 
@@ -27,6 +29,7 @@ export function TeachersHeader({
   setViewMode,
   canCreate,
   onAddClick,
+  onAiDashboardClick,
   onTrashClick,
 }: TeachersHeaderProps) {
   return (
@@ -76,7 +79,7 @@ export function TeachersHeader({
               Add Teacher
             </Button>
           )}
-          {onTrashClick && (
+          {(onAiDashboardClick || onTrashClick) && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -90,13 +93,25 @@ export function TeachersHeader({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem
-                  onSelect={onTrashClick}
-                  className="text-rose-600 focus:text-rose-600 cursor-pointer"
-                >
-                  <Trash2 className="size-4 mr-2" />
-                  Trash
-                </DropdownMenuItem>
+                {onAiDashboardClick && (
+                  <DropdownMenuItem
+                    onSelect={onAiDashboardClick}
+                    className="cursor-pointer"
+                  >
+                    <Sparkles className="size-4 mr-2 text-teal-600 dark:text-teal-400" />
+                    AI Dashboard
+                  </DropdownMenuItem>
+                )}
+                {onAiDashboardClick && onTrashClick && <DropdownMenuSeparator />}
+                {onTrashClick && (
+                  <DropdownMenuItem
+                    onSelect={onTrashClick}
+                    className="text-rose-600 focus:text-rose-600 cursor-pointer"
+                  >
+                    <Trash2 className="size-4 mr-2" />
+                    Trash
+                  </DropdownMenuItem>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           )}

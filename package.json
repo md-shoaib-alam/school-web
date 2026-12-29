@@ -13,6 +13,9 @@
     "doctor": "react-doctor"
   },
   "dependencies": {
+    "@openuidev/dashboard-library": "^1.2.1",
+    "@openuidev/react-lang": "^1.4.3",
+    "@openuidev/react-ui": "^0.20.8",
     "@radix-ui/react-alert-dialog": "^1.1.14",
     "@radix-ui/react-avatar": "^1.1.10",
     "@radix-ui/react-checkbox": "^1.3.2",

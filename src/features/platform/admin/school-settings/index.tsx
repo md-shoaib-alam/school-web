@@ -21,6 +21,7 @@ import { WorkingDaysSettingsCard } from "./working-days-card";
 import { MarksheetSettingsCard } from "./marksheet-settings-card";
 import { PrintSheetSettingsCard } from "./print-sheet-settings-card";
 import { AdmitCardSettingsCard } from "./admit-card-settings-card";
+import { DashboardSettingsCard } from "./dashboard-settings-card";
 import { ClassSettingsCard } from "./class-settings-card";
 import { AttendanceSettingsCard } from "./attendance-settings-card";
 
@@ -165,6 +166,8 @@ export function AdminSchoolSettings() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
         <div className="flex flex-col gap-4 min-w-0">
           <AttendanceSettingsCard key={currentTenantId} />
+
+          <DashboardSettingsCard />
 
           <MarksheetSettingsCard
             defaultMarksheetTemplateId={state.defaultMarksheetTemplateId}

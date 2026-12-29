@@ -5,6 +5,7 @@ import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu"
 import { CheckIcon, ChevronRightIcon, CircleIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { HoverList } from "@/components/shared/hover-list"
 
 function DropdownMenu({
   ...props
@@ -34,6 +35,7 @@ function DropdownMenuTrigger({
 function DropdownMenuContent({
   className,
   sideOffset = 4,
+  children,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
   return (
@@ -46,7 +48,9 @@ function DropdownMenuContent({
           className
         )}
         {...props}
-      />
+      >
+        <HoverList pillClassName="rounded-lg">{children}</HoverList>
+      </DropdownMenuPrimitive.Content>
     </DropdownMenuPrimitive.Portal>
   )
 }

@@ -42,7 +42,7 @@ export function SuccessDialog({
           <p className="text-lg sm:text-xl font-bold font-mono text-[#0F766E] dark:text-teal-300">{receiptNumber}</p>
           <p className="text-2xl font-bold text-foreground tabular-nums pt-0.5">₹{amount.toLocaleString()}</p>
         </div>
-        {receipt?.studentId && <DocumentPreview receipt={receipt} />}
+        {receipt?.studentId && <DocumentPreview receipt={receipt} className="w-full h-10 text-sm" />}
         <DialogFooter className="sm:justify-center">
           <Button onClick={() => onOpenChange(false)} className="w-full h-10 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold text-sm shadow-xs cursor-pointer">
             Finish

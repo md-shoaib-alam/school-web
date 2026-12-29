@@ -1,6 +1,28 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "lenis/dist/lenis.css";
+@import "@openuidev/react-ui/layered/styles/index.css";
+
+.openui-overview-flush {
+  --openui-dashboard-page: transparent;
+  display: block;
+}
+.openui-overview-flush > *,
+.openui-overview-flush .openui-dashboard-dashboard,
+.openui-overview-flush .openui-dashboard-root {
+  --openui-dashboard-page: transparent !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.openui-overview-flush .openui-dashboard-kpis {
+  border-radius: 1.5rem !important;
+  border-color: var(--border) !important;
+  background: var(--card) !important;
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.03) !important;
+}
 
 @custom-variant dark (&:is(.dark *));
 
