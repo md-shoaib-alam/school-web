@@ -7,8 +7,11 @@ import { toast } from "sonner";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { loadFeePdf } from "../../../verification";
 import type { FeeReceipt, StudentOption } from "../types";
+import { cn } from "@/lib/utils";
 
-type Props = { receipt: Pick<FeeReceipt,"studentId"|"receiptNumber"> } | { student: Pick<StudentOption,"id"> };
+type Props = ({ receipt: Pick<FeeReceipt,"studentId"|"receiptNumber"> } | { student: Pick<StudentOption,"id"> }) & {
+  className?: string;
+};
 export function DocumentPreview(props: Props) {
   const invoice = "student" in props;
   const label = invoice ? "Invoice" : "Receipt";
@@ -39,7 +42,10 @@ export function DocumentPreview(props: Props) {
     <>
       <Button type="button" variant="outline" size="sm" title={`Preview ${label.toLowerCase()} PDF`}
         disabled={busy} aria-busy={busy || undefined} onClick={() => setBusy(true)}
-        className="h-8 gap-1.5 rounded-full border-teal-600/30 bg-teal-50/60 px-3 text-xs font-semibold text-teal-700 hover:bg-teal-100 dark:bg-teal-950/30 dark:text-teal-300 shrink-0">
+        className={cn(
+          "h-8 gap-1.5 rounded-full border-teal-600/30 bg-teal-50/60 px-3 text-xs font-semibold text-teal-700 hover:bg-teal-100 dark:bg-teal-950/30 dark:text-teal-300 shrink-0",
+          props.className
+        )}>
         <Icon className="size-3.5" />{busy ? "Opening…" : label}
       </Button>
       {url && (

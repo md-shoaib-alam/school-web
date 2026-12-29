@@ -43,7 +43,7 @@ function removeItemFromCache(data: unknown, id: string): unknown {
   return data;
 }
 
-function UndoActionButton({
+export function UndoActionButton({
   duration,
   onUndo,
 }: {

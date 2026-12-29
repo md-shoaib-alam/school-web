@@ -3,7 +3,32 @@
 import { useRosterSearch, useUrlSearch } from "@/hooks/use-url-search";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Banknote, Plus, Search, Users } from "lucide-react";
+import { Banknote, ChevronLeft, MoreHorizontal, Plus, Search, Sparkles, Users } from "lucide-react";
+import dynamic from "next/dynamic";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+const OpenUIDashboardPanel = dynamic(
+  () => import("@/features/dashboard/admin/dashboard/components/OpenUIDashboardPanel").then((m) => m.OpenUIDashboardPanel),
+  {
+    ssr: false,
+    loading: () => <p role="status" className="text-sm text-muted-foreground p-4">Loading AI dashboard…</p>,
+  },
+);
+
+const FEE_AI_STARTER_PROMPTS = [
+  "Build a fee collection overview: total billed, collected, pending dues, concessions, and overall collection rate",
+  "Show monthly fee collections and receipt counts over the last 6 months",
+  "Compare billed, collected, and pending fees across all fee categories (tuition, transport, exam, library)",
+  "Show payment method breakdown (cash, UPI, card, online) by collected amount and receipt count",
+  "Show pending vs collected fee balances grouped by class and section and highlight classes with highest dues",
+];
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -38,6 +63,7 @@ export function StudentSelector({ classes, canCreate, onSelectStudent, visible }
   const [classId, setClass] = useUrlSearch("classId");
   const [status, setStatus] = useUrlSearch("status");
   const [receipt, setReceipt] = useState<Row | null>(null);
+  const [aiDashboardOpen, setAiDashboardOpen] = useState(false);
   const term = useDebounce(search.trim(), 250);
   const { data, isError, refetch } = useQuery<Results>({
     queryKey: ["fees", "student-balances", term, classId, status, page],
@@ -51,25 +77,88 @@ export function StudentSelector({ classes, canCreate, onSelectStudent, visible }
     },
   });
   if (!visible) return null;
+
+  if (aiDashboardOpen) {
+    return (
+      <div className="space-y-5 pb-10 animate-in fade-in duration-200">
+        <div className="flex items-center justify-between sm:grid sm:grid-cols-[1fr_auto_1fr] gap-3">
+          <div className="justify-self-start">
+            <button
+              type="button"
+              onClick={() => setAiDashboardOpen(false)}
+              className="inline-flex items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs transition-colors hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer"
+            >
+              <ChevronLeft className="size-3.5 stroke-[2.25] text-slate-500 dark:text-zinc-400" />
+              <span>Back to Fees</span>
+            </button>
+          </div>
+          <div className="inline-flex sm:hidden items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs truncate max-w-[60%]">
+            <Sparkles className="size-3.5 text-[#0D9488] dark:text-teal-400 shrink-0" />
+            <span className="truncate">AI Dashboard</span>
+          </div>
+          <div className="hidden sm:inline-flex items-center gap-2 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs">
+            <Sparkles className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+            <span>Fees AI Dashboard</span>
+          </div>
+          <div className="hidden sm:block" />
+        </div>
+        <OpenUIDashboardPanel
+          scope="fees"
+          title="Fees Live AI Dashboard"
+          description="Ask questions focused on billing, collections, pending dues, concessions, payment methods & classes."
+          placeholder="e.g. Show collected vs pending fees by category and class..."
+          editPlaceholder="Ask for a change (e.g. 'Add a chart showing payment methods breakdown')..."
+          starterPrompts={FEE_AI_STARTER_PROMPTS}
+        />
+      </div>
+    );
+  }
+
   return (
     <>
       <FeeTabHeader
         icon={<Banknote className="size-3.5" />}
         title="Student Fees"
         right={
-          canCreate ? (
-            <Button
-              asChild
-              variant="outline"
-              size="sm"
-              className="h-9 px-3.5 sm:px-4 rounded-full border-[#0D9488]/30 text-[#0D9488] hover:bg-[#E6F4F1]/60 dark:text-teal-300 dark:hover:bg-teal-950/40 text-xs font-semibold shadow-2xs gap-1.5"
-            >
-              <a href="fees" title="Choose a fee structure and assign it to students">
-                <Plus className="size-3.5" />
-                <span>Generate Bills</span>
-              </a>
-            </Button>
-          ) : undefined
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label="More fee actions"
+                className="size-9 rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-2xs shrink-0 cursor-pointer"
+              >
+                <MoreHorizontal className="size-4 text-slate-600 dark:text-zinc-300" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-[180px]">
+              {canCreate && (
+                <>
+                  <DropdownMenuLabel className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Billing
+                  </DropdownMenuLabel>
+                  <DropdownMenuItem asChild className="cursor-pointer">
+                    <a href="fees">
+                      <Plus className="size-4 mr-2" />
+                      Generate Bills
+                    </a>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                </>
+              )}
+              <DropdownMenuLabel className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Analytics
+              </DropdownMenuLabel>
+              <DropdownMenuItem
+                onSelect={() => setAiDashboardOpen(true)}
+                className="cursor-pointer"
+              >
+                <Sparkles className="size-4 mr-2 text-teal-600 dark:text-teal-400" />
+                AI Dashboard
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         }
       />
 

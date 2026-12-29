@@ -46,7 +46,7 @@ export function WorkingDaysDialog({
       <DialogContent className="sm:max-w-lg max-h-[90dvh] overflow-y-auto rounded-3xl p-4 sm:p-6 border-slate-200/90 dark:border-zinc-800 shadow-xl">
         <DialogHeader className="space-y-1 text-left">
           <DialogTitle className="flex items-center gap-2.5 text-base font-bold pr-6">
-            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300">
               <Settings className="size-4" aria-hidden="true" />
             </span>
             Working Days Configuration
@@ -66,14 +66,14 @@ export function WorkingDaysDialog({
                 aria-pressed={isSelected}
                 aria-label={DAY_FULL_LABELS[day]}
                 onClick={() => toggleDay(day)}
-                className={`flex flex-col items-center justify-center gap-1 min-h-[64px] sm:min-h-[76px] p-1.5 sm:p-2 rounded-2xl border transition-all cursor-pointer ${
+                className={`flex flex-col items-center justify-center gap-1 min-h-[64px] sm:min-h-[72px] p-1.5 sm:p-2 rounded-xl border transition-colors cursor-pointer ${
                   isSelected
-                    ? "border-[#0D9488]/60 bg-[#E6F4F1]/60 dark:bg-teal-950/30 text-[#0D9488] dark:text-teal-300 shadow-2xs"
+                    ? "border-brand/50 bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 shadow-2xs"
                     : "border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/50 text-slate-400 hover:bg-slate-100 dark:hover:bg-zinc-800"
                 }`}
               >
                 <CalendarDays
-                  className={`size-4 sm:size-4.5 ${isSelected ? "text-[#0D9488] dark:text-teal-400" : "text-slate-300 dark:text-zinc-600"}`}
+                  className={`size-4 sm:size-4.5 ${isSelected ? "text-brand dark:text-blue-300" : "text-slate-300 dark:text-zinc-600"}`}
                   aria-hidden="true"
                 />
                 <span className="text-[11px] font-bold uppercase tracking-wider leading-none mt-0.5">
@@ -81,7 +81,7 @@ export function WorkingDaysDialog({
                 </span>
                 <span
                   className={`text-[9.5px] font-medium leading-none mt-0.5 ${
-                    isSelected ? "text-[#0D9488]/80 dark:text-teal-400/80" : "text-slate-400"
+                    isSelected ? "text-brand/80 dark:text-blue-300/80" : "text-slate-400"
                   }`}
                 >
                   {isSelected ? "On" : "Off"}
@@ -106,7 +106,7 @@ export function WorkingDaysDialog({
             const draftSorted = sorted(draft);
             const isActive = (preset: string[]) => draftSorted === sorted(preset);
             const baseClass = "h-7 sm:h-8 rounded-full px-2.5 sm:px-3.5 text-[11px] sm:text-xs font-medium shadow-2xs cursor-pointer transition-colors";
-            const activeClass = "border-[#0D9488]/50 bg-[#E6F4F1] text-[#0D9488] hover:bg-[#d5ece7] hover:text-[#0F766E] dark:border-teal-700 dark:bg-teal-950/50 dark:text-teal-300";
+            const activeClass = "border-brand/50 bg-brand/10 text-brand hover:bg-brand/15 hover:text-brand dark:border-blue-400/40 dark:bg-brand/20 dark:text-blue-300 dark:hover:bg-brand/25";
 
             return (
               <div className="flex flex-wrap gap-1.5 sm:gap-2">
@@ -174,10 +174,10 @@ export function WorkingDaysDialog({
             type="button"
             onClick={onSave}
             disabled={saving}
-            className="h-9 rounded-full px-5 text-xs font-semibold bg-brand hover:bg-brand/90 text-brand-foreground shadow-2xs cursor-pointer"
+            className="h-9 rounded-full px-5 gap-1.5 text-xs font-semibold bg-brand hover:bg-brand/90 text-brand-foreground shadow-2xs cursor-pointer"
           >
             {saving && (
-              <Loader2 className="size-3.5 mr-1.5 animate-spin" />
+              <Loader2 className="size-3.5 animate-spin" />
             )}
             {saving
               ? "Saving..."

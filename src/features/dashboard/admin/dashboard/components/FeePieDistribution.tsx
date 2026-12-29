@@ -44,7 +44,7 @@ export function FeePieDistribution({ isLoading, data, recharts }: FeePieDistribu
     .filter(item => item.value > 0);
 
   return (
-    <Card className="hidden lg:block">
+    <Card className="hidden lg:block rounded-2xl border border-slate-200/90 dark:border-zinc-800 shadow-2xs">
       <CardHeader>
         <CardTitle className="text-base flex items-center justify-between w-full">
           <div className="flex items-center gap-2">

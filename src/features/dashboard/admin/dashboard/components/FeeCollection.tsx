@@ -34,7 +34,7 @@ export function FeeCollection({ isLoading, data, recharts }: FeeCollectionProps)
   const displayData = isMobile ? (data ?? []).slice(-3) : (data ?? []);
 
   return (
-    <Card className="lg:col-span-2 flex flex-col h-full">
+    <Card className="lg:col-span-2 flex flex-col h-full rounded-2xl border border-slate-200/90 dark:border-zinc-800 shadow-2xs">
       <CardHeader>
         <CardTitle className="text-base flex items-center gap-2">
           <IndianRupee className="size-4 text-emerald-600" />

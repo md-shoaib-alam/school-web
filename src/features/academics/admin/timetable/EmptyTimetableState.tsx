@@ -46,13 +46,13 @@ export function EmptyTimetableState({
     : "";
 
   return (
-    <div className="flex flex-col items-center justify-center py-12 sm:py-16 md:py-20 px-4 text-center animate-in fade-in-50 duration-300">
+    <div className="flex flex-col items-center justify-center py-6 sm:py-8 md:py-10 px-4 text-center animate-in fade-in-50 duration-300">
       {/* 3D Timetable Illustration */}
-      <div className="relative mb-6 sm:mb-8 flex items-center justify-center">
+      <div className="relative mb-3 sm:mb-4 flex items-center justify-center">
         <img
           src="/assets/admin/timetable.avif"
           alt={noClassSelected ? "Select a class" : "No timetable records"}
-          className="w-44 h-44 sm:w-56 sm:h-56 md:w-64 md:h-64 object-contain drop-shadow-sm select-none pointer-events-none"
+          className="w-36 h-36 sm:w-44 sm:h-44 md:w-48 md:h-48 object-contain drop-shadow-sm select-none pointer-events-none"
           loading="eager"
         />
       </div>
@@ -73,7 +73,7 @@ export function EmptyTimetableState({
       {noClassSelected && firstClass && onClassSelect ? (
         <Button
           onClick={() => onClassSelect(firstClass.id)}
-          className="mt-6 bg-brand hover:bg-brand/90 text-brand-foreground font-medium rounded-xl h-10 px-5 shadow-md hover:shadow-lg transition-all duration-200 inline-flex items-center gap-2 cursor-pointer active:scale-95"
+          className="mt-5 bg-brand hover:bg-brand/90 text-brand-foreground font-medium rounded-full h-10 px-5 shadow-md hover:shadow-lg transition-all duration-200 inline-flex items-center gap-2 cursor-pointer active:scale-95"
         >
           <CalendarDays className="size-4" />
           <span>View {firstClassLabel} Timetable</span>
@@ -82,7 +82,7 @@ export function EmptyTimetableState({
         canCreate && (
           <Button
             onClick={handleManage}
-            className="mt-6 bg-brand hover:bg-brand/90 text-brand-foreground font-medium rounded-xl h-10 px-5 shadow-md hover:shadow-lg transition-all duration-200 inline-flex items-center gap-2 cursor-pointer active:scale-95"
+            className="mt-5 bg-brand hover:bg-brand/90 text-brand-foreground font-medium rounded-full h-10 px-5 shadow-md hover:shadow-lg transition-all duration-200 inline-flex items-center gap-2 cursor-pointer active:scale-95"
           >
             <Plus className="size-4" />
             <span>Manage Timetable</span>

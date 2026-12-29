@@ -32,6 +32,7 @@ import {
   ChevronLeft,
   Users,
   Trash2,
+  Sparkles,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -71,6 +72,21 @@ const AdminStudentReports = dynamic(() => import("./StudentReportsView").then(m 
   ssr: false,
   loading: () => <p role="status">Loading student reports…</p>,
 });
+const OpenUIDashboardPanel = dynamic(
+  () => import("@/features/dashboard/admin/dashboard/components/OpenUIDashboardPanel").then(m => m.OpenUIDashboardPanel),
+  {
+    ssr: false,
+    loading: () => <p role="status" className="text-sm text-muted-foreground p-4">Loading AI dashboard…</p>,
+  },
+);
+
+const STUDENT_AI_STARTER_PROMPTS = [
+  "Build a student demographics overview: active vs inactive students, gender ratio, category breakdown, and RTE count",
+  "Show class and section enrollment breakdown with boys vs girls and RTE student counts",
+  "Show monthly student admissions over the last 12 months and enrollment by academic year",
+  "Compare student attendance rates across classes over the last 30 days and highlight classes needing attention",
+  "Show student blood group distribution alongside active roster summary KPIs",
+];
 import { StudentSkeleton } from "./StudentSkeleton";
 import { StudentProfileSkeleton } from "./StudentProfileSkeleton";
 import { Pagination } from "./Pagination";
@@ -223,6 +239,7 @@ function AdminStudentsContent() {
   const isImportView = actionUrlParam === "import" || pathSub === "import";
   const isSettingsView = actionUrlParam === "settings" || pathSub === "settings";
   const isReportsView = actionUrlParam === "reports" || pathSub === "reports";
+  const isAiDashboardView = actionUrlParam === "ai-dashboard" || pathSub === "ai-dashboard";
   const hasReportSubView = Boolean(searchParams.get("reportView"));
 
   const [rows, setRows] = useState<RosterRow[]>([]);
@@ -381,7 +398,7 @@ function AdminStudentsContent() {
 
   // --- Full-page navigation handlers ---
 
-  const openActionView = (action: "new" | "import" | "settings" | "reports") => {
+  const openActionView = (action: "new" | "import" | "settings" | "reports" | "ai-dashboard") => {
     const params = new URLSearchParams(searchParams.toString());
     params.delete("student");
     params.delete("studentId");
@@ -542,6 +559,43 @@ function AdminStudentsContent() {
     );
   }
 
+  // --- Full-page Students AI Dashboard ---
+  if (isAiDashboardView) {
+    return (
+      <div className="space-y-5 pb-10 animate-in fade-in duration-200">
+        <div className="flex items-center justify-between sm:grid sm:grid-cols-[1fr_auto_1fr] gap-3">
+          <div className="justify-self-start">
+            <button
+              type="button"
+              onClick={handleCloseCreate}
+              className="inline-flex items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs transition-colors hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer"
+            >
+              <ChevronLeft className="size-3.5 stroke-[2.25] text-slate-500 dark:text-zinc-400" />
+              <span>Back to Students</span>
+            </button>
+          </div>
+          <div className="inline-flex sm:hidden items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs truncate max-w-[60%]">
+            <Sparkles className="size-3.5 text-[#0D9488] dark:text-teal-400 shrink-0" />
+            <span className="truncate">AI Dashboard</span>
+          </div>
+          <div className="hidden sm:inline-flex items-center gap-2 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs">
+            <Sparkles className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+            <span>Students AI Dashboard</span>
+          </div>
+          <div className="hidden sm:block" />
+        </div>
+        <OpenUIDashboardPanel
+          scope="students"
+          title="Students Live AI Dashboard"
+          description="Ask questions focused on students — demographics, class rosters, admissions, RTE & attendance."
+          placeholder="e.g. Show boys vs girls and RTE student counts across every class..."
+          editPlaceholder="Ask for a change (e.g. 'Add a table showing category breakdown and blood groups')..."
+          starterPrompts={STUDENT_AI_STARTER_PROMPTS}
+        />
+      </div>
+    );
+  }
+
   // --- Full-page Import ---
   if (isImportView) {
     return (
@@ -697,6 +751,13 @@ function AdminStudentsContent() {
                   Bulk Promote
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onSelect={() => openActionView("ai-dashboard")}
+                  className="cursor-pointer"
+                >
+                  <Sparkles className="size-4 mr-2 text-teal-600 dark:text-teal-400" />
+                  AI Dashboard
+                </DropdownMenuItem>
                 <DropdownMenuItem
                   onSelect={() => openActionView("reports")}
                   className="cursor-pointer"

@@ -35,58 +35,65 @@ export function CalendarHeader({
   showNavigation = false,
 }: CalendarHeaderProps) {
   return (
-    <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
+    <div className="space-y-3">
       {/* Title & Actions Top Row */}
-      <div className="p-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row gap-2.5 sm:gap-4 justify-between items-start sm:items-center">
-        <div className="flex items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
-          <div className="size-8 sm:size-9 shrink-0 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center">
-            <CalendarDays className="size-4" />
-          </div>
-          <div className="min-w-0">
-            <h1 className="text-base sm:text-xl font-bold text-foreground tracking-tight leading-tight">
+      <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 justify-between sm:items-center">
+        <div className="flex items-center justify-between gap-2 min-w-0">
+          <div className="inline-flex h-9 w-fit items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs min-w-0">
+            <span className="grid size-5 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 shrink-0">
+              <CalendarDays className="size-3.5" />
+            </span>
+            <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap truncate">
               {title}
             </h1>
-            <p className="hidden sm:block text-xs text-muted-foreground mt-0.5 truncate">
-              {description}
-            </p>
           </div>
+
+          {canCreate && (
+            <Button
+              size="sm"
+              className="sm:hidden bg-brand hover:bg-brand/90 text-brand-foreground shadow-2xs rounded-full h-9 px-3.5 gap-1.5 text-xs font-semibold shrink-0 cursor-pointer whitespace-nowrap"
+              onClick={openCreateDialog}
+            >
+              <Plus className="size-3.5 stroke-[2.5]" />
+              <span>Add Event</span>
+            </Button>
+          )}
         </div>
 
-        <div className="flex items-center w-full sm:w-auto">
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <Select value={typeFilter} onValueChange={setTypeFilter}>
-              <SelectTrigger className="flex-1 sm:w-[155px] h-9 text-xs font-medium rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
-                <SelectValue placeholder="All Categories" />
-              </SelectTrigger>
-              <SelectContent className="rounded-2xl p-1">
-                <SelectItem value="all" className="rounded-xl text-xs">All Categories</SelectItem>
-                {ALL_EVENT_TYPES.map((t) => (
-                  <SelectItem key={t} value={t} className="rounded-xl text-xs">
-                    <div className="flex items-center gap-2">
-                      <span className="size-2 rounded-full" style={{ backgroundColor: EVENT_TYPE_COLORS[t] }} />
-                      <span>{EVENT_TYPE_LABELS[t]}</span>
-                    </div>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <Select value={typeFilter} onValueChange={setTypeFilter}>
+            <SelectTrigger className="w-full sm:w-[160px] h-9 text-xs font-medium rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
+              <SelectValue placeholder="All Categories" />
+            </SelectTrigger>
+            <SelectContent className="rounded-xl p-1 border-slate-200/90 dark:border-zinc-800 shadow-lg">
+              <SelectItem value="all" className="rounded-lg px-3 py-2 text-xs">All Categories</SelectItem>
+              {ALL_EVENT_TYPES.map((t) => (
+                <SelectItem key={t} value={t} className="rounded-lg px-3 py-2 text-xs">
+                  <div className="flex items-center gap-2">
+                    <span className="size-2 rounded-full" style={{ backgroundColor: EVENT_TYPE_COLORS[t] }} />
+                    <span>{EVENT_TYPE_LABELS[t]}</span>
+                  </div>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-            {canCreate && (
-              <Button 
-                className="bg-brand hover:bg-brand/90 text-brand-foreground shadow-2xs rounded-full h-9 px-4 text-xs font-semibold flex items-center shrink-0 cursor-pointer whitespace-nowrap" 
-                onClick={openCreateDialog}
-              >
-                <Plus className="size-3.5 mr-1.5 stroke-[2.5]" />
-                Add Event
-              </Button>
-            )}
-          </div>
+          {canCreate && (
+            <Button
+              size="sm"
+              className="hidden sm:inline-flex bg-brand hover:bg-brand/90 text-brand-foreground shadow-2xs rounded-full h-9 px-4 gap-1.5 text-xs font-semibold shrink-0 cursor-pointer whitespace-nowrap"
+              onClick={openCreateDialog}
+            >
+              <Plus className="size-3.5 stroke-[2.5]" />
+              <span>Add Event</span>
+            </Button>
+          )}
         </div>
       </div>
 
       {/* Optional Month navigation row (used only if navigation not handled inside calendar grid) */}
       {showNavigation && currentMonth !== undefined && currentYear !== undefined && goToPrevMonth && goToNextMonth && (
-        <div className="px-4 py-2.5 sm:px-6 sm:py-3 flex items-center justify-between bg-muted border-t border-border">
+        <div className="px-4 py-2.5 sm:px-5 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Button 
               variant="ghost" 

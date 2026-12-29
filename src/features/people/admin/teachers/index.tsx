@@ -26,14 +26,32 @@ import { TeachersGridView } from "./TeachersGridView";
 import { LayoutGroup } from "framer-motion";
 import { TeachersEmptyState } from "./TeachersEmptyState";
 import { EntityTrashDialog } from "../../../students/admin/students/StudentTrashDialog";
-import { Eye, Plus, MoreHorizontal, Trash2 } from "lucide-react";
+import { Eye, Plus, MoreHorizontal, Trash2, Sparkles, ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import dynamic from "next/dynamic";
+
+const OpenUIDashboardPanel = dynamic(
+  () => import("@/features/dashboard/admin/dashboard/components/OpenUIDashboardPanel").then((m) => m.OpenUIDashboardPanel),
+  {
+    ssr: false,
+    loading: () => <p role="status" className="text-sm text-muted-foreground p-4">Loading AI dashboard…</p>,
+  },
+);
+
+const TEACHER_AI_STARTER_PROMPTS = [
+  "Build a faculty overview: active vs inactive teachers, gender breakdown, employment types, and qualifications",
+  "Show teacher headcount grouped by department and designation",
+  "Show teacher hiring and joining trends over the last 12 months and by year",
+  "Summarize teacher attendance over the last 30 days with daily trend and status breakdown",
+  "Show PF, ESI, and PT statutory benefit coverage across our faculty",
+];
 import { SearchInput } from "@/components/ui/search-input";
 import type { TeacherInfo } from "./types";
 
@@ -431,6 +449,56 @@ export function AdminTeachers() {
     );
   }
 
+  const isAiDashboardView = searchParams.get("action") === "ai-dashboard";
+  const openAiDashboard = () => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("teacherId");
+    params.set("action", "ai-dashboard");
+    router.push(`${pathname}?${params.toString()}`, { scroll: false });
+  };
+  const closeAiDashboard = () => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("action");
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  };
+
+  if (isAiDashboardView) {
+    return (
+      <div className="space-y-5 pb-10 animate-in fade-in duration-200">
+        <div className="flex items-center justify-between sm:grid sm:grid-cols-[1fr_auto_1fr] gap-3">
+          <div className="justify-self-start">
+            <button
+              type="button"
+              onClick={closeAiDashboard}
+              className="inline-flex items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs transition-colors hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer"
+            >
+              <ChevronLeft className="size-3.5 stroke-[2.25] text-slate-500 dark:text-zinc-400" />
+              <span>Back to Teachers</span>
+            </button>
+          </div>
+          <div className="inline-flex sm:hidden items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs truncate max-w-[60%]">
+            <Sparkles className="size-3.5 text-[#0D9488] dark:text-teal-400 shrink-0" />
+            <span className="truncate">AI Dashboard</span>
+          </div>
+          <div className="hidden sm:inline-flex items-center gap-2 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs">
+            <Sparkles className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+            <span>Teachers AI Dashboard</span>
+          </div>
+          <div className="hidden sm:block" />
+        </div>
+        <OpenUIDashboardPanel
+          scope="teachers"
+          title="Teachers Live AI Dashboard"
+          description="Ask questions focused on faculty — departments, qualifications, joining trends, benefits & attendance."
+          placeholder="e.g. Show teacher headcount by department and designation..."
+          editPlaceholder="Ask for a change (e.g. 'Add a chart showing PF, ESI, and PT coverage')..."
+          starterPrompts={TEACHER_AI_STARTER_PROMPTS}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-3 sm:space-y-6">
       {/* Mobile Sticky Search Bar (Sticks to top header for entire page) */}
@@ -458,6 +526,14 @@ export function AdminTeachers() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                onSelect={openAiDashboard}
+                className="cursor-pointer"
+              >
+                <Sparkles className="size-4 mr-2 text-teal-600 dark:text-teal-400" />
+                AI Dashboard
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
               <DropdownMenuItem
                 onSelect={() => setTrashOpen(true)}
                 className="text-rose-600 focus:text-rose-600 cursor-pointer"
@@ -488,6 +564,7 @@ export function AdminTeachers() {
           setViewMode={setViewMode}
           canCreate={canCreate}
           onAddClick={handleOpenAdd}
+          onAiDashboardClick={openAiDashboard}
           onTrashClick={() => setTrashOpen(true)}
         />
       </div>

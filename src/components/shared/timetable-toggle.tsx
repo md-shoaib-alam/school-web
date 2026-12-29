@@ -68,7 +68,7 @@ export function TimetableToggle({
     <div
       ref={containerRef}
       className={cn(
-        "relative inline-flex items-center rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-1 shadow-2xs shrink-0 select-none",
+        "relative inline-flex items-center gap-0.5 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-1 shadow-2xs shrink-0 select-none",
         className
       )}
       onPointerOver={(event) => {
@@ -108,13 +108,13 @@ export function TimetableToggle({
             data-active={isActive ? "true" : undefined}
             onClick={() => onChange(key)}
             className={cn(
-              "relative z-10 inline-flex items-center justify-center h-8 px-2.5 sm:px-3 text-xs font-medium rounded-md cursor-pointer transition-colors duration-200 active:scale-[0.97]",
+              "relative z-10 inline-flex items-center justify-center h-full px-2 sm:px-3 gap-1.5 text-xs font-medium leading-none rounded-full cursor-pointer transition-colors duration-200 active:scale-[0.97]",
               isActive
                 ? "text-white font-semibold [&_svg]:text-white"
                 : "text-muted-foreground hover:text-foreground [&_svg]:text-muted-foreground hover:[&_svg]:text-foreground"
             )}
           >
-            <Icon className="size-4 shrink-0 sm:mr-1" />
+            <Icon className="size-3.5 sm:size-4 shrink-0" />
             <span className="hidden sm:inline">{label}</span>
           </button>
         );

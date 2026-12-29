@@ -24,7 +24,7 @@ import {
 } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { DateRange } from 'react-day-picker';
-import { Search, CircleDollarSign, TrendingUp, Percent, DollarSign, Eye, Calendar as CalendarIcon, X, BarChart3, ArrowLeft, ChevronRight } from 'lucide-react';
+import { Search, IndianRupee, TrendingUp, Percent, Eye, Calendar as CalendarIcon, X, BarChart3, ArrowLeft, ChevronRight } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { useQuery } from '@tanstack/react-query';
 import { allPages } from '@/lib/all-pages';
@@ -120,14 +120,14 @@ export function CheckPaymentsTab() {
     { 
       label: 'Total Payments', 
       amount: totalPaid, 
-      icon: <CircleDollarSign className="size-4" />, 
+      icon: <IndianRupee className="size-4" />, 
       color: 'emerald',
       subtext: `${filtered.length} transactions`
     },
     { 
       label: 'Total Original', 
       amount: totalOriginal, 
-      icon: <DollarSign className="size-4" />, 
+      icon: <IndianRupee className="size-4" />, 
       color: 'amber',
       subtext: 'Before concessions'
     },
@@ -575,7 +575,7 @@ export function CheckPaymentsTab() {
             <div className="p-4 sm:p-6 space-y-3">{[...Array(8)].map((_, i) => <Skeleton key={i} className="h-12 w-full rounded-xl" />)}</div>
           ) : filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
-              <CircleDollarSign className="size-10 mb-2 opacity-30" />
+              <IndianRupee className="size-10 mb-2 opacity-30" />
               <p className="text-sm">No payments found</p>
               <p className="text-xs mt-1">Payments will appear here once fees are collected</p>
             </div>
@@ -701,7 +701,7 @@ export function CheckPaymentsTab() {
           <DialogHeader className="text-left space-y-1">
             <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
               <span className="grid size-7 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
-                <CircleDollarSign className="size-4" />
+                <IndianRupee className="size-4" />
               </span>
               Payment Details
             </DialogTitle>

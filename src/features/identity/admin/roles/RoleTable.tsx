@@ -201,22 +201,25 @@ export function RoleTable({ roles, allStaff = [], onEdit, onAssign, onDelete }: 
                           <span>{role.userCount} staff</span>
                         </Badge>
                       </PopoverTrigger>
-                      <PopoverContent className="w-64 p-3 bg-popover/95 backdrop-blur-md shadow-xl border  rounded-xl" align="start">
-                        <div className="flex items-center gap-1.5 text-xs text-blue-600 dark:text-blue-400 font-bold uppercase tracking-wider mb-2">
+                      <PopoverContent className="w-80 p-4 space-y-3 bg-popover/95 backdrop-blur-md shadow-xl border rounded-xl" align="start">
+                        <div className="flex items-center gap-1.5 text-xs text-brand dark:text-blue-300 font-bold uppercase tracking-wider mb-1">
                           <Users className="size-3.5" />
                           <span>Assigned Staff ({role.userCount})</span>
                         </div>
-                        <div className="flex flex-col gap-1.5 max-h-[200px] overflow-y-auto pr-1">
+                        <div className="flex flex-col gap-2 max-h-[300px] overflow-y-auto pr-1">
                           {allStaff
                             .filter((u) => u.customRole?.id === role.id)
                             .map((staff) => (
-                              <div key={staff.id} className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-accent/40">
-                                <div className="size-6 rounded-full bg-blue-100 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 flex items-center justify-center text-[10px] font-bold shrink-0">
+                              <div
+                                key={staff.id}
+                                className="flex items-center gap-2.5 p-2 rounded-lg bg-muted border"
+                              >
+                                <div className="size-7 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center text-[11px] font-bold shrink-0">
                                   {staff.name.charAt(0).toUpperCase()}
                                 </div>
                                 <div className="min-w-0 flex-1">
                                   <p className="text-xs font-semibold text-foreground truncate">{staff.name}</p>
-                                  <p className="text-[9px] text-muted-foreground truncate">{staff.email}</p>
+                                  <p className="text-[10px] text-muted-foreground truncate">{staff.email}</p>
                                 </div>
                               </div>
                             ))}

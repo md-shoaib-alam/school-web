@@ -1,0 +1,32 @@
+export const copy = {
+  English: {
+    title: "Welcome back", subtitle: "Sign in to your school account",
+    email: "Email address", id: "School ID or phone", password: "Password",
+    emailHint: "Enter your email address", idHint: "Enter school ID or phone",
+    passwordHint: "Enter your password", show: "Show password", hide: "Hide password",
+    remember: "Remember me", forgot: "Forgot password?", submit: "Sign in",
+    loading: "Signing in…", mailTab: "Email",
+    help: "Need help?", contact: "Contact your school administration.",
+    locale: "English", language: "Language",
+  },
+  Urdu: {
+    title: "خوش آمدید", subtitle: "اپنے اسکول اکاؤنٹ میں سائن ان کریں",
+    email: "ای میل", id: "اسکول آئی ڈی یا فون", password: "پاس ورڈ",
+    emailHint: "اپنا ای میل درج کریں", idHint: "اسکول آئی ڈی یا فون درج کریں",
+    passwordHint: "پاس ورڈ درج کریں", show: "پاس ورڈ دکھائیں", hide: "پاس ورڈ چھپائیں",
+    remember: "مجھے یاد رکھیں", forgot: "پاس ورڈ بھول گئے؟", submit: "سائن ان کریں",
+    loading: "سائن ان ہو رہا ہے…", mailTab: "ای میل",
+    help: "مدد چاہیے؟", contact: "اپنے اسکول کی انتظامیہ سے رابطہ کریں۔",
+    locale: "اردو", language: "زبان",
+  },
+  Arabic: {
+    title: "مرحبًا بعودتك", subtitle: "سجّل الدخول إلى حسابك المدرسي",
+    email: "البريد الإلكتروني", id: "معرّف المدرسة أو الهاتف", password: "كلمة المرور",
+    emailHint: "أدخل بريدك الإلكتروني", idHint: "أدخل معرّف المدرسة أو الهاتف",
+    passwordHint: "أدخل كلمة المرور", show: "إظهار كلمة المرور", hide: "إخفاء كلمة المرور",
+    remember: "تذكرني", forgot: "نسيت كلمة المرور؟", submit: "تسجيل الدخول",
+    loading: "جارٍ تسجيل الدخول…", mailTab: "البريد الإلكتروني",
+    help: "تحتاج إلى مساعدة؟", contact: "تواصل مع إدارة مدرستك.",
+    locale: "العربية", language: "اللغة",
+  },
+};
