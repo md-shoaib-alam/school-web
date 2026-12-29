@@ -25,6 +25,20 @@ const build = await Bun.build({
   ],
 });
 let allowed = false;
+const reviewThread = { conversation: { id: "review", title: "Class update" }, messages: [] };
+const preview = {
+  tool: "classes.change_confirm",
+  access: "read-write",
+  summary: "Review class capacity",
+  table: { columns: ["Field", "Before", "After"], rows: [["Capacity", "40", "45"]] },
+  pending: { revision: "review" },
+  confirmAction: {
+    confirmLabel: "Save changes",
+    cancelLabel: "Cancel",
+    confirmPrompt: "Yes, confirm class capacity",
+    cancelPrompt: "Cancel update",
+  },
+};
 const server = Bun.serve({
   hostname: "127.0.0.1",
   port: 0,
@@ -54,9 +68,43 @@ const server = Bun.serve({
       });
     if (path.endsWith("/permissions")) return Response.json({ permissions: { students: ["view"] } });
     if (path.endsWith("/status"))
-      return Response.json({ aiEnabled: true, permissions: {students:["view"], attendance:["view"], classes:["view"]}, tokensUsed: 1, monthlyTokenLimit: 200, providers: [{provider:"groq",label:"Groq",model:"fixture"}] });
+      return Response.json({
+        aiEnabled: true,
+        permissions: { students: ["view"], attendance: ["view"], classes: ["view", "edit"] },
+        tokensUsed: 1,
+        monthlyTokenLimit: 200,
+        providers: [{ provider: "groq", label: "Groq", model: "fixture" }],
+      });
+    if (path.endsWith("/conversations/review")) return Response.json(reviewThread);
     if (req.method === "POST") {
-      if ((await req.json()).prompt === "slow") await Bun.sleep(2000);
+      const { prompt } = await req.json();
+      if (prompt === "Update class 5B capacity to 45" || prompt === preview.confirmAction.confirmPrompt) {
+        const reply =
+          prompt === preview.confirmAction.confirmPrompt
+            ? JSON.stringify({
+                tool: "classes.saved",
+                summary: "Capacity saved",
+                rows: [{ label: "Capacity", value: "45" }],
+              })
+            : JSON.stringify(preview);
+        const messages = [
+          {
+            id: "u" + reviewThread.messages.length,
+            role: "user",
+            content: prompt,
+            createdAt: new Date().toISOString(),
+          },
+          {
+            id: "a" + reviewThread.messages.length,
+            role: "assistant",
+            content: reply,
+            createdAt: new Date().toISOString(),
+          },
+        ];
+        reviewThread.messages.push(...messages);
+        return Response.json({ conversation: reviewThread.conversation, messages, reply });
+      }
+      if (prompt === "slow") await Bun.sleep(2000);
       return Response.json({ error: "Fixture provider unavailable" }, { status: 502 });
     }
     return Response.json({ conversations: [] });
@@ -86,6 +134,16 @@ try {
   assert.equal(await button("Run Absentees").count(), 0);
   await button("Edit question for Daily attendance").click();
   assert.equal(await page.getByRole("textbox").first().inputValue(), "Show attendance summary today");
+  await button("Skills").click();
+  await page.getByRole("searchbox").fill("capacity");
+  await button("Run Change capacity").click();
+  const changes = page.getByRole("region", { name: "Proposed changes" });
+  await changes.waitFor();
+  assert.match(await changes.innerText(), /40\s+45/);
+  assert.equal(reviewThread.messages.length, 2);
+  await button("Save changes").click();
+  await page.getByText("Approved", { exact: true }).waitFor();
+  assert.equal(reviewThread.messages.length, 4);
   await page.setViewportSize({ width: 1280, height: 800 });
   await visit("admin");
   await button("Permissions").click();

@@ -28,7 +28,7 @@ export function CashRegister({ data, send, date }: { data: Register; send: Send;
           ] as const
         ).map(([label, amount, Icon]) => (
           <div key={label} className="flex items-center gap-3 rounded-2xl border bg-card p-4 shadow-2xs">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#E6F4F1] text-teal-600 dark:bg-teal-950 dark:text-teal-300">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300">
               <Icon className="size-5" />
             </span>
             <div className="min-w-0">
@@ -46,7 +46,7 @@ export function CashRegister({ data, send, date }: { data: Register; send: Send;
             className={
               mismatch
                 ? "font-medium text-amber-700 dark:text-amber-400"
-                : "font-medium text-teal-700 dark:text-teal-300"
+                : "font-medium text-brand dark:text-blue-300"
             }
           >
             {counted === ""
@@ -92,7 +92,7 @@ export function CashRegister({ data, send, date }: { data: Register; send: Send;
       </section>
       <section className={panel}>
         <h2 className="flex items-center gap-2 font-semibold">
-          <History className="size-4 text-teal-600" /> Count history
+          <History className="size-4 text-brand" /> Count history
         </h2>
         {!data.counts.length && <p className="text-muted-foreground">No counts recorded for this date.</p>}
         {data.counts.map((c) => (

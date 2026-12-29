@@ -148,7 +148,7 @@ export function TransportDialogs({
                           {stop.name} (₹{stop.fee})
                         </SelectItem>
                       ))}
-                      <SelectItem value="__new__" className="rounded-xl text-xs sm:text-sm text-[#0D9488] font-semibold focus:text-[#0F766E]">
+                      <SelectItem value="__new__" className="rounded-xl text-xs sm:text-sm text-brand font-semibold focus:text-brand">
                         + Create New Pickup Point...
                       </SelectItem>
                     </SelectContent>
@@ -183,7 +183,7 @@ export function TransportDialogs({
                     <Button
                       type="button"
                       variant="link"
-                      className="text-xs p-0 h-auto text-[#0D9488]"
+                      className="text-xs p-0 h-auto text-brand"
                       onClick={() => {
                         setShowCustomPickup(false);
                         setCustomPickupName("");
@@ -219,7 +219,7 @@ export function TransportDialogs({
               Cancel
             </Button>
             <Button
-              className="flex-1 sm:flex-none h-10 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-5 text-xs font-semibold"
+              className="flex-1 sm:flex-none h-10 rounded-full bg-brand hover:bg-brand/90 text-white px-5 text-xs font-semibold"
               onClick={onAssignSubmit}
               disabled={assigning || !assignmentData.studentId || !assignmentData.routeId || !assignmentData.startDate || (showCustomPickup && (!assignmentData.pickupPoint?.trim() || !validFare(customPickupFee)))}
             >
@@ -261,7 +261,7 @@ export function TransportDialogs({
           </div>
           <DialogFooter className="flex-row gap-2 sm:justify-end pt-1">
             <Button variant="outline" onClick={() => onRouteOpenChange(false)} className="flex-1 sm:flex-none h-10 rounded-full px-5 text-xs font-semibold">Cancel</Button>
-            <Button className="flex-1 sm:flex-none h-10 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-5 text-xs font-semibold" onClick={onRouteSubmit} disabled={addingRoute || !routeData.name.trim() || !validFare(routeData.fee)}>
+            <Button className="flex-1 sm:flex-none h-10 rounded-full bg-brand hover:bg-brand/90 text-white px-5 text-xs font-semibold" onClick={onRouteSubmit} disabled={addingRoute || !routeData.name.trim() || !validFare(routeData.fee)}>
               {addingRoute ? 'Saving...' : (isEditingRoute ? 'Save Changes' : 'Add Route')}
             </Button>
           </DialogFooter>
@@ -316,7 +316,7 @@ export function TransportDialogs({
           </div>
           <DialogFooter className="flex-row gap-2 sm:justify-end pt-1">
             <Button variant="outline" onClick={() => onVehicleOpenChange(false)} className="flex-1 sm:flex-none h-10 rounded-full px-5 text-xs font-semibold">Cancel</Button>
-            <Button className="flex-1 sm:flex-none h-10 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-5 text-xs font-semibold" onClick={onVehicleSubmit} disabled={registeringVehicle || !vehicleData.number}>
+            <Button className="flex-1 sm:flex-none h-10 rounded-full bg-brand hover:bg-brand/90 text-white px-5 text-xs font-semibold" onClick={onVehicleSubmit} disabled={registeringVehicle || !vehicleData.number}>
               {registeringVehicle ? 'Saving...' : (isEditingVehicle ? 'Save Changes' : 'Register Vehicle')}
             </Button>
           </DialogFooter>

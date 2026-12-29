@@ -98,7 +98,7 @@ export function TransportOperations({ data, send, ridesOnly }: { ridesOnly: bool
           Through
           <Input name="until" required type="date" min={today()} className="h-10 sm:h-9 rounded-xl bg-background text-foreground" />
         </label>
-        <Button className="h-10 sm:h-9 w-full rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold">
+        <Button className="h-10 sm:h-9 w-full rounded-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold">
           Schedule suspension
         </Button>
       </form>
@@ -121,7 +121,7 @@ export function TransportOperations({ data, send, ridesOnly }: { ridesOnly: bool
           <AlertDialogFooter>
             <AlertDialogCancel className="rounded-full">Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white"
+              className="rounded-full bg-brand hover:bg-brand/90 text-white"
               onClick={() => confirmation?.run()}
             >
               Confirm
@@ -134,7 +134,7 @@ export function TransportOperations({ data, send, ridesOnly }: { ridesOnly: bool
       <section className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-card p-4 sm:p-5 shadow-2xs space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300">
               <CalendarClock className="size-4" aria-hidden="true" />
             </span>
             <h2 className="text-sm sm:text-base font-semibold tracking-tight text-foreground">
@@ -192,11 +192,11 @@ export function TransportOperations({ data, send, ridesOnly }: { ridesOnly: bool
               type="checkbox"
               name="enabled"
               defaultChecked={b.plan?.enabled}
-              className="size-4 accent-[#0D9488] rounded shrink-0"
+              className="size-4 accent-brand rounded shrink-0"
             />
             <span className="truncate">Enable monthly charges</span>
           </label>
-          <Button className="h-10 sm:h-9 w-full rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold">
+          <Button className="h-10 sm:h-9 w-full rounded-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold">
             Save schedule
           </Button>
         </form>
@@ -212,11 +212,11 @@ export function TransportOperations({ data, send, ridesOnly }: { ridesOnly: bool
             <span className="text-muted-foreground">·</span>
             <span>{b.count} unbilled</span>
             <span className="text-muted-foreground">·</span>
-            <span className="text-[#0D9488] dark:text-teal-300">{money(b.gross)} before concessions</span>
+            <span className="text-brand dark:text-blue-300">{money(b.gross)} before concessions</span>
           </div>
           <Button
             variant="outline"
-            className="h-10 sm:h-9 w-full sm:w-auto rounded-full border-[#0D9488]/30 text-[#0D9488] hover:bg-[#E6F4F1]/60 dark:text-teal-300 dark:hover:bg-teal-950/40 text-xs font-semibold shrink-0"
+            className="h-10 sm:h-9 w-full sm:w-auto rounded-full border-brand/30 text-brand hover:bg-brand/10 dark:text-blue-300 dark:hover:bg-brand/20 text-xs font-semibold shrink-0"
             disabled={!b.ready || !b.count}
             onClick={() => {
               confirmAction({
@@ -248,7 +248,7 @@ export function TransportOperations({ data, send, ridesOnly }: { ridesOnly: bool
       <section className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-card shadow-2xs overflow-hidden">
         <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300">
               <Users className="size-4" aria-hidden="true" />
             </span>
             <h2 className="text-sm sm:text-base font-semibold tracking-tight text-foreground truncate">
@@ -285,8 +285,24 @@ export function TransportOperations({ data, send, ridesOnly }: { ridesOnly: bool
             </p>
           </div>
         ) : filteredRides.length === 0 ? (
-          <div className="py-10 px-4 text-center">
-            <p className="text-xs text-muted-foreground">No passengers match &ldquo;{filter}&rdquo;.</p>
+          <div className="flex flex-col items-center justify-center px-6 py-14 sm:py-16 text-center">
+            <div className="size-12 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-8 ring-brand/5 dark:ring-brand/10 flex items-center justify-center mb-4">
+              <Bus className="size-5" aria-hidden="true" />
+            </div>
+            <h3 className="text-sm sm:text-base font-semibold text-foreground tracking-tight">
+              No matching passengers
+            </h3>
+            <p className="mt-1 max-w-xs text-xs text-muted-foreground leading-relaxed">
+              No passengers match &ldquo;{filter}&rdquo;. Try a different name, route, or vehicle.
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setFilter("")}
+              className="mt-4 h-8.5 rounded-full px-4 text-xs font-semibold cursor-pointer"
+            >
+              Clear search
+            </Button>
           </div>
         ) : (
           <>
@@ -306,7 +322,7 @@ export function TransportOperations({ data, send, ridesOnly }: { ridesOnly: bool
                           {r.vehicle ? `${r.vehicle} · ${r.occupied}/${r.capacity} seats` : "No vehicle"}
                         </p>
                       </div>
-                      <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300 shrink-0">
+                      <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300 shrink-0">
                         {r.route}
                       </span>
                     </div>
@@ -375,7 +391,7 @@ export function TransportOperations({ data, send, ridesOnly }: { ridesOnly: bool
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="font-semibold text-sm text-foreground">{r.name}</span>
-                          <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
+                          <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300">
                             {r.route}
                           </span>
                           {r.pauses.length > 0 && (

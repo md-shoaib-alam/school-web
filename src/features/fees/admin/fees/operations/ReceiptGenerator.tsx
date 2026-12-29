@@ -39,7 +39,7 @@ export function ReceiptGenerator({ saved, code, academicYear, send }: {
           Use Prefix and Number once each. Include Year for annual resets.
           {code ? " Saved school code: " + code : " Save a school code above to include it."}
         </p>
-        <Button type="submit" className="rounded-full bg-teal-600 text-white hover:bg-teal-700">Save receipt settings</Button>
+        <Button type="submit" className="rounded-full bg-brand text-white hover:bg-brand/90">Save receipt settings</Button>
       </div>
     </form>
   );

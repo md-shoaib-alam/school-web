@@ -49,14 +49,14 @@ export function CollectionSettings({
         <section className="min-w-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-card p-4 sm:p-5 shadow-2xs space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300">
                 <CreditCard className="size-4" aria-hidden="true" />
               </span>
               <h2 className="text-sm sm:text-base font-semibold tracking-tight text-foreground truncate">
                 Fee settings
               </h2>
             </div>
-            <span className="rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 px-2.5 py-0.5 text-xs font-medium shrink-0">
+            <span className="rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 px-2.5 py-0.5 text-xs font-medium shrink-0">
               {modeLabels[mode] ?? mode}
             </span>
           </div>
@@ -110,7 +110,7 @@ export function CollectionSettings({
             <div className="space-y-2 rounded-xl border bg-muted/30 p-3">
               <SchoolCodeField label="School code for invoices and receipts" value={receiptCode} onChange={setReceiptCode} />
               <p className="text-xs">Invoice example</p>
-              <strong className="block font-mono break-all text-teal-700 dark:text-teal-300">
+              <strong className="block font-mono break-all text-brand dark:text-blue-300">
                 {prefix}INV-{year}-0001
               </strong>
             </div>
@@ -120,14 +120,14 @@ export function CollectionSettings({
                 <Checkbox
                   name="first"
                   defaultChecked={settings?.prorateFirst}
-                  className="data-[state=checked]:bg-[#0D9488] data-[state=checked]:border-[#0D9488] shrink-0"
+                  className="data-[state=checked]:bg-brand data-[state=checked]:border-brand shrink-0"
                 />
                 <span className="truncate">Prorate first transport month</span>
               </label>
             </div>
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-3 pt-1 border-t border-slate-100 dark:border-zinc-800/80">
-              <Button disabled={mode === "razorpay" && !data.gateway?.connected} className="h-10 sm:h-9 w-full sm:w-auto px-5 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold shrink-0 cursor-pointer">
+              <Button disabled={mode === "razorpay" && !data.gateway?.connected} className="h-10 sm:h-9 w-full sm:w-auto px-5 rounded-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold shrink-0 cursor-pointer">
                 Save school settings
               </Button>
             </div>
@@ -139,7 +139,7 @@ export function CollectionSettings({
           <section className="min-w-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-card p-4 sm:p-5 shadow-2xs space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300">
                   <Link2 className="size-4" aria-hidden="true" />
                 </span>
                 <h3 className="text-sm sm:text-base font-semibold tracking-tight text-foreground truncate">

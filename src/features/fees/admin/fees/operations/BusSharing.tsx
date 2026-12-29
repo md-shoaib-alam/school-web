@@ -3,13 +3,20 @@
 import { useEffect, useState } from "react";
 import { MapPin, Radio } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { api } from "@/lib/api";
 import { toast } from "sonner";
-import { fields } from "./forms";
 import type { Ride } from "./ride";
 
 export function BusSharing({ rides }: { rides: Ride[] }) {
   const [route, setRoute] = useState("");
+  const [selectedRoute, setSelectedRoute] = useState("");
   const uniqueRoutes = [...new Map(rides.map((r) => [r.routeId, r])).values()];
   const activeRoute = uniqueRoutes.find((r) => r.routeId === route);
 
@@ -54,7 +61,7 @@ export function BusSharing({ rides }: { rides: Ride[] }) {
     <section className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-card p-4 sm:p-5 shadow-2xs space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300">
             <MapPin className="size-4" aria-hidden="true" />
           </span>
           <h2 className="text-sm sm:text-base font-semibold tracking-tight text-foreground">Live bus position</h2>
@@ -90,27 +97,34 @@ export function BusSharing({ rides }: { rides: Ride[] }) {
         <form
           className="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-1"
           onSubmit={(e) => {
-            const f = fields(e);
+            e.preventDefault();
+            if (!selectedRoute) return toast.error("Please select a bus route");
             if (!navigator.geolocation) return toast.error("GPS unavailable");
-            setRoute(String(f.get("route")));
+            setRoute(selectedRoute);
           }}
         >
-          <select
-            required
-            name="route"
-            aria-label="Bus route"
-            className="h-10 sm:h-9 w-full sm:w-auto sm:min-w-[240px] min-w-0 rounded-full border border-input bg-background px-3.5 text-sm shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <option value="">Select bus route</option>
-            {uniqueRoutes.map((r) => (
-              <option key={r.routeId} value={r.routeId}>
-                {r.route} {r.vehicle}
-              </option>
-            ))}
-          </select>
+          <Select value={selectedRoute} onValueChange={setSelectedRoute}>
+            <SelectTrigger
+              aria-label="Bus route"
+              className="h-10 sm:h-9 w-full sm:w-auto sm:min-w-[240px] min-w-0 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs sm:text-sm shadow-2xs"
+            >
+              <SelectValue placeholder="Select bus route" />
+            </SelectTrigger>
+            <SelectContent className="rounded-xl p-1 border-slate-200/90 dark:border-zinc-800 shadow-lg">
+              {uniqueRoutes.map((r) => (
+                <SelectItem
+                  key={r.routeId}
+                  value={r.routeId}
+                  className="rounded-lg px-3 py-2 text-xs sm:text-sm"
+                >
+                  {r.route} {r.vehicle}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <Button
             type="submit"
-            className="h-10 sm:h-9 w-full sm:w-auto rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-4 text-xs font-semibold shrink-0"
+            className="h-10 sm:h-9 w-full sm:w-auto rounded-full bg-brand hover:bg-brand/90 text-brand-foreground px-4 text-xs font-semibold shrink-0 cursor-pointer"
           >
             Share this device’s location
           </Button>

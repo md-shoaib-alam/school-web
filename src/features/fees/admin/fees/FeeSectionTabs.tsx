@@ -79,7 +79,7 @@ export function FeeSectionTabs({
         className={`relative z-10 inline-flex items-center justify-center gap-1.5 sm:gap-2 h-9 px-1.5 sm:px-3 lg:px-4 min-w-0 rounded-full text-[11px] sm:text-[13px] font-semibold whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
           isActive
             ? "text-white font-bold"
-            : "text-slate-600 dark:text-zinc-400 hover:text-[#0D9488] dark:hover:text-teal-300"
+            : "text-slate-600 dark:text-zinc-400 hover:text-brand dark:hover:text-blue-300"
         }`}
       >
         <Icon className="hidden md:block size-4 shrink-0" aria-hidden="true" />
@@ -124,14 +124,14 @@ export function FeeSectionTabs({
           <div
             ref={hoverPill}
             aria-hidden="true"
-            className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-[#E6F4F1]/60 dark:bg-teal-950/40 opacity-0 will-change-transform"
+            className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-brand/10 dark:bg-brand/20 opacity-0 will-change-transform"
           />
 
           {/* Sliding Active Pill */}
           <div
             ref={activePill}
             aria-hidden="true"
-            className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-[#0D9488] opacity-0 shadow-sm shadow-[#0D9488]/25 will-change-transform"
+            className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-brand opacity-0 shadow-sm shadow-brand/25 will-change-transform"
           />
 
           {mainTabs.map(renderTab)}
@@ -146,8 +146,8 @@ export function FeeSectionTabs({
             onClick={(event) => navigateTab(event, settings.id)}
             className={`shrink-0 inline-flex items-center justify-center gap-2 size-[46px] sm:w-auto sm:h-[46px] sm:px-4 rounded-full border shadow-2xs text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
               active === settings.id
-                ? "border-[#0D9488] bg-[#0D9488] text-white font-bold shadow-sm shadow-[#0D9488]/25"
-                : "border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:text-[#0D9488] dark:hover:text-teal-300 hover:bg-[#E6F4F1]/60 dark:hover:bg-teal-950/40"
+                ? "border-brand bg-brand text-brand-foreground font-bold shadow-sm shadow-brand/25"
+                : "border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:text-brand dark:hover:text-blue-300 hover:bg-brand/10 dark:hover:bg-brand/20"
             }`}
           >
             <SettingsIcon className="size-5 sm:size-4 shrink-0" aria-hidden="true" />

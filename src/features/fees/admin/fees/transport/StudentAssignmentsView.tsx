@@ -75,7 +75,7 @@ export function StudentAssignmentsView({
        <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-5 border-b border-slate-100 dark:border-zinc-800">
         <div>
           <CardTitle className="text-sm sm:text-base flex items-center gap-2">
-            <ShieldCheck className="size-4 text-[#0D9488]" />
+            <ShieldCheck className="size-4 text-brand" />
             Student Transport List
           </CardTitle>
         </div>
@@ -109,7 +109,7 @@ export function StudentAssignmentsView({
             </Button>
           )}
 
-          <Button size="sm" className="h-9 px-3.5 rounded-full gap-1.5 bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold shrink-0" onClick={onAssignClick}>
+          <Button size="sm" className="h-9 px-3.5 rounded-full gap-1.5 bg-brand hover:bg-brand/90 text-white text-xs font-semibold shrink-0" onClick={onAssignClick}>
             <UserPlus className="size-3.5" />
             <span>Assign</span>
           </Button>
@@ -133,7 +133,7 @@ export function StudentAssignmentsView({
                            <p className="font-semibold text-sm text-foreground truncate">{a.student?.user?.name || a.studentName || 'Unknown Student'}</p>
                            <p className="text-xs text-muted-foreground mt-0.5">{a.student?.class?.name}-{a.student?.class?.section || 'N/A'}</p>
                          </div>
-                         <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300 shrink-0">
+                         <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300 shrink-0">
                            {a.route?.name || 'Unknown Route'}
                          </span>
                        </div>
@@ -141,7 +141,7 @@ export function StudentAssignmentsView({
                        <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100 dark:border-zinc-800/80">
                          <span className="text-[11px] text-muted-foreground">Start: {a.startDate}</span>
                          <div className="flex items-center gap-1.5">
-                           <Button variant="outline" size="sm" className="h-7 px-3 rounded-full text-xs text-[#0D9488] border-[#0D9488]/30" onClick={() => onEditAssignment(a)}>Edit</Button>
+                           <Button variant="outline" size="sm" className="h-7 px-3 rounded-full text-xs text-brand border-brand/30" onClick={() => onEditAssignment(a)}>Edit</Button>
                            <Button variant="outline" size="sm" className="h-7 px-3 rounded-full text-xs text-red-600 border-red-200" onClick={() => onDelete(a.id)} disabled={isDeleting}>Remove</Button>
                          </div>
                        </div>
@@ -178,7 +178,7 @@ export function StudentAssignmentsView({
                          <Button
                            variant="outline"
                            size="sm"
-                           className="rounded-full h-7 px-3 text-xs text-[#0D9488] border-[#0D9488]/30 hover:bg-[#E6F4F1]/60"
+                           className="rounded-full h-7 px-3 text-xs text-brand border-brand/30 hover:bg-brand/10/60"
                            onClick={() => onEditAssignment(a)}
                          >
                            Edit

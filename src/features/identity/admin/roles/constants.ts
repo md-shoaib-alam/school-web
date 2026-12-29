@@ -35,7 +35,7 @@ export const PERMISSION_MODULES: PermissionModule[] = [
     key: "teachers",
     label: "Teachers",
     desc: "Teacher records, assignments & teaching schedule",
-    iconBg: "bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300 border border-emerald-100 dark:border-emerald-900/40",
+    iconBg: "bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300 border border-brand/20 dark:border-blue-500/30",
     icon: React.createElement(UserCheck, { className: "size-4" }),
   },
   {
@@ -77,7 +77,7 @@ export const PERMISSION_MODULES: PermissionModule[] = [
     key: "fees",
     label: "Fees",
     desc: "Fee structures, fee collections & student receipts",
-    iconBg: "bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300 border border-emerald-100 dark:border-emerald-900/40",
+    iconBg: "bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300 border border-brand/20 dark:border-blue-500/30",
     icon: React.createElement(Receipt, { className: "size-4" }),
   },
   {
@@ -161,7 +161,7 @@ export const PERMISSION_MODULES: PermissionModule[] = [
     key: "academic-years",
     label: "Academic Years",
     desc: "Configure academic sessions, terms & year statuses",
-    iconBg: "bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300 border border-emerald-100 dark:border-emerald-900/40",
+    iconBg: "bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300 border border-brand/20 dark:border-blue-500/30",
     icon: React.createElement(CalendarRange, { className: "size-4" }),
   },
 ];
