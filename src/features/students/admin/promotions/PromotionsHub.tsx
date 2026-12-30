@@ -66,14 +66,14 @@ const SCOPE_CONFIG: Record<
   },
   "one-class": {
     label: "One class",
-    bg: "bg-teal-50 dark:bg-teal-950/40 border border-teal-200/80 dark:border-teal-800/50",
-    text: "text-teal-700 dark:text-teal-300",
+    bg: "bg-brand/10 dark:bg-brand/20 border border-brand/25 dark:border-brand/30",
+    text: "text-brand dark:text-blue-300",
     icon: <GraduationCap className="size-3.5" />,
   },
   "multiple-classes": {
     label: "Multiple classes",
-    bg: "bg-teal-50 dark:bg-teal-950/40 border border-teal-200/80 dark:border-teal-800/50",
-    text: "text-teal-700 dark:text-teal-300",
+    bg: "bg-brand/10 dark:bg-brand/20 border border-brand/25 dark:border-brand/30",
+    text: "text-brand dark:text-blue-300",
     icon: <Layers className="size-3.5" />,
   },
   "single-student": {
@@ -192,7 +192,7 @@ export function PromotionsHub({ onNew, onOpenRun }: PromotionsHubProps) {
       {/* Header */}
       <div className="flex items-center justify-between gap-2 sm:gap-3">
         <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 sm:px-3.5 shadow-2xs min-w-0">
-          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+          <span className="grid size-4 place-items-center text-brand dark:text-blue-400 shrink-0">
             <GraduationCap className="size-3.5" />
           </span>
           <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap truncate">
@@ -206,7 +206,7 @@ export function PromotionsHub({ onNew, onOpenRun }: PromotionsHubProps) {
             <button
               type="button"
               onClick={onNew}
-              className="inline-flex items-center gap-1.5 bg-[#0D9488] hover:bg-[#0F766E] text-white px-3 sm:px-3.5 h-9 text-xs sm:text-[13px] font-semibold transition-colors border-r border-[#0F766E]/40 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 bg-brand hover:bg-brand/90 text-white px-3 sm:px-3.5 h-9 text-xs sm:text-[13px] font-semibold transition-colors border-r border-white/20 whitespace-nowrap cursor-pointer"
             >
               <Plus className="size-3.5 sm:size-4 shrink-0" strokeWidth={2.5} />
               <span className="sm:hidden">New</span>
@@ -216,7 +216,7 @@ export function PromotionsHub({ onNew, onOpenRun }: PromotionsHubProps) {
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  className="bg-[#0D9488] hover:bg-[#0F766E] text-white px-2.5 h-9 transition-colors inline-flex items-center justify-center"
+                  className="bg-brand hover:bg-brand/90 text-white px-2.5 h-9 transition-colors inline-flex items-center justify-center cursor-pointer"
                 >
                   <ChevronDown className="size-3.5" />
                 </button>
@@ -268,8 +268,8 @@ export function PromotionsHub({ onNew, onOpenRun }: PromotionsHubProps) {
           onClick={() => setStatusFilter(statusFilter === "draft" ? "all" : "draft")}
           className={`cursor-pointer rounded-2xl border bg-white dark:bg-zinc-900 p-3 sm:p-4 transition-all shadow-2xs ${
             statusFilter === "draft"
-              ? "border-[#0D9488]/60 ring-1 ring-[#0D9488]/30"
-              : "border-slate-200/90 dark:border-zinc-800 hover:border-slate-300"
+              ? "border-brand/60 ring-1 ring-brand/30"
+              : "border-slate-200/90 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700"
           }`}
         >
           <div className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-800 dark:text-zinc-200">
@@ -302,10 +302,10 @@ export function PromotionsHub({ onNew, onOpenRun }: PromotionsHubProps) {
         {/* 2. Pending */}
         <div
           onClick={() => setStatusFilter(statusFilter === "pending" ? "all" : "pending")}
-          className={`cursor-pointer rounded-xl border bg-white dark:bg-zinc-900 p-4 transition-all shadow-2xs ${
+          className={`cursor-pointer rounded-2xl border bg-white dark:bg-zinc-900 p-3 sm:p-4 transition-all shadow-2xs ${
             statusFilter === "pending"
-              ? "border-emerald-500/60 ring-1 ring-emerald-500/30"
-              : "border-slate-200/90 dark:border-zinc-800 hover:border-slate-300"
+              ? "border-brand/60 ring-1 ring-brand/30"
+              : "border-slate-200/90 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700"
           }`}
         >
           <div className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-800 dark:text-zinc-200">
@@ -338,10 +338,10 @@ export function PromotionsHub({ onNew, onOpenRun }: PromotionsHubProps) {
         {/* 3. Executing */}
         <div
           onClick={() => setStatusFilter(statusFilter === "executing" ? "all" : "executing")}
-          className={`cursor-pointer rounded-xl border bg-white dark:bg-zinc-900 p-4 transition-all shadow-2xs ${
+          className={`cursor-pointer rounded-2xl border bg-white dark:bg-zinc-900 p-3 sm:p-4 transition-all shadow-2xs ${
             statusFilter === "executing"
-              ? "border-emerald-500/60 ring-1 ring-emerald-500/30"
-              : "border-slate-200/90 dark:border-zinc-800 hover:border-slate-300"
+              ? "border-brand/60 ring-1 ring-brand/30"
+              : "border-slate-200/90 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700"
           }`}
         >
           <div className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-800 dark:text-zinc-200">
@@ -372,10 +372,10 @@ export function PromotionsHub({ onNew, onOpenRun }: PromotionsHubProps) {
         {/* 4. Completed */}
         <div
           onClick={() => setStatusFilter(statusFilter === "completed" ? "all" : "completed")}
-          className={`cursor-pointer rounded-xl border bg-white dark:bg-zinc-900 p-4 transition-all shadow-2xs ${
+          className={`cursor-pointer rounded-2xl border bg-white dark:bg-zinc-900 p-3 sm:p-4 transition-all shadow-2xs ${
             statusFilter === "completed"
-              ? "border-emerald-500/60 ring-1 ring-emerald-500/30"
-              : "border-slate-200/90 dark:border-zinc-800 hover:border-slate-300"
+              ? "border-brand/60 ring-1 ring-brand/30"
+              : "border-slate-200/90 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700"
           }`}
         >
           <div className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-800 dark:text-zinc-200">
@@ -408,10 +408,10 @@ export function PromotionsHub({ onNew, onOpenRun }: PromotionsHubProps) {
         {/* 5. Reversed */}
         <div
           onClick={() => setStatusFilter(statusFilter === "reversed" ? "all" : "reversed")}
-          className={`cursor-pointer rounded-xl border bg-white dark:bg-zinc-900 p-4 transition-all shadow-2xs ${
+          className={`cursor-pointer rounded-2xl border bg-white dark:bg-zinc-900 p-3 sm:p-4 transition-all shadow-2xs ${
             statusFilter === "reversed"
-              ? "border-emerald-500/60 ring-1 ring-emerald-500/30"
-              : "border-slate-200/90 dark:border-zinc-800 hover:border-slate-300"
+              ? "border-brand/60 ring-1 ring-brand/30"
+              : "border-slate-200/90 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700"
           }`}
         >
           <div className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-800 dark:text-zinc-200">
@@ -447,17 +447,17 @@ export function PromotionsHub({ onNew, onOpenRun }: PromotionsHubProps) {
         <button
           type="button"
           onClick={() => setStatusFilter("all")}
-          className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12.5px] font-medium transition-all ${
+          className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12.5px] font-medium transition-all cursor-pointer ${
             statusFilter === "all"
-              ? "bg-[#CCFBF1] dark:bg-teal-950/60 text-[#0F766E] dark:text-teal-300 border border-[#99F6E4] dark:border-teal-800 shadow-2xs"
-              : "bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 border border-slate-200 dark:border-zinc-800 hover:bg-slate-50"
+              ? "bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 border border-brand/30 dark:border-brand/40 shadow-2xs"
+              : "bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 border border-slate-200 dark:border-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-800/60"
           }`}
         >
           <span>All</span>
           <span
-            className={`px-1.5 py-0.2 rounded-full text-[11px] font-semibold ${
+            className={`px-1.5 py-0.2 rounded-full text-[11px] font-semibold tabular-nums ${
               statusFilter === "all"
-                ? "bg-[#0D9488] text-white"
+                ? "bg-brand text-white"
                 : "bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400"
             }`}
           >
@@ -472,17 +472,17 @@ export function PromotionsHub({ onNew, onOpenRun }: PromotionsHubProps) {
               key={s}
               type="button"
               onClick={() => setStatusFilter(s)}
-              className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12.5px] font-medium transition-all ${
+              className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12.5px] font-medium transition-all cursor-pointer ${
                 isActive
-                  ? "bg-[#CCFBF1] dark:bg-teal-950/60 text-[#0F766E] dark:text-teal-300 border border-[#99F6E4] dark:border-teal-800 shadow-2xs"
-                  : "bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 border border-slate-200 dark:border-zinc-800 hover:bg-slate-50"
+                  ? "bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 border border-brand/30 dark:border-brand/40 shadow-2xs"
+                  : "bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 border border-slate-200 dark:border-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-800/60"
               }`}
             >
               <span>{STATUS_LABELS[s]}</span>
               <span
-                className={`px-1.5 py-0.2 rounded-full text-[11px] font-semibold ${
+                className={`px-1.5 py-0.2 rounded-full text-[11px] font-semibold tabular-nums ${
                   isActive
-                    ? "bg-[#0D9488] text-white"
+                    ? "bg-brand text-white"
                     : "bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400"
                 }`}
               >
@@ -553,18 +553,23 @@ export function PromotionsHub({ onNew, onOpenRun }: PromotionsHubProps) {
           </div>
         ) : visible.length === 0 ? (
           /* Empty state matching the reference screenshot */
-          <div className="flex flex-col items-center justify-center py-24 text-muted-foreground gap-3.5">
-            <div className="size-11 rounded-full bg-slate-100 dark:bg-zinc-800/80 flex items-center justify-center text-slate-500 dark:text-zinc-400">
-              <GraduationCap className="size-5" />
+          <div className="flex flex-col items-center justify-center py-20 px-6 text-center">
+            <div className="size-14 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-8 ring-brand/5 dark:ring-brand/10 flex items-center justify-center mb-5">
+              <GraduationCap className="size-6" aria-hidden="true" />
             </div>
-            <div className="text-center space-y-1">
-              <p className="text-[14px] font-semibold text-slate-900 dark:text-zinc-100">
-                No promotion runs
-              </p>
-              <p className="text-[12.5px] text-slate-500 dark:text-zinc-400 max-w-sm">
-                Start a new promotion to move students into the next session.
-              </p>
-            </div>
+            <p className="text-base font-semibold tracking-tight text-foreground">
+              No promotion runs
+            </p>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1.5 max-w-sm leading-relaxed">
+              Start a new promotion to move students into the next session.
+            </p>
+            <Button
+              onClick={onNew}
+              className="mt-5 h-9 px-4 rounded-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold shadow-2xs cursor-pointer"
+            >
+              <Plus className="size-3.5 stroke-[2.5]" />
+              New promotion
+            </Button>
           </div>
         ) : (
           <div className="overflow-x-auto">

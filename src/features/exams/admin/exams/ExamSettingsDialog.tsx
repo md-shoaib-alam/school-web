@@ -88,7 +88,7 @@ export function ExamSettingsDialog({ open, onOpenChange }: ExamSettingsDialogPro
       <DialogContent className="sm:max-w-md rounded-3xl p-5 sm:p-6 gap-5">
         <DialogHeader className="text-left space-y-1">
           <DialogTitle className="flex items-center gap-2.5 text-base font-bold">
-            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300">
               <Settings className="size-4" />
             </span>
             Exam Settings
@@ -115,7 +115,7 @@ export function ExamSettingsDialog({ open, onOpenChange }: ExamSettingsDialogPro
                   onClick={() => setExpiryDays(opt.value)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                     expiryDays === opt.value
-                      ? 'bg-[#E6F4F1] text-[#0F766E] border-[#0D9488]/40 dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]'
+                      ? 'bg-brand/10 text-brand border-brand/40 dark:bg-brand/20 dark:text-blue-300'
                       : 'bg-background text-muted-foreground border-border hover:bg-muted/60'
                   }`}
                 >
@@ -160,7 +160,7 @@ export function ExamSettingsDialog({ open, onOpenChange }: ExamSettingsDialogPro
           <Button
             type="button"
             onClick={handleSave}
-            className="h-9 rounded-full px-5 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white gap-1.5 flex-1 sm:flex-initial cursor-pointer"
+            className="h-9 rounded-full px-5 text-xs font-semibold bg-brand hover:bg-brand/90 text-white gap-1.5 flex-1 sm:flex-initial cursor-pointer"
           >
             <Check className="size-3.5" />
             Save Settings

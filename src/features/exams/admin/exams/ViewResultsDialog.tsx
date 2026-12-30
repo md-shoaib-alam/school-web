@@ -200,7 +200,7 @@ export function ViewResultsDialog({
         <DialogHeader className="px-4 py-3 sm:px-5 sm:py-4 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/70 text-left">
           <div className="flex items-center justify-between gap-2 pr-8 sm:pr-9">
             <DialogTitle className="text-[15px] sm:text-lg font-bold flex items-center gap-2 sm:gap-2.5 text-foreground min-w-0">
-              <span className="size-8 sm:size-9 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center border border-[#0D9488]/20 shrink-0">
+              <span className="size-8 sm:size-9 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center border border-brand/20 shrink-0">
                 <Trophy className="size-4 sm:size-4.5" />
               </span>
               <span className="truncate sm:hidden">Published Results</span>
@@ -218,14 +218,14 @@ export function ViewResultsDialog({
                     variant="outline"
                     className="hidden sm:flex border-slate-200/90 dark:border-zinc-700 text-foreground hover:bg-slate-100 dark:hover:bg-zinc-800 shrink-0 gap-1.5 rounded-full h-8 px-3.5 font-semibold text-xs cursor-pointer"
                   >
-                    <Printer className="size-3.5 text-[#0D9488]" />
+                    <Printer className="size-3.5 text-brand" />
                     Print
                   </Button>
                   <Button
                     onClick={handleDownloadPDF}
                     disabled={downloading}
                     size="sm"
-                    className="bg-[#0D9488] hover:bg-[#0F766E] text-white shrink-0 gap-1.5 shadow-xs rounded-full h-8 px-3 sm:px-3.5 font-semibold text-[11px] sm:text-xs cursor-pointer"
+                    className="bg-brand hover:bg-brand/90 text-white shrink-0 gap-1.5 shadow-xs rounded-full h-8 px-3 sm:px-3.5 font-semibold text-[11px] sm:text-xs cursor-pointer"
                   >
                     {downloading ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}
                     <span className="sm:hidden">PDF</span>

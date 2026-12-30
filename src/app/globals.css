@@ -569,6 +569,7 @@
 
 [data-copy-state="copied"] .copy-check-draw,
 [data-download-state="downloaded"] .copy-check-draw {
+  stroke-dashoffset: 0;
   animation: copy-check-draw 320ms cubic-bezier(0.2, 0.6, 0.35, 1) forwards;
 }
 
@@ -746,13 +747,33 @@ button:disabled,
   }
 }
 
-/* Low-end devices: no animations, no transitions, native scrolling feel. */
-.perf-low *,
-.perf-low *::before,
-.perf-low *::after {
-  animation: none !important;
-  transition: none !important;
-  scroll-behavior: auto !important;
+/* Very low-end hardware gets one shimmer pass and a simple account crossfade. */
+.perf-low .skeleton-shimmer::after,
+.perf-low .banner-shimmer {
+  animation-iteration-count: 1;
+}
+
+.perf-low .blueprint-draw {
+  -webkit-mask-image: none;
+  mask-image: none;
+  animation: none;
+}
+
+.perf-low .account-switch-head,
+.perf-low .account-switch-scan {
+  display: none;
+}
+
+@keyframes loading-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-spin,
+  [data-sonner-toast] .sonner-loading-bar {
+    animation: loading-pulse 2s ease-in-out infinite !important;
+  }
 }
 
 @layer base {

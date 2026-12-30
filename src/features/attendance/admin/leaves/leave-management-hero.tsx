@@ -12,7 +12,7 @@ export function LeaveManagementHero({ roleLabel: _roleLabel, onNewLeaveRequest }
   return (
     <div className="flex items-center justify-between gap-2.5 sm:gap-3.5">
       <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs min-w-0">
-        <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+        <span className="grid size-4 place-items-center text-brand dark:text-blue-400 shrink-0">
           <Calendar className="size-3.5" />
         </span>
         <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap truncate">

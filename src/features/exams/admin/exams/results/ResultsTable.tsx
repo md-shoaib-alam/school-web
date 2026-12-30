@@ -58,7 +58,7 @@ export function ResultsTable({
             size="sm"
             onClick={onSave} 
             disabled={savingResults || isPublishing || resultRows.length === 0}
-            className="h-8.5 rounded-full px-3.5 text-xs font-semibold border-[#0D9488]/30 text-[#0D9488] hover:bg-[#E6F4F1] dark:border-[#0D9488]/40 dark:text-[#2DD4BF] dark:hover:bg-[#0D9488]/15 cursor-pointer flex-1 sm:flex-initial"
+            className="h-8.5 rounded-full px-3.5 text-xs font-semibold border-brand/30 text-brand hover:bg-brand/10 dark:border-brand/40 dark:text-blue-300 dark:hover:bg-brand/15 cursor-pointer flex-1 sm:flex-initial"
           >
             {savingResults ? <Loader2 className="size-3.5 mr-1.5 animate-spin" /> : <Save className="size-3.5 mr-1.5" />}
             Save Draft
@@ -68,7 +68,7 @@ export function ResultsTable({
             onClick={onPublish} 
             disabled={savingResults || isPublishing || hasPending}
             title={hasPending ? 'All students must have marks entered before marking as complete' : 'Mark exam as complete'}
-            className="h-8.5 rounded-full px-4 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white gap-1.5 disabled:opacity-50 cursor-pointer flex-1 sm:flex-initial"
+            className="h-8.5 rounded-full px-4 text-xs font-semibold bg-brand hover:bg-brand/90 text-white gap-1.5 disabled:opacity-50 cursor-pointer flex-1 sm:flex-initial"
           >
             {isPublishing ? <Loader2 className="size-3.5 animate-spin" /> : <CheckCircle2 className="size-3.5" />}
             Mark Complete
@@ -152,7 +152,7 @@ export function ResultsTable({
             {/* Desktop Table (>= sm) */}
             <div className="hidden sm:block overflow-x-auto">
               <Table>
-                <TableHeader className="bg-[#E6F4F1]/60 dark:bg-[#0D9488]/10">
+                <TableHeader className="bg-brand/10 dark:bg-brand/10">
                   <TableRow className="border-b border-slate-200/70 dark:border-zinc-800 hover:bg-transparent">
                     <TableHead className="w-10 px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">#</TableHead>
                     <TableHead className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">Student</TableHead>

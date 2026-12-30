@@ -48,9 +48,9 @@ export function Step4Review({
   // Distinct color palettes for the colorful icon badges matching the mobile mockup
   const subjectColors = [
     { bg: 'bg-purple-100 text-purple-600 dark:bg-purple-950/40 dark:text-purple-400' },
-    { bg: 'bg-[#E6F4F1] text-[#0D9488] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]' },
+    { bg: 'bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300' },
     { bg: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400' },
-    { bg: 'bg-[#E6F4F1] text-[#0D9488] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]' },
+    { bg: 'bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300' },
     { bg: 'bg-rose-100 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400' },
     { bg: 'bg-cyan-100 text-cyan-600 dark:bg-cyan-950/40 dark:text-cyan-400' },
   ];
@@ -59,7 +59,7 @@ export function Step4Review({
     <div className="bg-card border  rounded-2xl p-4 sm:p-8 shadow-xs space-y-5 sm:space-y-6">
       {/* Step Header */}
       <div className="flex items-center gap-2.5 pb-3 border-b ">
-        <div className="size-8 sm:size-9 rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] font-bold flex items-center justify-center text-sm shrink-0">
+        <div className="size-8 sm:size-9 rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300 font-bold flex items-center justify-center text-sm shrink-0">
           4
         </div>
         <h2 className="text-sm sm:text-base font-bold text-foreground leading-tight">Review &amp; Create Exam</h2>
@@ -76,7 +76,7 @@ export function Step4Review({
           <div className="flex flex-wrap items-center gap-1.5 mt-1">
             <span className="text-sm font-bold text-foreground">{cleanName}</span>
             {sectionsDisplay && (
-              <span className="inline-flex items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] px-2 py-0.5 text-[10.5px] font-semibold">
+              <span className="inline-flex items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 px-2 py-0.5 text-[10.5px] font-semibold">
                 {sectionsDisplay}
               </span>
             )}
@@ -187,7 +187,7 @@ export function Step4Review({
           <Button
             onClick={onSubmit}
             disabled={submitting}
-            className="flex-1 sm:flex-initial bg-[#0D9488] hover:bg-[#0F766E] text-white h-10 px-4 sm:px-7 rounded-full font-semibold gap-2 shadow-md shadow-[#0D9488]/20 justify-center whitespace-nowrap cursor-pointer"
+            className="flex-1 sm:flex-initial bg-brand hover:bg-brand/90 text-white h-10 px-4 sm:px-7 rounded-full font-semibold gap-2 shadow-md shadow-brand/20 justify-center whitespace-nowrap cursor-pointer"
           >
             {submitting ? (
               <>

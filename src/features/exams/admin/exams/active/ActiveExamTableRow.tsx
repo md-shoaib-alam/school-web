@@ -134,7 +134,7 @@ export function ActiveExamMobileCard({
             {exam.name}
           </h3>
           <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1 font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+            <span className="inline-flex items-center gap-1 font-semibold text-brand dark:text-blue-300">
               <BookOpen className="size-3" />
               {exam.subjectCount > 1 ? `${exam.subjectCount} subjects` : exam.description}
             </span>
@@ -148,7 +148,7 @@ export function ActiveExamMobileCard({
             <Button
               variant="ghost"
               size="icon"
-              className="size-8 rounded-full text-muted-foreground hover:text-[#0D9488] hover:bg-[#E6F4F1]"
+              className="size-8 rounded-full text-muted-foreground hover:text-brand hover:bg-brand/10"
               onClick={() =>
                 onEdit({
                   ...matchingFullExam,
@@ -207,7 +207,7 @@ export function ActiveExamMobileCard({
           {renderStatusBadge(exam.status)}
         </div>
         <div className="flex items-center gap-1 text-[11px] text-muted-foreground tabular-nums">
-          <Calendar className="size-3 text-[#0D9488]" />
+          <Calendar className="size-3 text-brand" />
           <span>{formatMockupDate(exam.startDate)}</span>
         </div>
       </div>
@@ -254,7 +254,7 @@ export function ActiveExamTableRow({
   return (
     <TableRow
       key={exam.id}
-      className="hover:bg-[#E6F4F1]/40 dark:hover:bg-[#0D9488]/10 transition-colors border-b border-slate-100 dark:border-zinc-800/80 last:border-none cursor-pointer"
+      className="hover:bg-brand/10/40 dark:hover:bg-brand/10 transition-colors border-b border-slate-100 dark:border-zinc-800/80 last:border-none cursor-pointer"
       onClick={handleRowClick}
     >
       <TableCell className="py-3.5 px-2 text-center font-semibold text-muted-foreground text-xs tabular-nums">

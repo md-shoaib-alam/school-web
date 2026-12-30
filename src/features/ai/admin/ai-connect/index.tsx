@@ -1,5 +1,6 @@
 "use client";
 
+import { copyToClipboard } from "@/lib/clipboard";
 import React, { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -437,17 +438,23 @@ export function AdminAiConnect({
     }
   }
 
-  function handleCopyToken(val: string) {
-    navigator.clipboard.writeText(val);
+  async function handleCopyToken(val: string) {
+    if (!(await copyToClipboard(val))) {
+      toast.error("Couldn’t copy — select the text and copy it manually");
+      return;
+    }
     setCopiedToken(true);
     toast.success("Copied to clipboard");
     setTimeout(() => setCopiedToken(false), 2000);
   }
 
-  function handlePromptClick(prompt: string) {
+  async function handlePromptClick(prompt: string) {
     const slug = params?.slug || "demo-academy";
-    navigator.clipboard?.writeText(prompt).catch(() => {});
-    toast.success("Prompt copied — opening AI Assistant");
+    if (await copyToClipboard(prompt)) {
+      toast.success("Prompt copied — opening AI Assistant");
+    } else {
+      toast.error("Couldn’t copy the prompt");
+    }
     router.push(`/${slug}/ai`);
   }
 

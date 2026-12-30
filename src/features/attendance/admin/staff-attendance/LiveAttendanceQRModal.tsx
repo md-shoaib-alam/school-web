@@ -312,7 +312,7 @@ export function LiveAttendanceQRModal({
         >
           <div className="flex items-center justify-between gap-2 sm:gap-3">
             <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-              <div className="size-8 sm:size-9 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center shrink-0">
+              <div className="size-8 sm:size-9 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
                 <QrCode className="size-4 sm:size-5" />
               </div>
               <div className="min-w-0">
@@ -366,10 +366,10 @@ export function LiveAttendanceQRModal({
             {/* QR Card Container */}
             <div className="relative p-3 sm:p-4 rounded-2xl sm:rounded-3xl bg-muted border-2  shadow-inner flex flex-col items-center justify-center">
               {/* Corner Accents */}
-              <div className="absolute top-2.5 left-2.5 size-3.5 border-t-2 border-l-2 border-[#0D9488] dark:border-teal-400 rounded-tl-lg pointer-events-none" />
-              <div className="absolute top-2.5 right-2.5 size-3.5 border-t-2 border-r-2 border-[#0D9488] dark:border-teal-400 rounded-tr-lg pointer-events-none" />
-              <div className="absolute bottom-2.5 left-2.5 size-3.5 border-b-2 border-l-2 border-[#0D9488] dark:border-teal-400 rounded-bl-lg pointer-events-none" />
-              <div className="absolute bottom-2.5 right-2.5 size-3.5 border-b-2 border-r-2 border-[#0D9488] dark:border-teal-400 rounded-br-lg pointer-events-none" />
+              <div className="absolute top-2.5 left-2.5 size-3.5 border-t-2 border-l-2 border-brand dark:border-blue-400 rounded-tl-lg pointer-events-none" />
+              <div className="absolute top-2.5 right-2.5 size-3.5 border-t-2 border-r-2 border-brand dark:border-blue-400 rounded-tr-lg pointer-events-none" />
+              <div className="absolute bottom-2.5 left-2.5 size-3.5 border-b-2 border-l-2 border-brand dark:border-blue-400 rounded-bl-lg pointer-events-none" />
+              <div className="absolute bottom-2.5 right-2.5 size-3.5 border-b-2 border-r-2 border-brand dark:border-blue-400 rounded-br-lg pointer-events-none" />
 
               {/* QR Image Box */}
               <div
@@ -382,7 +382,7 @@ export function LiveAttendanceQRModal({
               >
                 {loading && !qrSvg ? (
                   <div className="flex flex-col items-center gap-2 text-muted-foreground">
-                    <RotateCw className="size-7 animate-spin text-[#0D9488] dark:text-teal-400" />
+                    <RotateCw className="size-7 animate-spin text-brand dark:text-blue-400" />
                     <span className="text-xs font-semibold">Generating Token...</span>
                   </div>
                 ) : (
@@ -405,7 +405,7 @@ export function LiveAttendanceQRModal({
                       d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                     />
                     <path
-                      className={secondsLeft <= 5 ? 'text-rose-500' : 'text-[#0D9488] dark:text-teal-400'}
+                      className={secondsLeft <= 5 ? 'text-rose-500' : 'text-brand dark:text-blue-400'}
                       strokeDasharray={`${progressPercent}, 100`}
                       strokeWidth="4"
                       strokeLinecap="round"
@@ -416,7 +416,7 @@ export function LiveAttendanceQRModal({
                   </svg>
                 </div>
                 <span className="text-xs font-bold text-foreground">
-                  Auto-rotates in <strong className="text-[#0D9488] dark:text-teal-400 tabular-nums">{secondsLeft}s</strong>
+                  Auto-rotates in <strong className="text-brand dark:text-blue-400 tabular-nums">{secondsLeft}s</strong>
                 </span>
               </div>
             </div>
@@ -476,7 +476,7 @@ export function LiveAttendanceQRModal({
               size="sm"
               onClick={() => fetchActiveQR(true)}
               disabled={loading}
-              className="rounded-full border-[#0D9488]/30 text-[#0D9488] hover:bg-[#E6F4F1]/60 dark:text-teal-300 dark:hover:bg-teal-950/40 text-xs font-semibold gap-1.5 h-8 px-3.5 cursor-pointer"
+              className="rounded-full border-brand/30 text-brand hover:bg-brand/10 dark:text-blue-300 dark:hover:bg-brand/20 text-xs font-semibold gap-1.5 h-8 px-3.5 cursor-pointer"
             >
               <RotateCw className={loading ? 'size-3.5 animate-spin' : 'size-3.5'} />
               <span>Regenerate</span>

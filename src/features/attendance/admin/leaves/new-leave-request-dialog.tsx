@@ -69,7 +69,7 @@ export function NewLeaveRequestDialog({
       <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto rounded-3xl p-5 sm:p-6">
         <DialogHeader className="text-left">
           <div className="flex items-center gap-3">
-            <span className="grid size-9 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+            <span className="grid size-9 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 shrink-0">
               <CalendarDays className="size-4" />
             </span>
             <div className="min-w-0">

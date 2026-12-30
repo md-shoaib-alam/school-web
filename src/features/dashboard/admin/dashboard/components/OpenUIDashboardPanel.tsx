@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { parseMessage } from "@openuidev/react-lang";
 import { useTheme } from "next-themes";
 import {
   ArrowUpRight,
@@ -71,12 +72,6 @@ const DEFAULT_ADMIN_STARTERS = [
   "Show enrolled student distribution across all classes and sections",
 ];
 
-function extractArtifactId(response: string | undefined): string | null {
-  if (!response) return null;
-  const idMatch = response.match(/"id"\s*:\s*"([^"]+)"/);
-  return idMatch?.[1] ?? null;
-}
-
 function OpenUIDashboardWorkspace({
   scope,
   title,
@@ -136,17 +131,8 @@ function OpenUIDashboardWorkspace({
     }
   }, [artifacts, activeArtifactId, activeResponse, initialPrompt, isCreating]);
 
-  const selectedId = activeArtifactId ?? extractArtifactId(activeResponse);
-  const activeArtifact = artifacts.find((art) => art.id === selectedId) ?? null;
+  const activeArtifact = artifacts.find((art) => art.id === activeArtifactId) ?? null;
   const ranInitialPromptRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    const trimmed = initialPrompt?.trim();
-    if (!trimmed || ranInitialPromptRef.current === trimmed) return;
-    ranInitialPromptRef.current = trimmed;
-    void handleCreate(trimmed);
-    onInitialPromptConsumed?.();
-  }, [initialPrompt]);
 
   const handleSelectArtifact = (id: string) => {
     userStartedNewRef.current = false;
@@ -169,6 +155,7 @@ function OpenUIDashboardWorkspace({
     setErrorMessage(null);
     setIsCreating(true);
     setActiveArtifactId(null);
+    setActiveResponse(undefined);
     try {
       const res = await api.post<{ response: string; model?: string }>("/openui/create", {
         scope,
@@ -176,8 +163,8 @@ function OpenUIDashboardWorkspace({
         title: value.length > 60 ? `${value.slice(0, 60)}…` : value,
       });
       setActiveResponse(res.response);
-      const createdId = extractArtifactId(res.response);
-      if (createdId) setActiveArtifactId(createdId);
+      const createdId = parseMessage(res.response).attributes.artifact_id;
+      setActiveArtifactId(typeof createdId === "string" && createdId ? createdId : null);
       if (!textOverride) setPrompt("");
       toast.success("Live dashboard created");
       refreshList();
@@ -190,15 +177,23 @@ function OpenUIDashboardWorkspace({
     }
   };
 
+  useEffect(() => {
+    const trimmed = initialPrompt?.trim();
+    if (!trimmed || ranInitialPromptRef.current === trimmed) return;
+    ranInitialPromptRef.current = trimmed;
+    void handleCreate(trimmed);
+    onInitialPromptConsumed?.();
+  }, [initialPrompt]);
+
   const handleEdit = async () => {
     const value = editPrompt.trim();
-    if (!value || !selectedId || isEditing) return;
+    if (!value || !activeArtifactId || isEditing) return;
     setErrorMessage(null);
     setIsEditing(true);
     try {
       const res = await api.post<{ response: string; model?: string }>("/openui/edit", {
         scope,
-        id: selectedId,
+        id: activeArtifactId,
         prompt: value,
       });
       setActiveResponse(res.response);
@@ -217,7 +212,7 @@ function OpenUIDashboardWorkspace({
   const handleConfirmDelete = () => {
     if (!deleteTarget) return;
     const { id, title: targetTitle } = deleteTarget;
-    const wasSelected = selectedId === id;
+    const wasSelected = activeArtifactId === id;
     const previousResponse = wasSelected ? activeResponse : undefined;
     const duration = 5000;
     setDeleteTarget(null);
@@ -357,7 +352,7 @@ function OpenUIDashboardWorkspace({
                     <DropdownMenuSeparator />
                     <div className="max-h-64 overflow-y-auto">
                       {artifacts.map((art) => {
-                        const isSelected = selectedId === art.id;
+                        const isSelected = activeArtifactId === art.id;
                         return (
                           <DropdownMenuItem
                             key={art.id}
@@ -466,7 +461,7 @@ function OpenUIDashboardWorkspace({
                   Saved ({artifacts.length})
                 </span>
                 {artifacts.map((art) => {
-                  const isSelected = selectedId === art.id;
+                  const isSelected = activeArtifactId === art.id;
                   return (
                     <div
                       key={art.id}
@@ -583,7 +578,7 @@ function OpenUIDashboardWorkspace({
             </DashboardThemeProvider>
           </div>
 
-          {selectedId && (
+          {activeArtifactId && (
             <Card className="py-0 gap-0 mt-1 rounded-2xl border border-slate-200/90 dark:border-zinc-800 shadow-2xs">
               <CardContent className="p-2.5 sm:p-3">
                 <form

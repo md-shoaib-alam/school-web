@@ -1,8 +1,9 @@
 "use client";
 
+import { useRosterFab } from "@/hooks/use-roster-fab";
 import { useRosterSearch } from "@/hooks/use-url-search";
 import { useFirstListPaint } from "@/hooks/use-first-list-paint";
-import { useReducer, useEffect, useMemo, useRef, useState } from "react";
+import { useReducer, useEffect, useMemo, useState } from "react";
 import { useViewMode } from "@/hooks/use-view-mode";
 import { toast } from "sonner";
 import { useModulePermissions } from "@/features/identity/hooks/use-permissions";
@@ -172,19 +173,7 @@ const initialState: State = {
 export function AdminTeachers() {
   const { currentTenantId } = useAppStore();
   const { canCreate, canEdit, canDelete } = useModulePermissions("teachers");
-  const headerRef = useRef<HTMLDivElement>(null);
-  const [showFab, setShowFab] = useState(false);
-
-  useEffect(() => {
-    const el = headerRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setShowFab(!entry.isIntersecting),
-      { threshold: 0 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  const { headerRef, showFab } = useRosterFab();
 
   const { search, setSearch, currentPage, itemsPerPage, updateUrlParams } = useRosterSearch();
   const [state, dispatch] = useReducer(reducer, initialState);
@@ -638,7 +627,9 @@ export function AdminTeachers() {
           type="button"
           onClick={handleOpenAdd}
           aria-label="Add Teacher"
-          className={`fixed bottom-6 right-5 z-40 sm:hidden inline-flex items-center gap-1.5 h-11 rounded-full bg-brand hover:bg-brand/90 text-brand-foreground px-5 text-xs font-semibold shadow-lg transition-all duration-200 cursor-pointer ${
+          aria-hidden={!showFab}
+          tabIndex={showFab ? 0 : -1}
+          className={`fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))] right-5 z-40 sm:hidden inline-flex items-center gap-1.5 h-11 rounded-full bg-brand hover:bg-brand/90 text-brand-foreground px-5 text-xs font-semibold shadow-lg transition-all duration-200 cursor-pointer ${
             showFab
               ? "translate-y-0 opacity-100 pointer-events-auto"
               : "translate-y-4 opacity-0 pointer-events-none"

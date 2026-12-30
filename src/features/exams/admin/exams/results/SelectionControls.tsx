@@ -38,7 +38,7 @@ export function SelectionControls({
       <CardHeader className="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-slate-100 dark:border-zinc-800/80 bg-slate-50/50 dark:bg-zinc-900/50">
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="text-sm sm:text-[15px] font-semibold flex items-center gap-2.5 min-w-0">
-            <div className="size-7 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center text-xs font-bold shrink-0">
+            <div className="size-7 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center text-xs font-bold shrink-0">
               {selectedExam ? <CheckCircle2 className="size-4" aria-hidden="true" /> : "1"}
             </div>
             <span className="truncate">Select Class &amp; Subject</span>
@@ -53,7 +53,7 @@ export function SelectionControls({
             <Select value={resultsClassId} onValueChange={onResultsClassChange}>
               <SelectTrigger id="results-class-select" className="w-full h-9.5 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium shadow-2xs px-3.5">
                 <div className="flex items-center gap-2 min-w-0">
-                  <School className="size-3.5 text-[#0D9488] dark:text-teal-400 shrink-0" aria-hidden="true" />
+                  <School className="size-3.5 text-brand dark:text-blue-400 shrink-0" aria-hidden="true" />
                   <span className="truncate"><SelectValue placeholder="Choose a class..." /></span>
                 </div>
               </SelectTrigger>
@@ -78,7 +78,7 @@ export function SelectionControls({
             >
               <SelectTrigger id="results-exam-select" className={`w-full h-9.5 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium shadow-2xs px-3.5 ${!resultsClassId ? 'opacity-50' : ''}`}>
                 <div className="flex items-center gap-2 min-w-0">
-                  <Trophy className="size-3.5 text-[#0D9488] dark:text-teal-400 shrink-0" aria-hidden="true" />
+                  <Trophy className="size-3.5 text-brand dark:text-blue-400 shrink-0" aria-hidden="true" />
                   <span className="truncate"><SelectValue placeholder="Select Exam..." /></span>
                 </div>
               </SelectTrigger>
@@ -107,7 +107,7 @@ export function SelectionControls({
             >
               <SelectTrigger id="results-subject-select" className={`w-full h-9.5 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium shadow-2xs px-3.5 ${!selectedExamGroup ? 'opacity-50' : ''}`}>
                 <div className="flex items-center gap-2 min-w-0">
-                  <BookOpen className="size-3.5 text-[#0D9488] dark:text-teal-400 shrink-0" aria-hidden="true" />
+                  <BookOpen className="size-3.5 text-brand dark:text-blue-400 shrink-0" aria-hidden="true" />
                   <span className="truncate"><SelectValue placeholder="Select Subject..." /></span>
                 </div>
               </SelectTrigger>

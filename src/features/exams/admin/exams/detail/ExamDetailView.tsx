@@ -71,7 +71,7 @@ export function ExamDetailView({
           className="inline-flex h-8 sm:h-9 items-center gap-1 sm:gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-2.5 sm:px-3.5 text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs hover:bg-slate-50 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer group shrink-0"
           title="Back to all exams"
         >
-          <ArrowLeft className="size-3.5 text-[#0D9488] transition-transform group-hover:-translate-x-0.5" />
+          <ArrowLeft className="size-3.5 text-brand transition-transform group-hover:-translate-x-0.5" />
           <span>Back</span>
         </button>
 
@@ -109,14 +109,14 @@ export function ExamDetailView({
       <div className="bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3 sm:space-y-0 sm:flex sm:items-center sm:justify-between sm:gap-4">
         <div className="flex items-center justify-between gap-3 min-w-0 sm:flex-1">
           <div className="flex items-center gap-3 min-w-0 flex-1">
-            <div className="size-9 sm:size-11 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center border border-[#0D9488]/20 shrink-0">
+            <div className="size-9 sm:size-11 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center border border-brand/20 shrink-0">
               <FileText className="size-4 sm:size-5" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                 <h1 className="text-base sm:text-xl font-bold text-foreground leading-tight truncate">{exam.name}</h1>
                 {exam.isPublished ? (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#E6F4F1] text-[#0F766E] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] border border-[#0D9488]/20">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300 border border-brand/20">
                     Published
                   </span>
                 ) : exam.status === 'completed' ? (
@@ -124,7 +124,7 @@ export function ExamDetailView({
                     Completed
                   </span>
                 ) : exam.status === 'in_progress' ? (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#E6F4F1] text-[#0F766E] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] border border-[#0D9488]/20">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300 border border-brand/20">
                     In Progress
                   </span>
                 ) : exam.status === 'upcoming' ? (
@@ -159,9 +159,9 @@ export function ExamDetailView({
                   cleanName: exam.name,
                 } as any)
               }
-              className="sm:hidden h-8 rounded-full border-slate-200/90 dark:border-zinc-800 text-foreground font-semibold gap-1.5 px-3 text-xs shadow-2xs hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] hover:border-[#0D9488]/30 shrink-0 cursor-pointer"
+              className="sm:hidden h-8 rounded-full border-slate-200/90 dark:border-zinc-800 text-foreground font-semibold gap-1.5 px-3 text-xs shadow-2xs hover:bg-brand/10 hover:text-brand hover:border-brand/30 shrink-0 cursor-pointer"
             >
-              <Pencil className="size-3.5 text-[#0D9488]" />
+              <Pencil className="size-3.5 text-brand" />
               <span>Edit</span>
             </Button>
           )}
@@ -188,9 +188,9 @@ export function ExamDetailView({
                 cleanName: exam.name,
               } as any)
             }
-            className="hidden sm:inline-flex h-9 rounded-full border-slate-200/90 dark:border-zinc-800 text-foreground font-semibold gap-1.5 px-4 text-xs shadow-2xs hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] hover:border-[#0D9488]/30 shrink-0 cursor-pointer"
+            className="hidden sm:inline-flex h-9 rounded-full border-slate-200/90 dark:border-zinc-800 text-foreground font-semibold gap-1.5 px-4 text-xs shadow-2xs hover:bg-brand/10 hover:text-brand hover:border-brand/30 shrink-0 cursor-pointer"
           >
-            <Pencil className="size-3.5 text-[#0D9488]" />
+            <Pencil className="size-3.5 text-brand" />
             <span>Edit Exam</span>
           </Button>
         )}
@@ -205,7 +205,7 @@ export function ExamDetailView({
             onClick={() => setActiveTab('overview')}
             className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'overview'
-                ? 'bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] font-semibold'
+                ? 'bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 font-semibold'
                 : 'text-slate-600 dark:text-zinc-400 hover:text-foreground'
             }`}
           >
@@ -218,14 +218,14 @@ export function ExamDetailView({
             onClick={() => setActiveTab('subjects')}
             className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
               activeTab === 'subjects'
-                ? 'bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] font-semibold'
+                ? 'bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 font-semibold'
                 : 'text-slate-600 dark:text-zinc-400 hover:text-foreground'
             }`}
           >
             <span>Subjects</span>
             <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
               activeTab === 'subjects'
-                ? 'bg-[#0D9488] text-white'
+                ? 'bg-brand text-white'
                 : 'bg-slate-100 dark:bg-zinc-800 text-muted-foreground'
             }`}>
               {exam.distinctSubjects?.length || exam.subjectCount || exam.subjects?.length || 0}
@@ -238,7 +238,7 @@ export function ExamDetailView({
             onClick={() => setActiveTab('preview')}
             className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'preview'
-                ? 'bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] font-semibold'
+                ? 'bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 font-semibold'
                 : 'text-slate-600 dark:text-zinc-400 hover:text-foreground'
             }`}
           >
@@ -251,12 +251,12 @@ export function ExamDetailView({
             onClick={() => setActiveTab('publish')}
             className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
               activeTab === 'publish'
-                ? 'bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] font-semibold'
+                ? 'bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 font-semibold'
                 : 'text-slate-600 dark:text-zinc-400 hover:text-foreground'
             }`}
           >
             <span>Publish Result</span>
-            {exam.isPublished && <CheckCircle2 className="size-3.5 text-[#0D9488]" />}
+            {exam.isPublished && <CheckCircle2 className="size-3.5 text-brand" />}
           </button>
         </div>
       </div>

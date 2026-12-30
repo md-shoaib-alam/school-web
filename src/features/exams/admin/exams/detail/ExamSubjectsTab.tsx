@@ -31,19 +31,19 @@ function getSubjectIcon(name: string) {
   const lower = (name || '').toLowerCase();
   if (lower.includes('math')) {
     return {
-      bg: 'bg-[#E6F4F1] text-[#0D9488] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]',
+      bg: 'bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300',
       icon: <Calculator className="size-4" />,
     };
   }
   if (lower.includes('sci')) {
     return {
-      bg: 'bg-[#E6F4F1] text-[#0D9488] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]',
+      bg: 'bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300',
       icon: <FlaskConical className="size-4" />,
     };
   }
   if (lower.includes('eng')) {
     return {
-      bg: 'bg-[#E6F4F1] text-[#0D9488] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]',
+      bg: 'bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300',
       icon: <BookOpen className="size-4" />,
     };
   }
@@ -55,18 +55,18 @@ function getSubjectIcon(name: string) {
   }
   if (lower.includes('hin') || lower.includes('urdu') || lower.includes('sans')) {
     return {
-      bg: 'bg-[#E6F4F1] text-[#0D9488] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]',
+      bg: 'bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300',
       icon: <Languages className="size-4" />,
     };
   }
   if (lower.includes('comp') || lower.includes('it') || lower.includes('tech') || lower.includes('code')) {
     return {
-      bg: 'bg-[#E6F4F1] text-[#0D9488] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]',
+      bg: 'bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300',
       icon: <Laptop className="size-4" />,
     };
   }
   return {
-    bg: 'bg-[#E6F4F1] text-[#0D9488] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]',
+    bg: 'bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300',
     icon: <GraduationCap className="size-4" />,
   };
 }
@@ -128,7 +128,7 @@ export function ExamSubjectsTab({ exam, onEnterMarks, onViewResults }: ExamSubje
           <Button
             size="sm"
             onClick={handleGlobalEnterMarks}
-            className="flex-1 sm:flex-none h-8.5 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold gap-1.5 px-4 shadow-xs text-xs cursor-pointer"
+            className="flex-1 sm:flex-none h-8.5 rounded-full bg-brand hover:bg-brand/90 text-white font-semibold gap-1.5 px-4 shadow-xs text-xs cursor-pointer"
           >
             <Pencil className="size-3.5" />
             Enter Marks
@@ -161,7 +161,7 @@ export function ExamSubjectsTab({ exam, onEnterMarks, onViewResults }: ExamSubje
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="font-semibold text-sm text-foreground truncate">{sub.subjectName}</span>
                         {sub.fullExam?.classSection && (
-                          <span className="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-[#E6F4F1] text-[#0F766E] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]">
+                          <span className="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300">
                             Sec {sub.fullExam.classSection}
                           </span>
                         )}
@@ -193,7 +193,7 @@ export function ExamSubjectsTab({ exam, onEnterMarks, onViewResults }: ExamSubje
                   <button
                     type="button"
                     onClick={() => (isCompleted ? onViewResults(sub.fullExam) : onEnterMarks(sub.fullExam))}
-                    className="inline-flex items-center justify-center px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#E6F4F1] hover:bg-[#D1EDE7] text-[#0F766E] dark:bg-[#0D9488]/20 dark:hover:bg-[#0D9488]/30 dark:text-[#2DD4BF] transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center px-3.5 py-1.5 rounded-full text-xs font-semibold bg-brand/10 hover:bg-[#D1EDE7] text-brand dark:bg-brand/20 dark:hover:bg-brand/30 dark:text-blue-300 transition-colors cursor-pointer"
                   >
                     {isCompleted ? 'View Results' : 'Enter Marks'}
                   </button>
@@ -260,7 +260,7 @@ export function ExamSubjectsTab({ exam, onEnterMarks, onViewResults }: ExamSubje
                               {sub.subjectName}
                             </span>
                             {sub.fullExam?.classSection && (
-                              <span className="px-2.5 py-0.5 text-[11px] font-medium rounded-full bg-[#E6F4F1] text-[#0F766E] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]">
+                              <span className="px-2.5 py-0.5 text-[11px] font-medium rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300">
                                 Section {sub.fullExam.classSection}
                               </span>
                             )}
@@ -306,7 +306,7 @@ export function ExamSubjectsTab({ exam, onEnterMarks, onViewResults }: ExamSubje
                           <button
                             type="button"
                             onClick={() => onViewResults(sub.fullExam)}
-                            className="inline-flex items-center justify-center px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#E6F4F1] hover:bg-[#D1EDE7] text-[#0F766E] dark:bg-[#0D9488]/20 dark:hover:bg-[#0D9488]/30 dark:text-[#2DD4BF] transition-colors cursor-pointer"
+                            className="inline-flex items-center justify-center px-3.5 py-1.5 rounded-full text-xs font-semibold bg-brand/10 hover:bg-[#D1EDE7] text-brand dark:bg-brand/20 dark:hover:bg-brand/30 dark:text-blue-300 transition-colors cursor-pointer"
                           >
                             View
                           </button>
@@ -314,7 +314,7 @@ export function ExamSubjectsTab({ exam, onEnterMarks, onViewResults }: ExamSubje
                           <button
                             type="button"
                             onClick={() => onEnterMarks(sub.fullExam)}
-                            className="inline-flex items-center justify-center px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#E6F4F1] hover:bg-[#D1EDE7] text-[#0F766E] dark:bg-[#0D9488]/20 dark:hover:bg-[#0D9488]/30 dark:text-[#2DD4BF] transition-colors cursor-pointer"
+                            className="inline-flex items-center justify-center px-3.5 py-1.5 rounded-full text-xs font-semibold bg-brand/10 hover:bg-[#D1EDE7] text-brand dark:bg-brand/20 dark:hover:bg-brand/30 dark:text-blue-300 transition-colors cursor-pointer"
                           >
                             Enter Marks
                           </button>

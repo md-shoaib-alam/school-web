@@ -68,19 +68,19 @@ export function LeaveRequestsTable({
           </div>
         ) : leaves.length === 0 ? (
           <div className="py-16 sm:py-20 px-4 text-center flex flex-col items-center justify-center animate-in fade-in-50 duration-300">
-            <div className="size-16 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 flex items-center justify-center text-[#0D9488] dark:text-teal-300 mb-4">
-              <FileText className="size-7 stroke-[1.75]" />
+            <div className="size-14 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-8 ring-brand/5 dark:ring-brand/10 flex items-center justify-center mb-5">
+              <FileText className="size-6 stroke-[1.75]" />
             </div>
-            <h3 className="text-base sm:text-lg font-bold text-foreground tracking-tight">
+            <h3 className="text-base sm:text-lg font-semibold text-foreground tracking-tight">
               No leave requests found
             </h3>
-            <p className="text-xs sm:text-sm text-muted-foreground max-w-sm mx-auto mt-1 leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground max-w-sm mx-auto mt-1.5 leading-relaxed">
               There are no leave requests matching your filters.
             </p>
             <Button
               variant="outline"
               onClick={onNewLeaveRequest}
-              className="mt-5 rounded-full h-9 px-4 text-xs font-semibold border-[#0D9488]/30 bg-[#E6F4F1]/60 text-[#0D9488] hover:bg-[#E6F4F1] dark:border-teal-800 dark:bg-teal-950/40 dark:text-teal-300 gap-1.5 shadow-2xs cursor-pointer"
+              className="mt-5 rounded-full h-9 px-4 text-xs font-semibold border-brand/30 bg-brand/10 text-brand hover:bg-brand/15 dark:border-brand/40 dark:bg-brand/15 dark:text-blue-300 gap-1.5 shadow-2xs cursor-pointer"
             >
               <Plus className="size-3.5" />
               <span>New Leave Request</span>
@@ -108,7 +108,7 @@ export function LeaveRequestsTable({
                     >
                       <div className="flex items-start gap-3">
                         <Avatar className="size-9 rounded-full shrink-0 mt-0.5">
-                          <AvatarFallback className="bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 text-xs font-bold">
+                          <AvatarFallback className="bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 text-xs font-bold">
                             {initials}
                           </AvatarFallback>
                         </Avatar>
@@ -168,7 +168,7 @@ export function LeaveRequestsTable({
                           <Button
                             size="sm"
                             onClick={() => onApprove(l)}
-                            className="h-8 px-3 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold gap-1"
+                            className="h-8 px-3 rounded-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold gap-1"
                           >
                             <Check className="size-3.5" strokeWidth={2.5} />
                             <span>Approve</span>
@@ -242,7 +242,7 @@ export function LeaveRequestsTable({
                       <TableCell className="py-3 px-4">
                         <div className="flex items-center gap-2.5">
                           <Avatar className="size-8 rounded-full border shrink-0">
-                            <AvatarFallback className="bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 text-xs font-bold">
+                            <AvatarFallback className="bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 text-xs font-bold">
                               {initials}
                             </AvatarFallback>
                           </Avatar>
@@ -314,7 +314,7 @@ export function LeaveRequestsTable({
                                 size="sm"
                                 variant="outline"
                                 onClick={() => onApprove(l)}
-                                className="size-7.5 p-0 rounded-full border-emerald-200/80 bg-emerald-50/60 text-emerald-600 hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/40"
+                                className="size-7.5 p-0 rounded-full border-emerald-200/80 bg-emerald-50/60 text-emerald-600 hover:bg-emerald-100 dark:border-emerald-800/70 dark:bg-emerald-950/40 dark:text-emerald-400 dark:hover:bg-emerald-900/50"
                                 title="Approve"
                               >
                                 <Check className="size-3.5" strokeWidth={2.5} />
@@ -323,7 +323,7 @@ export function LeaveRequestsTable({
                                 size="sm"
                                 variant="outline"
                                 onClick={() => onReject(l)}
-                                className="size-7.5 p-0 rounded-full border-rose-200/80 bg-rose-50/60 text-rose-600 hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/40"
+                                className="size-7.5 p-0 rounded-full border-rose-200/80 bg-rose-50/60 text-rose-600 hover:bg-rose-100 dark:border-rose-800/70 dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-900/50"
                                 title="Reject"
                               >
                                 <X className="size-3.5" strokeWidth={2.5} />
@@ -335,7 +335,7 @@ export function LeaveRequestsTable({
                             size="sm"
                             variant="outline"
                             onClick={() => onViewDetail(l)}
-                            className="size-7.5 p-0 rounded-full border-slate-200/90 dark:border-zinc-700 text-muted-foreground hover:text-[#0D9488] hover:border-[#0D9488]/40 hover:bg-[#E6F4F1]/50"
+                            className="size-7.5 p-0 rounded-full border-slate-200/90 dark:border-zinc-700 text-muted-foreground hover:text-brand hover:border-brand/40 hover:bg-brand/10"
                             title="View Details"
                           >
                             <Eye className="size-3.5" />
@@ -353,7 +353,7 @@ export function LeaveRequestsTable({
 
         {/* ── 5. Pagination Footer ── */}
         {!loading && leaves.length > 0 && totalPages > 1 && (
-          <div className="border-t bg-muted px-4">
+          <div className="border-t border-slate-100 dark:border-zinc-800 px-4">
             <Pagination
               currentPage={currentPage}
               totalPages={totalPages}

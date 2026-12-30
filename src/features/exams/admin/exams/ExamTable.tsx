@@ -160,7 +160,7 @@ export function ExamTable({
                   <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground pt-1.5 border-t border-slate-100 dark:border-zinc-800/70">
                     <div className="flex items-center gap-2 min-w-0 truncate">
                       <span className="inline-flex items-center gap-1 shrink-0">
-                        <Calendar className="size-3 text-[#0D9488]" />
+                        <Calendar className="size-3 text-brand" />
                         {formatDate(exam.date)}
                       </span>
                       <span className="truncate">
@@ -173,7 +173,7 @@ export function ExamTable({
                         <button
                           type="button"
                           onClick={() => onViewResults(exam)}
-                          className="inline-flex items-center gap-1 h-7 px-3 rounded-full text-[11px] font-semibold bg-[#E6F4F1] hover:bg-[#D1EDE7] text-[#0F766E] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 h-7 px-3 rounded-full text-[11px] font-semibold bg-brand/10 hover:bg-[#D1EDE7] text-brand dark:bg-brand/20 dark:text-blue-300 transition-colors cursor-pointer"
                         >
                           <Eye className="size-3" />
                           View Results
@@ -292,7 +292,7 @@ export function ExamTable({
                               variant="outline"
                               size="sm"
                               onClick={() => onViewResults(exam)}
-                              className="h-7.5 px-3 rounded-full text-[11px] font-semibold border-[#0D9488]/30 bg-[#E6F4F1]/60 hover:bg-[#E6F4F1] text-[#0F766E] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] gap-1.5 cursor-pointer"
+                              className="h-7.5 px-3 rounded-full text-[11px] font-semibold border-brand/30 bg-brand/10 hover:bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300 gap-1.5 cursor-pointer"
                             >
                               <Eye className="size-3.5" />
                               View Results

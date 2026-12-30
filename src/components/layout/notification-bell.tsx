@@ -121,7 +121,13 @@ function UserBell({ currentUserId }: { currentUserId: string }) {
       const res = await apiFetch("/api/notifications");
       if (res.ok) {
         const data = await res.json();
-        if (version === listVersion.current) setItems(Array.isArray(data) ? data : []);
+        if (version === listVersion.current) {
+          const list = Array.isArray(data) ? data : [];
+          setItems(list);
+          const listUnread = list.filter((n: NotificationItem) => !n.isRead).length;
+          unreadRef.current = list.length >= 50 ? Math.max(unreadRef.current, listUnread) : listUnread;
+          setUnread(unreadRef.current);
+        }
       }
     } catch {
       // Keep whatever list is already shown.
@@ -180,10 +186,8 @@ function UserBell({ currentUserId }: { currentUserId: string }) {
     if (item.isRead) return;
 
     setItems((prev) => prev.map((n) => (n.id === item.id ? { ...n, isRead: true } : n)));
-    if (item.type !== "platform_notice") {
-      setUnread((prev) => Math.max(0, prev - 1));
-      unreadRef.current = Math.max(0, unreadRef.current - 1);
-    }
+    setUnread((prev) => Math.max(0, prev - 1));
+    unreadRef.current = Math.max(0, unreadRef.current - 1);
 
     try {
       await apiFetch(`/api/notifications/${encodeURIComponent(item.id)}/read`, { method: "PATCH" });
@@ -210,7 +214,7 @@ function UserBell({ currentUserId }: { currentUserId: string }) {
 
   const dismiss = async (item: NotificationItem) => {
     setHiddenIds((prev) => new Set(prev).add(item.id));
-    if (!item.isRead && item.type !== "platform_notice") {
+    if (!item.isRead) {
       setUnread((prev) => Math.max(0, prev - 1));
       unreadRef.current = Math.max(0, unreadRef.current - 1);
     }
@@ -262,7 +266,7 @@ function UserBell({ currentUserId }: { currentUserId: string }) {
           aria-label={`Notifications${unread > 0 ? ` (${unread} unread)` : ""}`}
           aria-expanded={open}
           className={cn(
-            "relative size-8.5 sm:size-9 shrink-0 rounded-xl border bg-card/80 text-foreground hover:bg-muted shadow-2xs cursor-pointer p-0",
+            "relative size-8.5 sm:size-9 shrink-0 rounded-xl border bg-card/80 text-foreground hover:bg-muted shadow-2xs cursor-pointer p-0 focus-visible:ring-0 focus-visible:border-brand",
             open && "border-brand bg-brand/5 text-brand"
           )}
         >

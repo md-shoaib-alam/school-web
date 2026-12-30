@@ -39,7 +39,7 @@ const LABEL_BOX = { sm: "h-7 px-2.5", md: "h-8 px-3", lg: "h-9 px-3.5" };
 const GLYPH_BOX = { sm: "size-3.5", md: "size-4", lg: "size-4" };
 
 const REST: Record<NonNullable<CopyButtonProps["variant"]>, string> = {
-  ghost: "border-border/60 text-muted-foreground hover:bg-accent hover:text-foreground",
+  ghost: "border-border/60 text-foreground hover:bg-accent",
   outline: "bg-background text-foreground hover:bg-accent",
 };
 /** The border, the fill and the draining ring all go the same colour as the outcome. */
@@ -137,6 +137,7 @@ export function CopyButton({
     }
   };
 
+  const Glyph = state === "idle" ? CopyGlyph : state === "copied" ? CheckGlyph : FailedGlyph;
   const shown = state !== "idle";
   const name = label ?? (toastSubject ? `Copy ${toastSubject}` : undefined);
   const word =
@@ -159,27 +160,7 @@ export function CopyButton({
         className
       )}
     >
-      <span className={cn("relative block shrink-0", GLYPH_BOX[size])}>
-        <CopyGlyph
-          className={cn(
-            "absolute inset-0 size-full transition-all duration-200 ease-spring",
-            state === "idle" ? "scale-100 opacity-100" : "scale-50 opacity-0"
-          )}
-        />
-        <CheckGlyph
-          key={run}
-          className={cn(
-            "absolute inset-0 size-full transition-all duration-200 ease-spring",
-            state === "copied" ? "scale-100 opacity-100" : "scale-50 opacity-0"
-          )}
-        />
-        <FailedGlyph
-          className={cn(
-            "absolute inset-0 size-full transition-all duration-200 ease-spring",
-            state === "failed" ? "scale-100 opacity-100" : "scale-50 opacity-0"
-          )}
-        />
-      </span>
+      <Glyph key={run} className={cn("shrink-0", GLYPH_BOX[size])} />
       {/* The reference's countdown ring, run down the time the outcome holds. */}
       {shown && (
         <svg

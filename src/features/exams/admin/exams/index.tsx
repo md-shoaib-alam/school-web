@@ -134,7 +134,7 @@ function AdminExamsContent({
             <button
               type="button"
               onClick={() => router.push(`/${slug}/exams`)}
-              className="inline-flex h-9 items-center rounded-full bg-[#0D9488] px-4 text-xs font-semibold text-white cursor-pointer"
+              className="inline-flex h-9 items-center rounded-full bg-brand px-4 text-xs font-semibold text-white cursor-pointer"
             >
               Back to Exams
             </button>

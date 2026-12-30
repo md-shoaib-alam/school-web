@@ -111,32 +111,38 @@ export function ResultsView({
       />
 
       {!selectedExam ? (
-        <Card className="py-0 gap-0 rounded-2xl border border-dashed border-slate-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-950/60 shadow-none">
-          <CardContent className="py-10 sm:py-16 px-4 text-center text-muted-foreground">
+        <Card className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-card shadow-2xs">
+          <CardContent className="py-14 sm:py-16 px-6 text-center">
             {selectedExamGroup && subjectsInGroup.length === 0 ? (
-              <>
-                <div className="size-12 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center mx-auto mb-3">
+              <div className="flex flex-col items-center justify-center">
+                <div className="size-14 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-8 ring-brand/5 dark:ring-brand/10 flex items-center justify-center mb-5">
                   <CheckCircle2 className="size-6" aria-hidden="true" />
                 </div>
-                <p className="text-base sm:text-lg font-semibold text-foreground">All Subjects Completed</p>
-                <p className="text-xs sm:text-sm mt-1">All marks have been entered for &quot;{selectedExamGroup}&quot;. You can now review and publish the results from the Exams tab.</p>
-              </>
+                <p className="text-base sm:text-lg font-semibold tracking-tight text-foreground">All Subjects Completed</p>
+                <p className="text-xs sm:text-sm text-muted-foreground mt-1.5 max-w-sm leading-relaxed">
+                  All marks have been entered for &quot;{selectedExamGroup}&quot;. You can now review and publish the results from the Exams tab.
+                </p>
+              </div>
             ) : resultsClassId ? (
-              <>
-                <div className="size-12 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center mx-auto mb-3">
+              <div className="flex flex-col items-center justify-center">
+                <div className="size-14 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-8 ring-brand/5 dark:ring-brand/10 flex items-center justify-center mb-5">
                   <BookOpen className="size-6" aria-hidden="true" />
                 </div>
-                <p className="text-base sm:text-lg font-semibold text-foreground">Select a Subject</p>
-                <p className="text-xs sm:text-sm mt-1">Pick a subject above to start entering results.</p>
-              </>
+                <p className="text-base sm:text-lg font-semibold tracking-tight text-foreground">Select a Subject</p>
+                <p className="text-xs sm:text-sm text-muted-foreground mt-1.5 max-w-sm leading-relaxed">
+                  Pick a subject above to start entering results.
+                </p>
+              </div>
             ) : (
-              <>
-                <div className="size-12 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center mx-auto mb-3">
+              <div className="flex flex-col items-center justify-center">
+                <div className="size-14 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-8 ring-brand/5 dark:ring-brand/10 flex items-center justify-center mb-5">
                   <School className="size-6" aria-hidden="true" />
                 </div>
-                <p className="text-base sm:text-lg font-semibold text-foreground">No Class Selected</p>
-                <p className="text-xs sm:text-sm mt-1">Choose a class above to see available exams.</p>
-              </>
+                <p className="text-base sm:text-lg font-semibold tracking-tight text-foreground">No Class Selected</p>
+                <p className="text-xs sm:text-sm text-muted-foreground mt-1.5 max-w-sm leading-relaxed">
+                  Choose a class above to see available exams and enter student marks.
+                </p>
+              </div>
             )}
           </CardContent>
         </Card>

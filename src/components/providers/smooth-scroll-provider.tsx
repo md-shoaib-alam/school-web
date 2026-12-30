@@ -2,16 +2,17 @@
 
 import { useEffect, useRef } from "react";
 import Lenis from "lenis";
-import { isLowPerformanceDevice } from "@/lib/perf";
+import { isVeryLowPerformanceDevice } from "@/lib/perf";
 
 export function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
   const windowLenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
-    // Low-end devices and mobile/touch viewports keep native scrolling:
+    // Very low-end devices and mobile/touch viewports keep native scrolling:
     // Lenis with syncTouch:false on inner containers can fight native touch scroll and snap back to top.
     const isTouchOrMobile = () =>
-      isLowPerformanceDevice() ||
+      isVeryLowPerformanceDevice() ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
       window.matchMedia("(pointer: coarse)").matches ||
       window.innerWidth < 1024;
 

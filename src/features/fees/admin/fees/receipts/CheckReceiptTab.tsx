@@ -115,8 +115,8 @@ export function CheckReceiptTab({ canEdit, canDelete }: CheckReceiptTabProps) {
         </Select>
         <Popover open={isFromCalendarOpen} onOpenChange={setIsFromCalendarOpen}>
           <PopoverTrigger asChild>
-            <Button variant="outline" className="w-full lg:w-36 justify-start text-left font-normal bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 h-9 rounded-full px-3.5 shadow-2xs">
-              <CalendarIcon className="mr-2 h-3.5 w-3.5 text-[#0D9488] shrink-0" />
+            <Button variant="outline" className="w-full lg:w-auto lg:min-w-[110px] justify-start text-left font-normal bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 h-9 rounded-full px-3.5 shadow-2xs gap-2">
+              <CalendarIcon className="h-3.5 w-3.5 text-brand dark:text-blue-400 shrink-0" />
               <span className="text-xs truncate">{fromDate ? format(parseISO(fromDate), "PP") : "From"}</span>
             </Button>
           </PopoverTrigger>
@@ -135,8 +135,8 @@ export function CheckReceiptTab({ canEdit, canDelete }: CheckReceiptTabProps) {
         </Popover>
         <Popover open={isToCalendarOpen} onOpenChange={setIsToCalendarOpen}>
           <PopoverTrigger asChild>
-            <Button variant="outline" className="w-full lg:w-36 justify-start text-left font-normal bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 h-9 rounded-full px-3.5 shadow-2xs">
-              <CalendarIcon className="mr-2 h-3.5 w-3.5 text-[#0D9488] shrink-0" />
+            <Button variant="outline" className="w-full lg:w-auto lg:min-w-[110px] justify-start text-left font-normal bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 h-9 rounded-full px-3.5 shadow-2xs gap-2">
+              <CalendarIcon className="h-3.5 w-3.5 text-brand dark:text-blue-400 shrink-0" />
               <span className="text-xs truncate">{toDate ? format(parseISO(toDate), "PP") : "To"}</span>
             </Button>
           </PopoverTrigger>
@@ -159,7 +159,7 @@ export function CheckReceiptTab({ canEdit, canDelete }: CheckReceiptTabProps) {
       <Card className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs overflow-hidden py-0 gap-0">
         <CardHeader className="px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-zinc-800 flex flex-row items-center justify-between space-y-0">
           <CardTitle className="text-sm sm:text-base font-semibold">Transaction History</CardTitle>
-          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
+          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300">
             {totalItems} receipts
           </span>
         </CardHeader>
@@ -188,7 +188,7 @@ export function CheckReceiptTab({ canEdit, canDelete }: CheckReceiptTabProps) {
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
                               <p className="font-semibold text-sm text-foreground truncate">{r.studentName}</p>
-                              <p className="font-mono text-[11px] font-semibold text-[#0D9488] mt-0.5">{formatReceiptNumber(r.receiptNumber)}</p>
+                              <p className="font-mono text-[11px] font-semibold text-brand dark:text-blue-300 mt-0.5">{formatReceiptNumber(r.receiptNumber)}</p>
                             </div>
                             <Badge variant="outline" className={`${statusCfg.bg} rounded-full border-0 capitalize text-[10px] font-semibold px-2.5 shrink-0`}>
                               {r.status}
@@ -234,7 +234,7 @@ export function CheckReceiptTab({ canEdit, canDelete }: CheckReceiptTabProps) {
                       return (
                         <TableRow key={r.id} className="hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 transition-colors">
                           <TableCell className="pl-5 py-3.5">
-                            <span className="font-mono text-xs font-semibold text-[#0D9488] dark:text-teal-300" title={r.receiptNumber}>
+                            <span className="font-mono text-xs font-semibold text-brand dark:text-blue-300" title={r.receiptNumber}>
                               {formatReceiptNumber(r.receiptNumber)}
                             </span>
                           </TableCell>

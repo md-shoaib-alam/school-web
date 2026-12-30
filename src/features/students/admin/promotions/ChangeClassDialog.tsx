@@ -89,7 +89,7 @@ export function ChangeClassDialog({
       <DialogContent className="sm:max-w-[540px] max-h-[90vh] overflow-y-auto rounded-3xl p-5 sm:p-6">
         <DialogHeader className="text-left">
           <div className="flex items-center gap-3">
-            <span className="grid size-9 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+            <span className="grid size-9 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 shrink-0">
               <Users className="size-4" />
             </span>
             <div className="min-w-0">
@@ -112,7 +112,7 @@ export function ChangeClassDialog({
                   Roll {single.rollNumber}
                 </p>
               </div>
-              <span className="rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 px-2.5 py-0.5 text-[11px] font-semibold text-[#0D9488] dark:text-teal-300 shrink-0">
+              <span className="rounded-full bg-brand/10 dark:bg-brand/20 px-2.5 py-0.5 text-[11px] font-semibold text-brand dark:text-blue-300 shrink-0">
                 {single.className}
               </span>
             </div>
@@ -120,7 +120,7 @@ export function ChangeClassDialog({
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-semibold text-slate-700 dark:text-zinc-200">Selected students</p>
-                <span className="rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 px-2 py-0.5 text-[11px] font-semibold text-[#0D9488] dark:text-teal-300">
+                <span className="rounded-full bg-brand/10 dark:bg-brand/20 px-2 py-0.5 text-[11px] font-semibold text-brand dark:text-blue-300">
                   {targets.length}
                 </span>
               </div>
@@ -150,7 +150,7 @@ export function ChangeClassDialog({
               <ClassSelect
                 value={form.targetClassId}
                 onValueChange={(v) => patch({ targetClassId: v === "all" ? "" : v })}
-                className="w-full h-10 rounded-full"
+                className="w-full h-10 rounded-full focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0"
                 placeholder="Select class"
               />
             </div>
@@ -231,11 +231,11 @@ export function ChangeClassDialog({
             Cancel
           </Button>
           <Button
-            className="h-10 sm:h-9 rounded-full px-5 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-2xs"
+            className="h-10 sm:h-9 rounded-full px-5 text-xs font-semibold bg-brand hover:bg-brand/90 text-white shadow-2xs"
             onClick={handleSubmit}
             disabled={submitting}
           >
-            {submitting && <Loader2 className="size-3.5 mr-1.5 animate-spin" />}
+            {submitting && <Loader2 className="size-3.5 animate-spin" />}
             {isBulk ? `Change ${targets.length} classes` : "Change class"}
           </Button>
         </div>

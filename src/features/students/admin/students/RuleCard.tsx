@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { ChevronDown, ChevronUp, Hash } from "lucide-react";
+import { ChevronDown, ChevronUp, GripVertical, Hash, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { FORMAT_PARTS, FORMAT_SEPARATORS, shortSchoolYear, type IdRuleSettings } from "./settings-format";
@@ -68,7 +68,70 @@ export function RuleCard({
   onChange: (patch: Partial<IdRuleSettings>) => void;
 }) {
   const [open, setOpen] = useState(true);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const live = rule.enabled;
+
+  // Parse raw format into reorderable parts (preserving exact raw token strings)
+  const formatParts = useMemo(() => {
+    const rawFormat = receipt ? rule.format : rule.format || "{PREFIX}{YEAR}{SEQ}";
+    const regex = /(\{PREFIX\}|\{SCHOOL_CODE\}|\{YEAR\}|\{SCHOOL_YEAR\}|\{SEQ\}|[-/])/g;
+    const parts: { raw: string; label: string; isToken: boolean; tint: string }[] = [];
+    let match: RegExpExecArray | null;
+    let lastIndex = 0;
+
+    while ((match = regex.exec(rawFormat)) !== null) {
+      if (match.index > lastIndex) {
+        const text = rawFormat.slice(lastIndex, match.index);
+        if (text) {
+          parts.push({
+            raw: text,
+            label: text,
+            isToken: false,
+            tint: "border-slate-200/80 dark:border-zinc-700 bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300",
+          });
+        }
+      }
+      const tokenStr = match[0];
+      const found = FORMAT_PARTS.find((p) => p.token === tokenStr);
+      if (found) {
+        parts.push({ raw: tokenStr, label: found.label, isToken: true, tint: found.tint });
+      } else {
+        parts.push({
+          raw: tokenStr,
+          label: tokenStr,
+          isToken: false,
+          tint: "border-slate-200/80 dark:border-zinc-700 bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300",
+        });
+      }
+      lastIndex = regex.lastIndex;
+    }
+    if (lastIndex < rawFormat.length) {
+      const text = rawFormat.slice(lastIndex);
+      if (text) {
+        parts.push({
+          raw: text,
+          label: text,
+          isToken: false,
+          tint: "border-slate-200/80 dark:border-zinc-700 bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300",
+        });
+      }
+    }
+    return parts;
+  }, [rule.format, receipt]);
+
+  const handleReorderParts = (from: number, to: number) => {
+    if (from === to || from < 0 || to < 0 || from >= formatParts.length || to >= formatParts.length) return;
+    const next = [...formatParts];
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+    onChange({ format: next.map((p) => p.raw).join("") });
+  };
+
+  const handleRemovePart = (index: number) => {
+    const next = formatParts.filter((_, idx) => idx !== index);
+    onChange({ format: next.map((p) => p.raw).join("") });
+  };
 
   // Breakdown of tokens in format:
   const breakdownSegments = useMemo(() => {
@@ -105,7 +168,7 @@ export function RuleCard({
           Math.min(10, Math.max(1, Number(rule.numberLength.replace(/\D/g, "")) || 4)),
           "0"
         ),
-        bg: "bg-teal-100/70 text-teal-800 dark:bg-teal-950/60 dark:text-teal-300",
+        bg: "bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300",
       },
     ];
 
@@ -217,32 +280,117 @@ export function RuleCard({
                 className={FIELD}
               />
             )}
-            <div className="mt-3">
-              <div className="text-[12px] text-slate-500 dark:text-zinc-400">Tap a part to add it{receipt && live && <button type="button" className="ml-3 text-teal-700 dark:text-teal-300 underline" onClick={() => onChange({format:""})}>Clear format</button>}</div>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {FORMAT_PARTS.map((part) => (
-                  <button
-                    key={part.token}
-                    type="button"
-                    disabled={!live}
-                    onClick={() => onChange({ format: `${rule.format}${part.token}` })}
-                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium disabled:opacity-50 ${part.tint}`}
-                  >
-                    + {part.label}
-                  </button>
-                ))}
-                {FORMAT_SEPARATORS.map((sep) => (
-                  <button
-                    key={sep}
-                    type="button"
-                    disabled={!live}
-                    onClick={() => onChange({ format: `${rule.format}${sep}` })}
-                    className="inline-flex items-center rounded-full border border-slate-200/70 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-slate-500 dark:text-zinc-400 disabled:opacity-50"
-                  >
-                    {sep}
-                  </button>
-                ))}
+            <div className="mt-3 space-y-3">
+              <div>
+                <div className="flex items-center justify-between gap-2 text-[12px] text-slate-500 dark:text-zinc-400">
+                  <span>Tap a part to add it</span>
+                  {receipt && live && (
+                    <button
+                      type="button"
+                      className="text-[11px] font-medium text-muted-foreground hover:text-brand dark:hover:text-blue-300 transition-colors cursor-pointer"
+                      onClick={() => onChange({ format: "" })}
+                    >
+                      Clear format
+                    </button>
+                  )}
+                </div>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {FORMAT_PARTS.map((part) => (
+                    <button
+                      key={part.token}
+                      type="button"
+                      disabled={!live}
+                      onClick={() => onChange({ format: `${rule.format}${part.token}` })}
+                      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium disabled:opacity-50 cursor-pointer transition-opacity hover:opacity-90 ${part.tint}`}
+                    >
+                      + {part.label}
+                    </button>
+                  ))}
+                  {FORMAT_SEPARATORS.map((sep) => (
+                    <button
+                      key={sep}
+                      type="button"
+                      disabled={!live}
+                      onClick={() => onChange({ format: `${rule.format}${sep}` })}
+                      className="inline-flex items-center rounded-full border border-slate-200/70 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-slate-500 dark:text-zinc-400 disabled:opacity-50 cursor-pointer hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors"
+                    >
+                      {sep}
+                    </button>
+                  ))}
+                </div>
               </div>
+
+              {formatParts.length > 0 && (
+                <div>
+                  <div className="text-[11px] font-medium text-slate-500 dark:text-zinc-400 mb-1.5">
+                    Drag to reorder parts
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-dashed border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-950/40 p-2 min-h-[42px]">
+                    {formatParts.map((part, idx) => {
+                      const isDragging = dragIndex === idx;
+                      const isOver = dragOverIndex === idx && dragIndex !== null && dragIndex !== idx;
+                      return (
+                        <div
+                          key={`${part.raw}-${idx}`}
+                          draggable={live}
+                          onDragStart={(e) => {
+                            if (!live) return;
+                            setDragIndex(idx);
+                            e.dataTransfer.effectAllowed = "move";
+                            e.dataTransfer.setData("text/plain", String(idx));
+                          }}
+                          onDragOver={(e) => {
+                            if (!live || dragIndex === null) return;
+                            e.preventDefault();
+                            e.dataTransfer.dropEffect = "move";
+                            if (dragOverIndex !== idx) setDragOverIndex(idx);
+                          }}
+                          onDragLeave={() => {
+                            if (dragOverIndex === idx) setDragOverIndex(null);
+                          }}
+                          onDrop={(e) => {
+                            e.preventDefault();
+                            if (!live) return;
+                            const from = dragIndex ?? Number(e.dataTransfer.getData("text/plain"));
+                            if (!Number.isNaN(from)) {
+                              handleReorderParts(from, idx);
+                            }
+                            setDragIndex(null);
+                            setDragOverIndex(null);
+                          }}
+                          onDragEnd={() => {
+                            setDragIndex(null);
+                            setDragOverIndex(null);
+                          }}
+                          className={`group inline-flex items-center gap-1 rounded-full border text-[11px] font-semibold select-none transition-all ${
+                            part.isToken ? "pl-1.5 pr-1 py-1" : "pl-1 pr-0.5 py-0.5 font-mono"
+                          } ${
+                            live ? "cursor-grab active:cursor-grabbing" : "opacity-50"
+                          } ${part.tint} ${isDragging ? "opacity-40 scale-95" : ""} ${
+                            isOver ? "ring-2 ring-brand ring-offset-1 ring-offset-background" : ""
+                          }`}
+                        >
+                          <GripVertical className="size-3 opacity-60 shrink-0" aria-hidden="true" />
+                          <span>{part.label}</span>
+                          {live && (
+                            <button
+                              type="button"
+                              aria-label={`Remove ${part.label}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleRemovePart(idx);
+                              }}
+                              className="ml-0.5 grid size-4 place-items-center rounded-full opacity-60 hover:opacity-100 hover:bg-black/10 dark:hover:bg-white/15 cursor-pointer"
+                            >
+                              <X className="size-2.5" />
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           </Field>
 

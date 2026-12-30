@@ -38,14 +38,14 @@ export function Step3Teachers({
     <div className="bg-card border rounded-2xl p-4 sm:p-8 shadow-xs space-y-5 sm:space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="size-8 sm:size-9 rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] font-bold flex items-center justify-center text-sm shrink-0">
+          <div className="size-8 sm:size-9 rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300 font-bold flex items-center justify-center text-sm shrink-0">
             3
           </div>
           <h2 className="text-sm sm:text-base font-bold text-foreground leading-tight truncate">
             Assign Teachers
           </h2>
         </div>
-        <div className="text-[11px] sm:text-xs text-[#0F766E] dark:text-[#2DD4BF] font-semibold flex items-center gap-1.5 bg-[#E6F4F1]/80 dark:bg-[#0D9488]/15 px-3 py-1 rounded-full border border-[#0D9488]/20 shrink-0">
+        <div className="text-[11px] sm:text-xs text-brand dark:text-blue-300 font-semibold flex items-center gap-1.5 bg-brand/10/80 dark:bg-brand/15 px-3 py-1 rounded-full border border-brand/20 shrink-0">
           <UserCheck className="size-3.5 shrink-0" />
           <span>
             {chosenUniversalRows.length * selectedClasses.length} Papers · {selectedClasses.length} {selectedClasses.length === 1 ? 'Class' : 'Classes'}
@@ -63,7 +63,7 @@ export function Step3Teachers({
               {/* Class Category Header */}
               <div className="bg-slate-50/80 dark:bg-zinc-800/40 px-4 py-3 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="size-7 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] font-bold text-xs flex items-center justify-center shrink-0">
+                  <div className="size-7 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 font-bold text-xs flex items-center justify-center shrink-0">
                     {cls.section || classIndex + 1}
                   </div>
                   <span className="font-semibold text-sm text-foreground truncate">
@@ -91,7 +91,7 @@ export function Step3Teachers({
                     <div key={univRow.key} className="p-3.5 space-y-2.5">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+                          <div className="size-8 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
                             <BookOpen className="size-3.5" />
                           </div>
                           <div className="min-w-0">
@@ -119,7 +119,7 @@ export function Step3Teachers({
                           <SelectValue placeholder="Keep Assigned Teacher" />
                         </SelectTrigger>
                         <SelectContent className="rounded-2xl max-h-56 p-1">
-                          <SelectItem value={currentTeacherId || 'unassigned'} className="rounded-xl text-xs font-semibold text-[#0D9488]">
+                          <SelectItem value={currentTeacherId || 'unassigned'} className="rounded-xl text-xs font-semibold text-brand">
                             {currentTeacherName} (Default)
                           </SelectItem>
                           {teachers
@@ -164,7 +164,7 @@ export function Step3Teachers({
                           {/* Subject */}
                           <TableCell className="px-5 py-3">
                             <div className="flex items-center gap-2.5">
-                              <div className="size-7 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+                              <div className="size-7 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
                                 <BookOpen className="size-3.5" />
                               </div>
                               <div className="min-w-0">
@@ -207,7 +207,7 @@ export function Step3Teachers({
                                   <SelectValue placeholder="Keep Assigned Teacher" />
                                 </SelectTrigger>
                                 <SelectContent className="rounded-2xl max-h-56 p-1">
-                                  <SelectItem value={currentTeacherId || 'unassigned'} className="rounded-xl text-xs font-semibold text-[#0D9488]">
+                                  <SelectItem value={currentTeacherId || 'unassigned'} className="rounded-xl text-xs font-semibold text-brand">
                                     {currentTeacherName} (Default)
                                   </SelectItem>
                                   {teachers
@@ -248,7 +248,7 @@ export function Step3Teachers({
           </Button>
           <Button
             onClick={onNext}
-            className="bg-[#0D9488] hover:bg-[#0F766E] text-white h-10 px-5 sm:px-6 rounded-full font-semibold gap-2 shadow-sm shadow-[#0D9488]/20 flex-1 sm:flex-initial justify-center whitespace-nowrap"
+            className="bg-brand hover:bg-brand/90 text-white h-10 px-5 sm:px-6 rounded-full font-semibold gap-2 shadow-sm shadow-brand/20 flex-1 sm:flex-initial justify-center whitespace-nowrap"
           >
             <span>
               Next<span className="hidden sm:inline">: Review &amp; Create</span>

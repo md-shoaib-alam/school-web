@@ -41,9 +41,9 @@ export const TealClean: React.FC<LedgerTemplateProps> = ({ data }) => {
       </div>
 
       {/* Stats Summary */}
-      <div className="flex justify-between items-center bg-teal-50/50 border border-teal-100 rounded-lg p-2 mb-4 text-[9px] text-teal-800 font-semibold shadow-inner">
+      <div className="flex justify-between items-center bg-brand/10/50 border border-teal-100 rounded-lg p-2 mb-4 text-[9px] text-teal-800 font-semibold shadow-inner">
         <div>TOTAL ENROLLED: <span className="text-teal-900 font-bold">{data.totalStudents}</span></div>
-        <div>PROMOTED: <span className="text-teal-700 font-bold">{data.passCount}</span></div>
+        <div>PROMOTED: <span className="text-brand font-bold">{data.passCount}</span></div>
         <div>RETAINED: <span className="text-red-650 font-bold">{data.failCount}</span></div>
         {data.pendingCount > 0 && <div>PENDING: <span className="text-amber-600 font-bold">{data.pendingCount}</span></div>}
         <div>PASS RATE: <span className="text-teal-950 font-bold">{data.totalStudents > 0 ? ((data.passCount / data.totalStudents) * 100).toFixed(1) + '%' : '0%'}</span></div>
@@ -73,8 +73,8 @@ export const TealClean: React.FC<LedgerTemplateProps> = ({ data }) => {
           {data.studentsTabulation.map((student, idx) => (
             <tr 
               key={student.rollNumber} 
-              className={`hover:bg-teal-50/20 border-b  ${
-                idx % 2 === 1 ? 'bg-teal-50/10' : ''
+              className={`hover:bg-brand/10/20 border-b  ${
+                idx % 2 === 1 ? 'bg-brand/10/10' : ''
               }`}
             >
               <td className="border  p-1 text-center font-bold text-teal-800">{idx + 1}</td>
@@ -104,8 +104,8 @@ export const TealClean: React.FC<LedgerTemplateProps> = ({ data }) => {
                   </td>
                 );
               })}
-              <td className="border  p-1 text-center font-semibold bg-teal-50/25 text-teal-900">{student.totalObtained}/{student.totalMax}</td>
-              <td className="border  p-1 text-center font-semibold bg-teal-50/25 text-teal-900">{student.percentage}</td>
+              <td className="border  p-1 text-center font-semibold bg-brand/10/25 text-teal-900">{student.totalObtained}/{student.totalMax}</td>
+              <td className="border  p-1 text-center font-semibold bg-brand/10/25 text-teal-900">{student.percentage}</td>
               <td className={`border  p-1 text-center font-bold ${
                 student.grade === 'A+' || student.grade === 'A' ? 'text-teal-650' : student.grade === 'F' ? 'text-red-500' : ''
               }`}>

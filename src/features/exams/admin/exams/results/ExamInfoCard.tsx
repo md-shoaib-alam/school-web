@@ -25,7 +25,7 @@ export function ExamInfoCard({
         <div className="p-4 sm:px-5 sm:py-4 space-y-2.5">
           <div className="flex items-start justify-between gap-2.5">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="size-9 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+              <div className="size-9 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
                 <FileText className="size-4" />
               </div>
               <div className="min-w-0">
@@ -46,12 +46,12 @@ export function ExamInfoCard({
 
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1 tabular-nums">
-              <CalendarDays className="size-3.5 text-[#0D9488]" />
+              <CalendarDays className="size-3.5 text-brand" />
               {formatDate(selectedExam.date)}
             </span>
             {selectedExam.startTime && (
               <span className="inline-flex items-center gap-1 tabular-nums">
-                <Clock className="size-3.5 text-[#0D9488]" />
+                <Clock className="size-3.5 text-brand" />
                 {formatTime(selectedExam.startTime)} – {formatTime(selectedExam.endTime)}
               </span>
             )}
@@ -62,7 +62,7 @@ export function ExamInfoCard({
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-700 px-3 py-0.5 font-medium text-muted-foreground">
             Total Marks <strong className="text-foreground tabular-nums">{selectedExam.totalMarks}</strong>
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 border border-[#0D9488]/20 px-3 py-0.5 font-medium text-[#0F766E] dark:text-[#2DD4BF]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/10 dark:bg-brand/20 border border-brand/20 px-3 py-0.5 font-medium text-brand dark:text-blue-300">
             Passing <strong className="tabular-nums">{selectedExam.passingMarks}</strong>
           </span>
         </div>
