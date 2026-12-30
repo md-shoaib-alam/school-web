@@ -21,9 +21,9 @@ export function GeneratedCardsTable({
     <Card className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
       <CardHeader className="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
         <CardTitle className="text-sm sm:text-[15px] font-bold flex items-center gap-2.5">
-          <div className="size-7 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center text-xs font-bold shrink-0">3</div>
+          <div className="size-7 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center text-xs font-bold shrink-0">3</div>
           <span>Generated Admit Cards</span>
-          <span className="ml-auto text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#E6F4F1] text-[#0F766E] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] tabular-nums">
+          <span className="ml-auto text-xs font-semibold px-2.5 py-0.5 rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300 tabular-nums">
             {admitCards.length}
           </span>
         </CardTitle>
@@ -39,7 +39,7 @@ export function GeneratedCardsTable({
             >
               <div className="flex items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="size-9 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center text-xs font-bold shrink-0">
+                  <div className="size-9 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center text-xs font-bold shrink-0">
                     {card.student.initials}
                   </div>
                   <div className="min-w-0">
@@ -56,7 +56,7 @@ export function GeneratedCardsTable({
                     e.stopPropagation();
                     onView(card);
                   }}
-                  className="h-7.5 px-3 rounded-full text-xs font-semibold border-[#0D9488]/30 text-[#0D9488] hover:bg-[#E6F4F1] gap-1 shrink-0"
+                  className="h-7.5 px-3 rounded-full text-xs font-semibold border-brand/30 text-brand hover:bg-brand/10 gap-1 shrink-0"
                 >
                   <Eye className="size-3.5" />
                   View
@@ -67,7 +67,7 @@ export function GeneratedCardsTable({
                   {card.exams.slice(0, 3).map((exam: any) => (
                     <span
                       key={exam.id}
-                      className="px-2 py-0.5 text-[10px] font-medium rounded-full bg-[#E6F4F1] text-[#0F766E] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]"
+                      className="px-2 py-0.5 text-[10px] font-medium rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300"
                     >
                       {exam.subjectName}
                     </span>
@@ -105,7 +105,7 @@ export function GeneratedCardsTable({
                   <TableCell className="px-4 py-3 font-mono text-xs font-semibold text-foreground">{card.student.rollNumber}</TableCell>
                   <TableCell className="px-4 py-3">
                     <div className="flex items-center gap-2.5">
-                      <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center text-xs font-bold shrink-0">
+                      <div className="size-8 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center text-xs font-bold shrink-0">
                         {card.student.initials}
                       </div>
                       <span className="font-semibold text-sm text-foreground truncate">{card.student.name}</span>
@@ -117,7 +117,7 @@ export function GeneratedCardsTable({
                   <TableCell className="hidden md:table-cell px-4 py-3">
                     <div className="flex flex-wrap gap-1">
                       {card.exams.slice(0, 2).map((exam: any) => (
-                        <Badge key={exam.id} variant="secondary" className="text-[10.5px] font-medium rounded-full bg-[#E6F4F1] text-[#0F766E] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] border-0 px-2.5 py-0.5">
+                        <Badge key={exam.id} variant="secondary" className="text-[10.5px] font-medium rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300 border-0 px-2.5 py-0.5">
                           {exam.subjectName}
                         </Badge>
                       ))}
@@ -133,7 +133,7 @@ export function GeneratedCardsTable({
                       variant="ghost"
                       size="sm"
                       onClick={() => onView(card)}
-                      className="h-8 gap-1.5 rounded-full text-xs font-semibold text-[#0D9488] hover:text-[#0F766E] hover:bg-[#E6F4F1] dark:hover:bg-[#0D9488]/15 px-3 cursor-pointer"
+                      className="h-8 gap-1.5 rounded-full text-xs font-semibold text-brand hover:text-brand hover:bg-brand/10 dark:hover:bg-brand/15 px-3 cursor-pointer"
                     >
                       <Eye className="size-3.5" />
                       View

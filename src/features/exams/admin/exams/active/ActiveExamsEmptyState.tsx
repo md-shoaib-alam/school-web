@@ -23,18 +23,18 @@ export function ActiveExamsEmptyState({ onNewExamClick }: ActiveExamsEmptyStateP
               sizes="180px"
             />
           </div>
-          <h3 className="text-base sm:text-lg font-semibold text-foreground leading-tight">
-            No examinations found in this category.
+          <h3 className="text-base sm:text-lg font-semibold text-foreground tracking-tight leading-tight">
+            No examinations found in this category
           </h3>
-          <p className="text-xs text-muted-foreground mt-1 max-w-xs leading-normal">
-            There are no examinations scheduled here. Click below to start scheduling a new exam!
+          <p className="text-xs sm:text-sm text-muted-foreground mt-1.5 max-w-xs leading-relaxed">
+            There are no examinations scheduled here yet. Create a new exam to get started.
           </p>
           {onNewExamClick && (
             <Button
               onClick={onNewExamClick}
-              className="mt-4 bg-blue-600 hover:bg-blue-700 text-white font-medium h-9 px-4 rounded-xl gap-1.5 shadow-sm shadow-blue-500/20 text-xs sm:text-sm"
+              className="mt-5 bg-brand hover:bg-brand/90 text-brand-foreground font-semibold h-9 px-4 rounded-full gap-1.5 shadow-2xs text-xs cursor-pointer"
             >
-              <Plus className="size-4 stroke-[2]" />
+              <Plus className="size-3.5 stroke-[2.5]" />
               <span>New Exam</span>
             </Button>
           )}

@@ -65,7 +65,7 @@ export function ConfigurationCard({
     <Card className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
       <CardHeader className="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
         <CardTitle className="text-sm sm:text-[15px] font-bold flex items-center gap-2.5">
-          <div className="size-7 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center text-xs font-bold shrink-0">2</div>
+          <div className="size-7 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center text-xs font-bold shrink-0">2</div>
           Configure Admit Card
         </CardTitle>
       </CardHeader>
@@ -77,7 +77,7 @@ export function ConfigurationCard({
           <Select value={selectedTemplate} onValueChange={setSelectedTemplate}>
             <SelectTrigger className="w-full h-9.5 rounded-full px-4 text-xs sm:text-sm font-medium bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 shadow-2xs">
               <div className="flex items-center gap-2">
-                <Layout className="size-3.5 text-[#0D9488]" />
+                <Layout className="size-3.5 text-brand" />
                 <SelectValue placeholder="Select Template" />
               </div>
             </SelectTrigger>
@@ -93,7 +93,11 @@ export function ConfigurationCard({
         <div className="space-y-1.5">
           <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">Exam Cycle</label>
           <div className="flex flex-wrap gap-2">
-            {availableExamTypes.map((typeKey: string) => {
+            {availableExamTypes.length === 0 ? (
+              <div className="inline-flex h-9.5 w-full items-center rounded-full border border-dashed border-slate-200/90 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/40 px-4 text-xs text-muted-foreground">
+                No exam cycles available for this class
+              </div>
+            ) : availableExamTypes.map((typeKey: string) => {
               const [cycleName, examType] = typeKey.split('::');
               const count = classData.exams.filter((e: any) => {
                 const isScheduled = e.status?.trim().toLowerCase() === 'scheduled';
@@ -110,8 +114,8 @@ export function ConfigurationCard({
                   onClick={() => setSelectedExamType(typeKey)}
                   className={`gap-1.5 h-8 text-xs font-semibold rounded-full px-3.5 transition-all duration-200 ${
                     selectedExamType === typeKey 
-                      ? 'bg-[#0D9488] hover:bg-[#0F766E] text-white border-none shadow-xs' 
-                      : 'border-slate-200 dark:border-slate-800 hover:border-[#0D9488]/40 hover:bg-[#E6F4F1]/50 hover:text-[#0D9488]'
+                      ? 'bg-brand hover:bg-brand/90 text-white border-none shadow-xs' 
+                      : 'border-slate-200 dark:border-slate-800 hover:border-brand/40 hover:bg-brand/10 hover:text-brand'
                   }`}
                 >
                   {cycleName}
@@ -120,7 +124,7 @@ export function ConfigurationCard({
                     className={`ml-0.5 px-1.5 py-0 h-4 text-[10px] min-w-[1.2rem] flex items-center justify-center border-none rounded-full ${
                       selectedExamType === typeKey 
                         ? 'bg-white/20 text-white' 
-                        : 'bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300'
+                        : 'bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300'
                     }`}
                   >
                     {count}
@@ -142,9 +146,9 @@ export function ConfigurationCard({
             <span className="text-[10.5px] font-semibold uppercase text-muted-foreground tracking-wider">Exams</span>
             <span className="text-base sm:text-lg font-bold text-foreground tabular-nums">{totalExams}</span>
           </div>
-          <div className="rounded-xl border border-[#0D9488]/25 bg-[#E6F4F1]/60 dark:bg-[#0D9488]/15 px-3 py-2.5 sm:px-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
-            <span className="text-[10.5px] font-semibold uppercase text-[#0F766E] dark:text-[#2DD4BF] tracking-wider">Selected</span>
-            <span className="text-base sm:text-lg font-bold text-[#0D9488] dark:text-[#2DD4BF] tabular-nums">{selectedStudentIds.size}</span>
+          <div className="rounded-xl border border-brand/25 bg-brand/10 dark:bg-brand/15 px-3 py-2.5 sm:px-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
+            <span className="text-[10.5px] font-semibold uppercase text-brand dark:text-blue-300 tracking-wider">Selected</span>
+            <span className="text-base sm:text-lg font-bold text-brand dark:text-blue-300 tabular-nums">{selectedStudentIds.size}</span>
           </div>
         </div>
 
@@ -163,7 +167,7 @@ export function ConfigurationCard({
           <div className="space-y-2">
             <div className="flex items-center justify-between px-1">
               <h3 className="text-sm font-semibold text-foreground">Select Students</h3>
-              <Button variant="link" size="sm" onClick={onToggleAll} className="text-xs h-auto p-0 font-semibold text-[#0D9488] hover:text-[#0F766E]">
+              <Button variant="link" size="sm" onClick={onToggleAll} className="text-xs h-auto p-0 font-semibold text-brand hover:text-brand">
                 {selectAll ? 'Deselect All' : 'Select All'}
               </Button>
             </div>
@@ -204,7 +208,7 @@ export function ConfigurationCard({
           <Button
             onClick={onGenerate}
             disabled={generating || selectedStudentIds.size === 0 || totalExams === 0}
-            className="w-full bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold h-10 rounded-full shadow-sm transition-all duration-200 active:scale-[0.99] gap-2"
+            className="w-full bg-brand hover:bg-brand/90 text-white font-semibold h-10 rounded-full shadow-sm transition-all duration-200 active:scale-[0.99] gap-2"
           >
             {generating ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
             {generating ? 'Generating…' : `Generate ${selectedStudentIds.size} Admit Card${selectedStudentIds.size !== 1 ? 's' : ''}`}
@@ -224,7 +228,7 @@ export function ConfigurationCard({
               <Button
                 onClick={onDownloadAll}
                 disabled={preparingPrint || downloadingAll}
-                className="flex-1 bg-[#E6F4F1] hover:bg-[#0D9488] text-[#0D9488] hover:text-white border border-[#0D9488]/20 font-semibold h-9 rounded-full transition-all duration-200 gap-2 justify-center items-center"
+                className="flex-1 bg-brand/10 hover:bg-brand text-brand hover:text-white border border-brand/20 font-semibold h-9 rounded-full transition-all duration-200 gap-2 justify-center items-center"
               >
                 {downloadingAll ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}
                 Download

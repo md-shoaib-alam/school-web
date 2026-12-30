@@ -27,11 +27,11 @@ export function ViewCardDialog({
       <DialogContent className="w-[calc(100vw-1.5rem)] sm:max-w-[780px] max-h-[92vh] overflow-y-auto rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 p-0 gap-0">
         <div className="sticky top-0 z-10 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border-b border-slate-100 dark:border-zinc-800 px-5 py-3.5 flex items-center justify-between gap-3">
           <DialogTitle className="text-sm sm:text-base font-bold text-foreground flex items-center gap-2.5 min-w-0">
-            <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+            <div className="size-8 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
               <FileText className="size-4" />
             </div>
             <span className="truncate">
-              Admit Card · <span className="text-[#0D9488] dark:text-[#2DD4BF]">{card?.student.name}</span>
+              Admit Card · <span className="text-brand dark:text-blue-300">{card?.student.name}</span>
             </span>
           </DialogTitle>
           <DialogDescription className="sr-only">
@@ -68,7 +68,7 @@ export function ViewCardDialog({
               <Button
                 onClick={onDownload}
                 disabled={downloading}
-                className="flex-1 gap-2 rounded-full h-10 bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-sm text-xs sm:text-sm font-semibold cursor-pointer"
+                className="flex-1 gap-2 rounded-full h-10 bg-brand hover:bg-brand/90 text-white shadow-sm text-xs sm:text-sm font-semibold cursor-pointer"
               >
                 {downloading ? (
                   <Loader2 className="size-4 animate-spin" />

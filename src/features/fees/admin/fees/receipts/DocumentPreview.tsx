@@ -1,6 +1,6 @@
 "use client";
 import { PdfPages } from "./PdfPages";
-import { Download, ExternalLink, FileText, Receipt } from "lucide-react";
+import { Download, ExternalLink, FileText, ReceiptIndianRupee } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -15,7 +15,7 @@ type Props = ({ receipt: Pick<FeeReceipt,"studentId"|"receiptNumber"> } | { stud
 export function DocumentPreview(props: Props) {
   const invoice = "student" in props;
   const label = invoice ? "Invoice" : "Receipt";
-  const Icon = invoice ? FileText : Receipt;
+  const Icon = invoice ? FileText : ReceiptIndianRupee;
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const key = invoice ? props.student.id : props.receipt.studentId + ":" + props.receipt.receiptNumber;
@@ -43,7 +43,7 @@ export function DocumentPreview(props: Props) {
       <Button type="button" variant="outline" size="sm" title={`Preview ${label.toLowerCase()} PDF`}
         disabled={busy} aria-busy={busy || undefined} onClick={() => setBusy(true)}
         className={cn(
-          "h-8 gap-1.5 rounded-full border-teal-600/30 bg-teal-50/60 px-3 text-xs font-semibold text-teal-700 hover:bg-teal-100 dark:bg-teal-950/30 dark:text-teal-300 shrink-0",
+          "h-8 gap-1.5 rounded-full border-brand/30 bg-brand/10 px-3 text-xs font-semibold text-brand hover:bg-brand/15 dark:border-brand/40 dark:bg-brand/15 dark:text-blue-300 dark:hover:bg-brand/25 shrink-0 cursor-pointer",
           props.className
         )}>
         <Icon className="size-3.5" />{busy ? "Opening…" : label}
@@ -68,7 +68,7 @@ export function DocumentPreview(props: Props) {
                 <Button
                   asChild
                   size="sm"
-                  className="h-8 gap-1.5 rounded-full bg-[#0D9488] px-3.5 text-xs font-semibold text-white hover:bg-[#0F766E] shadow-2xs"
+                  className="h-8 gap-1.5 rounded-full bg-brand px-3.5 text-xs font-semibold text-white hover:bg-brand/90 shadow-2xs"
                 >
                   <a href={url} download={invoice ? "Invoice.pdf" : props.receipt.receiptNumber + ".pdf"}>
                     <Download className="size-3.5" aria-hidden="true" />

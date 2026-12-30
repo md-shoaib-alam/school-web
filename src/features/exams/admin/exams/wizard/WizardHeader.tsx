@@ -25,12 +25,12 @@ export function WizardHeader({ currentStep, onCancel, onStepClick, isEdit = fals
           onClick={onCancel}
           className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs hover:bg-slate-50 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer group shrink-0"
         >
-          <ArrowLeft className="size-3.5 text-[#0D9488] transition-transform group-hover:-translate-x-0.5" />
+          <ArrowLeft className="size-3.5 text-brand transition-transform group-hover:-translate-x-0.5" />
           <span>Back</span>
         </button>
 
         <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
-          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+          <span className="grid size-4 place-items-center text-brand dark:text-blue-400">
             <FileText className="size-3.5" />
           </span>
           <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-100 whitespace-nowrap">
@@ -54,7 +54,7 @@ export function WizardHeader({ currentStep, onCancel, onStepClick, isEdit = fals
               }}
               className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-left transition-all min-w-0 ${
                 isCurrent
-                  ? 'bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF]'
+                  ? 'bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300'
                   : isCompleted
                   ? 'hover:bg-slate-50 dark:hover:bg-zinc-800/60 text-foreground cursor-pointer'
                   : 'text-muted-foreground opacity-75 cursor-default'
@@ -63,7 +63,7 @@ export function WizardHeader({ currentStep, onCancel, onStepClick, isEdit = fals
               <span
                 className={`size-7 rounded-full text-xs font-bold flex items-center justify-center shrink-0 transition-colors ${
                   isCurrent || isCompleted
-                    ? 'bg-[#0D9488] text-white'
+                    ? 'bg-brand text-white'
                     : 'bg-slate-100 dark:bg-zinc-800 text-muted-foreground border border-slate-200 dark:border-zinc-700'
                 }`}
               >
@@ -92,22 +92,22 @@ export function WizardHeader({ currentStep, onCancel, onStepClick, isEdit = fals
                     }}
                     className={`size-8.5 rounded-full font-semibold text-xs flex items-center justify-center transition-all ${
                       isCurrent
-                        ? 'bg-[#0D9488] text-white shadow-md shadow-[#0D9488]/20 ring-4 ring-[#E6F4F1] dark:ring-[#0D9488]/25'
+                        ? 'bg-brand text-white shadow-md shadow-brand/20 ring-4 ring-[#E6F4F1] dark:ring-[#0D9488]/25'
                         : isCompleted
-                        ? 'bg-[#0D9488] text-white hover:bg-[#0F766E] cursor-pointer'
+                        ? 'bg-brand text-white hover:bg-brand/90 cursor-pointer'
                         : 'bg-slate-100 dark:bg-zinc-800 text-muted-foreground border border-slate-200 dark:border-zinc-700'
                     }`}
                   >
                     {isCompleted ? <Check className="size-4 stroke-[2.5]" /> : s.number}
                   </button>
                   <span className={`text-[11px] font-medium text-center leading-tight whitespace-nowrap ${
-                    isCurrent ? 'text-[#0D9488] dark:text-[#2DD4BF] font-semibold' : 'text-muted-foreground'
+                    isCurrent ? 'text-brand dark:text-blue-300 font-semibold' : 'text-muted-foreground'
                   }`}>
                     {label}
                   </span>
                 </div>
                 {idx < steps.length - 1 && (
-                  <div className={`flex-1 h-0.5 mx-2 -mt-4.5 ${isCompleted ? 'bg-[#0D9488]' : 'bg-slate-200 dark:bg-zinc-800'}`} />
+                  <div className={`flex-1 h-0.5 mx-2 -mt-4.5 ${isCompleted ? 'bg-brand' : 'bg-slate-200 dark:bg-zinc-800'}`} />
                 )}
               </div>
             );

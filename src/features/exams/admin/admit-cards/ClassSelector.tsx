@@ -26,7 +26,7 @@ export function ClassSelector({
     <Card className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
       <CardContent className="p-4 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <CardTitle className="text-sm sm:text-[15px] font-bold flex items-center gap-2.5 shrink-0">
-          <div className="size-7 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center text-xs font-bold shrink-0">
+          <div className="size-7 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center text-xs font-bold shrink-0">
             1
           </div>
           Select Class
@@ -41,7 +41,7 @@ export function ClassSelector({
               {classes.map((c) => (
                 <SelectItem key={c.id} value={c.id} className="rounded-xl text-xs sm:text-sm">
                   <span className="flex items-center gap-2">
-                    <GraduationCap className="size-3.5 text-[#0D9488]" />
+                    <GraduationCap className="size-3.5 text-brand" />
                     {c.name} (Section {c.section})
                   </span>
                 </SelectItem>
@@ -54,7 +54,7 @@ export function ClassSelector({
               variant="outline" 
               size="sm" 
               onClick={onSyncData}
-              className="gap-1.5 text-xs font-semibold h-9.5 rounded-full px-4 border-slate-200/90 dark:border-zinc-800 hover:bg-[#E6F4F1] hover:text-[#0F766E] hover:border-[#0D9488]/30 w-full sm:w-auto cursor-pointer"
+              className="gap-1.5 text-xs font-semibold h-9.5 rounded-full px-4 border-slate-200/90 dark:border-zinc-800 hover:bg-brand/10 hover:text-brand hover:border-brand/30 w-full sm:w-auto cursor-pointer"
               disabled={loadingClassData}
             >
               <RefreshCw className={`size-3.5 ${loadingClassData ? 'animate-spin' : ''}`} />

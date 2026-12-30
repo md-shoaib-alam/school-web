@@ -171,7 +171,7 @@ function AdminClassChangeContent() {
     <div className="space-y-4 sm:space-y-5">
       <div className="flex items-center justify-between gap-3">
         <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs min-w-0">
-          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+          <span className="grid size-4 place-items-center text-brand dark:text-blue-400 shrink-0">
             <ArrowLeftRight className="size-3.5" aria-hidden="true" />
           </span>
           <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap truncate">
@@ -250,9 +250,9 @@ function AdminClassChangeContent() {
       )}
 
       {selected.size > 0 && (
-        <div className="flex items-center justify-between gap-2 rounded-full border border-[#0D9488]/25 bg-[#E6F4F1]/70 dark:bg-teal-950/25 px-3.5 sm:px-4 py-1.5 sm:py-2">
+        <div className="flex items-center justify-between gap-2 rounded-full border border-brand/25 bg-brand/10 dark:bg-brand/15 px-3.5 sm:px-4 py-1.5 sm:py-2">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="text-xs sm:text-[13px] font-semibold text-[#0D9488] dark:text-teal-300 truncate">
+            <span className="text-xs sm:text-[13px] font-semibold text-brand dark:text-blue-300 truncate">
               <span className="sm:hidden">{selected.size} selected</span>
               <span className="hidden sm:inline">
                 {selected.size} student{selected.size === 1 ? "" : "s"} selected
@@ -261,7 +261,7 @@ function AdminClassChangeContent() {
             <button
               type="button"
               onClick={() => setSelected(new Map())}
-              className="inline-flex items-center gap-1 text-xs font-medium text-[#0D9488]/80 dark:text-teal-300/80 hover:text-[#0F766E] shrink-0"
+              className="inline-flex items-center gap-1 text-xs font-medium text-brand/80 dark:text-blue-300/80 hover:text-brand dark:hover:text-blue-200 shrink-0"
               aria-label="Clear selection"
             >
               <X className="size-3.5" />
@@ -270,10 +270,10 @@ function AdminClassChangeContent() {
           </div>
           <Button
             size="sm"
-            className="h-8 rounded-full px-3 sm:px-3.5 bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold shrink-0"
+            className="h-8 rounded-full px-3 sm:px-3.5 bg-brand hover:bg-brand/90 text-white text-xs font-semibold shrink-0"
             onClick={openForMany}
           >
-            <MoveRight className="size-3.5 mr-1 sm:mr-1.5" />
+            <MoveRight className="size-3.5" />
             Change class
           </Button>
         </div>

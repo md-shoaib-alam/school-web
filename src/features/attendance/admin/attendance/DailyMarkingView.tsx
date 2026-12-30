@@ -5,7 +5,8 @@ import { useAttendanceSettings } from "../../settings";
 import { TeacherAttendance } from "../../teacher/take-attendance";
 import { useUrlSearch } from "@/hooks/use-url-search";
 import { useUrlTab } from "@/hooks/use-url-tab";
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo, useEffect, useLayoutEffect, useRef } from "react";
+import { usePillSlider } from "@/lib/pill-slider";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { format } from "date-fns";
 import {
@@ -307,6 +308,51 @@ export function DailyMarkingView() {
     return { all: rows.length, marked, partial, pending, offDays };
   }, [rows]);
 
+  const tabBoxRef = useRef<HTMLDivElement>(null);
+  const tabActivePillRef = useRef<HTMLDivElement>(null);
+  const tabHoverPillRef = useRef<HTMLDivElement>(null);
+  const tabHoveredRef = useRef<HTMLElement | null>(null);
+  const prevActiveTabRef = useRef(activeTab);
+  const placeTabPill = usePillSlider(tabBoxRef);
+
+  useLayoutEffect(() => {
+    const box = tabBoxRef.current;
+    if (!box || (box.offsetWidth === 0 && box.offsetHeight === 0)) return;
+    const activeEl = box.querySelector<HTMLElement>("[data-nav][data-active='true']");
+    const tabChanged = prevActiveTabRef.current !== activeTab;
+    prevActiveTabRef.current = activeTab;
+    placeTabPill(tabActivePillRef.current, activeEl, !tabChanged);
+    placeTabPill(
+      tabHoverPillRef.current,
+      tabHoveredRef.current && !tabHoveredRef.current.dataset.active ? tabHoveredRef.current : null,
+      true
+    );
+  }, [activeTab, counts.all, counts.marked, counts.partial, counts.pending, counts.offDays, placeTabPill]);
+
+  useLayoutEffect(() => {
+    if (typeof ResizeObserver === "undefined") return;
+    const box = tabBoxRef.current;
+    if (!box) return;
+    let lastW = box.offsetWidth;
+    const observer = new ResizeObserver(() => {
+      if (box.offsetWidth === 0 && box.offsetHeight === 0) return;
+      if (Math.abs(box.offsetWidth - lastW) < 12) return;
+      lastW = box.offsetWidth;
+      placeTabPill(
+        tabActivePillRef.current,
+        box.querySelector<HTMLElement>("[data-nav][data-active='true']"),
+        true
+      );
+      placeTabPill(
+        tabHoverPillRef.current,
+        tabHoveredRef.current && !tabHoveredRef.current.dataset.active ? tabHoveredRef.current : null,
+        true
+      );
+    });
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [placeTabPill]);
+
   const filteredRows = useMemo(() => {
     let result = [...rows];
     if (activeTab === "marked") result = result.filter((r) => r.status === "marked");
@@ -528,33 +574,33 @@ export function DailyMarkingView() {
                 <MoreHorizontal className="size-4" />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48 rounded-2xl p-1.5 shadow-lg">
-              <HoverList pillClassName="rounded-xl">
+            <DropdownMenuContent align="end" className="w-48 rounded-xl p-1 shadow-lg">
+              <HoverList pillClassName="rounded-lg">
                 <DropdownMenuItem
-                  className="rounded-xl px-2.5 py-2 text-[13px] font-medium"
+                  className="rounded-lg px-2.5 py-2 gap-2.5 text-[13px] font-medium"
                   onClick={() => {
                     router.push(`${attendanceBasePath}/register`, { scroll: false });
                   }}
                 >
-                  <BookOpen className="mr-2 size-4 text-emerald-600" />
+                  <BookOpen className="size-4 text-muted-foreground" />
                   <span>Class Register</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  className="rounded-xl px-2.5 py-2 text-[13px] font-medium"
+                  className="rounded-lg px-2.5 py-2 gap-2.5 text-[13px] font-medium"
                   onClick={() => {
                     router.push(`${attendanceBasePath}/summary`, { scroll: false });
                   }}
                 >
-                  <BarChart2 className="mr-2 size-4 text-emerald-600" />
+                  <BarChart2 className="size-4 text-muted-foreground" />
                   <span>Summary</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  className="rounded-xl px-2.5 py-2 text-[13px] font-medium"
+                  className="rounded-lg px-2.5 py-2 gap-2.5 text-[13px] font-medium"
                   onClick={() => {
                     router.push(`${attendanceBasePath}/reports`, { scroll: false });
                   }}
                 >
-                  <FileSpreadsheet className="mr-2 size-4 text-emerald-600" />
+                  <FileSpreadsheet className="size-4 text-muted-foreground" />
                   <span>Reports</span>
                 </DropdownMenuItem>
               </HoverList>
@@ -581,40 +627,112 @@ export function DailyMarkingView() {
       {/* Filter Pills + Search & Sort Unified Toolbar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
         {/* Status Filter Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0 sm:flex-wrap">
+        <div
+          ref={tabBoxRef}
+          className="relative inline-flex flex-nowrap items-center gap-0.5 h-10 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-1 shadow-2xs overflow-x-auto no-scrollbar max-w-full self-start select-none"
+          onPointerOver={(event) => {
+            const target = (event.target as HTMLElement).closest<HTMLElement>("[data-nav]");
+            tabHoveredRef.current = target ?? null;
+            placeTabPill(
+              tabHoverPillRef.current,
+              target && !target.dataset.active ? target : null
+            );
+          }}
+          onPointerLeave={() => {
+            tabHoveredRef.current = null;
+            placeTabPill(tabHoverPillRef.current, null);
+          }}
+        >
+          <div
+            ref={tabHoverPillRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-slate-100 dark:bg-zinc-800 opacity-0 will-change-transform"
+          />
+          <div
+            ref={tabActivePillRef}
+            aria-hidden="true"
+            className={cn(
+              "pointer-events-none absolute left-0 top-0 z-0 rounded-full opacity-0 will-change-transform transition-colors duration-200 delay-150",
+              activeTab === "marked"
+                ? "bg-emerald-50 dark:bg-emerald-950/60"
+                : activeTab === "partial"
+                  ? "bg-amber-50 dark:bg-amber-950/60"
+                  : activeTab === "pending"
+                    ? "bg-rose-50 dark:bg-rose-950/60"
+                    : activeTab === "off-days"
+                      ? "bg-slate-200/80 dark:bg-zinc-700/80"
+                      : "bg-brand/10 dark:bg-brand/25",
+            )}
+          />
           {(
             [
-              { key: "all", label: "All", count: counts.all },
-              { key: "marked", label: "Marked", count: counts.marked },
-              { key: "partial", label: "Partial", count: counts.partial },
-              { key: "pending", label: "Pending", count: counts.pending },
-              { key: "off-days", label: "Off-days", count: counts.offDays },
+              {
+                key: "all",
+                label: "All",
+                count: counts.all,
+                activeText: "text-brand dark:text-blue-300",
+                activeBadge: "bg-brand text-white",
+              },
+              {
+                key: "marked",
+                label: "Marked",
+                count: counts.marked,
+                activeText: "text-emerald-700 dark:text-emerald-300",
+                activeBadge: "bg-emerald-600 text-white",
+              },
+              {
+                key: "partial",
+                label: "Partial",
+                count: counts.partial,
+                activeText: "text-amber-700 dark:text-amber-300",
+                activeBadge: "bg-amber-500 text-white",
+              },
+              {
+                key: "pending",
+                label: "Pending",
+                count: counts.pending,
+                activeText: "text-rose-600 dark:text-rose-300",
+                activeBadge: "bg-rose-600 text-white",
+              },
+              {
+                key: "off-days",
+                label: "Off-days",
+                count: counts.offDays,
+                activeText: "text-slate-700 dark:text-zinc-200",
+                activeBadge: "bg-slate-500 dark:bg-zinc-600 text-white",
+              },
             ] as const
-          ).map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => setActiveTab(tab.key)}
-              className={cn(
-                "rounded-full px-3 py-1 text-[12px] inline-flex items-center gap-1.5 transition-all cursor-pointer border select-none shrink-0 whitespace-nowrap",
-                activeTab === tab.key
-                  ? "border-[#0D9488] bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/40 dark:border-teal-500 dark:text-teal-200 font-semibold"
-                  : "border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800/60 font-medium",
-              )}
-            >
-              <span>{tab.label}</span>
-              <span
+          ).map((tab) => {
+            const active = activeTab === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                data-nav=""
+                data-active={active ? "true" : undefined}
+                aria-pressed={active}
+                onClick={() => setActiveTab(tab.key)}
                 className={cn(
-                  "rounded-full px-1.5 py-0.2 text-[10px] font-bold tabular-nums",
-                  activeTab === tab.key
-                    ? "bg-[#0D9488] text-white"
-                    : "bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400",
+                  "relative z-10 inline-flex items-center justify-center gap-1.5 h-full rounded-full px-3 text-[12px] font-semibold leading-none transition-colors cursor-pointer select-none shrink-0 whitespace-nowrap",
+                  active
+                    ? tab.activeText
+                    : "text-slate-600 dark:text-zinc-400 hover:text-foreground",
                 )}
               >
-                {tab.count}
-              </span>
-            </button>
-          ))}
+                <span>{tab.label}</span>
+                <span
+                  className={cn(
+                    "rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums transition-colors",
+                    active
+                      ? tab.activeBadge
+                      : "bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400",
+                  )}
+                >
+                  {tab.count}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Search & Sort */}

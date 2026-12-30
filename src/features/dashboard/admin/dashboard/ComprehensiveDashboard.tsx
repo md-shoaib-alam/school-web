@@ -5,9 +5,8 @@ import { useOpenUIDashboardMode } from "@/hooks/use-preference";
 
 import { SubscriptionAlert } from "./components/SubscriptionAlert";
 import { OpenUIOverviewKpis } from "./components/OpenUIOverviewKpis";
-import { AttendanceTrend } from "./components/AttendanceTrend";
+import { MonthlyTrend } from "./components/MonthlyTrend";
 import { ClassDistribution } from "./components/ClassDistribution";
-import { FeeCollection } from "./components/FeeCollection";
 import { FeePieDistribution } from "./components/FeePieDistribution";
 import { OpenUIDashboardPanel } from "./components/OpenUIDashboardPanel";
 
@@ -57,7 +56,8 @@ export function ComprehensiveDashboard({
           <OpenUIOverviewKpis isLoading={isLoading} dashboardData={dashboardData} />
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <AttendanceTrend 
+            <MonthlyTrend
+              kind="attendance"
               isLoading={isLoading}
               data={dashboardData?.monthlyAttendance ?? []}
               recharts={recharts}
@@ -79,7 +79,8 @@ export function ComprehensiveDashboard({
               recharts={recharts}
             />
 
-            <FeeCollection 
+            <MonthlyTrend
+              kind="fees"
               isLoading={isLoading}
               data={dashboardData?.monthlyRevenue ?? []}
               recharts={recharts}

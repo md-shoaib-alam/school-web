@@ -201,7 +201,7 @@ export function ExamPublishResultTab({ exam, onSuccessPublished }: ExamPublishRe
         className="flex items-center justify-between gap-3 bg-card border border-border/70 rounded-2xl p-3.5 sm:p-5 shadow-2xs"
       >
         <div className="flex items-center gap-3 min-w-0">
-          <div className="size-10 sm:size-11 rounded-xl bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center border border-[#0D9488]/20 shrink-0">
+          <div className="size-10 sm:size-11 rounded-xl bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center border border-brand/20 shrink-0">
             <FileCheck2 className="size-5" />
           </div>
           <div className="min-w-0">
@@ -214,7 +214,7 @@ export function ExamPublishResultTab({ exam, onSuccessPublished }: ExamPublishRe
           size="sm"
           onClick={handlePublishSubmit}
           disabled={publishDisabled}
-          className="h-9 bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold rounded-full gap-1.5 shadow-xs px-4 text-xs disabled:opacity-60 cursor-pointer shrink-0"
+          className="h-9 bg-brand hover:bg-brand/90 text-white font-semibold rounded-full gap-1.5 shadow-xs px-4 text-xs disabled:opacity-60 cursor-pointer shrink-0"
         >
           {renderPublishContent()}
         </Button>
@@ -226,7 +226,7 @@ export function ExamPublishResultTab({ exam, onSuccessPublished }: ExamPublishRe
           className={`p-3.5 sm:p-4 rounded-xl border flex items-start sm:items-center gap-2.5 sm:gap-3 text-xs sm:text-sm ${
             allCompleted
               ? 'bg-emerald-50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300'
-              : 'bg-[#E6F4F1]/80 dark:bg-[#0D9488]/15 border-[#0D9488]/25 dark:border-[#0D9488]/40 text-[#0F766E] dark:text-[#2DD4BF]'
+              : 'bg-brand/10/80 dark:bg-brand/15 border-brand/25 dark:border-brand/40 text-brand dark:text-blue-300'
           }`}
         >
           <Info className="size-4 sm:size-5 shrink-0 mt-0.5 sm:mt-0" />
@@ -283,7 +283,7 @@ export function ExamPublishResultTab({ exam, onSuccessPublished }: ExamPublishRe
                   onClick={() => setExpiryDays(opt.value)}
                   className={`px-2.5 sm:px-3.5 py-2 sm:py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer text-center whitespace-nowrap ${
                     expiryDays === opt.value
-                      ? 'bg-[#E6F4F1] text-[#0F766E] border-[#0D9488]/40 dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]'
+                      ? 'bg-brand/10 text-brand border-brand/40 dark:bg-brand/20 dark:text-blue-300'
                       : 'bg-background text-muted-foreground border-border hover:bg-muted/60'
                   }`}
                 >
@@ -458,7 +458,7 @@ export function ExamPublishResultTab({ exam, onSuccessPublished }: ExamPublishRe
               size="sm"
               onClick={handlePublishSubmit}
               disabled={publishDisabled}
-              className="w-full sm:w-auto h-10 bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold rounded-full gap-1.5 shadow-sm px-6 text-xs disabled:opacity-60 cursor-pointer shrink-0"
+              className="w-full sm:w-auto h-10 bg-brand hover:bg-brand/90 text-white font-semibold rounded-full gap-1.5 shadow-sm px-6 text-xs disabled:opacity-60 cursor-pointer shrink-0"
             >
               {renderPublishContent()}
             </Button>

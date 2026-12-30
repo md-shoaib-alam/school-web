@@ -47,7 +47,7 @@ export const FORMAT_PARTS: { token: string; label: string; tint: string }[] = [
   { token: "{SCHOOL_CODE}", label: "School code", tint: "bg-indigo-50 text-indigo-700 border-indigo-200/70 dark:bg-indigo-900/25 dark:text-indigo-300 dark:border-indigo-800" },
   { token: "{YEAR}", label: "Year", tint: "bg-amber-50 text-amber-700 border-amber-200/70 dark:bg-amber-900/25 dark:text-amber-300 dark:border-amber-800" },
   { token: "{SCHOOL_YEAR}", label: "School year", tint: "bg-amber-50 text-amber-700 border-amber-200/70 dark:bg-amber-900/25 dark:text-amber-300 dark:border-amber-800" },
-  { token: "{SEQ}", label: "Number", tint: "bg-green-50 text-green-700 border-green-200/70 dark:bg-green-900/25 dark:text-green-300 dark:border-green-800" },
+  { token: "{SEQ}", label: "Number", tint: "bg-brand/10 text-brand border-brand/25 dark:bg-brand/20 dark:text-blue-300 dark:border-brand/40" },
 ];
 
 export const FORMAT_SEPARATORS = ["-", "/"];

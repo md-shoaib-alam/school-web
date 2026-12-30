@@ -1,8 +1,9 @@
 "use client";
 
+import { useRosterFab } from "@/hooks/use-roster-fab";
 import { useRosterSearch } from "@/hooks/use-url-search";
 import { useFirstListPaint } from "@/hooks/use-first-list-paint";
-import { useReducer, useEffect, useMemo, useRef, useState } from "react";
+import { useReducer, useEffect, useMemo, useState } from "react";
 import { useViewMode } from "@/hooks/use-view-mode";
 import { useDebounce } from "@/hooks/use-debounce";
 import { toast } from "sonner";
@@ -179,19 +180,7 @@ export function AdminParents() {
 
   const { search, setSearch, currentPage, itemsPerPage, updateUrlParams } = useRosterSearch();
   const [state, dispatch] = useReducer(reducer, initialState);
-  const headerRef = useRef<HTMLDivElement>(null);
-  const [showFab, setShowFab] = useState(false);
-
-  useEffect(() => {
-    const el = headerRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setShowFab(!entry.isIntersecting),
-      { threshold: 0 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  const { headerRef, showFab } = useRosterFab();
   const {
     linkOpen, selectedParent: stateSelectedParent, selectedClass,
     linking, createOpen, createForm, creating, editOpen,
@@ -798,7 +787,9 @@ export function AdminParents() {
           type="button"
           onClick={() => dispatch({ type: 'SET_CREATE_OPEN', payload: true })}
           aria-label="Add Parent"
-          className={`fixed bottom-6 right-5 z-40 sm:hidden inline-flex items-center gap-1.5 h-11 rounded-full bg-brand hover:bg-brand/90 text-brand-foreground px-5 text-xs font-semibold shadow-lg transition-all duration-200 cursor-pointer ${
+          aria-hidden={!showFab}
+          tabIndex={showFab ? 0 : -1}
+          className={`fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))] right-5 z-40 sm:hidden inline-flex items-center gap-1.5 h-11 rounded-full bg-brand hover:bg-brand/90 text-brand-foreground px-5 text-xs font-semibold shadow-lg transition-all duration-200 cursor-pointer ${
             showFab
               ? "translate-y-0 opacity-100 pointer-events-auto"
               : "translate-y-4 opacity-0 pointer-events-none"

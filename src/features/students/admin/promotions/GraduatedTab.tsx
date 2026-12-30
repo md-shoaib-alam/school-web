@@ -82,7 +82,7 @@ export function GraduatedTab({
       <Card className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
         <CardHeader className="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
           <CardTitle className="text-sm sm:text-[15px] font-bold flex items-center gap-2.5">
-            <span className="grid size-7 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] shrink-0">
+            <span className="grid size-7 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 shrink-0">
               <GraduationCap className="size-4" />
             </span>
             Quick Graduate / Pass-Out
@@ -93,7 +93,7 @@ export function GraduatedTab({
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Class *</label>
               <Select value={gradClassId} onValueChange={handleGradClassChange}>
-                <SelectTrigger className="h-10 rounded-full px-4">
+                <SelectTrigger className="w-full h-10 rounded-full px-4">
                   <SelectValue placeholder="Select class to graduate from" />
                 </SelectTrigger>
                 <SelectContent>
@@ -128,13 +128,16 @@ export function GraduatedTab({
           </div>
 
           {/* Remarks */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Remarks (optional)</label>
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              Remarks <span className="normal-case font-normal">(optional)</span>
+            </label>
             <Textarea
               placeholder="e.g. Batch of 2025, Passed out with distinction"
               value={gradRemarks}
               onChange={(e) => setGradRemarks(e.target.value)}
               rows={2}
+              className="rounded-2xl resize-none px-4 py-2.5"
             />
           </div>
 
@@ -178,7 +181,7 @@ export function GraduatedTab({
                   </TableHeader>
                   <TableBody>
                     {gradPreview.map((s, i) => (
-                      <TableRow key={s.id} className={gradSelectedIds.has(s.id) ? 'bg-[#E6F4F1]/50 dark:bg-teal-950/20' : ''}>
+                      <TableRow key={s.id} className={gradSelectedIds.has(s.id) ? 'bg-brand/10 dark:bg-brand/15' : ''}>
                         <TableCell>
                           <Checkbox
                             checked={gradSelectedIds.has(s.id)}
@@ -198,11 +201,11 @@ export function GraduatedTab({
 
           {/* Submit */}
           <Button
-            className="w-full sm:w-auto rounded-full h-10 px-5 bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold"
+            className="w-full sm:w-auto rounded-full h-10 px-5 bg-brand hover:bg-brand/90 text-white font-semibold"
             onClick={handleGraduate}
             disabled={gradSubmitting || !gradClassId || !gradAcademicYear || gradSelectedIds.size === 0}
           >
-            {gradSubmitting ? <Loader2 className="size-4 mr-2 animate-spin" /> : <GraduationCap className="size-4 mr-2" />}
+            {gradSubmitting ? <Loader2 className="size-4 animate-spin" /> : <GraduationCap className="size-4" />}
             {gradSubmitting ? 'Graduating...' : `Graduate ${gradSelectedIds.size} Student(s)`}
           </Button>
         </CardContent>

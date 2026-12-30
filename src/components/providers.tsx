@@ -7,7 +7,7 @@ import { persistQueryClient, type PersistedClient } from "@tanstack/react-query-
 import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
 import { Toaster } from "sonner";
 import { SmoothScrollProvider } from "@/components/providers/smooth-scroll-provider";
-import { isLowPerformanceDevice } from "@/lib/perf";
+import { isVeryLowPerformanceDevice } from "@/lib/perf";
 import { useTheme } from "next-themes";
 import { CheckCircle2, AlertCircle, AlertTriangle, Info, Loader2, X } from "lucide-react";
 
@@ -46,8 +46,14 @@ function shouldPersistQuery(key: readonly unknown[], status: string) {
 export function Providers({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (isLowPerformanceDevice()) {
+    if (isVeryLowPerformanceDevice()) {
       document.documentElement.classList.add("perf-low");
+      return () => document.documentElement.classList.remove("perf-low");
+    }
+  }, []);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       // Programmatic smooth scrolls bypass the CSS kill switch; force them instant.
       const origEl = Element.prototype.scrollTo;
       Element.prototype.scrollTo = function (this: Element, ...args: any[]) {
@@ -63,6 +69,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
         }
         return (origWin as any).apply(window, args as any);
       }) as typeof window.scrollTo;
+      return () => {
+        Element.prototype.scrollTo = origEl;
+        window.scrollTo = origWin;
+      };
     }
   }, []);
 

@@ -197,7 +197,7 @@ export function ActiveExamsView({
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
-              <TableRow className="bg-[#E6F4F1]/60 dark:bg-[#0D9488]/10 hover:bg-[#E6F4F1]/60 dark:hover:bg-[#0D9488]/10 border-b border-slate-200/70 dark:border-zinc-800">
+              <TableRow className="bg-brand/10 dark:bg-brand/10 hover:bg-brand/10 dark:hover:bg-brand/10 border-b border-slate-200/70 dark:border-zinc-800">
                 <TableHead className="w-12 h-11 text-center px-2 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">#</TableHead>
                 <TableHead className="h-11 pl-4 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">Exam Name</TableHead>
                 <TableHead className="hidden md:table-cell text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">Class</TableHead>

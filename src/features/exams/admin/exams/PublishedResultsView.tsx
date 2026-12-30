@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { 
-  Trophy, ClipboardList, ChevronDown, Printer, Loader2, Download
+  Trophy, ClipboardList, ChevronDown, Printer, Loader2, Download, FileCheck2
 } from 'lucide-react';
 import { ExamTable } from './ExamTable';
 import { getGroupedExams } from './utils';
@@ -78,10 +78,14 @@ export function PublishedResultsView({
   return (
     <div className="space-y-4 sm:space-y-6">
       {exams.filter(e => e.status === 'published' || e.isPublished === true).length === 0 ? (
-        <div className="flex flex-col items-center justify-center p-8 sm:p-12 border-2 border-dashed rounded-2xl bg-card text-center text-muted-foreground animate-in fade-in duration-300">
-          <Trophy className="size-12 sm:size-14 mb-3 sm:mb-4 text-emerald-500/40" aria-hidden="true" />
-          <h3 className="text-base sm:text-lg font-semibold text-foreground">No Published Results</h3>
-          <p className="text-xs sm:text-sm mt-1 max-w-md">No published exams yet.</p>
+        <div className="flex flex-col items-center justify-center py-14 sm:py-16 px-6 border border-slate-200/90 dark:border-zinc-800 rounded-2xl bg-card shadow-2xs text-center animate-in fade-in duration-300">
+          <div className="size-14 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-8 ring-brand/5 dark:ring-brand/10 flex items-center justify-center mb-5">
+            <FileCheck2 className="size-6" aria-hidden="true" />
+          </div>
+          <h3 className="text-base sm:text-lg font-semibold tracking-tight text-foreground">No Published Results</h3>
+          <p className="text-xs sm:text-sm text-muted-foreground mt-1.5 max-w-sm leading-relaxed">
+            Publish an exam&apos;s results once grading is complete to view class ledgers and scorecards here.
+          </p>
         </div>
       ) : (
         <div className="space-y-4 animate-in fade-in duration-300">
@@ -132,7 +136,7 @@ export function PublishedResultsView({
                 variant="ghost" 
                 size="sm" 
                 onClick={() => { setPublishedAcademicYearFilter(currentAcademicYear); setPublishedClassFilter('all'); }}
-                className="text-xs text-[#0D9488] hover:text-[#0F766E] hover:bg-[#E6F4F1]/60 h-9 px-3.5 rounded-full transition-colors shrink-0"
+                className="text-xs text-brand hover:text-brand hover:bg-brand/10 h-9 px-3.5 rounded-full transition-colors shrink-0"
               >
                 Clear Filters
               </Button>
@@ -140,15 +144,17 @@ export function PublishedResultsView({
           </div>
 
           {classesWithCompletedExams.length === 0 ? (
-            <div className="flex flex-col items-center justify-center p-12 border border-dashed  rounded-2xl bg-card text-center text-muted-foreground animate-in fade-in duration-300">
-              <Trophy className="size-12 mb-3 text-muted-foreground" />
-              <h3 className="text-base font-semibold text-foreground">No matching published exams found</h3>
-              <p className="text-xs mt-1 max-w-md">No finalized exams match your selected filters. Try clearing or modifying your selections.</p>
+            <div className="flex flex-col items-center justify-center py-14 px-6 border border-slate-200/90 dark:border-zinc-800 rounded-2xl bg-card shadow-2xs text-center animate-in fade-in duration-300">
+              <div className="size-14 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-8 ring-brand/5 dark:ring-brand/10 flex items-center justify-center mb-5">
+                <ClipboardList className="size-6" aria-hidden="true" />
+              </div>
+              <h3 className="text-base font-semibold tracking-tight text-foreground">No matching published exams found</h3>
+              <p className="text-xs text-muted-foreground mt-1.5 max-w-sm leading-relaxed">No finalized exams match your selected filters. Try clearing or modifying your selections.</p>
               <Button 
                 onClick={() => { setPublishedAcademicYearFilter(currentAcademicYear); setPublishedClassFilter('all'); }}
                 variant="outline" 
                 size="sm" 
-                className="mt-4 rounded-full border-[#0D9488]/30 hover:bg-[#E6F4F1]/60 text-[#0D9488] dark:text-teal-300"
+                className="mt-5 h-9 px-4 rounded-full border-brand/30 hover:bg-brand/10 text-brand dark:text-blue-300"
               >
                 Reset Filters
               </Button>
@@ -167,7 +173,7 @@ export function PublishedResultsView({
                       <button 
                         type="button"
                         onClick={() => setExpandedClasses(prev => ({ ...prev, [c.id]: !prev[c.id] }))}
-                        className={`w-full text-left py-2.5 px-3.5 sm:px-4 flex items-center justify-between gap-2 cursor-pointer hover:bg-accent/40 transition-colors select-none ${isExpanded ? 'bg-[#E6F4F1]/30 dark:bg-teal-950/10' : ''}`}
+                        className={`w-full text-left py-2.5 px-3.5 sm:px-4 flex items-center justify-between gap-2 cursor-pointer hover:bg-accent/40 transition-colors select-none ${isExpanded ? 'bg-brand/5 dark:bg-blue-500/10' : ''}`}
                         tabIndex={0}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' || e.key === ' ') {
@@ -177,7 +183,7 @@ export function PublishedResultsView({
                         }}
                       >
                         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                          <div className={`p-2 rounded-xl transition-all duration-300 shrink-0 ${isExpanded ? 'bg-[#0D9488] text-white shadow-xs' : 'bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-400'}`}>
+                          <div className={`p-2 rounded-xl transition-all duration-300 shrink-0 ${isExpanded ? 'bg-brand text-white shadow-xs' : 'bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-400'}`}>
                             <Trophy className="size-4.5 sm:size-5" />
                           </div>
                           <div className="min-w-0">
@@ -191,7 +197,7 @@ export function PublishedResultsView({
                         </div>
                         
                         <div className="flex items-center gap-2 shrink-0">
-                          <div className={`p-1.5 rounded-full transition-all duration-300 ${isExpanded ? 'bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-400' : 'bg-muted text-muted-foreground'}`}>
+                          <div className={`p-1.5 rounded-full transition-all duration-300 ${isExpanded ? 'bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-400' : 'bg-muted text-muted-foreground'}`}>
                             <ChevronDown className={`size-4 transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`} />
                           </div>
                         </div>
@@ -206,7 +212,7 @@ export function PublishedResultsView({
                               <Card key={groupKey} className="rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden bg-card">
                                 <div className="px-3 sm:px-4 py-2.5 bg-slate-50/80 dark:bg-muted/60 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                                   <div className="flex items-center gap-2 flex-wrap min-w-0">
-                                    <ClipboardList className="size-4 text-[#0D9488] shrink-0" />
+                                    <ClipboardList className="size-4 text-brand shrink-0" />
                                     <span className="font-semibold text-sm text-foreground truncate">{group.cycleName}</span>
                                     <Badge variant="outline" className="text-[10px] font-semibold px-2 py-0 rounded-full text-muted-foreground bg-background">
                                       {group.academicYear}
@@ -227,7 +233,7 @@ export function PublishedResultsView({
                                             onClick={() => {
                                               handlePrintTabularLedger(c.id, c.name, c.section, 'classic', group.cycleName, false);
                                             }}
-                                            className="h-8 border-[#0D9488]/30 hover:bg-[#E6F4F1]/60 text-[#0D9488] dark:text-teal-300 gap-1.5 rounded-full text-[11px] font-semibold px-3 shadow-2xs transition-colors flex items-center justify-center disabled:opacity-70 disabled:cursor-not-allowed"
+                                            className="h-8 border-brand/30 hover:bg-brand/10 text-brand dark:text-blue-300 gap-1.5 rounded-full text-[11px] font-semibold px-3 shadow-2xs transition-colors flex items-center justify-center disabled:opacity-70 disabled:cursor-not-allowed"
                                           >
                                             {isPrintingLedger ? (
                                               <Loader2 className="size-3.5 animate-spin" />

@@ -75,7 +75,7 @@ export function Step1BasicDetails({
     <div className="bg-card border  rounded-2xl sm:rounded-2xl p-5 sm:p-8 shadow-xs space-y-5 sm:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b ">
         <div className="flex items-center gap-3">
-          <div className="size-9 rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] font-bold flex items-center justify-center text-sm shrink-0">
+          <div className="size-9 rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300 font-bold flex items-center justify-center text-sm shrink-0">
             1
           </div>
           <div>
@@ -93,7 +93,7 @@ export function Step1BasicDetails({
             }}
             className={`px-3 py-1 rounded-lg transition-all ${
               selectionMode === 'section'
-                ? 'bg-card text-[#0D9488] dark:text-[#2DD4BF] font-semibold shadow-2xs'
+                ? 'bg-card text-brand dark:text-blue-300 font-semibold shadow-2xs'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
           >
@@ -108,12 +108,12 @@ export function Step1BasicDetails({
             }}
             className={`px-3 py-1 rounded-lg transition-all flex items-center gap-1.5 ${
               selectionMode === 'grade'
-                ? 'bg-card text-[#0D9488] dark:text-[#2DD4BF] font-semibold shadow-2xs'
+                ? 'bg-card text-brand dark:text-blue-300 font-semibold shadow-2xs'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             <span>Class-wise</span>
-            <Badge variant="secondary" className="text-[10px] px-1.5 py-0 bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF]">
+            <Badge variant="secondary" className="text-[10px] px-1.5 py-0 bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300">
               All Sections
             </Badge>
           </button>
@@ -131,7 +131,7 @@ export function Step1BasicDetails({
           }}
           className={`py-2 px-3 rounded-xl transition-all cursor-pointer text-center ${
             selectionMode === 'grade'
-              ? 'bg-card text-[#0D9488] dark:text-[#2DD4BF] shadow-2xs font-semibold border border-[#0D9488]/20'
+              ? 'bg-card text-brand dark:text-blue-300 shadow-2xs font-semibold border border-brand/20'
               : 'text-muted-foreground hover:text-foreground'
           }`}
         >
@@ -145,7 +145,7 @@ export function Step1BasicDetails({
           }}
           className={`py-2 px-3 rounded-xl transition-all cursor-pointer text-center ${
             selectionMode === 'section'
-              ? 'bg-card text-[#0D9488] dark:text-[#2DD4BF] shadow-2xs font-semibold border border-[#0D9488]/20'
+              ? 'bg-card text-brand dark:text-blue-300 shadow-2xs font-semibold border border-brand/20'
               : 'text-muted-foreground hover:text-foreground'
           }`}
         >
@@ -160,7 +160,7 @@ export function Step1BasicDetails({
             Exam Name <span className="text-red-500">*</span>
           </Label>
           <div className="relative">
-            <FileText className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-[#0D9488]" />
+            <FileText className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-brand" />
             <Input
               className="pl-10 h-11 bg-card  rounded-xl text-sm font-normal text-foreground focus-visible:ring-brand"
               value={examName}
@@ -178,7 +178,7 @@ export function Step1BasicDetails({
           <div className="relative">
             <Select value={examType} onValueChange={setExamType}>
               <SelectTrigger className="w-full h-11 bg-card  rounded-xl text-sm font-normal text-foreground pl-10">
-                <Trophy className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-[#0D9488]" />
+                <Trophy className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-brand" />
                 <SelectValue placeholder="Select type" />
               </SelectTrigger>
               <SelectContent className="rounded-xl">
@@ -202,7 +202,7 @@ export function Step1BasicDetails({
                 onValueChange={(val) => handleSelectSectionClass(val)}
               >
                 <SelectTrigger className="w-full h-11 bg-card  rounded-xl text-sm font-normal text-foreground pl-10">
-                  <Users className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-[#0D9488]" />
+                  <Users className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-brand" />
                   <SelectValue placeholder="Select class section" />
                 </SelectTrigger>
                 <SelectContent className="rounded-xl max-h-60">
@@ -227,7 +227,7 @@ export function Step1BasicDetails({
                   onValueChange={(val) => handleSelectGrade(val)}
                 >
                   <SelectTrigger className="w-full h-11 bg-card  rounded-xl text-sm font-normal text-foreground pl-10">
-                    <GraduationCap className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-[#0D9488]" />
+                    <GraduationCap className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-brand" />
                     <SelectValue placeholder="Select class" />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl max-h-60">
@@ -267,7 +267,7 @@ export function Step1BasicDetails({
           <div className="relative">
             <Select value={academicYear} onValueChange={setAcademicYear}>
               <SelectTrigger className="w-full h-11 bg-card  rounded-xl text-sm font-normal text-foreground pl-10">
-                <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-[#0D9488]" />
+                <Calendar className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-brand" />
                 <SelectValue placeholder="Academic Year" />
               </SelectTrigger>
               <SelectContent className="rounded-xl">
@@ -345,7 +345,7 @@ export function Step1BasicDetails({
         </Button>
         <Button 
           onClick={onNext}
-          className="bg-[#0D9488] hover:bg-[#0F766E] text-white h-10 px-5 sm:px-6 rounded-full font-semibold gap-2 shadow-sm shadow-[#0D9488]/20 flex-1 sm:flex-initial justify-center whitespace-nowrap"
+          className="bg-brand hover:bg-brand/90 text-white h-10 px-5 sm:px-6 rounded-full font-semibold gap-2 shadow-sm shadow-brand/20 flex-1 sm:flex-initial justify-center whitespace-nowrap"
         >
           <span>
             Next<span className="hidden sm:inline">: Subjects</span>

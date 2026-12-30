@@ -1,5 +1,6 @@
 "use client";
 
+import { copyToClipboard } from "@/lib/clipboard";
 import { useAiAccess } from "@/features/ai/hooks/use-ai-access";
 import { readChatResponse } from "./messages/read-response";
 import { usePreference } from "@/hooks/use-preference";
@@ -207,11 +208,10 @@ function Chat() {
         // fallback to raw content
       }
     }
-    try {
-      await navigator.clipboard.writeText(textToCopy);
+    if (await copyToClipboard(textToCopy)) {
       setCopiedMsgId(id);
       window.setTimeout(() => setCopiedMsgId((cur) => (cur === id ? null : cur)), 1800);
-    } catch {
+    } else {
       toast.error("Failed to copy message");
     }
   };

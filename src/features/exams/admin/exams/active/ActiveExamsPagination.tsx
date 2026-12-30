@@ -87,7 +87,7 @@ function PaginationPages({
             size="icon"
             className={`size-8 text-xs font-semibold rounded-full transition-colors cursor-pointer ${
               isCurrent
-                ? 'bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-xs'
+                ? 'bg-brand hover:bg-brand/90 text-white shadow-xs'
                 : 'bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-700 text-foreground hover:bg-muted'
             }`}
             onClick={() => onPageChange(page)}
@@ -118,11 +118,11 @@ export function ActiveExamsPagination({
       <div className="flex flex-wrap items-center gap-3 sm:gap-4">
         <p className="text-xs text-muted-foreground tabular-nums">
           Showing{' '}
-          <span className="font-semibold text-[#0D9488] dark:text-[#2DD4BF]">
+          <span className="font-semibold text-brand dark:text-blue-300">
             {startItem}
           </span>
           –
-          <span className="font-semibold text-[#0D9488] dark:text-[#2DD4BF]">
+          <span className="font-semibold text-brand dark:text-blue-300">
             {endItem}
           </span>{' '}
           of <span className="font-semibold text-foreground">{totalItems}</span>

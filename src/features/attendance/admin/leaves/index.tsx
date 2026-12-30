@@ -492,7 +492,7 @@ function AdminManagerView({ initialTab }: { initialTab: string }) {
         <DialogContent className="max-w-md rounded-3xl p-5 sm:p-6">
           <DialogHeader className="text-left">
             <div className="flex items-center gap-3">
-              <span className="grid size-9 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+              <span className="grid size-9 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 shrink-0">
                 <FileText className="size-4" />
               </span>
               <DialogTitle className="text-base font-bold tracking-tight">
@@ -516,7 +516,7 @@ function AdminManagerView({ initialTab }: { initialTab: string }) {
                 {/* Applicant & Status */}
                 <div className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50/80 dark:bg-zinc-900/60 border border-slate-200/80 dark:border-zinc-800">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="size-9 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center text-xs font-bold shrink-0">
+                    <div className="size-9 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center text-xs font-bold shrink-0">
                       {initials}
                     </div>
                     <div className="min-w-0">
@@ -560,8 +560,8 @@ function AdminManagerView({ initialTab }: { initialTab: string }) {
                 </div>
 
                 {leave.approverRemarks && (
-                  <div className="p-3.5 rounded-2xl bg-[#E6F4F1]/60 dark:bg-teal-950/20 border border-[#0D9488]/20 space-y-1">
-                    <span className="text-[10px] text-[#0D9488] dark:text-teal-300 uppercase tracking-wider font-semibold">Approver Remarks</span>
+                  <div className="p-3.5 rounded-2xl bg-brand/10 dark:bg-brand/15 border border-brand/20 space-y-1">
+                    <span className="text-[10px] text-brand dark:text-blue-300 uppercase tracking-wider font-semibold">Approver Remarks</span>
                     <p className="text-foreground leading-relaxed">{leave.approverRemarks}</p>
                   </div>
                 )}

@@ -130,7 +130,7 @@ export function LeaveFilterBar({
                 className="w-full sm:w-auto min-w-[180px] h-9 rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 text-xs font-medium shadow-2xs justify-between gap-2"
               >
                 <span className="flex items-center gap-2 min-w-0">
-                  <CalendarIcon className="size-3.5 text-[#0D9488] shrink-0" />
+                  <CalendarIcon className="size-3.5 text-brand dark:text-blue-400 shrink-0" />
                   <span className={`truncate ${!selectedRange?.from ? 'text-muted-foreground' : 'text-foreground'}`}>
                     {rangeLabel}
                   </span>

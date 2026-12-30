@@ -142,7 +142,7 @@ export function ResultPublishedBanner({ studentId, className: classNameProp }: R
           className="relative overflow-hidden rounded-2xl border border-emerald-200/80 dark:border-emerald-800/50 bg-gradient-to-r from-emerald-50 via-teal-50/60 to-cyan-50/40 dark:from-emerald-950/30 dark:via-teal-950/20 dark:to-cyan-950/10 shadow-sm"
         >
           {/* Animated shimmer overlay */}
-          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 dark:via-white/5 to-transparent -skew-x-12 translate-x-[-200%] animate-[shimmer_3s_ease-in-out_infinite]" />
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 dark:via-white/5 to-transparent -skew-x-12 translate-x-[-200%] banner-shimmer animate-[shimmer_3s_ease-in-out_infinite]" />
 
           <div className="relative flex items-center justify-between gap-3 px-3 py-3 sm:px-4 sm:py-3.5">
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">

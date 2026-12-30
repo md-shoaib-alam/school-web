@@ -173,48 +173,29 @@ export function CheckPaymentsTab() {
           {!showDetails ? (
             <>
               {/* Main Card (Total Payments) */}
-              {summaryCards.slice(0, 1).map(card => {
-                const cls = {
-                  gradient: 'to-teal-50/20 dark:to-teal-950/10',
-                  hover: 'hover:border-[#0D9488]/30',
-                  bg: 'bg-[#E6F4F1]/60 dark:bg-teal-950/30',
-                  iconBg: 'bg-[#E6F4F1] dark:bg-teal-950/60',
-                  iconText: 'text-[#0D9488] dark:text-teal-300',
-                  dot: 'bg-[#0D9488]'
-                };
-                return (
-                  <Card key={card.label} className={`relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-linear-to-br from-white ${cls.gradient} dark:from-zinc-950 p-4 flex flex-col justify-between shadow-2xs hover:shadow-sm ${cls.hover} transition-all duration-300 group`}>
-                    <div className={`absolute top-0 right-0 w-20 h-20 ${cls.bg} rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform duration-300`} />
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] text-foreground font-bold uppercase tracking-wider block">{card.label}</span>
-                        <div className="flex items-center gap-1.5 relative z-10">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setShowDetails(true)}
-                            className="h-7 px-2.5 rounded-full text-[11px] font-semibold border-slate-200/90 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/90 hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] hover:border-[#0D9488]/30 shadow-2xs gap-1 cursor-pointer"
-                          >
-                            <BarChart3 className="size-3 text-[#0D9488]" />
-                            <span>Details</span>
-                          </Button>
-                          <div className={`p-2 rounded-lg ${cls.iconBg} ${cls.iconText}`}>
-                            {card.icon}
-                          </div>
-                        </div>
-                      </div>
-                      <span className={`text-2xl font-extrabold block tracking-tight ${cls.iconText}`}>
-                        ₹{Math.round(card.amount).toLocaleString()}
-                      </span>
-                    </div>
-                    <div className="text-[10px] text-muted-foreground mt-4 flex items-center gap-1.5 font-medium border-t pt-2 ">
-                      <span className={`inline-block size-1.5 rounded-full ${cls.dot} animate-pulse`} />
-                      {card.subtext}
-                    </div>
-                  </Card>
-                );
-              })}
+              {summaryCards.slice(0, 1).map(card => (
+                <Card key={card.label} className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 flex flex-col justify-between shadow-2xs gap-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs text-muted-foreground font-medium">{card.label}</span>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setShowDetails(true)}
+                      className="h-7 px-2.5 rounded-full text-[11px] font-semibold border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-brand/10 hover:text-brand hover:border-brand/30 shadow-2xs gap-1 cursor-pointer"
+                    >
+                      <BarChart3 className="size-3 text-brand dark:text-blue-400" />
+                      <span>Details</span>
+                    </Button>
+                  </div>
+                  <span className="mt-2 text-2xl font-bold block tracking-tight tabular-nums text-emerald-600 dark:text-emerald-400">
+                    ₹{Math.round(card.amount).toLocaleString()}
+                  </span>
+                  <span className="mt-2 text-[11px] text-muted-foreground font-medium">
+                    {card.subtext}
+                  </span>
+                </Card>
+              ))}
 
               {/* Main Page: Payment Method Capsules below Total Payments */}
               {Object.keys(methodDistribution).length > 0 && (
@@ -227,10 +208,10 @@ export function CheckPaymentsTab() {
                         key={method}
                         type="button"
                         onClick={() => update({ method: isSelected ? "" : method })}
-                        className={`inline-flex items-center gap-2 h-9 px-3.5 rounded-full border text-xs font-semibold transition-all cursor-pointer shadow-2xs ${
+                        className={`inline-flex items-center gap-2 h-9 px-3.5 rounded-full border text-xs font-semibold transition-colors cursor-pointer shadow-2xs ${
                           isSelected
-                            ? 'border-[#0D9488] bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0F766E] dark:text-teal-300'
-                            : 'border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-foreground hover:border-[#0D9488]/40'
+                            ? 'border-brand bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300'
+                            : 'border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-foreground hover:border-brand/40'
                         }`}
                       >
                         <span className={`size-5 rounded-full flex items-center justify-center shrink-0 ${cfg.color}`}>
@@ -260,80 +241,29 @@ export function CheckPaymentsTab() {
                 }}
                 className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-1 no-scrollbar"
               >
-              {summaryCards.map((card) => {
-                const colorClasses: Record<string, any> = {
-                  emerald: {
-                    gradient: 'to-teal-50/20 dark:to-teal-950/10',
-                    hover: 'hover:border-[#0D9488]/30',
-                    bg: 'bg-[#E6F4F1]/60 dark:bg-teal-950/30',
-                    iconBg: 'bg-[#E6F4F1] dark:bg-teal-950/60',
-                    iconText: 'text-[#0D9488] dark:text-teal-300',
-                    amountText: 'text-[#0D9488] dark:text-teal-300',
-                    dot: 'bg-[#0D9488]'
-                  },
-                  amber: {
-                    gradient: 'to-amber-50/10 dark:to-amber-950/5',
-                    hover: 'hover:border-amber-500/30 dark:hover:border-amber-500/20',
-                    bg: 'bg-amber-500/5 dark:bg-amber-500/10',
-                    iconBg: 'bg-amber-50 dark:bg-amber-950/50',
-                    iconText: 'text-amber-600 dark:text-amber-400',
-                    amountText: 'text-foreground',
-                    dot: 'bg-amber-500'
-                  },
-                  violet: {
-                    gradient: 'to-violet-50/10 dark:to-violet-950/5',
-                    hover: 'hover:border-violet-500/30 dark:hover:border-violet-500/20',
-                    bg: 'bg-violet-500/5 dark:bg-violet-500/10',
-                    iconBg: 'bg-violet-50 dark:bg-violet-950/50',
-                    iconText: 'text-violet-600 dark:text-violet-400',
-                    amountText: 'text-foreground',
-                    dot: 'bg-violet-500'
-                  },
-                  blue: {
-                    gradient: 'to-blue-50/10 dark:to-blue-950/5',
-                    hover: 'hover:border-blue-500/30 dark:hover:border-blue-500/20',
-                    bg: 'bg-blue-500/5 dark:bg-blue-500/10',
-                    iconBg: 'bg-blue-50 dark:bg-blue-950/50',
-                    iconText: 'text-blue-600 dark:text-blue-400',
-                    amountText: 'text-foreground',
-                    dot: 'bg-blue-500'
-                  }
-                };
-                const cls = colorClasses[card.color as keyof typeof colorClasses] || colorClasses.emerald;
-
-                return (
-                  <Card key={card.label} className={`w-full snap-center shrink-0 relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-linear-to-br from-white ${cls.gradient} dark:from-zinc-950 p-4 flex flex-col justify-between shadow-2xs hover:shadow-sm ${cls.hover} transition-all duration-300 group`}>
-                    <div className={`absolute top-0 right-0 w-20 h-20 ${cls.bg} rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform duration-300`} />
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] text-foreground font-bold uppercase tracking-wider block">{card.label}</span>
-                        <div className="flex items-center gap-1.5 relative z-10">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setShowDetails(false)}
-                            className="h-7 px-2.5 rounded-full text-[11px] font-semibold border-slate-200/90 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/90 hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] hover:border-[#0D9488]/30 shadow-2xs gap-1 cursor-pointer"
-                          >
-                            <ArrowLeft className="size-3 text-[#0D9488]" />
-                            <span>Hide</span>
-                          </Button>
-                          <div className={`p-2 rounded-lg shrink-0 ${cls.iconBg} ${cls.iconText}`}>
-                            {card.icon}
-                          </div>
-                        </div>
-                      </div>
-                      <span className={`text-2xl font-extrabold block tracking-tight tabular-nums ${cls.amountText}`}>
-                        ₹{Math.round(card.amount).toLocaleString()}
-                      </span>
-                    </div>
-                    <div className="text-[10px] text-muted-foreground mt-4 flex items-center gap-1.5 font-medium border-t pt-2">
-                      <span className={`inline-block size-1.5 rounded-full ${cls.dot}`} />
-                      {card.subtext}
-                    </div>
-                  </Card>
-                );
-              })}
+              {summaryCards.map((card) => (
+                <Card key={card.label} className="w-full snap-center shrink-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 flex flex-col justify-between shadow-2xs gap-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs text-muted-foreground font-medium">{card.label}</span>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setShowDetails(false)}
+                      className="h-7 px-2.5 rounded-full text-[11px] font-semibold border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-brand/10 hover:text-brand hover:border-brand/30 shadow-2xs gap-1 cursor-pointer"
+                    >
+                      <ArrowLeft className="size-3 text-brand dark:text-blue-400" />
+                      <span>Hide</span>
+                    </Button>
+                  </div>
+                  <span className={`mt-2 text-2xl font-bold block tracking-tight tabular-nums ${card.color === 'emerald' ? 'text-emerald-600 dark:text-emerald-400' : 'text-foreground'}`}>
+                    ₹{Math.round(card.amount).toLocaleString()}
+                  </span>
+                  <span className="mt-2 text-[11px] text-muted-foreground font-medium">
+                    {card.subtext}
+                  </span>
+                </Card>
+              ))}
               </div>
               <div className="flex items-center justify-center gap-1.5">
                 {summaryCards.map((card, i) => (
@@ -346,7 +276,7 @@ export function CheckPaymentsTab() {
                       if (el) el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' });
                     }}
                     className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                      activeSlide === i ? 'w-4 bg-[#0D9488]' : 'w-1.5 bg-slate-300 dark:bg-zinc-700'
+                      activeSlide === i ? 'w-4 bg-brand' : 'w-1.5 bg-slate-300 dark:bg-zinc-700'
                     }`}
                   />
                 ))}
@@ -355,70 +285,19 @@ export function CheckPaymentsTab() {
           )}
           </div>
 
-          {/* Desktop (>= sm): Original full 4-column summary cards */}
-          <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {summaryCards.map((card) => {
-              const colorClasses: Record<string, any> = {
-                emerald: {
-                  gradient: 'to-teal-50/20 dark:to-teal-950/10',
-                  hover: 'hover:border-[#0D9488]/30',
-                  bg: 'bg-[#E6F4F1]/60 dark:bg-teal-950/30',
-                  iconBg: 'bg-[#E6F4F1] dark:bg-teal-950/60',
-                  iconText: 'text-[#0D9488] dark:text-teal-300',
-                  amountText: 'text-[#0D9488] dark:text-teal-300',
-                  dot: 'bg-[#0D9488]'
-                },
-                amber: {
-                  gradient: 'to-amber-50/10 dark:to-amber-950/5',
-                  hover: 'hover:border-amber-500/30 dark:hover:border-amber-500/20',
-                  bg: 'bg-amber-500/5 dark:bg-amber-500/10',
-                  iconBg: 'bg-amber-50 dark:bg-amber-950/50',
-                  iconText: 'text-amber-600 dark:text-amber-400',
-                  amountText: 'text-foreground',
-                  dot: 'bg-amber-500'
-                },
-                violet: {
-                  gradient: 'to-violet-50/10 dark:to-violet-950/5',
-                  hover: 'hover:border-violet-500/30 dark:hover:border-violet-500/20',
-                  bg: 'bg-violet-500/5 dark:bg-violet-500/10',
-                  iconBg: 'bg-violet-50 dark:bg-violet-950/50',
-                  iconText: 'text-violet-600 dark:text-violet-400',
-                  amountText: 'text-foreground',
-                  dot: 'bg-violet-500'
-                },
-                blue: {
-                  gradient: 'to-blue-50/10 dark:to-blue-950/5',
-                  hover: 'hover:border-blue-500/30 dark:hover:border-blue-500/20',
-                  bg: 'bg-blue-500/5 dark:bg-blue-500/10',
-                  iconBg: 'bg-blue-50 dark:bg-blue-950/50',
-                  iconText: 'text-blue-600 dark:text-blue-400',
-                  amountText: 'text-foreground',
-                  dot: 'bg-blue-500'
-                }
-              };
-              const cls = colorClasses[card.color as keyof typeof colorClasses] || colorClasses.emerald;
-
-              return (
-                <Card key={card.label} className={`relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-linear-to-br from-white ${cls.gradient} dark:from-zinc-950 p-5 flex flex-col justify-between shadow-2xs hover:shadow-sm ${cls.hover} transition-all duration-300 group`}>
-                  <div className={`absolute top-0 right-0 w-20 h-20 ${cls.bg} rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform duration-300`} />
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] text-foreground font-bold uppercase tracking-wider block">{card.label}</span>
-                      <div className={`p-2 rounded-lg shrink-0 ${cls.iconBg} ${cls.iconText}`}>
-                        {card.icon}
-                      </div>
-                    </div>
-                    <span className={`text-2xl font-extrabold block tracking-tight tabular-nums ${cls.amountText}`}>
-                      ₹{Math.round(card.amount).toLocaleString()}
-                    </span>
-                  </div>
-                  <div className="text-[10px] text-muted-foreground mt-4 flex items-center gap-1.5 font-medium border-t pt-2">
-                    <span className={`inline-block size-1.5 rounded-full ${cls.dot}`} />
-                    {card.subtext}
-                  </div>
-                </Card>
-              );
-            })}
+          {/* Desktop (>= sm): Clean 4-column summary cards */}
+          <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {summaryCards.map((card) => (
+              <Card key={card.label} className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 py-3.5 flex flex-col justify-between shadow-2xs gap-0">
+                <span className="text-xs text-muted-foreground font-medium">{card.label}</span>
+                <span className={`mt-1.5 text-2xl font-bold block tracking-tight tabular-nums ${card.color === 'emerald' ? 'text-emerald-600 dark:text-emerald-400' : 'text-foreground'}`}>
+                  ₹{Math.round(card.amount).toLocaleString()}
+                </span>
+                <span className="mt-1.5 text-[11px] text-muted-foreground">
+                  {card.subtext}
+                </span>
+              </Card>
+            ))}
           </div>
         </div>
       )}
@@ -443,7 +322,7 @@ export function CheckPaymentsTab() {
                       <span className="text-sm font-semibold text-foreground capitalize truncate">{method}</span>
                     </div>
                     <div className="text-right shrink-0">
-                      <span className="text-sm font-bold text-[#0D9488] dark:text-teal-300 tabular-nums">₹{data.total.toLocaleString()}</span>
+                      <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">₹{data.total.toLocaleString()}</span>
                       <span className="text-[11px] text-muted-foreground ml-1.5 tabular-nums">({data.count} txns)</span>
                     </div>
                   </div>
@@ -456,7 +335,7 @@ export function CheckPaymentsTab() {
               {Object.entries(methodDistribution).map(([method, data]) => {
                 const cfg = paymentMethodConfig[method] || paymentMethodConfig.cash;
                 return (
-                  <div key={method} className="group flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200/70 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-950/40 hover:border-[#0D9488]/30 transition-all">
+                  <div key={method} className="group flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200/70 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-950/40 hover:border-brand/30 transition-colors">
                     <div className={`size-9 rounded-lg flex items-center justify-center shrink-0 ${cfg.color}`}>
                       {cfg.icon}
                     </div>
@@ -566,7 +445,7 @@ export function CheckPaymentsTab() {
       <Card className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs overflow-hidden py-0 gap-0">
         <CardHeader className="px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-zinc-800 flex flex-row items-center justify-between space-y-0">
           <CardTitle className="text-sm sm:text-base font-semibold">Payment Transactions</CardTitle>
-          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
+          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300">
             {filtered.length}
           </span>
         </CardHeader>
@@ -591,11 +470,11 @@ export function CheckPaymentsTab() {
                       key={p.id}
                       type="button"
                       onClick={() => openPayment(p)}
-                      className="w-full text-left rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5 shadow-2xs space-y-2.5 hover:border-[#0D9488]/30 active:scale-[0.99] transition-all cursor-pointer block"
+                      className="w-full text-left rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5 shadow-2xs space-y-2.5 hover:border-brand/30 active:scale-[0.99] transition-all cursor-pointer block"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="size-9 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center text-xs font-bold shrink-0">
+                          <div className="size-9 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center text-xs font-bold shrink-0">
                             {p.studentName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
                           </div>
                           <div className="min-w-0">
@@ -613,7 +492,7 @@ export function CheckPaymentsTab() {
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-zinc-800/80">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium capitalize shrink-0 ${cfg.color}`}>
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium capitalize shrink-0 bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300">
                             {cfg.icon}{p.paymentMethod}
                           </span>
                           <span className="text-[11px] text-muted-foreground tabular-nums truncate">
@@ -621,7 +500,7 @@ export function CheckPaymentsTab() {
                           </span>
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
-                          <span className="font-bold text-sm text-[#0D9488] dark:text-teal-300 tabular-nums">
+                          <span className="font-bold text-sm text-foreground tabular-nums">
                             ₹{p.paidAmount.toLocaleString("en-IN")}
                           </span>
                           <ChevronRight className="size-4 text-muted-foreground/70" aria-hidden="true" />
@@ -655,13 +534,13 @@ export function CheckPaymentsTab() {
                     return (
                       <TableRow key={p.id} className="hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 transition-colors">
                         <TableCell className="pl-5">
-                          <span className="font-mono text-xs font-semibold text-[#0D9488] dark:text-teal-300">
+                          <span className="font-mono text-xs font-semibold text-brand dark:text-blue-300">
                             <HighlightText text={p.receiptNumber} query={search} />
                           </span>
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
-                            <div className="size-7 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center text-[10px] font-semibold shrink-0">
+                            <div className="size-7 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center text-[10px] font-semibold shrink-0">
                               {p.studentName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
                             </div>
                             <span className="font-medium text-sm truncate">
@@ -674,13 +553,13 @@ export function CheckPaymentsTab() {
                         </TableCell>
                         <TableCell className="hidden md:table-cell text-sm text-muted-foreground tabular-nums">₹{p.totalAmount.toLocaleString()}</TableCell>
                         <TableCell className="hidden md:table-cell text-sm text-amber-600 dark:text-amber-400 tabular-nums">{p.concessionTotal > 0 ? `-₹${p.concessionTotal.toLocaleString()}` : '–'}</TableCell>
-                        <TableCell><span className="font-semibold text-sm text-[#0D9488] dark:text-teal-300 tabular-nums">₹{p.paidAmount.toLocaleString()}</span></TableCell>
+                        <TableCell><span className="font-semibold text-sm text-emerald-600 dark:text-emerald-400 tabular-nums">₹{p.paidAmount.toLocaleString()}</span></TableCell>
                         <TableCell className="hidden md:table-cell text-sm text-muted-foreground">{p.paidDate}</TableCell>
                         <TableCell className="text-center">
                           <Badge variant="outline" className={`${stCfg.bg} rounded-full border-0 font-medium capitalize text-xs`}>{p.status}</Badge>
                         </TableCell>
                         <TableCell className="text-center">
-                          <Button variant="ghost" size="icon" className="size-7 rounded-full text-[#0D9488] hover:bg-[#E6F4F1]/60" onClick={() => openPayment(p)}>
+                          <Button variant="ghost" size="icon" className="size-7 rounded-full text-brand dark:text-blue-300 hover:bg-brand/10" onClick={() => openPayment(p)}>
                             <Eye className="size-3.5" />
                           </Button>
                         </TableCell>
@@ -700,7 +579,7 @@ export function CheckPaymentsTab() {
         <DialogContent className="sm:max-w-md rounded-3xl p-5 sm:p-6 gap-4 max-h-[88dvh] overflow-y-auto">
           <DialogHeader className="text-left space-y-1">
             <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground">
-              <span className="grid size-7 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+              <span className="grid size-7 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 shrink-0">
                 <IndianRupee className="size-4" />
               </span>
               Payment Details
@@ -711,8 +590,8 @@ export function CheckPaymentsTab() {
           </DialogHeader>
           {selectedPayment && (
             <div className="space-y-3.5">
-              <div className="flex items-center gap-3 p-3 rounded-2xl bg-[#E6F4F1]/60 dark:bg-teal-950/30 border border-[#0D9488]/15">
-                <div className="size-10 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center text-xs font-bold shrink-0">
+              <div className="flex items-center gap-3 p-3 rounded-2xl bg-brand/10 dark:bg-brand/15 border border-brand/20">
+                <div className="size-10 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center text-xs font-bold shrink-0">
                   {selectedPayment.studentName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
                 </div>
                 <div className="min-w-0">
@@ -733,7 +612,7 @@ export function CheckPaymentsTab() {
                 )}
                 <div className="border-t border-slate-200/70 dark:border-zinc-700/70 pt-2 flex justify-between text-sm sm:text-base font-bold">
                   <span>Amount Paid</span>
-                  <span className="text-[#0D9488] dark:text-teal-300 tabular-nums">₹{selectedPayment.paidAmount.toLocaleString()}</span>
+                  <span className="text-emerald-600 dark:text-emerald-400 tabular-nums">₹{selectedPayment.paidAmount.toLocaleString()}</span>
                 </div>
               </div>
 
@@ -766,11 +645,11 @@ export function CheckPaymentsTab() {
                     {selectedPayment.feeItems.map((item, idx) => (
                       <div key={idx} className="flex items-center justify-between px-3 py-2.5 text-xs sm:text-sm">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="size-5 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center text-[10px] font-bold shrink-0">{idx + 1}</span>
+                          <span className="size-5 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center text-[10px] font-bold shrink-0">{idx + 1}</span>
                           <span className="font-medium truncate">{item.feeCategoryName || item.type}</span>
                         </div>
                         <div className="text-right shrink-0 ml-2">
-                          <span className="font-bold text-[#0D9488] dark:text-teal-300 tabular-nums">₹{item.paidAmount.toLocaleString()}</span>
+                          <span className="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">₹{item.paidAmount.toLocaleString()}</span>
                           {item.concession > 0 && <span className="text-[11px] text-amber-500 ml-1 tabular-nums">(-₹{item.concession.toLocaleString()})</span>}
                         </div>
                       </div>
@@ -790,7 +669,7 @@ export function CheckPaymentsTab() {
               <Button
                 type="button"
                 onClick={() => closePayment()}
-                className="w-full h-9.5 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold cursor-pointer"
+                className="w-full h-9.5 rounded-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold cursor-pointer"
               >
                 Close
               </Button>

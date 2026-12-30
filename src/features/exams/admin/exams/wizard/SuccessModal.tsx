@@ -25,7 +25,7 @@ export function SuccessModal({ summary, onSuccess }: SuccessModalProps) {
 
         {/* Success Checkmark Icon */}
         <div className="mx-auto flex items-center justify-center pt-1">
-          <div className="size-16 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center ring-8 ring-[#E6F4F1]/50 dark:ring-[#0D9488]/10">
+          <div className="size-16 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center ring-8 ring-[#E6F4F1]/50 dark:ring-[#0D9488]/10">
             <Check className="size-8 stroke-[2.75]" />
           </div>
         </div>
@@ -46,7 +46,7 @@ export function SuccessModal({ summary, onSuccess }: SuccessModalProps) {
         {/* Info Badges Card */}
         <div className="grid grid-cols-3 gap-2.5 bg-slate-50/80 dark:bg-zinc-900/70 p-3.5 rounded-2xl border border-slate-200/80 dark:border-zinc-800 text-left">
           <div className="space-y-1 min-w-0">
-            <div className="flex items-center gap-1 text-[#0D9488] dark:text-[#2DD4BF]">
+            <div className="flex items-center gap-1 text-brand dark:text-blue-300">
               <Calendar className="size-3 shrink-0" />
               <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider whitespace-nowrap">Start Date</span>
             </div>
@@ -56,7 +56,7 @@ export function SuccessModal({ summary, onSuccess }: SuccessModalProps) {
           </div>
 
           <div className="space-y-1 min-w-0">
-            <div className="flex items-center gap-1 text-[#0D9488] dark:text-[#2DD4BF]">
+            <div className="flex items-center gap-1 text-brand dark:text-blue-300">
               <Calendar className="size-3 shrink-0" />
               <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider whitespace-nowrap">End Date</span>
             </div>
@@ -66,7 +66,7 @@ export function SuccessModal({ summary, onSuccess }: SuccessModalProps) {
           </div>
 
           <div className="space-y-1 min-w-0">
-            <div className="flex items-center gap-1 text-[#0D9488] dark:text-[#2DD4BF]">
+            <div className="flex items-center gap-1 text-brand dark:text-blue-300">
               <BookOpen className="size-3 shrink-0" />
               <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider whitespace-nowrap">Subjects</span>
             </div>
@@ -87,7 +87,7 @@ export function SuccessModal({ summary, onSuccess }: SuccessModalProps) {
           </Button>
           <Button
             onClick={onSuccess}
-            className="flex-1 h-10 rounded-full text-xs sm:text-sm font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-md shadow-[#0D9488]/20 cursor-pointer"
+            className="flex-1 h-10 rounded-full text-xs sm:text-sm font-semibold bg-brand hover:bg-brand/90 text-white shadow-md shadow-brand/20 cursor-pointer"
           >
             Go to Exams
           </Button>

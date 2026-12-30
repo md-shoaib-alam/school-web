@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 export type AiConnectModalProps = {
   open: boolean;
@@ -18,7 +18,6 @@ export type AiConnectModalProps = {
 const KEYFRAMES = `
 @keyframes ac-fade { from { opacity: 0 } to { opacity: 1 } }
 @keyframes ac-pop { from { transform: translateY(24px) scale(.94); opacity: 0 } to { transform: none; opacity: 1 } }
-@keyframes ac-float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-4px) } }
 @keyframes ac-travel { 0% { left: 0; opacity: 0 } 15%,85% { opacity: 1 } 100% { left: calc(100% - 7px); opacity: 0 } }
 `;
 
@@ -33,8 +32,6 @@ const FEATURE_ICONS: ReactNode[] = [
   <path key="c" d="M8 4h10v13a3 3 0 0 1-3 3H6a2 2 0 0 1-2-2v-1h9v1M8 4v12M11 8h4M11 12h4" />,
 ];
 
-const FLOAT = "animate-[ac-float_3.6s_ease-in-out_infinite] motion-reduce:animate-none";
-
 export default function AiConnectModal({
   open,
   onClose,
@@ -45,7 +42,6 @@ export default function AiConnectModal({
   ctaLabel = "Open AI Connect",
   skipLabel = "Not now",
 }: AiConnectModalProps) {
-  const gradId = "gem-" + useId().replace(/:/g, "");
   const ctaRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -64,21 +60,20 @@ export default function AiConnectModal({
   if (!open) return null;
 
   const providers: ReactNode[] = [
-    <svg key="gpt" viewBox="0 0 24 24" className="h-6 w-6 fill-[#111]"><path d={OPENAI_PATH} /></svg>,
+    <svg key="gpt" viewBox="0 0 24 24" className="h-6 w-6 fill-[#111] dark:fill-zinc-100"><path d={OPENAI_PATH} /></svg>,
     <svg key="claude" viewBox="0 0 32 32" className="h-6 w-6 stroke-[#d9704b]" strokeWidth="2.6" strokeLinecap="round">
       <g transform="translate(16 16)">
         {RAYS.map((deg) => <path key={deg} d="M0 -3 L0 -13" transform={`rotate(${deg})`} />)}
       </g>
     </svg>,
-    <svg key="gem" viewBox="0 0 32 32" className="h-6 w-6">
-      <defs>
-        <linearGradient id={gradId} x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#4285f4" /><stop offset=".5" stopColor="#9b72cb" /><stop offset="1" stopColor="#ee5a6f" />
-        </linearGradient>
-      </defs>
-      <path fill={`url(#${gradId})`} d="M16 2C16.8 10.2 21.8 15.2 30 16 21.8 16.8 16.8 21.8 16 30 15.2 21.8 10.2 16.8 2 16 10.2 15.2 15.2 10.2 16 2Z" />
-    </svg>,
-    <svg key="pplx" viewBox="0 0 32 32" className="h-6 w-6 stroke-[#111]" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <img
+      key="gem"
+      src="/icons/gemini-sparkle.svg"
+      alt=""
+      aria-hidden="true"
+      className="h-5 w-5 sm:h-6 sm:w-6 object-contain"
+    />,
+    <svg key="pplx" viewBox="0 0 32 32" className="h-6 w-6 stroke-[#111] dark:stroke-zinc-100" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="16" cy="16" r="9.5" /><path d="M7 25L25 7" />
     </svg>,
   ];
@@ -92,32 +87,33 @@ export default function AiConnectModal({
         aria-modal="true"
         aria-labelledby="ai-connect-title"
         onMouseDown={(e) => e.target === e.currentTarget && onClose()}
-        className="fixed inset-0 z-50 grid animate-[ac-fade_.25s_ease_both] place-items-center bg-slate-900/50 p-4 text-gray-900 backdrop-blur-[2px] motion-reduce:animate-none"
+        className="fixed inset-0 z-50 flex animate-[ac-fade_.25s_ease_both] items-center justify-center bg-slate-900/50 p-4 text-slate-900 dark:text-zinc-50 backdrop-blur-[2px] motion-reduce:animate-none"
       >
-        {/* card: 420 x 441, padding 36 24 24 */}
-        <div className="relative min-h-[441px] w-[420px] max-w-full animate-[ac-pop_.5s_cubic-bezier(.2,1.2,.3,1)_both] overflow-hidden rounded-[32px] bg-white px-6 pb-6 pt-9 text-center shadow-[0_30px_80px_rgba(15,23,42,.3)] motion-reduce:animate-none">
-          {/* mint glow */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-[150px] bg-[radial-gradient(ellipse_at_50%_0%,#c9f7ec_0%,rgba(201,247,236,.35)_50%,rgba(255,255,255,0)_85%)]" />
+        <div className="relative w-full max-w-[420px] max-h-[92dvh] overflow-y-auto animate-[ac-pop_.5s_cubic-bezier(.2,1.2,.3,1)_both] overflow-x-hidden rounded-[28px] sm:rounded-[32px] bg-white dark:bg-zinc-900 border border-slate-200/70 dark:border-zinc-800 px-5 pb-6 pt-8 sm:px-6 sm:pt-9 text-center shadow-[0_30px_80px_rgba(15,23,42,.3)] motion-reduce:animate-none">
+          {/* brand glow */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-[150px] bg-[radial-gradient(ellipse_at_50%_0%,rgba(10,97,238,.18)_0%,rgba(10,97,238,.06)_50%,transparent_85%)] dark:bg-[radial-gradient(ellipse_at_50%_0%,rgba(10,97,238,.28)_0%,rgba(10,97,238,.08)_50%,transparent_85%)]" />
 
           <div className="relative">
             {/* hero */}
-            <div className="flex items-center justify-center gap-3">
-              <div className={`grid h-[60px] w-[60px] place-items-center rounded-[18px] bg-white shadow-[0_4px_16px_rgba(15,148,136,.15)] ${FLOAT}`}>
-                <svg viewBox="0 0 24 24" className="h-[30px] w-[30px] fill-[#0f9488]" aria-hidden="true">
-                  <path d="M10 2h4v6.1l5.3-3.1 2 3.5-5.3 3 5.3 3.1-2 3.4-5.3-3V22h-4v-6.1l-5.3 3.1-2-3.5L8 12.4 2.7 9.3l2-3.4L10 8.9z" />
-                </svg>
+            <div className="flex items-center justify-center gap-2 sm:gap-3">
+              <div className="grid h-12 w-12 sm:h-[60px] sm:w-[60px] shrink-0 place-items-center rounded-2xl sm:rounded-[18px] bg-white dark:bg-zinc-800 border border-slate-100 dark:border-zinc-700/60 shadow-[0_4px_16px_rgba(10,97,238,.16)]">
+                <img
+                  src="/icons/vidya-ai.svg"
+                  alt=""
+                  aria-hidden="true"
+                  className="h-9 w-9 sm:h-[46px] sm:w-[46px] object-contain"
+                />
               </div>
 
-              <div aria-hidden="true" className="relative h-0.5 w-[52px] rounded-sm bg-gradient-to-r from-transparent via-[#bfe9e2] to-transparent">
-                <span className="absolute left-0 top-1/2 -mt-[3.5px] h-[7px] w-[7px] animate-[ac-travel_2.2s_ease-in-out_infinite] rounded-full bg-[#0f9488] shadow-[0_0_0_3px_rgba(15,148,136,.18)] motion-reduce:left-1/2 motion-reduce:animate-none" />
+              <div aria-hidden="true" className="relative h-0.5 w-8 sm:w-[52px] shrink-0 rounded-sm bg-gradient-to-r from-transparent via-brand/40 to-transparent">
+                <span className="absolute left-0 top-1/2 -mt-[3.5px] h-[7px] w-[7px] animate-[ac-travel_2.2s_ease-in-out_infinite] rounded-full bg-brand shadow-[0_0_0_3px_rgba(10,97,238,.2)] motion-reduce:left-1/2 motion-reduce:animate-none" />
               </div>
 
-              <div aria-hidden="true" className="flex rounded-[20px] bg-white px-1.5 py-1 shadow-[0_4px_16px_rgba(15,148,136,.12)]">
+              <div aria-hidden="true" className="flex shrink-0 rounded-[18px] sm:rounded-[20px] bg-white dark:bg-zinc-800 border border-slate-100 dark:border-zinc-700/60 px-1 sm:px-1.5 py-1 shadow-[0_4px_16px_rgba(10,97,238,.12)]">
                 {providers.map((icon, i) => (
                   <span
                     key={i}
-                    style={{ animationDelay: `${i * 0.25}s` }}
-                    className={`-ml-[3px] grid h-10 w-10 place-items-center rounded-full bg-white first:ml-0 ${FLOAT}`}
+                    className="-ml-[3px] grid h-8 w-8 sm:h-10 sm:w-10 place-items-center rounded-full bg-white dark:bg-zinc-800 first:ml-0 [&_svg]:h-5 [&_svg]:w-5 sm:[&_svg]:h-6 sm:[&_svg]:w-6"
                   >
                     {icon}
                   </span>
@@ -125,18 +121,18 @@ export default function AiConnectModal({
               </div>
             </div>
 
-            <h2 id="ai-connect-title" className="mb-[7px] mt-[23px] text-xl font-semibold leading-7 tracking-tight">
+            <h2 id="ai-connect-title" className="mb-[7px] mt-5 sm:mt-[23px] text-lg sm:text-xl font-semibold leading-7 tracking-tight text-foreground">
               {title}
             </h2>
-            <p className="mx-auto max-w-[320px] text-[15px] leading-[22px] text-gray-600">{description}</p>
+            <p className="mx-auto max-w-[320px] text-sm sm:text-[15px] leading-[22px] text-slate-600 dark:text-zinc-400">{description}</p>
 
-            <div className="mb-7 mt-[22px] flex flex-wrap justify-center gap-2">
+            <div className="mb-6 sm:mb-7 mt-5 sm:mt-[22px] flex flex-wrap justify-center gap-2">
               {features.map((label, i) => (
-                <span key={label} className="inline-flex h-8 items-center gap-2 rounded-full border border-[#e5e9ef] bg-white px-3.5 text-[13px] text-gray-800">
-                  <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 stroke-[#0f9488]" fill="none" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                <span key={label} className="inline-flex h-8 max-w-full items-center gap-1.5 sm:gap-2 rounded-full border border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-800/80 px-3 sm:px-3.5 text-xs sm:text-[13px] text-slate-800 dark:text-zinc-200">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 stroke-brand dark:stroke-blue-400" fill="none" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
                     {FEATURE_ICONS[i % FEATURE_ICONS.length]}
                   </svg>
-                  {label}
+                  <span className="truncate">{label}</span>
                 </span>
               ))}
             </div>
@@ -144,7 +140,7 @@ export default function AiConnectModal({
             <button
               ref={ctaRef}
               onClick={onConnect}
-              className="group flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0f9488] text-[15px] font-medium text-white transition hover:bg-[#0b7d73] active:scale-[.985] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#0f9488]/45"
+              className="group flex h-11 sm:h-12 w-full items-center justify-center gap-2 rounded-full bg-brand text-sm sm:text-[15px] font-medium text-white transition hover:bg-brand/90 active:scale-[.985] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2"
             >
               {ctaLabel}
               <svg viewBox="0 0 24 24" aria-hidden="true" className="h-[18px] w-[18px] transition-transform group-hover:translate-x-[3px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -154,7 +150,7 @@ export default function AiConnectModal({
 
             <button
               onClick={onClose}
-              className="mx-auto mt-1.5 block h-9 px-4 text-sm text-gray-600 hover:text-gray-900 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#0f9488]/45"
+              className="mx-auto mt-1.5 block h-9 px-4 text-sm text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 rounded-full"
             >
               {skipLabel}
             </button>

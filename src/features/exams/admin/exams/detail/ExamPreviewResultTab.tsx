@@ -217,7 +217,7 @@ export function ExamPreviewResultTab({ exam, onNavigatePublish }: ExamPreviewRes
         <Button
           size="sm"
           onClick={onNavigatePublish}
-          className="h-8 sm:h-8.5 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold gap-1 sm:gap-1.5 px-3 sm:px-4 shadow-xs text-[11px] sm:text-xs cursor-pointer shrink-0 whitespace-nowrap"
+          className="h-8 sm:h-8.5 rounded-full bg-brand hover:bg-brand/90 text-white font-semibold gap-1 sm:gap-1.5 px-3 sm:px-4 shadow-xs text-[11px] sm:text-xs cursor-pointer shrink-0 whitespace-nowrap"
         >
           <span className="sm:hidden">Publish</span>
           <span className="hidden sm:inline">Proceed to Publish</span>
@@ -255,7 +255,7 @@ export function ExamPreviewResultTab({ exam, onNavigatePublish }: ExamPreviewRes
                     row.grade.startsWith('A')
                       ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
                       : row.grade.startsWith('B')
-                      ? 'bg-[#E6F4F1] text-[#0F766E] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]'
+                      ? 'bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300'
                       : row.grade.startsWith('C')
                       ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
                       : 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300'
@@ -378,7 +378,7 @@ export function ExamPreviewResultTab({ exam, onNavigatePublish }: ExamPreviewRes
                           row.grade.startsWith('A')
                             ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
                             : row.grade.startsWith('B')
-                            ? 'bg-[#E6F4F1] text-[#0F766E] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]'
+                            ? 'bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300'
                             : row.grade.startsWith('C')
                             ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
                             : 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300'

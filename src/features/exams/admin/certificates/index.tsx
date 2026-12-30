@@ -239,14 +239,14 @@ export function AdminCertificates() {
 
       <div className="flex items-center justify-between gap-3 no-print">
         <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs min-w-0">
-          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+          <span className="grid size-4 place-items-center text-brand dark:text-blue-400 shrink-0">
             <Award className="size-3.5" />
           </span>
           <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap truncate">
             Certificates
           </h1>
         </div>
-        <Button className="bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold h-9 px-4 rounded-full shrink-0 gap-1.5 shadow-2xs text-xs sm:text-sm" onClick={() => setGenerateOpen(true)}>
+        <Button className="bg-brand hover:bg-brand/90 text-white font-semibold h-9 px-4 rounded-full shrink-0 gap-1.5 shadow-2xs text-xs sm:text-sm cursor-pointer" onClick={() => setGenerateOpen(true)}>
           <Plus className="size-3.5 sm:size-4" /> 
           <span>Generate</span>
         </Button>
@@ -275,12 +275,12 @@ export function AdminCertificates() {
               {/* Mobile Card Grid (1 per row) */}
               <div className="sm:hidden p-2.5 bg-slate-50/40 dark:bg-zinc-950/30">
                 {certificates.length === 0 ? (
-                  <div className="py-12 px-4 text-center space-y-2">
-                    <div className="size-11 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center mx-auto">
-                      <Award className="size-5" />
+                  <div className="py-14 px-4 text-center flex flex-col items-center justify-center">
+                    <div className="size-14 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-8 ring-brand/5 dark:ring-brand/10 flex items-center justify-center mb-5">
+                      <Award className="size-6" />
                     </div>
                     <p className="text-sm font-semibold text-foreground">No certificates issued yet</p>
-                    <p className="text-xs text-muted-foreground">Tap &quot;Generate&quot; above to create one.</p>
+                    <p className="text-xs text-muted-foreground mt-1">Tap &quot;Generate&quot; above to create one.</p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 gap-2.5">
@@ -303,7 +303,7 @@ export function AdminCertificates() {
                             variant="outline"
                             className={`rounded-full text-[10.5px] font-semibold capitalize px-2.5 py-0.5 border-none shrink-0 ${
                               c.status === 'active'
-                                ? 'bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300'
+                                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400'
                                 : 'bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-400'
                             }`}
                           >
@@ -319,20 +319,20 @@ export function AdminCertificates() {
                             <Button
                               variant="outline"
                               size="sm"
-                              className="h-7 px-3 rounded-full text-xs text-[#0D9488] border-[#0D9488]/30 hover:bg-[#E6F4F1]/60"
+                              className="h-7 px-3 rounded-full text-xs text-brand dark:text-blue-300 border-brand/30 hover:bg-brand/10 gap-1"
                               onClick={() => setViewCert(c)}
                             >
-                              <Eye className="size-3 mr-1" />
+                              <Eye className="size-3" />
                               View
                             </Button>
                             {c.status === 'active' && (
                               <Button
                                 variant="outline"
                                 size="sm"
-                                className="h-7 px-3 rounded-full text-xs text-red-600 border-red-200 hover:bg-red-50"
+                                className="h-7 px-3 rounded-full text-xs text-red-600 dark:text-red-400 border-red-200 dark:border-red-900/60 hover:bg-red-50 dark:hover:bg-red-950/40 gap-1"
                                 onClick={() => setRevokeCert(c)}
                               >
-                                <ShieldBan className="size-3 mr-1" />
+                                <ShieldBan className="size-3" />
                                 Revoke
                               </Button>
                             )}
@@ -377,7 +377,7 @@ export function AdminCertificates() {
                           variant="outline"
                           className={`rounded-full text-[10px] sm:text-xs font-semibold capitalize px-2.5 py-0.5 border-none ${
                             c.status === 'active'
-                              ? 'bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300'
+                              ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400'
                               : 'bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-400'
                           }`}
                         >
@@ -388,13 +388,13 @@ export function AdminCertificates() {
                         <div className="flex items-center justify-end gap-1">
                           {/* Desktop Actions (xl and above) */}
                           <div className="hidden xl:flex items-center gap-1">
-                            <Button variant="ghost" size="sm" className="h-8 px-3 rounded-full text-xs text-[#0D9488] hover:text-[#0F766E] hover:bg-[#E6F4F1]/60" onClick={() => setViewCert(c)}>
-                              <Eye className="size-3.5 mr-1.5" /> 
+                            <Button variant="ghost" size="sm" className="h-8 px-3 rounded-full text-xs text-brand dark:text-blue-300 hover:text-brand hover:bg-brand/10 gap-1.5 cursor-pointer" onClick={() => setViewCert(c)}>
+                              <Eye className="size-3.5" /> 
                               <span>View</span>
                             </Button>
                             {c.status === 'active' && (
-                              <Button variant="ghost" size="sm" className="h-8 px-3 rounded-full text-xs text-red-600 hover:text-red-700 hover:bg-red-50" onClick={() => setRevokeCert(c)}>
-                                <ShieldBan className="size-3.5 mr-1.5" /> 
+                              <Button variant="ghost" size="sm" className="h-8 px-3 rounded-full text-xs text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/40 gap-1.5 cursor-pointer" onClick={() => setRevokeCert(c)}>
+                                <ShieldBan className="size-3.5" /> 
                                 <span>Revoke</span>
                               </Button>
                             )}
@@ -430,9 +430,19 @@ export function AdminCertificates() {
                     </TableRow>
                   ))}
                   {certificates.length === 0 && (
-                    <TableRow>
-                      <TableCell colSpan={5} className="h-32 text-center text-sm text-muted-foreground">
-                        No certificates issued yet. Click "Generate" to create one.
+                    <TableRow className="hover:bg-transparent">
+                      <TableCell colSpan={5} className="py-16 text-center">
+                        <div className="flex flex-col items-center justify-center">
+                          <div className="size-14 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-8 ring-brand/5 dark:ring-brand/10 flex items-center justify-center mb-5">
+                            <Award className="size-6" />
+                          </div>
+                          <p className="text-base font-semibold tracking-tight text-foreground">
+                            No certificates issued yet
+                          </p>
+                          <p className="text-xs sm:text-sm text-muted-foreground mt-1.5">
+                            Click &quot;Generate&quot; above to create an official certificate.
+                          </p>
+                        </div>
                       </TableCell>
                     </TableRow>
                   )}
@@ -448,7 +458,7 @@ export function AdminCertificates() {
         <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto rounded-3xl p-5 sm:p-6 no-print">
           <DialogHeader className="text-left">
             <div className="flex items-center gap-3">
-              <span className="grid size-9 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+              <span className="grid size-9 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 shrink-0">
                 <Award className="size-4" />
               </span>
               <div className="min-w-0">
@@ -535,11 +545,11 @@ export function AdminCertificates() {
               Cancel
             </Button>
             <Button
-              className="h-10 sm:h-9 rounded-full px-5 bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold shadow-2xs"
+              className="h-10 sm:h-9 rounded-full px-5 bg-brand hover:bg-brand/90 text-white text-xs font-semibold shadow-2xs"
               onClick={() => generateMutation.mutate({ studentId: form.studentId, certificateType: form.certificateType, issueDate: form.issueDate, content: { notes: form.notes } })}
               disabled={generateMutation.isPending || !form.studentId}
             >
-              {generateMutation.isPending && <Loader2 className="size-3.5 mr-1.5 animate-spin" />}
+              {generateMutation.isPending && <Loader2 className="size-3.5 animate-spin" />}
               Generate
             </Button>
           </DialogFooter>
@@ -547,7 +557,7 @@ export function AdminCertificates() {
       </Dialog>
 
       <Dialog open={!!viewCert} onOpenChange={v => !v && setViewCert(null)}>
-        <DialogContent className="sm:max-w-4xl p-0 overflow-hidden rounded-3xl no-print text-foreground">
+        <DialogContent className="sm:max-w-4xl p-0 sm:p-0 overflow-hidden rounded-3xl no-print text-foreground">
           <VisuallyHidden.Root>
             <DialogHeader>
               <DialogTitle>Certificate Preview</DialogTitle>
@@ -556,7 +566,7 @@ export function AdminCertificates() {
           </VisuallyHidden.Root>
           <div className="px-4 py-3 border-b flex items-center justify-between gap-2 bg-card sticky top-0 z-10">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="grid size-7 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+              <span className="grid size-7 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 shrink-0">
                 <Award className="size-3.5" />
               </span>
               <h3 className="font-bold text-sm sm:text-base text-foreground truncate">Preview</h3>
@@ -573,7 +583,7 @@ export function AdminCertificates() {
               <Button 
                 onClick={handleDownloadPDF} 
                 disabled={downloading}
-                className="bg-[#0D9488] hover:bg-[#0F766E] text-white rounded-full h-8 px-3.5 text-xs font-semibold shrink-0 gap-1.5 shadow-2xs"
+                className="bg-brand hover:bg-brand/90 text-white rounded-full h-8 px-3.5 text-xs font-semibold shrink-0 gap-1.5 shadow-2xs"
               >
                 {downloading ? (
                   <Loader2 className="size-3.5 animate-spin" />

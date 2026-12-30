@@ -1,6 +1,6 @@
 "use client";
 
-import { useRosterSearch, useUrlSearch } from "@/hooks/use-url-search";
+import { useListQuery, useRosterSearch, useUrlSearch } from "@/hooks/use-url-search";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Banknote, ChevronLeft, MoreHorizontal, Plus, Search, Sparkles, Users } from "lucide-react";
@@ -63,11 +63,12 @@ export function StudentSelector({ classes, canCreate, onSelectStudent, visible }
   const [classId, setClass] = useUrlSearch("classId");
   const [status, setStatus] = useUrlSearch("status");
   const [receipt, setReceipt] = useState<Row | null>(null);
-  const [aiDashboardOpen, setAiDashboardOpen] = useState(false);
+  const [query, updateQuery] = useListQuery();
+  const aiDashboardOpen = query.get("action") === "ai-dashboard";
   const term = useDebounce(search.trim(), 250);
   const { data, isError, refetch } = useQuery<Results>({
     queryKey: ["fees", "student-balances", term, classId, status, page],
-    enabled: visible,
+    enabled: visible && !aiDashboardOpen,
     staleTime: 0,
     queryFn: async ({ signal }) => {
       const params = new URLSearchParams({ mode: "student-balances", page: String(page), limit: String(limit), search: term, classId, status });
@@ -85,7 +86,7 @@ export function StudentSelector({ classes, canCreate, onSelectStudent, visible }
           <div className="justify-self-start">
             <button
               type="button"
-              onClick={() => setAiDashboardOpen(false)}
+              onClick={() => updateQuery({ action: "" })}
               className="inline-flex items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs transition-colors hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer"
             >
               <ChevronLeft className="size-3.5 stroke-[2.25] text-slate-500 dark:text-zinc-400" />
@@ -151,7 +152,7 @@ export function StudentSelector({ classes, canCreate, onSelectStudent, visible }
                 Analytics
               </DropdownMenuLabel>
               <DropdownMenuItem
-                onSelect={() => setAiDashboardOpen(true)}
+                onSelect={() => updateQuery({ action: "ai-dashboard" }, true)}
                 className="cursor-pointer"
               >
                 <Sparkles className="size-4 mr-2 text-teal-600 dark:text-teal-400" />
