@@ -205,11 +205,11 @@ export function AcademicYearsScreen() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-          <div className="size-9 sm:size-10 shrink-0 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 flex items-center justify-center">
-            <CalendarDays className="size-4 sm:size-5 text-[#0D9488] dark:text-teal-300" />
-          </div>
-          <h2 className="text-base sm:text-xl font-bold tracking-tight text-foreground leading-tight truncate">
+        <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs min-w-0">
+          <span className="grid size-4 place-items-center text-brand dark:text-blue-400 shrink-0">
+            <CalendarDays className="size-3.5" />
+          </span>
+          <h2 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap truncate">
             Academic Years
           </h2>
         </div>
@@ -220,7 +220,7 @@ export function AcademicYearsScreen() {
               onClick={() => handleOpenDialog()}
               className="h-9 rounded-full px-3.5 sm:px-4 text-xs font-semibold bg-brand hover:bg-brand/90 text-brand-foreground shadow-2xs shrink-0 cursor-pointer"
             >
-              <Plus className="size-3.5 mr-1.5" />
+              <Plus className="size-3.5" />
               <span className="sm:hidden">Add Year</span>
               <span className="hidden sm:inline">Add Academic Year</span>
             </Button>
@@ -282,72 +282,57 @@ export function AcademicYearsScreen() {
       </div>
 
       {/* Stats / Info */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
-        <Card className="rounded-2xl border-blue-100 dark:border-blue-900/30 bg-blue-50/30 dark:bg-blue-950/10 shadow-sm col-span-2 lg:col-span-1">
-          <CardContent className="p-3.5 sm:p-6">
-            <div className="flex items-center gap-3 sm:gap-4">
-              <div className="size-9 sm:size-10 shrink-0 rounded-full bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center">
-                <ShieldCheck className="size-4 sm:size-5 text-blue-600 dark:text-blue-400" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[11px] sm:text-sm font-medium text-blue-800 dark:text-blue-300 leading-tight">Current Session</p>
-                <p className="text-base sm:text-2xl font-bold text-blue-900 dark:text-blue-100 truncate mt-0.5">
-                  {academicYears.find((y: any) => y.isCurrent)?.name || "Not Set"}
-                </p>
-              </div>
-            </div>
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3.5">
+        <Card className="rounded-2xl border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs col-span-2 sm:col-span-1 py-0 gap-0">
+          <CardContent className="px-4 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
+            <p className="text-xs sm:text-[13px] font-medium text-muted-foreground truncate">Current Session</p>
+            <p className="text-base sm:text-lg font-bold tracking-tight text-foreground shrink-0 tabular-nums">
+              {academicYears.find((y: any) => y.isCurrent)?.name || "Not Set"}
+            </p>
           </CardContent>
         </Card>
         
-        <Card className="rounded-2xl border-emerald-100 dark:border-emerald-900/30 bg-emerald-50/30 dark:bg-emerald-950/10 shadow-sm">
-          <CardContent className="p-3.5 sm:p-6">
-            <div className="flex items-center gap-2.5 sm:gap-4">
-              <div className="size-8 sm:size-10 shrink-0 rounded-full bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center">
-                <CheckCircle2 className="size-4 sm:size-5 text-emerald-600 dark:text-emerald-400" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[11px] sm:text-sm font-medium text-emerald-800 dark:text-emerald-300 leading-tight">Active Sessions</p>
-                <p className="text-base sm:text-2xl font-bold text-emerald-900 dark:text-emerald-100 mt-0.5">
-                  {academicYears.filter((y: any) => y.status === "active").length}
-                </p>
-              </div>
-            </div>
+        <Card className="rounded-2xl border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs py-0 gap-0">
+          <CardContent className="px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-2">
+            <p className="text-xs sm:text-[13px] font-medium text-muted-foreground truncate">
+              <span className="sm:hidden">Active</span>
+              <span className="hidden sm:inline">Active Sessions</span>
+            </p>
+            <p className="text-base sm:text-lg font-bold tracking-tight text-emerald-600 dark:text-emerald-400 shrink-0 tabular-nums">
+              {academicYears.filter((y: any) => y.status === "active").length}
+            </p>
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl border-amber-100 dark:border-amber-900/30 bg-amber-50/30 dark:bg-amber-950/10 shadow-sm">
-          <CardContent className="p-3.5 sm:p-6">
-            <div className="flex items-center gap-2.5 sm:gap-4">
-              <div className="size-8 sm:size-10 shrink-0 rounded-full bg-amber-100 dark:bg-amber-900/50 flex items-center justify-center">
-                <Clock className="size-4 sm:size-5 text-amber-600 dark:text-amber-400" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[11px] sm:text-sm font-medium text-amber-800 dark:text-amber-300 leading-tight">Upcoming Sessions</p>
-                <p className="text-base sm:text-2xl font-bold text-amber-900 dark:text-amber-100 mt-0.5" suppressHydrationWarning>
-                  {getUpcomingCount(academicYears)}
-                </p>
-              </div>
-            </div>
+        <Card className="rounded-2xl border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs py-0 gap-0">
+          <CardContent className="px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-2">
+            <p className="text-xs sm:text-[13px] font-medium text-muted-foreground truncate">
+              <span className="sm:hidden">Upcoming</span>
+              <span className="hidden sm:inline">Upcoming Sessions</span>
+            </p>
+            <p className="text-base sm:text-lg font-bold tracking-tight text-foreground shrink-0 tabular-nums" suppressHydrationWarning>
+              {getUpcomingCount(academicYears)}
+            </p>
           </CardContent>
         </Card>
       </div>
 
       {/* Academic Year Progress */}
       {yearProgress && (
-        <Card className="rounded-2xl border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs">
-          <CardContent className="p-4 sm:p-5">
+        <Card className="rounded-2xl border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs py-0 gap-0">
+          <CardContent className="px-4 py-4 sm:px-5 sm:py-5">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-sm sm:text-base font-semibold text-foreground">
+              <p className="text-[13px] sm:text-sm font-semibold text-foreground">
                 Academic year progress
               </p>
-              <p className="text-sm sm:text-base font-bold text-[#0D9488] dark:text-teal-400 tabular-nums" suppressHydrationWarning>
+              <p className="text-[13px] sm:text-sm font-bold text-brand dark:text-blue-400 tabular-nums" suppressHydrationWarning>
                 {yearProgress.percentage}%{" "}
                 <span className="font-normal text-muted-foreground">complete</span>
               </p>
             </div>
 
             <div
-              className="mt-3 h-2.5 sm:h-3 w-full rounded-full bg-slate-100 dark:bg-zinc-800 overflow-hidden"
+              className="mt-3.5 h-2 sm:h-2.5 w-full rounded-full bg-slate-100 dark:bg-zinc-800 overflow-hidden"
               role="progressbar"
               aria-valuenow={yearProgress.percentage}
               aria-valuemin={0}
@@ -355,12 +340,12 @@ export function AcademicYearsScreen() {
               aria-label="Academic year progress"
             >
               <div
-                className="h-full rounded-full bg-[#0D9488] transition-[width] duration-500 ease-out"
+                className="h-full rounded-full bg-brand transition-[width] duration-500 ease-out"
                 style={{ width: `${yearProgress.percentage}%` }}
               />
             </div>
 
-            <div className="mt-3 flex items-center justify-between gap-2 text-xs sm:text-sm" suppressHydrationWarning>
+            <div className="mt-3.5 flex items-center justify-between gap-2 text-xs" suppressHydrationWarning>
               <span>
                 <strong className="font-bold text-foreground tabular-nums">
                   {yearProgress.completedDays}
@@ -505,21 +490,18 @@ export function AcademicYearsScreen() {
             {academicYears.map((year: any) => (
               <Card
                 key={year.id}
-                className={`gap-3 p-4 rounded-2xl shadow-2xs relative overflow-hidden ${
+                className={`gap-3 p-4 rounded-2xl shadow-2xs ${
                   year.isCurrent
-                    ? "border-[#0D9488]/40 dark:border-teal-700/60 bg-white dark:bg-zinc-950"
-                    : "border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950"
+                    ? "border-brand/40 dark:border-brand/50 bg-white dark:bg-zinc-900"
+                    : "border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900"
                 }`}
               >
-                {year.isCurrent && (
-                  <div className="absolute top-0 left-0 right-0 h-1 bg-[#0D9488]" />
-                )}
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex flex-col min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-semibold text-base text-foreground">{year.name}</span>
                       {year.isCurrent && (
-                        <Badge className="rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300 border border-[#0D9488]/20 text-[10px] font-semibold px-2 py-0 shadow-none">
+                        <Badge className="rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300 border border-brand/20 text-[10px] font-semibold px-2 py-0 shadow-none">
                           Current
                         </Badge>
                       )}
@@ -557,30 +539,26 @@ export function AcademicYearsScreen() {
                   </DropdownMenu>
                 </div>
 
-                <div className="flex items-center justify-between pt-3 border-t border-border text-xs">
+                <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-zinc-800 text-xs">
                   <Badge
                     variant={year.status === "active" ? "default" : "secondary"}
                     className={`rounded-full text-[11px] font-semibold capitalize px-2.5 py-0.5 shadow-none ${
                       year.status === "active"
-                        ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300 border border-[#0D9488]/20 hover:bg-[#E6F4F1]"
+                        ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400 border border-emerald-200/70 dark:border-emerald-500/25 hover:bg-emerald-50"
                         : ""
                     }`}
                   >
                     {year.status}
                   </Badge>
-                  {!year.isCurrent ? (
+                  {!year.isCurrent && (
                     <Button 
                       variant="outline" 
                       size="sm" 
                       onClick={() => handleSetCurrent(year.id)}
-                      className="h-8 rounded-full px-3 text-xs font-medium text-muted-foreground hover:text-[#0D9488] hover:border-[#0D9488]/40 cursor-pointer"
+                      className="h-8 rounded-full px-3 text-xs font-medium text-muted-foreground hover:text-brand hover:border-brand/40 cursor-pointer"
                     >
                       Set as Current
                     </Button>
-                  ) : (
-                    <span className="text-xs font-semibold text-[#0D9488] dark:text-teal-300 flex items-center gap-1.5">
-                      <CheckCircle2 className="size-3.5" aria-hidden="true" /> Active Session
-                    </span>
                   )}
                 </div>
               </Card>
@@ -611,7 +589,7 @@ export function AcademicYearsScreen() {
                         variant={year.status === "active" ? "default" : "secondary"}
                         className={`rounded-full text-[11px] font-semibold capitalize px-2.5 py-0.5 shadow-none ${
                           year.status === "active"
-                            ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300 border border-[#0D9488]/20 hover:bg-[#E6F4F1]"
+                            ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400 border border-emerald-200/70 dark:border-emerald-500/25 hover:bg-emerald-50"
                             : ""
                         }`}
                       >
@@ -620,7 +598,7 @@ export function AcademicYearsScreen() {
                     </TableCell>
                     <TableCell className="py-3.5">
                       {year.isCurrent ? (
-                        <div className="flex items-center gap-1.5 text-[#0D9488] dark:text-teal-300 font-semibold text-xs">
+                        <div className="flex items-center gap-1.5 text-brand dark:text-blue-300 font-semibold text-xs">
                           <CheckCircle2 className="size-4" aria-hidden="true" />
                           <span>Current</span>
                         </div>
@@ -629,7 +607,7 @@ export function AcademicYearsScreen() {
                           variant="ghost" 
                           size="sm" 
                           onClick={() => handleSetCurrent(year.id)}
-                          className="h-8 rounded-full text-xs text-muted-foreground hover:text-[#0D9488] hover:bg-[#E6F4F1]/70 dark:hover:bg-teal-950/50 cursor-pointer"
+                          className="h-8 rounded-full text-xs text-muted-foreground hover:text-brand hover:bg-brand/10 dark:hover:bg-brand/20 cursor-pointer"
                         >
                           Set as Current
                         </Button>

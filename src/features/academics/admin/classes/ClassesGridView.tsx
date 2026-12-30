@@ -69,40 +69,43 @@ export function ClassesGridView({
                 animate={{ y: 0 }}
                 transition={enter ? { ...premiumLayoutTransition, delay: Math.min(index, 10) * 0.03 } : premiumLayoutTransition}
               >
-                <Card className="h-full rounded-[20px] border border-border bg-card shadow-sm py-0">
-                  <CardContent className="flex flex-col gap-3.5 p-4 sm:p-5">
+                <Card className="h-full rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-card shadow-2xs py-0 gap-0">
+                  <CardContent className="flex flex-col gap-4 p-4 sm:p-5">
                     {/* Class name + section pill */}
                     <div className="flex items-center justify-between gap-3">
-                      <h3 className="text-base font-semibold tracking-[-0.01em] text-foreground">
+                      <h3 className="text-base font-semibold tracking-tight leading-none text-foreground truncate">
                         <HighlightText text={cls.name} query={highlight} />
                       </h3>
-                      <span className="shrink-0 rounded-full border border-border bg-muted px-2.5 py-0.5 sm:px-3 sm:py-1 text-xs font-semibold text-muted-foreground">
+                      <span className="shrink-0 rounded-full border border-slate-200/80 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800/80 px-2.5 py-0.5 text-[11px] font-semibold leading-5 text-muted-foreground">
                         {cls.section.toLowerCase().startsWith("section") ? cls.section : `Section ${cls.section}`}
                       </span>
                     </div>
 
                     {/* Class teacher */}
-                    <div className="flex items-center gap-2.5 text-sm font-semibold text-foreground">
-                      <span className="flex size-8 sm:size-[34px] flex-none items-center justify-center rounded-full bg-muted text-xs font-bold text-muted-foreground">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex size-8 flex-none items-center justify-center rounded-full bg-brand/10 dark:bg-brand/20 text-[11px] font-bold text-brand dark:text-blue-300">
                         {teacherInitials(cls.classTeacher)}
                       </span>
-                      <span className={`truncate ${cls.classTeacher ? "" : "font-medium text-muted-foreground"}`}>
-                        {cls.classTeacher ? <HighlightText text={cls.classTeacher} query={highlight} /> : "Unassigned"}
-                      </span>
+                      <div className="min-w-0 leading-tight">
+                        <p className={`text-sm truncate ${cls.classTeacher ? "font-semibold text-foreground" : "font-medium text-muted-foreground"}`}>
+                          {cls.classTeacher ? <HighlightText text={cls.classTeacher} query={highlight} /> : "Unassigned"}
+                        </p>
+                        <p className="text-[11px] text-muted-foreground mt-0.5">Class teacher</p>
+                      </div>
                     </div>
 
                     {/* Occupancy */}
                     <div className="space-y-2">
-                      <div className="flex justify-between text-xs font-medium text-muted-foreground">
+                      <div className="flex items-baseline justify-between text-xs font-medium text-muted-foreground">
                         <span>
-                          <b className="font-semibold text-foreground">{cls.studentCount}/{cls.capacity}</b> Students
+                          <b className="font-semibold text-foreground tabular-nums">{cls.studentCount}/{cls.capacity}</b> Students
                         </span>
-                        <b className={`font-semibold ${percentage >= 90 ? "text-red-500" : "text-emerald-500"}`}>{percentage}%</b>
+                        <b className={`font-semibold tabular-nums ${percentage >= 90 ? "text-red-500" : "text-brand dark:text-blue-400"}`}>{percentage}%</b>
                       </div>
                       <Progress
                         value={percentage}
                         aria-label={`${cls.name} Section ${cls.section} occupancy`}
-                        className={`h-1.5 rounded-full bg-muted ${getProgressColor(percentage)}`}
+                        className={`h-1.5 rounded-full bg-slate-100 dark:bg-zinc-800 ${getProgressColor(percentage)}`}
                       />
                     </div>
 
@@ -110,34 +113,36 @@ export function ClassesGridView({
                     <div className="flex items-center gap-1.5 pt-0.5">
                       <Button
                         variant="outline"
-                        className="mr-1 h-9 flex-1 gap-1.5 whitespace-nowrap rounded-full border-[#0D9488]/30 bg-[#E6F4F1]/70 text-xs sm:text-sm font-semibold text-[#0D9488] hover:bg-[#E6F4F1] hover:text-[#0F766E] dark:border-teal-800 dark:bg-teal-950/40 dark:text-teal-300 dark:hover:bg-teal-950/70 shadow-2xs"
+                        className="h-9 flex-1 gap-1.5 whitespace-nowrap rounded-full border-brand/30 bg-brand/10 text-xs sm:text-[13px] font-semibold text-brand hover:bg-brand/15 dark:border-brand/40 dark:bg-brand/15 dark:text-blue-300 dark:hover:bg-brand/25 shadow-2xs cursor-pointer"
                         onClick={() => onViewStudents(cls)}
                       >
-                        <Users className="size-4" aria-hidden />
+                        <Users className="size-3.5" aria-hidden />
                         View Students
                       </Button>
-                      <div className="ml-auto flex items-center gap-1">
-                        {canEdit && (
-                          <button
-                            type="button"
-                            aria-label={`Edit ${cls.name} Section ${cls.section}`}
-                            className="flex size-8 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-[#E6F4F1]/70 hover:text-[#0D9488] dark:hover:bg-teal-950/50"
-                            onClick={() => onEdit(cls)}
-                          >
-                            <Pencil className="size-4" aria-hidden />
-                          </button>
-                        )}
-                        {canDelete && (
-                          <button
-                            type="button"
-                            aria-label={`Delete ${cls.name} Section ${cls.section}`}
-                            className="flex size-8 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
-                            onClick={() => onDelete(cls)}
-                          >
-                            <Trash2 className="size-4" aria-hidden />
-                          </button>
-                        )}
-                      </div>
+                      {(canEdit || canDelete) && (
+                        <div className="flex items-center gap-1 shrink-0">
+                          {canEdit && (
+                            <button
+                              type="button"
+                              aria-label={`Edit ${cls.name} Section ${cls.section}`}
+                              className="flex size-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-brand/10 hover:text-brand dark:hover:bg-brand/20 dark:hover:text-blue-300 cursor-pointer"
+                              onClick={() => onEdit(cls)}
+                            >
+                              <Pencil className="size-4" aria-hidden />
+                            </button>
+                          )}
+                          {canDelete && (
+                            <button
+                              type="button"
+                              aria-label={`Delete ${cls.name} Section ${cls.section}`}
+                              className="flex size-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 dark:hover:text-red-400 cursor-pointer"
+                              onClick={() => onDelete(cls)}
+                            >
+                              <Trash2 className="size-4" aria-hidden />
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </CardContent>
                 </Card>

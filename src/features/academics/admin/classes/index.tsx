@@ -317,8 +317,8 @@ export function AdminClasses() {
   const getProgressColor = (percentage: number) => {
     if (percentage >= 90) return "[&>div]:bg-red-500";
     if (percentage >= 75) return "[&>div]:bg-amber-500";
-    if (percentage >= 50) return "[&>div]:bg-emerald-500";
-    return "[&>div]:bg-emerald-400";
+    if (percentage >= 50) return "[&>div]:bg-brand";
+    return "[&>div]:bg-brand/80";
   };
 
   const handleViewStudents = (cls: ClassInfo) => push(`/${slug}/students?classId=${cls.id}`);

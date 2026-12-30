@@ -51,7 +51,7 @@ export function SubjectsGridView({
               <Card className="h-full rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-2xs hover:border-slate-300/90 dark:hover:border-zinc-700 hover:shadow-md transition-all">
                 <CardContent className="flex flex-col gap-4 p-4 sm:p-5">
                   <div className="flex items-center gap-3">
-                    <div className="size-10 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center shrink-0">
+                    <div className="size-10 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
                       <BookOpen className="size-4.5" aria-hidden="true" />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -69,7 +69,7 @@ export function SubjectsGridView({
                             variant="ghost"
                             size="icon"
                             aria-label={`Edit ${subject.name}`}
-                            className="size-9 sm:size-8 rounded-full text-muted-foreground hover:text-[#0D9488] hover:bg-[#E6F4F1]/70 dark:hover:bg-teal-950/50 cursor-pointer"
+                            className="size-9 sm:size-8 rounded-full text-muted-foreground hover:text-brand dark:hover:text-blue-300 hover:bg-brand/10 dark:hover:bg-brand/20 cursor-pointer"
                             onClick={() => onEdit(subject)}
                           >
                             <Pencil className="size-3.5" aria-hidden="true" />
@@ -116,7 +116,7 @@ export function SubjectsGridView({
                     <div className="flex items-center justify-between gap-3">
                       <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground shrink-0">Status</span>
                       {subject.teacherName && subject.teacherName !== "Not Assigned" ? (
-                        <Badge className="rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 border border-[#0D9488]/20 text-[11px] font-semibold px-2.5 py-0.5 shadow-none">
+                        <Badge className="rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 border border-brand/20 text-[11px] font-semibold px-2.5 py-0.5 shadow-none">
                           Active
                         </Badge>
                       ) : (
