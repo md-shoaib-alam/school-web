@@ -42,7 +42,7 @@ export function SubjectsTableView({
           <CardTitle className="text-sm font-semibold">Subject List</CardTitle>
           <CardDescription className="text-xs">{filtered.length} subjects found</CardDescription>
         </div>
-        <span className="inline-flex items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 px-2.5 py-0.5 text-[11px] font-semibold">
+        <span className="inline-flex items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 px-2.5 py-0.5 text-[11px] font-semibold">
           {filtered.length}
         </span>
       </CardHeader>
@@ -55,7 +55,7 @@ export function SubjectsTableView({
               <div key={subject.id} id={`subject-mobile-${subject.id}`} className="p-3.5 space-y-2">
                 <div className="flex items-start justify-between gap-2.5">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center shrink-0">
+                    <div className="size-8 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
                       <BookOpen className="size-4" aria-hidden="true" />
                     </div>
                     <div className="min-w-0">
@@ -75,7 +75,7 @@ export function SubjectsTableView({
                   </div>
                   <div className="shrink-0 pt-0.5">
                     {isAssigned ? (
-                      <Badge className="rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 border border-[#0D9488]/20 text-[10px] font-semibold px-2 py-0.5 shadow-none">
+                      <Badge className="rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 border border-brand/20 text-[10px] font-semibold px-2 py-0.5 shadow-none">
                         Active
                       </Badge>
                     ) : (
@@ -98,7 +98,7 @@ export function SubjectsTableView({
                             variant="ghost"
                             size="icon"
                             aria-label={`Edit ${subject.name}`}
-                            className="size-8 rounded-full text-slate-400 hover:text-[#0D9488] hover:bg-[#E6F4F1]/70 dark:hover:bg-teal-950/50 cursor-pointer"
+                            className="size-8 rounded-full text-slate-400 hover:text-brand dark:hover:text-blue-300 hover:bg-brand/10 dark:hover:bg-brand/20 cursor-pointer"
                             onClick={() => onEdit(subject)}
                           >
                             <Pencil className="size-3.5" aria-hidden="true" />
@@ -127,7 +127,7 @@ export function SubjectsTableView({
         {/* Desktop Table (>= sm) */}
         <div className="hidden sm:block overflow-x-auto">
           <Table>
-            <TableHeader className="bg-[#E6F4F1]/60 dark:bg-[#0D9488]/10">
+            <TableHeader className="bg-slate-50/80 dark:bg-zinc-800/40">
               <TableRow className="border-slate-200/70 dark:border-zinc-800 hover:bg-transparent">
                 <TableHead className="px-3.5 sm:px-5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Subject Name</TableHead>
                 <TableHead className="hidden sm:table-cell text-[11px] font-semibold uppercase tracking-wider text-slate-500">Code</TableHead>
@@ -154,7 +154,7 @@ export function SubjectsTableView({
                     >
                       <TableCell className="px-3.5 py-3 sm:px-5 sm:py-3.5">
                         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                          <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center shrink-0">
+                          <div className="size-8 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
                             <BookOpen className="size-4" aria-hidden="true" />
                           </div>
                           <div className="flex flex-col min-w-0 max-w-[140px] sm:max-w-none">
@@ -197,7 +197,7 @@ export function SubjectsTableView({
                       </TableCell>
                       <TableCell className="text-center">
                         {subject.teacherName && subject.teacherName !== "Not Assigned" ? (
-                          <Badge className="rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 border border-[#0D9488]/20 text-[11px] font-semibold px-2.5 py-0.5 shadow-none">
+                          <Badge className="rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 border border-brand/20 text-[11px] font-semibold px-2.5 py-0.5 shadow-none">
                             Active
                           </Badge>
                         ) : (
@@ -214,7 +214,7 @@ export function SubjectsTableView({
                                 variant="ghost"
                                 size="icon"
                                 aria-label={`Edit ${subject.name}`}
-                                className="size-9 sm:size-8 rounded-full text-slate-400 hover:text-[#0D9488] hover:bg-[#E6F4F1]/70 dark:hover:bg-teal-950/50"
+                                className="size-9 sm:size-8 rounded-full text-slate-400 hover:text-brand dark:hover:text-blue-300 hover:bg-brand/10 dark:hover:bg-brand/20 cursor-pointer"
                                 onClick={() => onEdit(subject)}
                               >
                                 <Pencil className="size-3.5" aria-hidden="true" />

@@ -267,6 +267,7 @@ export function AdminAiConnect({
   const [revokeTarget, setRevokeTarget] = useState<AiConnectKeyItem | null>(null);
   const [createdToken, setCreatedToken] = useState<string | null>(null);
   const [copiedToken, setCopiedToken] = useState(false);
+  const [copiedUrl, setCopiedUrl] = useState(false);
   const [testingKey, setTestingKey] = useState(false);
   const [testKeyResult, setTestKeyResult] = useState<string | null>(null);
 
@@ -448,6 +449,16 @@ export function AdminAiConnect({
     setTimeout(() => setCopiedToken(false), 2000);
   }
 
+  async function handleCopyUrl(val: string) {
+    if (!(await copyToClipboard(val))) {
+      toast.error("Couldn’t copy — select the text and copy it manually");
+      return;
+    }
+    setCopiedUrl(true);
+    toast.success("MCP URL copied");
+    setTimeout(() => setCopiedUrl(false), 2000);
+  }
+
   async function handlePromptClick(prompt: string) {
     const slug = params?.slug || "demo-academy";
     if (await copyToClipboard(prompt)) {
@@ -584,12 +595,12 @@ export function AdminAiConnect({
           </div>
 
           <div className="hidden sm:inline-flex items-center gap-2 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs">
-            <ShieldCheck className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+            <ShieldCheck className="size-3.5 text-brand dark:text-blue-400" />
             <span>MCP Permissions</span>
           </div>
 
           <div className="justify-self-end">
-            <span className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[11px] font-semibold bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 border border-[#0D9488]/20">
+            <span className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[11px] font-semibold bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 border border-brand/20">
               {enabledCount} / {permissionModules.length} enabled
             </span>
           </div>
@@ -599,7 +610,7 @@ export function AdminAiConnect({
         <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-5 shadow-2xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-3">
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300">
                 <ShieldCheck className="size-4" />
               </span>
               <div>
@@ -657,7 +668,7 @@ export function AdminAiConnect({
                     }}
                     className={`inline-flex items-center gap-2 h-8 px-3 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                       active
-                        ? "border-[#0D9488]/60 bg-[#E6F4F1] text-[#0D9488] dark:border-teal-700 dark:bg-teal-950/60 dark:text-teal-300"
+                        ? "border-brand/60 bg-brand/10 text-brand dark:border-brand/40 dark:bg-brand/20 dark:text-blue-300"
                         : "border-slate-200/80 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-muted-foreground hover:text-foreground"
                     }`}
                   >
@@ -672,12 +683,12 @@ export function AdminAiConnect({
 
         {/* Modules Grid or Empty State */}
         {!selectedPermKey ? (
-          <div className="rounded-2xl border border-dashed border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 py-12 px-4 text-center space-y-3">
-            <div className="mx-auto size-10 rounded-full bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-400">
-              <KeyRound className="size-4" />
+          <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs py-14 sm:py-16 px-6 text-center flex flex-col items-center justify-center">
+            <div className="size-14 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-8 ring-brand/5 dark:ring-brand/10 flex items-center justify-center mb-5">
+              <KeyRound className="size-6" />
             </div>
-            <p className="text-sm font-semibold text-foreground">No active MCP keys</p>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-base font-semibold tracking-tight text-foreground">No active MCP keys</p>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1.5 max-w-sm leading-relaxed">
               Create an MCP key first, then configure which modules it can access.
             </p>
             <Button
@@ -686,9 +697,9 @@ export function AdminAiConnect({
                 setPermissionsPageOpen(false);
                 setKeysModalOpen(true);
               }}
-              className="h-9 rounded-full px-4 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white cursor-pointer"
+              className="mt-5 h-9 rounded-full px-4 text-xs font-semibold bg-brand hover:bg-brand/90 text-white cursor-pointer shadow-2xs"
             >
-              <Plus className="size-3.5 mr-1" />
+              <Plus className="size-3.5 stroke-[2.5]" />
               Create MCP key
             </Button>
           </div>
@@ -702,7 +713,7 @@ export function AdminAiConnect({
                     key={mod.module}
                     className={`flex items-center justify-between gap-3 rounded-2xl border p-4 transition-colors ${
                       enabled
-                        ? "border-[#0D9488]/30 bg-white dark:bg-zinc-900"
+                        ? "border-brand/30 bg-white dark:bg-zinc-900"
                         : "border-slate-200/80 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-900/50 opacity-80"
                     }`}
                   >
@@ -717,7 +728,7 @@ export function AdminAiConnect({
                       onCheckedChange={(checked) =>
                         setPermDraft((prev) => ({ ...prev, [mod.module]: checked }))
                       }
-                      className="data-[state=checked]:bg-[#0D9488] shrink-0"
+                      className="data-[state=checked]:bg-brand shrink-0"
                     />
                   </div>
                 );
@@ -740,7 +751,7 @@ export function AdminAiConnect({
                 type="button"
                 disabled={savingPermissions}
                 onClick={handleSavePermissions}
-                className="h-10 rounded-full px-6 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white gap-1.5 shadow-2xs cursor-pointer"
+                className="h-10 rounded-full px-6 text-xs font-semibold bg-brand hover:bg-brand/90 text-white gap-1.5 shadow-2xs cursor-pointer"
               >
                 {savingPermissions ? (
                   <Loader2 className="size-3.5 animate-spin" />
@@ -773,12 +784,12 @@ export function AdminAiConnect({
           </div>
 
           <div className="hidden sm:inline-flex items-center gap-2 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs">
-            <KeyRound className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+            <KeyRound className="size-3.5 text-brand dark:text-blue-400" />
             <span>Manage AI Connect Keys</span>
           </div>
 
           <div className="justify-self-end shrink-0">
-            <span className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[11px] font-semibold bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 border border-[#0D9488]/20 whitespace-nowrap">
+            <span className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[11px] font-semibold bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 border border-brand/20 whitespace-nowrap">
               {activeFallbackKeys.length} active
             </span>
           </div>
@@ -787,7 +798,7 @@ export function AdminAiConnect({
         {/* Endpoint & Description Card */}
         <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-5 shadow-2xs space-y-3 sm:space-y-3.5">
           <div className="flex items-center sm:items-start gap-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300">
               <KeyRound className="size-4" />
             </span>
             <div className="min-w-0">
@@ -807,11 +818,15 @@ export function AdminAiConnect({
               </span>
               <button
                 type="button"
-                onClick={() => handleCopyToken(mcpEndpointUrl)}
-                className="inline-flex items-center gap-1.5 h-7 rounded-full px-3 text-[11px] font-semibold text-[#0D9488] dark:text-teal-300 bg-[#E6F4F1] dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/50 transition-colors shrink-0 cursor-pointer"
+                onClick={() => handleCopyUrl(mcpEndpointUrl)}
+                className={`inline-flex items-center gap-1.5 h-7 rounded-full px-3 text-[11px] font-semibold transition-colors shrink-0 cursor-pointer ${
+                  copiedUrl
+                    ? "text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15"
+                    : "text-brand dark:text-blue-300 bg-brand/10 dark:bg-brand/20 hover:bg-brand/15 dark:hover:bg-brand/30"
+                }`}
               >
-                <Copy className="size-3" />
-                Copy
+                {copiedUrl ? <Check className="size-3" /> : <Copy className="size-3" />}
+                {copiedUrl ? "Copied" : "Copy"}
               </button>
             </div>
             <div className="min-w-0 flex-1 flex items-center gap-2">
@@ -824,11 +839,15 @@ export function AdminAiConnect({
             </div>
             <button
               type="button"
-              onClick={() => handleCopyToken(mcpEndpointUrl)}
-              className="hidden sm:inline-flex items-center gap-1.5 h-7 rounded-full px-3 text-[11px] font-semibold text-[#0D9488] dark:text-teal-300 bg-[#E6F4F1] dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/50 transition-colors shrink-0 cursor-pointer"
+              onClick={() => handleCopyUrl(mcpEndpointUrl)}
+              className={`hidden sm:inline-flex items-center gap-1.5 h-7 rounded-full px-3 text-[11px] font-semibold transition-colors shrink-0 cursor-pointer ${
+                copiedUrl
+                  ? "text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15"
+                  : "text-brand dark:text-blue-300 bg-brand/10 dark:bg-brand/20 hover:bg-brand/15 dark:hover:bg-brand/30"
+              }`}
             >
-              <Copy className="size-3" />
-              Copy
+              {copiedUrl ? <Check className="size-3" /> : <Copy className="size-3" />}
+              {copiedUrl ? "Copied" : "Copy"}
             </button>
           </div>
         </div>
@@ -850,7 +869,7 @@ export function AdminAiConnect({
                       onClick={() => setNewProvider(opt.id)}
                       className={`flex flex-col items-center justify-center gap-1 sm:gap-1.5 rounded-xl sm:rounded-2xl border py-2 px-1 sm:py-3 sm:px-2 text-[10px] sm:text-xs font-semibold transition-all cursor-pointer ${
                         active
-                          ? "border-[#0D9488] bg-[#E6F4F1]/70 text-[#0D9488] dark:bg-teal-950/50 dark:text-teal-200 shadow-2xs ring-1 ring-[#0D9488]/30"
+                          ? "border-brand bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-200 shadow-2xs ring-1 ring-brand/30"
                           : "border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:border-slate-300 dark:hover:border-zinc-700"
                       }`}
                     >
@@ -875,8 +894,8 @@ export function AdminAiConnect({
               <button
                 type="submit"
                 disabled={creatingKey}
-                className="h-10 px-5 rounded-full inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-white bg-[#0D9488] hover:bg-[#0F766E] disabled:opacity-60 shadow-2xs transition-colors shrink-0 cursor-pointer"
-                style={{ background: "var(--action-primary, #0D9488)", color: "var(--action-on-primary, #FFFFFF)" }}
+                className="h-10 px-5 rounded-full inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-white bg-brand hover:bg-brand/90 disabled:opacity-60 shadow-2xs transition-colors shrink-0 cursor-pointer"
+                style={{ background: "var(--brand, #0A61EE)", color: "var(--action-on-primary, #FFFFFF)" }}
               >
                 {creatingKey ? (
                   <Loader2 className="size-3.5 animate-spin" />
@@ -890,17 +909,17 @@ export function AdminAiConnect({
 
           {/* One-time Token Reveal */}
           {createdToken && (
-            <div className="rounded-2xl border border-[#0D9488]/25 bg-[#E6F4F1]/60 dark:border-teal-800 dark:bg-teal-950/40 p-3.5 sm:p-4 space-y-2.5 min-w-0">
+            <div className="rounded-2xl border border-brand/25 bg-brand/10 dark:border-brand/30 dark:bg-brand/15 p-3.5 sm:p-4 space-y-2.5 min-w-0">
               <div className="flex items-center justify-between gap-2 min-w-0">
-                <p className="text-xs font-semibold text-[#0F766E] dark:text-teal-200 min-w-0">
+                <p className="text-xs font-semibold text-brand dark:text-blue-200 min-w-0">
                   Copy this key now — it won&apos;t be shown again
                 </p>
-                <span className="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#0D9488]/15 text-[#0F766E] dark:bg-teal-900 dark:text-teal-300 shrink-0">
+                <span className="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-brand/15 text-brand dark:bg-brand/25 dark:text-blue-300 shrink-0">
                   Read-only
                 </span>
               </div>
               <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
-                <code className="flex-1 min-w-0 text-[11px] sm:text-xs font-mono bg-white dark:bg-zinc-950 px-3 py-2 sm:px-3.5 rounded-xl sm:rounded-full border border-[#0D9488]/20 dark:border-teal-800 break-all sm:break-normal sm:truncate text-slate-800 dark:text-zinc-200 leading-relaxed sm:leading-normal">
+                <code className="flex-1 min-w-0 text-[11px] sm:text-xs font-mono bg-white dark:bg-zinc-950 px-3 py-2 sm:px-3.5 rounded-xl sm:rounded-full border border-brand/20 dark:border-brand/30 break-all sm:break-normal sm:truncate text-slate-800 dark:text-zinc-200 leading-relaxed sm:leading-normal">
                   {createdToken}
                 </code>
                 <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 shrink-0">
@@ -909,11 +928,11 @@ export function AdminAiConnect({
                     size="sm"
                     variant="outline"
                     onClick={() => handleCopyToken(createdToken)}
-                    className="w-full sm:w-auto justify-center h-8 rounded-full border-[#0D9488]/25 dark:border-teal-800 bg-white dark:bg-zinc-900 text-[#0F766E] dark:text-teal-300 text-[11px] font-semibold shrink-0 cursor-pointer"
+                    className="w-full sm:w-auto justify-center h-8 rounded-full border-brand/25 dark:border-brand/30 bg-white dark:bg-zinc-900 text-brand dark:text-blue-300 text-[11px] font-semibold shrink-0 cursor-pointer"
                   >
                     {copiedToken ? (
                       <>
-                        <Check className="size-3.5 sm:mr-0 mr-1.5 text-[#0D9488]" />
+                        <Check className="size-3.5 sm:mr-0 mr-1.5 text-brand" />
                         <span className="sm:hidden">Copied</span>
                       </>
                     ) : (
@@ -929,7 +948,7 @@ export function AdminAiConnect({
                     variant="outline"
                     disabled={testingKey}
                     onClick={() => handleTestKey(createdToken)}
-                    className="w-full sm:w-auto justify-center h-8 rounded-full border-[#0D9488]/25 dark:border-teal-800 bg-white dark:bg-zinc-900 text-[#0F766E] dark:text-teal-300 text-[11px] font-semibold shrink-0 cursor-pointer"
+                    className="w-full sm:w-auto justify-center h-8 rounded-full border-brand/25 dark:border-brand/30 bg-white dark:bg-zinc-900 text-brand dark:text-blue-300 text-[11px] font-semibold shrink-0 cursor-pointer"
                   >
                     {testingKey ? <Loader2 className="size-3.5 animate-spin" /> : "Test key"}
                   </Button>
@@ -940,7 +959,7 @@ export function AdminAiConnect({
                   className={`text-[11px] font-medium ${
                     testKeyResult.startsWith("Error:")
                       ? "text-rose-600 dark:text-rose-400"
-                      : "text-[#0F766E] dark:text-teal-300"
+                      : "text-brand dark:text-blue-300"
                   }`}
                 >
                   {testKeyResult}
@@ -987,7 +1006,7 @@ export function AdminAiConnect({
                         <span
                           className={`px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
                             k.status === "active"
-                              ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
+                              ? "bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300"
                               : "bg-slate-100 text-slate-500 dark:bg-zinc-800 dark:text-zinc-400"
                           }`}
                         >
@@ -1006,9 +1025,9 @@ export function AdminAiConnect({
                         size="sm"
                         variant="outline"
                         onClick={() => openPermissionsPage(k.id, true)}
-                        className="w-full sm:w-auto justify-center h-8 px-3 rounded-full text-[11px] font-semibold border-slate-200/90 dark:border-zinc-700 text-foreground hover:border-[#0D9488]/40 cursor-pointer"
+                        className="w-full sm:w-auto justify-center h-8 px-3 rounded-full text-[11px] font-semibold border-slate-200/90 dark:border-zinc-700 text-foreground hover:border-brand/40 cursor-pointer"
                       >
-                        <ShieldCheck className="size-3.5 mr-1 text-[#0D9488] dark:text-teal-400" />
+                        <ShieldCheck className="size-3.5 mr-1 text-brand dark:text-blue-400" />
                         Permissions
                       </Button>
                       <Button
@@ -1074,13 +1093,13 @@ export function AdminAiConnect({
       {/* Sticky Top Header (stays pinned for the full page scroll on mobile & desktop) */}
       <div className="sticky -top-2.5 sm:-top-4 lg:-top-6 z-20 -mx-2.5 px-2.5 sm:-mx-4 sm:px-4 lg:-mx-6 lg:px-6 -mt-2.5 lg:-mt-4 py-1.5 bg-background/95 backdrop-blur-md flex items-center justify-between gap-2 sm:gap-4">
         <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs shrink-0">
-          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
+          <span className="grid size-5 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300">
             <Radio className="size-3.5" />
           </span>
           <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
             AI Connect
           </h1>
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide bg-[#E6F4F1] text-[#0F766E] dark:bg-teal-950/50 dark:text-teal-300">
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300">
             MCP
           </span>
         </div>
@@ -1094,7 +1113,7 @@ export function AdminAiConnect({
               setTestKeyResult(null);
               setKeysModalOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] px-3 text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 h-9 rounded-full bg-brand hover:bg-brand/90 px-3 text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer"
           >
             <KeyRound className="size-3.5" />
             <span>Keys</span>
@@ -1104,9 +1123,9 @@ export function AdminAiConnect({
             onClick={() => openPermissionsPage(undefined, false)}
             title="Permissions & Settings"
             aria-label="Permissions & Settings"
-            className="inline-flex items-center justify-center size-9 rounded-full border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 shadow-2xs hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center size-9 rounded-full border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 shadow-2xs hover:bg-brand/10 hover:text-brand transition-colors cursor-pointer"
           >
-            <ShieldCheck className="size-4 text-[#0D9488] dark:text-teal-400" />
+            <ShieldCheck className="size-4 text-brand dark:text-blue-400" />
           </button>
         </div>
 
@@ -1119,7 +1138,7 @@ export function AdminAiConnect({
               setTestKeyResult(null);
               setKeysModalOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] px-3.5 text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 h-9 rounded-full bg-brand hover:bg-brand/90 px-3.5 text-xs font-semibold text-white shadow-xs transition-colors cursor-pointer"
           >
             <KeyRound className="size-3.5" />
             <span>Manage keys</span>
@@ -1128,9 +1147,9 @@ export function AdminAiConnect({
           <button
             type="button"
             onClick={() => openPermissionsPage(undefined, false)}
-            className="inline-flex items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-2xs hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] hover:border-[#0D9488]/30 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-2xs hover:bg-brand/10 hover:text-brand hover:border-brand/30 transition-colors cursor-pointer"
           >
-            <ShieldCheck className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+            <ShieldCheck className="size-3.5 text-brand dark:text-blue-400" />
             <span>Permissions</span>
           </button>
 
@@ -1145,12 +1164,12 @@ export function AdminAiConnect({
                 onClick={() => setTimeRange(range)}
                 className={`rounded-full transition-colors text-xs font-semibold px-3 py-1 cursor-pointer ${
                   timeRange === range
-                    ? "bg-[#0D9488] text-white shadow-2xs"
+                    ? "bg-brand text-white shadow-2xs"
                     : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                 }`}
                 style={
                   timeRange === range
-                    ? { background: "var(--action-primary, #0D9488)", color: "var(--action-on-primary, #FFFFFF)" }
+                    ? { background: "var(--brand, #0A61EE)", color: "var(--action-on-primary, #FFFFFF)" }
                     : undefined
                 }
               >
@@ -1173,12 +1192,12 @@ export function AdminAiConnect({
             onClick={() => setTimeRange(range)}
             className={`flex-1 rounded-full transition-colors text-xs font-semibold px-3 py-1 cursor-pointer ${
               timeRange === range
-                ? "bg-[#0D9488] text-white shadow-2xs"
+                ? "bg-brand text-white shadow-2xs"
                 : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
             }`}
             style={
               timeRange === range
-                ? { background: "var(--action-primary, #0D9488)", color: "var(--action-on-primary, #FFFFFF)" }
+                ? { background: "var(--brand, #0A61EE)", color: "var(--action-on-primary, #FFFFFF)" }
                 : undefined
             }
           >
@@ -1192,15 +1211,15 @@ export function AdminAiConnect({
         <div className="relative grid gap-4 sm:gap-6 lg:gap-8 items-center grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.18fr)]">
           {/* Left Hero Content */}
           <div className="space-y-2.5 sm:space-y-4 max-w-xl">
-            <div className="flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-wider text-[#0D9488] dark:text-teal-400 uppercase">
-              <span className="size-2 rounded-full bg-[#0D9488] animate-pulse" />
+            <div className="flex items-center gap-2 text-[11px] sm:text-xs font-semibold tracking-wider text-brand dark:text-blue-400 uppercase">
+              <span className="size-2 rounded-full bg-brand animate-pulse" />
               AI CONNECT · LIVE
             </div>
 
             <div>
               <h2 className="font-[family-name:var(--font-lexend)] font-semibold tracking-tight text-xl sm:text-[32px] sm:leading-[36px] text-[#0F172A] dark:text-white">
                 Your office can just{" "}
-                <span className="text-[#0D9488] dark:text-teal-400">ask.</span>
+                <span className="text-brand dark:text-blue-400">ask.</span>
               </h2>
               <p className="hidden sm:block text-sm text-slate-500 dark:text-slate-400 leading-relaxed mt-3">
                 Connect Claude or ChatGPT and get instant answers from your own school data —{" "}
@@ -1213,16 +1232,16 @@ export function AdminAiConnect({
 
             {/* Feature Tags (Desktop) */}
             <div className="hidden sm:flex flex-wrap items-center gap-2 pt-0.5">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50/60 dark:bg-teal-950/40 text-slate-700 dark:text-slate-300 border border-teal-200/70 dark:border-teal-800/70 text-xs font-medium">
-                <ShieldCheck className="size-3.5 text-[#0D9488]" />
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand/10 dark:bg-brand/15 text-slate-700 dark:text-slate-300 border border-brand/20 dark:border-brand/30 text-xs font-medium">
+                <ShieldCheck className="size-3.5 text-brand" />
                 Scoped access
               </div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50/60 dark:bg-teal-950/40 text-slate-700 dark:text-slate-300 border border-teal-200/70 dark:border-teal-800/70 text-xs font-medium">
-                <span className="font-bold text-xs text-[#0D9488]">₹</span>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand/10 dark:bg-brand/15 text-slate-700 dark:text-slate-300 border border-brand/20 dark:border-brand/30 text-xs font-medium">
+                <span className="font-bold text-xs text-brand">₹</span>
                 Amounts can be masked
               </div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50/60 dark:bg-teal-950/40 text-slate-700 dark:text-slate-300 border border-teal-200/70 dark:border-teal-800/70 text-xs font-medium">
-                <RotateCcw className="size-3.5 text-[#0D9488]" />
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand/10 dark:bg-brand/15 text-slate-700 dark:text-slate-300 border border-brand/20 dark:border-brand/30 text-xs font-medium">
+                <RotateCcw className="size-3.5 text-brand" />
                 Revoke anytime
               </div>
             </div>
@@ -1230,7 +1249,7 @@ export function AdminAiConnect({
             {/* Status Line */}
             <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium">
               {kpis.connectedAis} connected · {kpis.answeredCount} answered ·{" "}
-              <span className="text-[#0D9488] dark:text-teal-400 font-bold">
+              <span className="text-brand dark:text-blue-400 font-bold">
                 {kpis.mutationsCount} changed
               </span>
             </p>
@@ -1273,7 +1292,7 @@ export function AdminAiConnect({
         {/* Metric 1: Connected AIs */}
         <div className="min-w-[215px] snap-start shrink-0 sm:min-w-0 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-[18px] shadow-2xs space-y-2.5 sm:space-y-3">
           <div className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400 whitespace-nowrap">
-            <span className="flex size-6 items-center justify-center rounded-md bg-teal-50 text-teal-600 dark:bg-teal-950/50 dark:text-teal-400 shrink-0">
+            <span className="flex size-6 items-center justify-center rounded-md bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-400 shrink-0">
               <Radio className="size-3.5" />
             </span>
             Connected AIs
@@ -1353,7 +1372,7 @@ export function AdminAiConnect({
           <div className="hidden sm:block rounded-2xl overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xs">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
               <div className="flex items-center gap-3 min-w-0">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-600 dark:bg-teal-950/50 dark:text-teal-400">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-400">
                   <Activity className="size-4.5" />
                 </span>
                 <div className="min-w-0">
@@ -1369,7 +1388,7 @@ export function AdminAiConnect({
               {/* Chart Legend */}
               <div className="flex items-center gap-4 text-xs font-medium text-slate-600 dark:text-slate-400 pl-12 sm:pl-0 shrink-0">
                 <span className="flex items-center gap-1.5">
-                  <span className="size-2 rounded-full bg-teal-600" />
+                  <span className="size-2 rounded-full bg-brand" />
                   Answered
                 </span>
                 <span className="flex items-center gap-1.5">
@@ -1400,7 +1419,7 @@ export function AdminAiConnect({
                           className="flex-1 flex flex-col items-center justify-end h-full"
                           title={`${pt.label}: 0 calls`}
                         >
-                          <div className="w-full max-w-[44px] h-0.5 rounded-t-sm bg-teal-500/20 dark:bg-slate-800" />
+                          <div className="w-full max-w-[44px] h-0.5 rounded-t-sm bg-brand/100/20 dark:bg-slate-800" />
                         </div>
                       );
                     }
@@ -1425,7 +1444,7 @@ export function AdminAiConnect({
                           )}
                           {pt.answered > 0 && (
                             <div
-                              className="w-full bg-gradient-to-t from-teal-700 via-teal-500 to-teal-400"
+                              className="w-full bg-gradient-to-t from-blue-700 via-brand to-blue-400"
                               style={{ height: `${answeredShare}%` }}
                             />
                           )}
@@ -1486,7 +1505,7 @@ export function AdminAiConnect({
                     </div>
                     <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-teal-500 transition-all duration-300"
+                        className="h-full rounded-full bg-brand/100 transition-all duration-300"
                         style={{ width: `${Math.max(4, topic.percentage)}%` }}
                       />
                     </div>
@@ -1522,7 +1541,7 @@ export function AdminAiConnect({
                   setTestKeyResult(null);
                   setKeysModalOpen(true);
                 }}
-                className="hidden sm:inline-flex text-xs font-semibold text-teal-600 dark:text-teal-400 hover:text-teal-700 hover:underline shrink-0 cursor-pointer"
+                className="hidden sm:inline-flex text-xs font-semibold text-brand dark:text-blue-400 hover:text-brand hover:underline shrink-0 cursor-pointer"
               >
                 Manage keys
               </button>
@@ -1541,7 +1560,7 @@ export function AdminAiConnect({
                       setTestKeyResult(null);
                       setKeysModalOpen(true);
                     }}
-                    className="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:underline"
+                    className="text-xs font-semibold text-brand dark:text-blue-400 hover:underline"
                   >
                     + Create your first MCP key
                   </button>
@@ -1570,7 +1589,7 @@ export function AdminAiConnect({
                       <div
                         className={`text-[10px] font-medium ${
                           k.status === "active"
-                            ? "text-teal-600 dark:text-teal-400"
+                            ? "text-brand dark:text-blue-400"
                             : "text-slate-400 dark:text-slate-500"
                         }`}
                       >
@@ -1587,7 +1606,7 @@ export function AdminAiConnect({
           <div className={`${guardrails.blockedCount === 0 ? "hidden sm:block" : ""} rounded-2xl overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-2xs`}>
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
-                <span className="flex size-9 items-center justify-center rounded-xl bg-teal-50 text-teal-600 dark:bg-teal-950/50 dark:text-teal-400">
+                <span className="flex size-9 items-center justify-center rounded-xl bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-400">
                   <ShieldCheck className="size-4.5" />
                 </span>
                 <div>
@@ -1647,7 +1666,7 @@ export function AdminAiConnect({
 
           <button
             onClick={() => setLogsModalOpen(true)}
-            className="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:text-teal-700 flex items-center gap-1 hover:underline shrink-0 whitespace-nowrap cursor-pointer"
+            className="text-xs font-semibold text-brand dark:text-blue-400 hover:text-brand flex items-center gap-1 hover:underline shrink-0 whitespace-nowrap cursor-pointer"
           >
             View all
             <ChevronRight className="size-3.5" />
@@ -1699,7 +1718,7 @@ export function AdminAiConnect({
                       className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
                         isBlocked
                           ? "bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300 border-amber-200/70 dark:border-amber-800"
-                          : "bg-teal-50 text-teal-700 dark:bg-teal-950/50 dark:text-teal-300 border-teal-200/70 dark:border-teal-800"
+                          : "bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300 border-brand/20 dark:border-brand/30"
                       }`}
                     >
                       {isBlocked ? "Blocked" : "Success"}
@@ -1727,12 +1746,12 @@ export function AdminAiConnect({
               key={prompt}
               type="button"
               onClick={() => handlePromptClick(prompt)}
-              className="text-left rounded-[16px] border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs flex items-center gap-3.5 hover:border-teal-400/80 hover:shadow-xs transition-all cursor-pointer group"
+              className="text-left rounded-[16px] border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs flex items-center gap-3.5 hover:border-brand/60 hover:shadow-xs transition-all cursor-pointer group"
             >
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-600 dark:bg-teal-950/50 dark:text-teal-400 group-hover:scale-105 transition-transform">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-400 group-hover:scale-105 transition-transform">
                 <Sparkles className="size-4.5" />
               </span>
-              <p className="text-xs sm:text-[13px] font-medium text-slate-800 dark:text-slate-200 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
+              <p className="text-xs sm:text-[13px] font-medium text-slate-800 dark:text-slate-200 group-hover:text-brand dark:group-hover:text-blue-400 transition-colors">
                 {prompt}
               </p>
             </button>
@@ -1763,7 +1782,7 @@ export function AdminAiConnect({
                 onClick={() => setLogStatusFilter(st)}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-semibold capitalize border transition-colors cursor-pointer ${
                   logStatusFilter === st
-                    ? "bg-[#0D9488] text-white border-[#0D9488]"
+                    ? "bg-brand text-white border-brand"
                     : "bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 border-slate-200 dark:border-zinc-700 hover:border-slate-300 dark:hover:border-zinc-600"
                 }`}
               >
@@ -1800,7 +1819,7 @@ export function AdminAiConnect({
                           className={`sm:hidden px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
                             log.status === "blocked"
                               ? "bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300"
-                              : "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
+                              : "bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300"
                           }`}
                         >
                           {log.status === "blocked" ? "Blocked" : "Success"}
@@ -1827,7 +1846,7 @@ export function AdminAiConnect({
                       className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                         log.status === "blocked"
                           ? "bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300"
-                          : "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
+                          : "bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300"
                       }`}
                     >
                       {log.status === "blocked" ? "Blocked" : "Success"}

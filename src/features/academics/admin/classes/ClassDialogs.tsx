@@ -146,7 +146,7 @@ function TeacherPicker({
     return (
       <>
         {text.slice(0, i)}
-        <mark className="bg-transparent text-emerald-600 dark:text-emerald-400">{text.slice(i, i + q.length)}</mark>
+        <mark className="bg-transparent text-brand dark:text-blue-400">{text.slice(i, i + q.length)}</mark>
         {text.slice(i + q.length)}
       </>
     );
@@ -156,7 +156,7 @@ function TeacherPicker({
     <span
       className={`flex shrink-0 items-center justify-center rounded-full font-bold ${size} ${
         isSelected
-          ? "bg-emerald-600 text-white"
+          ? "bg-brand text-white"
           : "bg-muted text-muted-foreground"
       }`}
     >
@@ -193,8 +193,8 @@ function TeacherPicker({
           <ChevronsUpDown className="size-4 shrink-0 opacity-50" />
         </button>
       ) : (
-        <div className="flex h-12 items-center gap-3 rounded-xl border border-emerald-500/60 bg-muted px-3 ring-4 ring-emerald-500/15">
-          <Search className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+        <div className="flex h-12 items-center gap-3 rounded-xl border border-brand bg-muted px-3">
+          <Search className="size-4 shrink-0 text-brand dark:text-blue-400" />
           <input
             ref={inputRef}
             value={query}
@@ -249,7 +249,7 @@ function TeacherPicker({
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => pick(t.id)}
                   className={`flex h-14 flex-none cursor-pointer items-center gap-3 rounded-xl px-3 ${
-                    i === active ? "bg-emerald-500/10" : ""
+                    i === active ? "bg-brand/10" : ""
                   }`}
                 >
                   {avatar(t.name, t.id === value)}
@@ -257,13 +257,13 @@ function TeacherPicker({
                     <Highlight text={t.name} />
                   </span>
                   {t.id === value ? (
-                    <Check className="size-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    <Check className="size-5 shrink-0 text-brand dark:text-blue-400" />
                   ) : (
                     <span
                       className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                         (t.classes || []).length > 0
                           ? "border border-border text-muted-foreground"
-                          : "bg-emerald-600 text-white"
+                          : "bg-brand text-white"
                       }`}
                     >
                       {(t.classes || []).length > 0 ? "Has class" : "Free"}
@@ -288,7 +288,7 @@ function TeacherPicker({
                 <UserRound className="size-4" />
               </span>
               <span className="flex-1 text-sm font-medium text-muted-foreground">Unassigned / None</span>
-              {!value && <Check className="size-5 shrink-0 text-emerald-600 dark:text-emerald-400" />}
+              {!value && <Check className="size-5 shrink-0 text-brand dark:text-blue-400" />}
             </button>
           </div>
           <div className="hidden gap-4 border-t border-border px-4 py-2.5 text-xs text-muted-foreground sm:flex">

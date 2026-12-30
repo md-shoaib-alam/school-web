@@ -85,8 +85,8 @@ export function TeachersTableView({
                       <HighlightText text={teacher.name} query={highlight} />
                     </h3>
                     {teacher.email && (
-                      <div className="flex items-center gap-1 text-[11px] text-muted-foreground truncate mt-0.5">
-                        <Mail className="size-3 shrink-0 text-brand" />
+                      <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground truncate mt-0.5">
+                        <Mail className="size-3 shrink-0 text-muted-foreground/80" />
                         <span className="truncate"><HighlightText text={teacher.email} query={highlight} /></span>
                       </div>
                     )}
@@ -126,12 +126,12 @@ export function TeachersTableView({
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5 mt-2.5 pt-2.5 border-t border-slate-100 dark:border-zinc-800/80">
-                <span className="inline-flex items-center gap-1 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 px-2.5 py-0.5 text-[11px] font-medium">
-                  <Briefcase className="size-3" />
+                <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 px-2.5 py-0.5 text-[11px] font-medium tabular-nums">
+                  <Briefcase className="size-3 text-muted-foreground" />
                   {teacher.experience ? teacher.experience.replace(/^1\s+years$/i, "1 year") : "New"}
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 px-2.5 py-0.5 text-[11px] font-medium">
-                  <GraduationCap className="size-3" />
+                  <GraduationCap className="size-3 text-muted-foreground" />
                   {teacher.qualification || "N/A"}
                 </span>
               </div>
@@ -141,7 +141,7 @@ export function TeachersTableView({
       </div>
 
       {/* Desktop Table View */}
-      <Card className="hidden sm:block rounded-2xl py-0 border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden mb-4">
+      <Card className="hidden sm:block rounded-2xl py-0 gap-0 border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden mb-4">
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -186,23 +186,23 @@ export function TeachersTableView({
                               </div>
                             </div>
                           </TableCell>
-                          <TableCell className="px-4 py-3.5 sm:px-6 text-slate-600 dark:text-zinc-300 font-medium">
+                          <TableCell className="px-4 py-3.5 sm:px-6 text-slate-600 dark:text-zinc-300 font-medium tabular-nums whitespace-nowrap">
                             {teacher.experience ? teacher.experience.replace(/^1\s+years$/i, "1 year") : <span className="text-muted-foreground font-normal">—</span>}
                           </TableCell>
-                          <TableCell className="px-4 py-3.5 sm:px-6 hidden lg:table-cell">
+                          <TableCell className="px-4 py-3.5 sm:px-6 hidden lg:table-cell whitespace-nowrap">
                             <Badge variant="secondary" className="rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border-0 font-medium text-xs px-2.5 py-0.5">
                               {teacher.qualification || "N/A"}
                             </Badge>
                           </TableCell>
-                          <TableCell className="px-4 py-3.5 sm:px-6">
+                          <TableCell className="px-4 py-3.5 sm:px-6 whitespace-nowrap">
                             <div className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
                               {/* Desktop/Tablet Actions (md and above) */}
-                              <div className="hidden md:flex items-center gap-1.5">
+                              <div className="hidden md:flex items-center gap-1">
                                 <Button 
                                   variant="ghost" 
                                   size="icon" 
                                   aria-label={`View ${teacher.name}`}
-                                  className="size-8 rounded-full text-muted-foreground hover:text-brand hover:bg-brand/10 dark:hover:bg-brand/20" 
+                                  className="size-8 rounded-full text-muted-foreground hover:text-brand dark:hover:text-blue-300 hover:bg-brand/10 dark:hover:bg-brand/20 cursor-pointer" 
                                   onClick={() => onView(teacher)}
                                   title="View Details"
                                 >
@@ -213,7 +213,7 @@ export function TeachersTableView({
                                     variant="ghost"
                                     size="icon"
                                     aria-label={`Edit ${teacher.name}`}
-                                    className="size-8 rounded-full text-muted-foreground hover:text-brand hover:bg-brand/10 dark:hover:bg-brand/20"
+                                    className="size-8 rounded-full text-muted-foreground hover:text-brand dark:hover:text-blue-300 hover:bg-brand/10 dark:hover:bg-brand/20 cursor-pointer"
                                     onClick={() => onEdit(teacher)}
                                     title="Edit Teacher"
                                   >
@@ -225,7 +225,7 @@ export function TeachersTableView({
                                     variant="ghost"
                                     size="icon"
                                     aria-label={`Move ${teacher.name} to Trash`}
-                                    className="size-8 rounded-full text-muted-foreground hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+                                    className="size-8 rounded-full text-muted-foreground hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
                                     onClick={() => setDeletingId(teacher.id)}
                                     title="Move to Trash"
                                   >

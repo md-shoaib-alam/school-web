@@ -310,9 +310,9 @@ export function AdminSubjects() {
       ) : !classFilter ? (
         <div className="animate-in fade-in-50 duration-300 space-y-4">
           <div className="flex items-center gap-2.5">
-            <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 flex items-center justify-center shrink-0">
-              <School className="size-4 text-[#0D9488] dark:text-teal-300" aria-hidden="true" />
-            </div>
+            <span className="grid size-4 place-items-center text-brand dark:text-blue-400 shrink-0">
+              <School className="size-4" aria-hidden="true" />
+            </span>
             <p className="text-sm font-semibold text-foreground">Select a Class</p>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
@@ -321,13 +321,15 @@ export function AdminSubjects() {
                 key={c.id}
                 type="button"
                 onClick={() => dispatch({ type: 'SET_CLASS_FILTER', payload: c.id })}
-                className="group relative flex flex-col items-center justify-center gap-2 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-4 sm:py-5 text-center shadow-2xs hover:border-[#0D9488]/60 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand transition-all duration-200 active:scale-[0.98] cursor-pointer overflow-hidden"
+                className="group relative flex flex-col items-center justify-center gap-2 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-4 sm:py-5 text-center shadow-2xs hover:border-brand/50 hover:shadow-sm focus-visible:outline-none focus-visible:border-brand transition-all duration-200 active:scale-[0.98] cursor-pointer overflow-hidden"
               >
-                <span className="size-10 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 group-hover:bg-[#d5ece7] dark:group-hover:bg-teal-900/60 flex items-center justify-center transition-colors duration-200">
-                  <School className="size-4 text-[#0D9488] dark:text-teal-300" aria-hidden="true" />
+                <span className="size-10 rounded-full bg-brand/10 dark:bg-brand/20 group-hover:bg-brand/15 dark:group-hover:bg-brand/30 flex items-center justify-center transition-colors duration-200">
+                  <School className="size-4 text-brand dark:text-blue-300" aria-hidden="true" />
                 </span>
-                <span className="text-xs font-semibold text-foreground leading-tight">{c.name}</span>
-                <span className="text-[10px] font-semibold text-[#0D9488] dark:text-teal-300 bg-[#E6F4F1] dark:bg-teal-950/50 border border-[#0D9488]/20 px-2.5 py-0.5 rounded-full">{c.section}</span>
+                <span className="text-xs sm:text-sm font-semibold text-foreground leading-tight">{c.name}</span>
+                <span className="text-[10px] font-semibold text-muted-foreground bg-slate-100 dark:bg-zinc-800 border border-slate-200/70 dark:border-zinc-700 px-2.5 py-0.5 rounded-full">
+                  Section {c.section}
+                </span>
               </button>
             ))}
           </div>

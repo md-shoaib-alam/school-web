@@ -80,7 +80,7 @@ export function ClassesTableView({
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
-                        <UserCheck className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+                        <UserCheck className="size-3.5 text-brand dark:text-blue-400" />
                         <span className="text-foreground">
                           {cls.classTeacher ? <HighlightText text={cls.classTeacher} query={highlight} /> : "Unassigned"}
                         </span>
@@ -90,7 +90,7 @@ export function ClassesTableView({
                       <div className="flex flex-col gap-1.5">
                         <div className="flex justify-between text-[11px] font-medium">
                           <span className="text-muted-foreground">{cls.studentCount}/{cls.capacity} Students</span>
-                          <span className={percentage >= 90 ? "text-red-500 font-semibold" : "text-[#0D9488] dark:text-teal-400 font-semibold"}>{percentage}%</span>
+                          <span className={percentage >= 90 ? "text-red-500 font-semibold" : "text-brand dark:text-blue-400 font-semibold"}>{percentage}%</span>
                         </div>
                         <Progress value={percentage} className={`h-1.5 rounded-full ${getProgressColor(percentage)}`} />
                       </div>
@@ -100,14 +100,14 @@ export function ClassesTableView({
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-8 rounded-full gap-1.5 px-3.5 text-xs font-semibold border-[#0D9488]/30 bg-[#E6F4F1]/70 text-[#0D9488] hover:bg-[#E6F4F1] hover:text-[#0F766E] dark:border-teal-800 dark:bg-teal-950/40 dark:text-teal-300 dark:hover:bg-teal-950/70 shadow-2xs"
+                          className="h-8 rounded-full gap-1.5 px-3.5 text-xs font-semibold border-brand/30 bg-brand/10 text-brand hover:bg-brand/15 dark:border-brand/40 dark:bg-brand/15 dark:text-blue-300 dark:hover:bg-brand/25 shadow-2xs cursor-pointer"
                           onClick={() => onViewStudents(cls)}
                         >
                           <Users className="size-3.5" />
                           View Students
                         </Button>
                         {canEdit && (
-                          <Button variant="ghost" size="icon" className="size-8 rounded-full text-slate-400 hover:text-[#0D9488] hover:bg-[#E6F4F1]/70 dark:hover:bg-teal-950/50" onClick={() => onEdit(cls)}>
+                          <Button variant="ghost" size="icon" className="size-8 rounded-full text-slate-400 hover:text-brand hover:bg-brand/10 dark:hover:bg-brand/20 dark:hover:text-blue-300 cursor-pointer" onClick={() => onEdit(cls)}>
                             <Pencil className="size-3.5" />
                           </Button>
                         )}
