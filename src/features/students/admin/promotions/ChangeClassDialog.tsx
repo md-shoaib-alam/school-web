@@ -86,15 +86,15 @@ export function ChangeClassDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[540px] max-h-[90vh] overflow-y-auto rounded-3xl p-5 sm:p-6">
-        <DialogHeader className="text-left">
-          <div className="flex items-center gap-3">
-            <span className="grid size-9 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 shrink-0">
+      <DialogContent className="sm:max-w-[540px] max-h-[90dvh] overflow-y-auto rounded-3xl bg-card p-5 sm:p-7 gap-5">
+        <DialogHeader className="text-left pb-4 border-b border-slate-100 dark:border-zinc-800">
+          <div className="flex items-center gap-3.5">
+            <span className="grid size-10 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 shrink-0">
               <Users className="size-4" />
             </span>
             <div className="min-w-0">
-              <DialogTitle className="text-base font-bold tracking-tight">Change student class</DialogTitle>
-              <DialogDescription className="text-xs mt-0.5">
+              <DialogTitle className="text-base sm:text-lg font-bold tracking-tight">Change student class</DialogTitle>
+              <DialogDescription className="text-xs sm:text-[13px] mt-0.5">
                 {isBulk
                   ? `Move ${targets.length} selected students to another class.`
                   : "Move a student to another class in this school."}
@@ -141,8 +141,8 @@ export function ChangeClassDialog({
           )}
         </div>
 
-        <div className="space-y-3.5 pt-0.5">
-          <div className={isBulk ? "space-y-1.5" : "grid grid-cols-1 sm:grid-cols-2 gap-3"}>
+        <div className="space-y-4">
+          <div className={isBulk ? "space-y-1.5" : "grid grid-cols-1 sm:grid-cols-2 gap-3.5"}>
             <div className="space-y-1.5">
               <Label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                 Target class <span className="text-red-500">*</span>
@@ -164,13 +164,13 @@ export function ChangeClassDialog({
                   value={form.newRollNumber}
                   onChange={(e) => patch({ newRollNumber: e.target.value })}
                   placeholder={single?.rollNumber}
-                  className="h-10 rounded-full px-4"
+                  className="h-10 rounded-full px-4 focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0"
                 />
               </div>
             )}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div className="space-y-1.5">
               <Label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                 Effective date <span className="text-red-500">*</span>
@@ -182,7 +182,7 @@ export function ChangeClassDialog({
                   patch({ effectiveDate: d ? format(d, "yyyy-MM-dd") : "" });
                 }}
                 placeholder="Pick the date"
-                className="w-full h-10 rounded-full"
+                className="w-full h-10 rounded-full focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0"
               />
             </div>
 
@@ -191,12 +191,12 @@ export function ChangeClassDialog({
                 Reason <span className="text-red-500">*</span>
               </Label>
               <Select value={form.reason} onValueChange={(v) => patch({ reason: v })}>
-                <SelectTrigger className="w-full h-10 rounded-full px-4">
+                <SelectTrigger className="w-full h-10 rounded-full px-4 focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0">
                   <SelectValue placeholder="Select a reason" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="rounded-2xl">
                   {CLASS_CHANGE_REASONS.map((reason) => (
-                    <SelectItem key={reason} value={reason} className="cursor-pointer">
+                    <SelectItem key={reason} value={reason} className="rounded-xl cursor-pointer">
                       {reason}
                     </SelectItem>
                   ))}
@@ -214,29 +214,29 @@ export function ChangeClassDialog({
               onChange={(e) => patch({ remarks: e.target.value })}
               placeholder="Anything the office should know"
               rows={2}
-              className="rounded-2xl resize-none px-4 py-2.5"
+              className="rounded-2xl resize-none px-4 py-2.5 focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0"
             />
           </div>
 
           {error && <p className="text-xs font-medium text-red-600 dark:text-red-400">{error}</p>}
         </div>
 
-        <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 pt-2">
+        <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 pt-3 border-t border-slate-100 dark:border-zinc-800">
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
             disabled={submitting}
-            className="h-10 sm:h-9 rounded-full px-4 text-xs font-semibold"
+            className="h-10 rounded-full px-5 text-xs sm:text-sm font-semibold cursor-pointer"
           >
             Cancel
           </Button>
           <Button
-            className="h-10 sm:h-9 rounded-full px-5 text-xs font-semibold bg-brand hover:bg-brand/90 text-white shadow-2xs"
+            className="h-10 rounded-full px-5 text-xs sm:text-sm font-semibold bg-brand hover:bg-brand/90 text-white shadow-2xs cursor-pointer"
             onClick={handleSubmit}
             disabled={submitting}
           >
-            {submitting && <Loader2 className="size-3.5 animate-spin" />}
-            {isBulk ? `Change ${targets.length} classes` : "Change class"}
+            {submitting && <Loader2 className="size-4 animate-spin" />}
+            {isBulk ? `Move ${targets.length} students` : "Change class"}
           </Button>
         </div>
       </DialogContent>

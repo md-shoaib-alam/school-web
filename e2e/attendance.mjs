@@ -121,7 +121,7 @@ export async function checkAttendanceWeb({ dispatch, date, day, tenantId, classI
     assert.equal(await page.getByRole("link", { name: "View timetable" }).getAttribute("href"), "/demo/timetable");
     await page.locator("#attendance-teacher-class-scope").click();
     await page.getByRole("option", { name: "Any class in this school" }).click();
-    assert.deepEqual(await save(/Save attendance settings/, "/attendance/settings"), { mode: "period", teacherClassScope: "all", presentPercent: 75, halfDayPercent: 50 });
+    assert.deepEqual(await save(/Save attendance settings/, "/attendance/settings"), { mode: "period", teacherClassScope: "all" });
     await page.reload();
     assert.ok(await page.getByRole("radio", { name: /By timetable/ }).isChecked());
     await page.goto(classUrl);

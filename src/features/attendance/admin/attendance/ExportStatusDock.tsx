@@ -29,7 +29,7 @@ export function ExportStatusDock({
         )}
       >
         {status.state === "preparing" && (
-          <Loader2 className="size-3.5 sm:size-4 animate-spin text-emerald-600 shrink-0" />
+          <Loader2 className="size-3.5 sm:size-4 animate-spin text-brand dark:text-blue-400 shrink-0" />
         )}
         {status.state === "done" && (
           <CheckCircle2 className="size-3.5 sm:size-4 text-emerald-600 shrink-0" />

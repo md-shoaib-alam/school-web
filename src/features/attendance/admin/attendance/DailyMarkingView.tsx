@@ -529,14 +529,14 @@ export function DailyMarkingView() {
       {periodMode && (
         <div
           role="note"
-          className="flex flex-wrap items-center gap-2 rounded-xl sm:rounded-full border border-[#0D9488]/20 bg-[#E6F4F1]/60 dark:border-teal-800/60 dark:bg-teal-950/35 px-3 py-1.5"
+          className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl sm:rounded-full border border-brand/25 bg-brand/5 dark:bg-brand/10 px-3.5 py-2 sm:py-1.5"
         >
-          <Clock className="size-3.5 shrink-0 text-[#0D9488] dark:text-teal-300" />
-          <span className="text-[11px] font-semibold text-[#0D9488] dark:text-teal-300 shrink-0">
+          <Clock className="size-3.5 shrink-0 text-brand dark:text-blue-400" />
+          <span className="text-[11px] font-semibold text-brand dark:text-blue-300 shrink-0">
             Period mode
           </span>
-          <span className="hidden sm:inline text-teal-700/40 dark:text-teal-400/40">·</span>
-          <p className="text-[11.5px] text-slate-700 dark:text-teal-100/90 leading-snug">
+          <span className="hidden sm:inline text-brand/30 dark:text-blue-400/40">·</span>
+          <p className="text-[11.5px] text-slate-600 dark:text-zinc-300 leading-snug">
             Select a class to see its scheduled lessons. Daily results appear once all lessons are marked.
           </p>
         </div>
@@ -549,7 +549,7 @@ export function DailyMarkingView() {
               <span
                 className={cn(
                   "size-2 rounded-full",
-                  isToday ? "bg-[#0D9488]" : "bg-slate-400 dark:bg-zinc-500",
+                  isToday ? "bg-brand" : "bg-slate-400 dark:bg-zinc-500",
                 )}
               />
               <h1 className="text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50">
@@ -916,7 +916,7 @@ export function DailyMarkingView() {
                       "inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11.5px] font-semibold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed",
                       row.status === "marked"
                         ? "border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200"
-                        : "bg-[#0D9488] text-white shadow-2xs",
+                        : "bg-brand hover:bg-brand/90 text-white shadow-2xs",
                     )}
                   >
                     <span>{row.status === "off-day" ? "Off-day" : row.status === "marked" ? "Edit" : "Mark"}</span>
@@ -983,7 +983,7 @@ export function DailyMarkingView() {
                         selectedDayStatus.off ? "cursor-not-allowed opacity-75" : "cursor-pointer",
                       )}
                     >
-                      <td className="py-2.5 px-4 whitespace-nowrap text-[13px] font-medium text-slate-900 dark:text-zinc-100 group-hover:text-[#0D9488] transition-colors">
+                      <td className="py-2.5 px-4 whitespace-nowrap text-[13px] font-medium text-slate-900 dark:text-zinc-100 group-hover:text-brand dark:group-hover:text-blue-400 transition-colors">
                         {row.name} - {row.section}
                       </td>
                       <td className="py-2.5 px-4 whitespace-nowrap">

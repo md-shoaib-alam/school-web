@@ -203,6 +203,7 @@ export function AttendanceRegisterView({
       };
       return <PeriodRegisterView
         key={selectedClass.id + currentYearMonth}
+        session={sessionStartDate && sessionEndDate ? sessionStartDate.slice(0,4) + "-" + sessionEndDate.slice(2,4) : undefined}
         month={currentYearMonth} classes={classes} selected={selectedClass}
         days={(registerData?.periodDays ?? []).filter((day: RegisterDay) => day.marked ||
           ((!sessionStartDate || day.date >= sessionStartDate) && (!sessionEndDate || day.date <= sessionEndDate)))}
@@ -214,7 +215,7 @@ export function AttendanceRegisterView({
     }
     return (
       <>
-      {registerData?.periodDates?.length > 0 && (
+      {periodMode && registerData?.periodDates?.length > 0 && (
         <button className="mb-2 rounded-full border px-3 py-2 text-xs font-medium text-brand" onClick={() => setLayout("period")}>
           View period history
         </button>

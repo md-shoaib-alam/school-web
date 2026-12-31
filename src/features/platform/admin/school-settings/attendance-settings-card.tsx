@@ -34,10 +34,7 @@ export function AttendanceSettingsCard() {
     },
     onError: (error: Error) => toast.error(error.message || "Failed to save attendance settings"),
   });
-  const hasChanges = value && data && (value.mode !== data.mode || value.teacherClassScope !== data.teacherClassScope ||
-    value.presentPercent !== data.presentPercent || value.halfDayPercent !== data.halfDayPercent);
-  const invalid = value && (!Number.isInteger(value.halfDayPercent) || !Number.isInteger(value.presentPercent) ||
-    value.halfDayPercent < 1 || value.presentPercent > 100 || value.halfDayPercent >= value.presentPercent);
+  const hasChanges = value && data && (value.mode !== data.mode || value.teacherClassScope !== data.teacherClassScope);
 
   return (
     <Card className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs py-0 gap-0">
@@ -89,20 +86,7 @@ export function AttendanceSettingsCard() {
               {value.mode === "period" && (
                 <div className="rounded-xl bg-muted/60 p-3 text-xs leading-relaxed text-muted-foreground">
                   <p>Each class follows its own timetable for the selected day. Breaks are skipped. Days without lessons have no attendance to mark.</p>
-                  <p className="mt-1">Daily results use all lessons. Late counts as attended. Missing marks stay pending and approved full-day leave is separate.</p>
-                  <fieldset disabled={save.isPending} className="my-3 grid min-w-0 grid-cols-2 gap-3">
-                    <legend className="mb-2 font-semibold text-foreground">Minimum attendance for each daily result</legend>
-                    {(["presentPercent", "halfDayPercent"] as const).map(key => (
-                      <label key={key} className="min-w-0 font-medium text-foreground">
-                        {key === "presentPercent" ? "Present (%)" : "Half day (%)"}
-                        <input className="mt-1 h-10 w-full rounded-lg border bg-background px-3 text-base" type="number"
-                          min={1} max={100} step={1} inputMode="numeric" value={value[key] || ""}
-                          onChange={event => setDraft({ ...value, [key]: Number(event.target.value) })} />
-                      </label>
-                    ))}
-                  </fieldset>
-                  {invalid ? <p role="alert" className="text-destructive">Use whole percentages from 1 to 100. Half day must be lower than present.</p>
-                    : <p>Below {value.halfDayPercent}% counts as absent. Changes apply to days where marking has not started.</p>}
+                  <p className="mt-1">Choose a class in the register, then switch subjects to see attendance and export reports for one subject at a time.</p>
                   {slug && <Link href={`/${encodeURIComponent(slug)}/timetable`} className="mt-2 inline-flex items-center gap-1.5 font-semibold text-brand hover:underline dark:text-blue-300">
                     <CalendarDays className="size-4" /> View timetable
                   </Link>}
@@ -126,7 +110,7 @@ export function AttendanceSettingsCard() {
             <div className="flex flex-wrap gap-2">
               <Button
                 onClick={() => save.mutate(value)}
-                disabled={!hasChanges || !!invalid || save.isPending || isFetching}
+                disabled={!hasChanges || save.isPending || isFetching}
                 className="h-9 rounded-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold px-4 w-full sm:w-auto cursor-pointer"
               >
                 {save.isPending ? "Saving…" : "Save attendance settings"}

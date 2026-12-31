@@ -39,6 +39,7 @@ function ToasterProvider() {
 
 function shouldPersistQuery(key: readonly unknown[], status: string) {
   return status === "success" &&
+    !(key[0] === "students" && key[1] === "roster") &&
     key[0] !== "platform-settings" && !key.includes("tenant-resolution") && !key.includes("report-roster") &&
     !/^(attendance-|teacher-attendance$|class-attendance-day$|fees$|fee-|family-billing$|family-transport$)/.test(String(key[0]));
 }
