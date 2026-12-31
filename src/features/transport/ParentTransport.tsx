@@ -2,11 +2,12 @@
 
 import { Bus, ExternalLink, MapPin, MapPinOff } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { ErrorState } from "@/components/shared/error-state";
 import { useFamilyTransport } from "./use-family-transport";
 
 export default function ParentTransport() {
   const { data, isError, refetch } = useFamilyTransport(true);
-  if (isError) return <button onClick={() => refetch()}>Unable to load transport. Retry</button>;
+  if (isError) return <ErrorState title="Unable to load transport" message="Please try again in a moment." onRetry={() => refetch()} retryLabel="Retry" />;
   if (!data) return <p>Loading transport…</p>;
   return (
     <div className="rounded-2xl border bg-card">

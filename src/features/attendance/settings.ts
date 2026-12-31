@@ -4,6 +4,8 @@ import { apiFetch } from "@/lib/api";
 export type AttendanceSettings = {
   mode: "daily" | "period";
   teacherClassScope: "assigned" | "all";
+  presentPercent: number;
+  halfDayPercent: number;
 };
 
 export async function requestAttendanceSettings(settings?: AttendanceSettings, signal?: AbortSignal): Promise<AttendanceSettings> {
@@ -23,7 +25,8 @@ export async function requestAttendanceSettings(settings?: AttendanceSettings, s
   if (!["daily", "period"].includes(data?.mode) || !["assigned", "all"].includes(data.teacherClassScope)) {
     throw new Error("The school returned incomplete attendance settings.");
   }
-  return { mode: data.mode, teacherClassScope: data.teacherClassScope };
+  return { mode: data.mode, teacherClassScope: data.teacherClassScope,
+    presentPercent: data.presentPercent ?? 75, halfDayPercent: data.halfDayPercent ?? 50 };
 }
 
 export function useAttendanceSettings(tenantId: string | null) {
@@ -31,8 +34,9 @@ export function useAttendanceSettings(tenantId: string | null) {
     queryKey: ["attendance-settings", tenantId],
     queryFn: ({ signal }) => requestAttendanceSettings(undefined, signal),
     enabled: !!tenantId,
-    staleTime: 0,
-    refetchOnWindowFocus: true,
-    retry: 1,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 15 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    retry: 2,
   });
 }

@@ -8,6 +8,7 @@ import { useEffect, useState, useMemo, useRef } from 'react';
 import { StudentFeeHistory } from './StudentFeeHistory';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { ErrorState } from '@/components/shared/error-state';
 import { toast } from "sonner";
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
@@ -208,13 +209,22 @@ function PaymentView({ canCreate, studentId, selectStudent }: MakePaymentTabProp
   };
 
   if (studentId && !selectedStudent) {
+    if (loadFailed) {
+      return (
+        <ErrorState
+          title="Unable to open this student"
+          message="This student could not be loaded for this school."
+          onBack={() => selectStudent("")}
+          backLabel="Back to list"
+          onRetry={() => setLookupAttempt(n => n + 1)}
+          retryLabel="Retry"
+        />
+      );
+    }
     return (
       <div className="flex flex-wrap items-center gap-3">
-        <Button variant="outline" onClick={() => selectStudent("")}>Back to list</Button>
-        {loadFailed ? <>
-          <span role="alert">Unable to open this student for this school.</span>
-          <Button onClick={() => setLookupAttempt(n => n + 1)}>Retry</Button>
-        </> : <span role="status">Loading student…</span>}
+        <Button variant="outline" className="rounded-full" onClick={() => selectStudent("")}>Back to list</Button>
+        <span role="status" className="text-sm text-muted-foreground">Loading student…</span>
       </div>
     );
   }
@@ -226,10 +236,10 @@ function PaymentView({ canCreate, studentId, selectStudent }: MakePaymentTabProp
           <Button
             variant="outline"
             size="sm"
-            className="h-9 px-3.5 rounded-full text-xs font-semibold border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] hover:border-[#0D9488]/30 shadow-2xs gap-1.5 cursor-pointer"
+            className="h-9 px-3.5 rounded-full text-xs font-semibold border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-brand/10 hover:text-brand hover:border-brand/30 shadow-2xs gap-1.5 cursor-pointer"
             onClick={() => selectStudent("")}
           >
-            <ArrowLeft className="size-3.5 text-[#0D9488]" aria-hidden="true" />
+            <ArrowLeft className="size-3.5 text-brand dark:text-blue-400" aria-hidden="true" />
             <span>Back to list</span>
           </Button>
           {!loadingFees && !loadFailed && years.length > 1 && (
@@ -255,7 +265,7 @@ function PaymentView({ canCreate, studentId, selectStudent }: MakePaymentTabProp
       <StudentSelector visible={!selectedStudent} canCreate={canCreate} classes={classes} onSelectStudent={student => selectStudent(student.id)} />
       {selectedStudent && (
         <div className="space-y-4" inert={paying}>
-          {loadFailed ? <div role="alert">Unable to load balances. <Button onClick={() => handleSelectStudent(selectedStudent)}>Retry</Button></div> : <PendingFeesChecklist
+          {loadFailed ? <ErrorState compact message="Unable to load balances." onRetry={() => handleSelectStudent(selectedStudent)} retryLabel="Retry" /> : <PendingFeesChecklist
             selectedStudent={selectedStudent}
             canCreate={canCreate}
             fees={fees}

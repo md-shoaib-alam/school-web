@@ -4,16 +4,17 @@ import { useRouter } from "next/navigation";
 import { useOpenUIDashboardMode } from "@/hooks/use-preference";
 
 import { SubscriptionAlert } from "./components/SubscriptionAlert";
-import { OpenUIOverviewKpis } from "./components/OpenUIOverviewKpis";
-import { MonthlyTrend } from "./components/MonthlyTrend";
-import { ClassDistribution } from "./components/ClassDistribution";
-import { FeePieDistribution } from "./components/FeePieDistribution";
-import { OpenUIDashboardPanel } from "./components/OpenUIDashboardPanel";
+import { OverviewKpis } from "./components/OverviewKpis";
+import dynamic from "next/dynamic";
+import { ScreenSkeleton } from "@/components/ui/full-page-skeleton";
+import { MonthlyTrendSkeleton } from "./components/MonthlyTrendSkeleton";
+
+const OpenUIDashboardPanel = dynamic(() => import("./components/OpenUIDashboardPanel").then(m => m.OpenUIDashboardPanel), { loading: () => <ScreenSkeleton /> });
+const DashboardCharts = dynamic(() => import("./DashboardCharts"), { loading: MonthlyTrendSkeleton });
 
 interface ComprehensiveDashboardProps {
   isLoading: boolean;
   dashboardData: any;
-  recharts: any;
   isExpired: boolean;
   isExpiringSoon: boolean;
   daysRemaining: number | null;
@@ -27,7 +28,6 @@ interface ComprehensiveDashboardProps {
 export function ComprehensiveDashboard({
   isLoading,
   dashboardData,
-  recharts,
   isExpired,
   isExpiringSoon,
   daysRemaining,
@@ -53,39 +53,9 @@ export function ComprehensiveDashboard({
         <OpenUIDashboardPanel />
       ) : (
         <>
-          <OpenUIOverviewKpis isLoading={isLoading} dashboardData={dashboardData} />
+          <OverviewKpis isLoading={isLoading} dashboardData={dashboardData} />
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <MonthlyTrend
-              kind="attendance"
-              isLoading={isLoading}
-              data={dashboardData?.monthlyAttendance ?? []}
-              recharts={recharts}
-            />
-
-            <ClassDistribution 
-              isLoading={isLoading}
-              data={dashboardData?.classDistribution ?? []}
-              recharts={recharts}
-              maleStudents={dashboardData?.maleStudents}
-              femaleStudents={dashboardData?.femaleStudents}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <FeePieDistribution 
-              isLoading={isLoading}
-              data={dashboardData?.feeByType ?? []}
-              recharts={recharts}
-            />
-
-            <MonthlyTrend
-              kind="fees"
-              isLoading={isLoading}
-              data={dashboardData?.monthlyRevenue ?? []}
-              recharts={recharts}
-            />
-          </div>
+          <DashboardCharts dashboardData={dashboardData} isLoading={isLoading} />
         </>
       )}
     </div>

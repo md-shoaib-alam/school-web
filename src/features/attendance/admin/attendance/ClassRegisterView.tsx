@@ -91,7 +91,6 @@ export interface AttendanceRecordItem {
 }
 
 interface ClassRegisterViewProps {
-  periodMode: boolean;
   offDates?: string[];
   periodDates?: string[];
   classId: string;
@@ -179,7 +178,6 @@ const SEED_MONTH_ATTENDANCE: Record<
 };
 
 export function ClassRegisterView({
-  periodMode,
   offDates,
   periodDates,
   classId,
@@ -375,7 +373,7 @@ export function ClassRegisterView({
   );
   const today = new Date();
   const todayKey = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
-  const canMark = (day: MonthDayInfo) => !periodMode && day.isWorkingDay && day.date <= todayKey && !periodDates?.includes(day.date);
+  const canMark = (day: MonthDayInfo) => day.isWorkingDay && day.date <= todayKey && !periodDates?.includes(day.date);
   const workingDays = useMemo(() => countWorkingDays(days), [days]);
 
   // Merge server records with committed edits and active staged unsaved edits
@@ -870,7 +868,6 @@ export function ClassRegisterView({
 
   return (
     <div className="space-y-5 print:p-0">
-      {periodMode && <p className="text-sm text-muted-foreground">This register shows the daily summary. Edit Period 1 in Attendance to change it.</p>}
       {/* Unified Header: Back + Breadcrumb (left), Class pill (center), Actions (right) */}
       <div className="space-y-2.5">
         {/* Mobile Compact Header (< sm) */}

@@ -121,7 +121,7 @@ export async function checkAttendanceWeb({ dispatch, date, day, tenantId, classI
     assert.equal(await page.getByRole("link", { name: "View timetable" }).getAttribute("href"), "/demo/timetable");
     await page.locator("#attendance-teacher-class-scope").click();
     await page.getByRole("option", { name: "Any class in this school" }).click();
-    assert.deepEqual(await save(/Save attendance settings/, "/attendance/settings"), { mode: "period", teacherClassScope: "all" });
+    assert.deepEqual(await save(/Save attendance settings/, "/attendance/settings"), { mode: "period", teacherClassScope: "all", presentPercent: 75, halfDayPercent: 50 });
     await page.reload();
     assert.ok(await page.getByRole("radio", { name: /By timetable/ }).isChecked());
     await page.goto(classUrl);
@@ -133,7 +133,7 @@ export async function checkAttendanceWeb({ dispatch, date, day, tenantId, classI
     assert.equal((await save(/Save 2 changes/, "/period-attendance")).periodNumber, 2);
     await page.getByText("2 marked").first().waitFor();
     await page.goto(registerUrl);
-    await page.getByText(/This register shows the daily summary/).waitFor();
+    await page.getByRole("region", { name: "Period attendance register" }).waitFor();
     assert.equal(await page.locator('button[title^="Options for "]').count(), 0);
     console.log("PASS website timetable settings, read-only register, persistence and admin lesson save");
     await page.close();

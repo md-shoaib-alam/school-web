@@ -1,6 +1,8 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ErrorState } from "@/components/shared/error-state";
 import { useAttendanceSettings } from "../../settings";
 import { TeacherAttendance } from "../../teacher/take-attendance";
 import { useUrlSearch } from "@/hooks/use-url-search";
@@ -22,6 +24,7 @@ import {
   BookOpen,
   BarChart2,
   FileSpreadsheet,
+  RotateCcw,
   X,
 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -430,8 +433,48 @@ export function DailyMarkingView() {
       />
     );
   }
-  if (settings.error) return <div role="alert">{settings.error.message} <Button onClick={() => settings.refetch()}>Try again</Button></div>;
-  if (!settings.data) return <p role="status">Loading attendance settings…</p>;
+  if (settings.error && !settings.data) {
+    return (
+      <ErrorState
+        title="Couldn't load attendance settings"
+        message={settings.error.message}
+        onRetry={() => settings.refetch()}
+      />
+    );
+  }
+  if (!settings.data) {
+    return (
+      <div role="status" aria-label="Loading attendance" className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Skeleton className="h-9 w-40 rounded-full" />
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-9 w-36 rounded-full" />
+            <Skeleton className="h-9 w-9 rounded-full" />
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <Skeleton className="h-10 w-full sm:w-80 rounded-full" />
+          <Skeleton className="h-10 w-full sm:w-64 rounded-full" />
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <div
+              key={i}
+              className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-card p-4 space-y-3"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <Skeleton className="h-5 w-28 rounded-full" />
+                <Skeleton className="h-5 w-16 rounded-full" />
+              </div>
+              <Skeleton className="h-3.5 w-2/3 rounded-full" />
+              <Skeleton className="h-1.5 w-full rounded-full" />
+              <Skeleton className="h-9 w-full rounded-full" />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   if (routeMode === "register" || routeMode === "summary") {
     return (
@@ -494,7 +537,7 @@ export function DailyMarkingView() {
           </span>
           <span className="hidden sm:inline text-teal-700/40 dark:text-teal-400/40">·</span>
           <p className="text-[11.5px] text-slate-700 dark:text-teal-100/90 leading-snug">
-            Select a class to see its scheduled lessons. This overview shows attendance for the first lesson.
+            Select a class to see its scheduled lessons. Daily results appear once all lessons are marked.
           </p>
         </div>
       )}

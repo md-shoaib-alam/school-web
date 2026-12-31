@@ -16,6 +16,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Pencil, Trash2, Shield, Phone, Eye, MoreVertical, Mail, Users } from "lucide-react";
@@ -80,8 +81,8 @@ export function StaffTable({
             >
               <div className="flex items-start justify-between gap-2.5">
                 <div className="flex items-center gap-3 min-w-0">
-                  <Avatar className="size-10 shrink-0 border border-brand/15">
-                    <AvatarFallback className="bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 text-xs font-bold">
+                  <Avatar className="size-10 shrink-0">
+                    <AvatarFallback className="bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 text-[11px] font-semibold">
                       {getInitials(member.name)}
                     </AvatarFallback>
                   </Avatar>
@@ -171,19 +172,20 @@ export function StaffTable({
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <Table className="text-left">
-              <TableHeader className="bg-slate-50/80 dark:bg-zinc-800/40 text-slate-500 dark:text-zinc-400 uppercase text-[11px] font-semibold tracking-wider">
+              <TableHeader className="text-slate-400 dark:text-zinc-500 uppercase text-[11px] font-semibold tracking-wider">
                 <TableRow className="border-slate-100 dark:border-zinc-800 hover:bg-transparent">
-                  <TableHead className="px-6 py-3.5">Member</TableHead>
-                  <TableHead className="px-6 py-3.5">Contact</TableHead>
-                  <TableHead className="px-6 py-3.5 hidden md:table-cell">Role</TableHead>
-                  <TableHead className="px-6 py-3.5">Status</TableHead>
-                  <TableHead className="px-6 py-3.5 text-right">Actions</TableHead>
+                  <TableHead className="h-12 w-16 pl-6 pr-2 text-left align-middle whitespace-nowrap text-slate-400 dark:text-zinc-500">Photo</TableHead>
+                  <TableHead className="h-12 px-4 text-left align-middle whitespace-nowrap text-slate-400 dark:text-zinc-500">Name</TableHead>
+                  <TableHead className="h-12 px-6 text-left align-middle whitespace-nowrap text-slate-400 dark:text-zinc-500">Contact</TableHead>
+                  <TableHead className="h-12 px-6 text-left align-middle hidden md:table-cell whitespace-nowrap text-slate-400 dark:text-zinc-500">Role</TableHead>
+                  <TableHead className="h-12 px-6 text-left align-middle whitespace-nowrap text-slate-400 dark:text-zinc-500">Status</TableHead>
+                  <TableHead className="h-12 px-6 text-right align-middle whitespace-nowrap text-slate-400 dark:text-zinc-500">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {staff.length === 0 ? (
                   <TableRow className="hover:bg-transparent">
-                    <TableCell colSpan={5} className="px-6 py-16 text-center">
+                    <TableCell colSpan={6} className="px-6 py-16 text-center">
                       <div className="flex flex-col items-center justify-center">
                         <div className="size-14 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-8 ring-brand/5 dark:ring-brand/10 flex items-center justify-center mb-5">
                           <Users className="size-6" />
@@ -211,19 +213,19 @@ export function StaffTable({
                       className="hover:bg-slate-50/80 dark:hover:bg-zinc-800/40 border-b border-slate-100 dark:border-zinc-800/80 transition-colors cursor-pointer"
                       onClick={() => onView(member)}
                     >
-                      <TableCell className="px-6 py-3.5">
-                        <div className="flex items-center gap-3">
-                          <Avatar className="size-9 shrink-0 border border-brand/15">
-                            <AvatarFallback className="bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 text-xs font-bold">
-                              {getInitials(member.name)}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div className="flex flex-col min-w-0">
-                            <span className="font-semibold text-sm text-foreground truncate">
-                              <HighlightText text={member.name} query={highlight} />
-                            </span>
-                            <span className="text-xs text-muted-foreground truncate">{member.email}</span>
-                          </div>
+                      <TableCell className="w-16 pl-6 pr-2 py-3.5 align-middle">
+                        <Avatar className="size-9 shrink-0">
+                          <AvatarFallback className="bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 text-[11px] font-semibold">
+                            {getInitials(member.name)}
+                          </AvatarFallback>
+                        </Avatar>
+                      </TableCell>
+                      <TableCell className="px-4 py-3.5 align-middle">
+                        <div className="flex flex-col min-w-0">
+                          <span className="font-semibold text-sm text-foreground truncate">
+                            <HighlightText text={member.name} query={highlight} />
+                          </span>
+                          <span className="text-xs text-muted-foreground truncate">{member.email}</span>
                         </div>
                       </TableCell>
                       <TableCell className="px-6 py-3.5">
@@ -254,7 +256,7 @@ export function StaffTable({
                           className={cn(
                             "rounded-full text-[11px] font-semibold shadow-none px-2.5 py-0.5 gap-1.5",
                             member.isActive
-                              ? "bg-[#E6F4F1] text-[#0F766E] border-[#0D9488]/25 dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] dark:border-[#0D9488]/40"
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200/70 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/25"
                               : "bg-slate-100 text-slate-600 border-slate-200 dark:bg-zinc-800 dark:text-zinc-400 dark:border-zinc-700"
                           )}
                         >
@@ -262,75 +264,40 @@ export function StaffTable({
                           {member.isActive ? "Active" : "Inactive"}
                         </Badge>
                       </TableCell>
-                      <TableCell className="px-6 py-3.5 text-right">
-                        <div className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
-                          {/* Desktop Actions (xl and up) */}
-                          <div className="hidden xl:flex items-center gap-1.5">
-                            <Button
-                              size="icon"
-                              variant="ghost"
-                              className="size-8 rounded-full text-muted-foreground hover:text-brand hover:bg-brand/10 dark:hover:bg-brand/20"
-                              onClick={() => onView(member)}
-                              title="View Details"
-                            >
-                              <Eye className="size-3.5" />
-                            </Button>
-                            {canEdit && (
-                              <Button
-                                size="icon"
-                                variant="ghost"
-                                className="size-8 rounded-full text-muted-foreground hover:text-brand hover:bg-brand/10 dark:hover:bg-brand/20"
-                                onClick={() => onEdit(member)}
-                                title="Edit Staff"
-                              >
-                                <Pencil className="size-3.5" />
+                      <TableCell className="px-6 py-3.5 text-right align-middle">
+                        <div className="flex items-center justify-end" onClick={(e) => e.stopPropagation()}>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon" className="size-8 rounded-full text-muted-foreground hover:text-foreground cursor-pointer">
+                                <MoreVertical className="size-4" />
+                                <span className="sr-only">Open menu</span>
                               </Button>
-                            )}
-                            {canDelete && (
-                              <Button
-                                size="icon"
-                                variant="ghost"
-                                className="size-8 rounded-full text-muted-foreground hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
-                                onClick={() => onDelete(member)}
-                                title="Move to Trash"
-                              >
-                                <Trash2 className="size-3.5" />
-                              </Button>
-                            )}
-                          </div>
-
-                          {/* Tablet Actions (sm to xl) */}
-                          <div className="xl:hidden">
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="size-8 rounded-full">
-                                  <MoreVertical className="size-4" />
-                                  <span className="sr-only">Open menu</span>
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-44 rounded-2xl">
-                                <DropdownMenuItem onClick={() => onView(member)} className="cursor-pointer">
-                                  <Eye className="mr-2 h-4 w-4" />
-                                  <span>View Details</span>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-44 rounded-2xl p-1.5">
+                              <DropdownMenuItem onClick={() => onView(member)} className="cursor-pointer rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium">
+                                <Eye className="size-4 text-muted-foreground shrink-0" />
+                                <span>View Details</span>
+                              </DropdownMenuItem>
+                              {canEdit && (
+                                <DropdownMenuItem onClick={() => onEdit(member)} className="cursor-pointer rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium">
+                                  <Pencil className="size-4 text-muted-foreground shrink-0" />
+                                  <span>Edit Staff</span>
                                 </DropdownMenuItem>
-                                {canEdit && (
-                                  <DropdownMenuItem onClick={() => onEdit(member)} className="cursor-pointer">
-                                    <Pencil className="mr-2 h-4 w-4" />
-                                    <span>Edit Staff</span>
-                                  </DropdownMenuItem>
-                                )}
-                                {canDelete && (
+                              )}
+                              {canDelete && (
+                                <>
+                                  <DropdownMenuSeparator className="my-1" />
                                   <DropdownMenuItem 
                                     onClick={() => onDelete(member)} 
-                                    className="cursor-pointer text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-950/20"
+                                    className="cursor-pointer rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium text-red-600 dark:text-red-400 focus:text-red-600 dark:focus:text-red-400 focus:bg-red-50 dark:focus:bg-red-950/30"
                                   >
-                                    <Trash2 className="mr-2 h-4 w-4" />
+                                    <Trash2 className="size-4 shrink-0" />
                                     <span>Move to Trash</span>
                                   </DropdownMenuItem>
-                                )}
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          </div>
+                                </>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </div>
                       </TableCell>
                     </m.tr>

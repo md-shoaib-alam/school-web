@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
+import { ErrorState } from "@/components/shared/error-state";
 import {
   Table,
   TableBody,
@@ -100,7 +101,7 @@ export function StudentFees() {
     return fees.slice(startIndex, startIndex + ITEMS_PER_PAGE);
   }, [fees, currentPage]);
 
-  if (failed) return <Button onClick={() => refetch()}>Unable to load fees. Retry</Button>;
+  if (failed) return <ErrorState title="Unable to load fees" message="Please try again in a moment." onRetry={() => refetch()} retryLabel="Retry" />;
   if (loading) {
     return (
       <div className="space-y-6">

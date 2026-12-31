@@ -20,6 +20,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { HighlightText } from "@/components/shared/highlight-text";
@@ -106,9 +107,9 @@ export function ParentsTableView({
             >
               <div className="flex items-start justify-between gap-2.5">
                 <div className="flex items-center gap-3 min-w-0">
-                  <Avatar className="size-10 shrink-0 border border-brand/15">
+                  <Avatar className="size-10 shrink-0">
                     {parent.avatar && <AvatarImage src={parent.avatar} alt={parent.name} className="object-cover" />}
-                    <AvatarFallback className="bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 text-xs font-bold">
+                    <AvatarFallback className="bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 text-[11px] font-semibold">
                       {initials}
                     </AvatarFallback>
                   </Avatar>
@@ -117,47 +118,42 @@ export function ParentsTableView({
                       <HighlightText text={parent.name} query={highlight} />
                     </h3>
                     {parent.email && (
-                      <div className="flex items-center gap-1 text-[11px] text-muted-foreground truncate mt-0.5">
-                        <Mail className="size-3 shrink-0 text-brand" />
+                      <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground truncate mt-0.5">
+                        <Mail className="size-3 shrink-0 text-muted-foreground/80" />
                         <span className="truncate">{parent.email}</span>
                       </div>
                     )}
                   </div>
                 </div>
-                <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="h-7 px-2.5 rounded-full text-[11px] font-medium border-brand/30 text-brand hover:bg-brand/10 dark:border-brand/40 dark:text-blue-300 dark:hover:bg-brand/20 gap-1"
-                    onClick={() => onLinkOpen(parent)}
-                  >
-                    <LinkIcon className="size-3" />
-                    Link
-                  </Button>
+                <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="size-7 rounded-full text-muted-foreground">
+                      <Button variant="ghost" size="icon" className="size-8 rounded-full text-muted-foreground focus-visible:ring-0">
                         <MoreVertical className="size-4" />
                         <span className="sr-only">Open menu</span>
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-44 rounded-2xl">
-                      <DropdownMenuItem onClick={() => onView(parent)} className="cursor-pointer">
-                        <Eye className="mr-2 h-4 w-4" />
+                    <DropdownMenuContent align="end" className="w-44 rounded-2xl p-1.5">
+                      <DropdownMenuItem onClick={() => onView(parent)} className="cursor-pointer rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium">
+                        <Eye className="size-4 text-muted-foreground shrink-0" />
                         <span>View Details</span>
                       </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => onEdit(parent)} className="cursor-pointer">
-                        <Pencil className="mr-2 h-4 w-4" />
+                      <DropdownMenuItem onClick={() => onEdit(parent)} className="cursor-pointer rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium">
+                        <Pencil className="size-4 text-muted-foreground shrink-0" />
                         <span>Edit Parent</span>
                       </DropdownMenuItem>
+                      <DropdownMenuSeparator className="my-1" />
                       <MoveToTrashDialog
                         parentName={parent.name}
                         onConfirm={() => onDelete(parent.id)}
                         trigger={
-                          <div className="relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20 dark:text-red-400">
-                            <Trash2 className="mr-2 h-4 w-4" />
+                          <button
+                            type="button"
+                            className="w-full relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] font-medium outline-none transition-colors text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 dark:text-red-400"
+                          >
+                            <Trash2 className="size-4 shrink-0" />
                             <span>Move to Trash</span>
-                          </div>
+                          </button>
                         }
                       />
                     </DropdownMenuContent>
@@ -165,22 +161,31 @@ export function ParentsTableView({
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5 mt-2.5 pt-2.5 border-t border-slate-100 dark:border-zinc-800/80">
-                <span className="inline-flex items-center gap-1 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 px-2.5 py-0.5 text-[11px] font-medium">
-                  <Users className="size-3" />
-                  {parent.children.length} {parent.children.length === 1 ? "Child" : "Children"}
-                </span>
-                {parent.occupation && (
+              <div className="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-slate-100 dark:border-zinc-800/80">
+                <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                   <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 px-2.5 py-0.5 text-[11px] font-medium">
-                    <Briefcase className="size-3" />
-                    {parent.occupation}
+                    <Users className="size-3 text-muted-foreground" />
+                    {parent.children.length} {parent.children.length === 1 ? "Child" : "Children"}
                   </span>
-                )}
-                {parent.username && (
-                  <span className="inline-flex items-center rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 px-2.5 py-0.5 text-[10px] font-mono">
-                    ID: {parent.username}
-                  </span>
-                )}
+                  {parent.occupation && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 px-2.5 py-0.5 text-[11px] font-medium">
+                      <Briefcase className="size-3 text-muted-foreground" />
+                      {parent.occupation}
+                    </span>
+                  )}
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-7 px-3 rounded-full text-[11px] font-semibold border-brand/30 text-brand hover:bg-brand/10 dark:border-brand/40 dark:text-blue-300 dark:hover:bg-brand/20 gap-1 shrink-0 cursor-pointer"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onLinkOpen(parent);
+                  }}
+                >
+                  <LinkIcon className="size-3" />
+                  Link
+                </Button>
               </div>
             </div>
           );
@@ -192,12 +197,13 @@ export function ParentsTableView({
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50/80 dark:bg-zinc-800/40 [&_tr]:border-b border-slate-100 dark:border-zinc-800 text-slate-500 dark:text-zinc-400 uppercase text-[11px] font-semibold tracking-wider">
+              <thead className="[&_tr]:border-b border-slate-100 dark:border-zinc-800 text-slate-400 dark:text-zinc-500 uppercase text-[11px] font-semibold tracking-wider">
                 <tr>
-                  <th className="px-4 sm:px-6 py-3.5">Parent</th>
-                  <th className="px-4 sm:px-6 py-3.5">Children</th>
-                  <th className="px-4 sm:px-6 py-3.5 hidden lg:table-cell">Occupation</th>
-                  <th className="px-4 sm:px-6 py-3.5 text-right">Actions</th>
+                  <th className="h-12 w-16 pl-4 sm:pl-6 pr-2 text-left align-middle whitespace-nowrap">Photo</th>
+                  <th className="h-12 px-4 text-left align-middle whitespace-nowrap">Name</th>
+                  <th className="h-12 px-4 sm:px-6 text-left align-middle whitespace-nowrap">Children</th>
+                  <th className="h-12 px-4 sm:px-6 text-left align-middle hidden lg:table-cell whitespace-nowrap">Occupation</th>
+                  <th className="h-12 px-4 sm:px-6 text-right align-middle whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/80">
@@ -215,27 +221,22 @@ export function ParentsTableView({
                       className="hover:bg-slate-50/80 dark:hover:bg-zinc-800/40 transition-colors cursor-pointer"
                       onClick={() => onView(parent)}
                     >
-                      <td className="px-4 sm:px-6 py-3.5">
-                        <div className="flex items-center gap-3">
-                          <Avatar className="size-9 shrink-0 border border-brand/15">
-                            {parent.avatar && <AvatarImage src={parent.avatar} alt={parent.name} className="object-cover" />}
-                            <AvatarFallback className="bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 text-xs font-bold">
-                              {initials}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div className="flex flex-col min-w-0">
-                            <span className="font-semibold text-foreground truncate">
-                              <HighlightText text={parent.name} query={highlight} />
-                            </span>
-                            <div className="flex items-center gap-2 text-xs text-muted-foreground min-w-0">
-                              <span className="truncate">{parent.email}</span>
-                              {parent.username && (
-                                <span className="text-[11px] font-mono text-slate-400 dark:text-zinc-500 shrink-0">
-                                  • {parent.username}
-                                </span>
-                              )}
-                            </div>
-                          </div>
+                      <td className="w-16 pl-4 sm:pl-6 pr-2 py-3.5 align-middle">
+                        <Avatar className="size-9 shrink-0">
+                          {parent.avatar && <AvatarImage src={parent.avatar} alt={parent.name} className="object-cover" />}
+                          <AvatarFallback className="bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 text-[11px] font-semibold">
+                            {initials}
+                          </AvatarFallback>
+                        </Avatar>
+                      </td>
+                      <td className="px-4 py-3.5 align-middle">
+                        <div className="flex flex-col min-w-0">
+                          <span className="font-semibold text-foreground truncate">
+                            <HighlightText text={parent.name} query={highlight} />
+                          </span>
+                          <span className="text-xs text-muted-foreground truncate">
+                            {parent.email}
+                          </span>
                         </div>
                       </td>
                       <td className="px-4 sm:px-6 py-3.5">
@@ -257,89 +258,50 @@ export function ParentsTableView({
                       <td className="px-4 sm:px-6 py-3.5 hidden lg:table-cell text-slate-600 dark:text-zinc-300 font-medium">
                         {parent.occupation || <span className="text-muted-foreground font-normal">—</span>}
                       </td>
-                      <td className="px-4 sm:px-6 py-3.5">
-                        <div className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
-                          {/* Desktop Actions (xl and above) */}
-                          <div className="hidden xl:flex items-center gap-1.5">
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="size-8 rounded-full text-muted-foreground hover:text-brand hover:bg-brand/10 dark:hover:bg-brand/20 shrink-0"
-                              onClick={() => onView(parent)}
-                              title="View Details"
-                            >
-                              <Eye className="size-3.5" />
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="h-8 rounded-full gap-1.5 text-xs border-brand/30 text-brand hover:bg-brand/10 hover:text-brand dark:border-brand/40 dark:text-blue-300 dark:hover:bg-brand/20 px-3 shrink-0"
-                              onClick={() => onLinkOpen(parent)}
-                              title="Link Child"
-                            >
-                              <LinkIcon className="size-3.5" />
-                              <span>Link</span>
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="size-8 rounded-full text-muted-foreground hover:text-brand hover:bg-brand/10 dark:hover:bg-brand/20 shrink-0"
-                              onClick={() => onEdit(parent)}
-                              title="Edit Parent"
-                            >
-                              <Pencil className="size-3.5" />
-                            </Button>
-                            <MoveToTrashDialog
-                              parentName={parent.name}
-                              onConfirm={() => onDelete(parent.id)}
-                              trigger={
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="size-8 rounded-full text-muted-foreground hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 shrink-0"
-                                  title="Move to Trash"
-                                >
-                                  <Trash2 className="size-3.5" />
-                                </Button>
-                              }
-                            />
-                          </div>
-
-                          {/* Tablet Actions (sm to xl) */}
-                          <div className="xl:hidden">
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="size-8 rounded-full">
-                                  <MoreVertical className="size-4" />
-                                  <span className="sr-only">Open menu</span>
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-44 rounded-2xl">
-                                <DropdownMenuItem onClick={() => onLinkOpen(parent)} className="cursor-pointer text-brand focus:text-brand focus:bg-brand/10">
-                                  <LinkIcon className="mr-2 h-4 w-4" />
-                                  <span>Link Child</span>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => onView(parent)} className="cursor-pointer">
-                                  <Eye className="mr-2 h-4 w-4" />
-                                  <span>View Details</span>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => onEdit(parent)} className="cursor-pointer">
-                                  <Pencil className="mr-2 h-4 w-4" />
-                                  <span>Edit Parent</span>
-                                </DropdownMenuItem>
-                                <MoveToTrashDialog
-                                  parentName={parent.name}
-                                  onConfirm={() => onDelete(parent.id)}
-                                  trigger={
-                                    <div className="relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20 dark:text-red-400">
-                                      <Trash2 className="mr-2 h-4 w-4" />
-                                      <span>Move to Trash</span>
-                                    </div>
-                                  }
-                                />
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          </div>
+                      <td className="px-4 sm:px-6 py-3.5 align-middle">
+                        <div className="flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()}>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-8 rounded-full gap-1.5 text-xs font-semibold border-brand/30 text-brand hover:bg-brand/10 hover:text-brand dark:border-brand/40 dark:text-blue-300 dark:hover:bg-brand/20 px-3 shrink-0 cursor-pointer"
+                            onClick={() => onLinkOpen(parent)}
+                            title="Link Child"
+                          >
+                            <LinkIcon className="size-3.5" />
+                            <span>Link</span>
+                          </Button>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon" className="size-8 rounded-full text-muted-foreground hover:text-foreground shrink-0 cursor-pointer">
+                                <MoreVertical className="size-4" />
+                                <span className="sr-only">Open menu</span>
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-44 rounded-2xl p-1.5">
+                              <DropdownMenuItem onClick={() => onView(parent)} className="cursor-pointer rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium">
+                                <Eye className="size-4 text-muted-foreground shrink-0" />
+                                <span>View Details</span>
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => onEdit(parent)} className="cursor-pointer rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium">
+                                <Pencil className="size-4 text-muted-foreground shrink-0" />
+                                <span>Edit Parent</span>
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator className="my-1" />
+                              <MoveToTrashDialog
+                                parentName={parent.name}
+                                onConfirm={() => onDelete(parent.id)}
+                                trigger={
+                                  <button
+                                    type="button"
+                                    className="w-full relative flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] font-medium outline-none transition-colors text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 dark:text-red-400"
+                                  >
+                                    <Trash2 className="size-4 shrink-0" />
+                                    <span>Move to Trash</span>
+                                  </button>
+                                }
+                              />
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </div>
                       </td>
                     </m.tr>

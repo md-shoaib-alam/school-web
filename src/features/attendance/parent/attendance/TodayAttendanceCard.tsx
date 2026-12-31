@@ -55,7 +55,7 @@ export function TodayAttendanceCard({
       ? record.remarks.toLowerCase().includes("period")
         ? `Marked absent from ${record.remarks}`
         : `Marked absent · ${record.remarks}`
-      : "Marked absent from Period 1";
+      : "Marked absent for the day";
 
     const initials = (studentName || "Student")
       .split(" ")

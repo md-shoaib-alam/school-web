@@ -53,7 +53,7 @@ const STUDENT_AVATAR_COLORS = [
   "bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800/60",
   "bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60",
   "bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800/60",
-  "bg-teal-100 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 border-teal-200 dark:border-teal-800/60",
+  "bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 border-brand/20 dark:border-brand/30",
   "bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800/60",
 ];
 
@@ -178,10 +178,10 @@ export function LinkChildDialog({
         </div>
 
         <div className="hidden sm:inline-flex items-center gap-2 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs">
-          <Link2 className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+          <Link2 className="size-3.5 text-brand dark:text-blue-400" />
           <span>Link Child</span>
           {selectedParent?.name && (
-            <span className="rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 px-2 py-0.5 text-[11px] font-semibold max-w-[160px] truncate">
+            <span className="rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 px-2 py-0.5 text-[11px] font-semibold max-w-[160px] truncate">
               {selectedParent.name}
             </span>
           )}
@@ -190,64 +190,60 @@ export function LinkChildDialog({
         <div />
       </div>
 
-      {/* Parent Summary + Currently Linked Children */}
+      {/* Parent Summary + Linked Children */}
       {selectedParent && (
         <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-5 shadow-2xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-3.5 min-w-0">
-              <div className="size-12 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 border border-[#0D9488]/20 font-bold text-base flex items-center justify-center shrink-0">
-                {getInitials(selectedParent.name)}
-              </div>
-
-              <div className="min-w-0 space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-base font-bold text-foreground truncate">
-                    {selectedParent.name}
-                  </h3>
-                  {selectedParent.occupation && (
-                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/50 dark:text-teal-300 border border-[#0D9488]/20">
-                      {selectedParent.occupation}
-                    </span>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                  {selectedParent.email && (
-                    <span className="inline-flex items-center gap-1.5 truncate">
-                      <Mail className="size-3.5 text-slate-400 shrink-0" />
-                      {selectedParent.email}
-                    </span>
-                  )}
-                  {selectedParent.phone && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Phone className="size-3.5 text-slate-400 shrink-0" />
-                      {selectedParent.phone.startsWith("+") ? selectedParent.phone : `+91 ${selectedParent.phone}`}
-                    </span>
-                  )}
-                </div>
-              </div>
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="size-11 sm:size-12 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 font-semibold text-sm flex items-center justify-center shrink-0">
+              {getInitials(selectedParent.name)}
             </div>
 
-            <div className="self-start sm:self-center shrink-0">
-              <span className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300">
-                <Link2 className="size-3 text-[#0D9488] dark:text-teal-400" />
-                {selectedParent.children?.length || 0} linked
-              </span>
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-sm sm:text-base font-semibold text-foreground truncate">
+                  {selectedParent.name}
+                </h3>
+                {selectedParent.occupation && (
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
+                    {selectedParent.occupation}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-x-3.5 gap-y-0.5 text-xs text-muted-foreground">
+                {selectedParent.email && (
+                  <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
+                    <Mail className="size-3.5 text-muted-foreground/75 shrink-0" />
+                    <span className="truncate">{selectedParent.email}</span>
+                  </span>
+                )}
+                {selectedParent.phone && (
+                  <span className="inline-flex items-center gap-1.5 shrink-0">
+                    <Phone className="size-3.5 text-muted-foreground/75 shrink-0" />
+                    {selectedParent.phone.startsWith("+") ? selectedParent.phone : `+91 ${selectedParent.phone}`}
+                  </span>
+                )}
+              </div>
             </div>
           </div>
 
           {selectedParent.children && selectedParent.children.length > 0 && (
             <div className="pt-3.5 border-t border-slate-100 dark:border-zinc-800 space-y-2.5">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Currently Linked Children
-              </p>
+              <div className="flex items-center gap-2">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  Linked Children
+                </p>
+                <span className="rounded-full bg-slate-100 dark:bg-zinc-800 px-2 py-0.5 text-[10px] font-semibold text-muted-foreground tabular-nums">
+                  {selectedParent.children.length}
+                </span>
+              </div>
               <div className="flex flex-wrap gap-2">
                 {selectedParent.children.map((child) => (
                   <div
                     key={child.id}
-                    className="inline-flex items-center gap-2.5 rounded-full border border-slate-200/80 dark:border-zinc-800 bg-slate-50/80 dark:bg-zinc-800/60 pl-1.5 pr-1.5 py-1 hover:border-[#0D9488]/40 transition-colors max-w-full"
+                    className="inline-flex items-center gap-2.5 rounded-full border border-slate-200/80 dark:border-zinc-800 bg-slate-50/80 dark:bg-zinc-800/60 pl-1.5 pr-1.5 py-1 hover:border-brand/40 transition-colors max-w-full"
                   >
-                    <div className="size-7 rounded-full bg-[#E6F4F1] dark:bg-teal-900/50 text-[#0D9488] dark:text-teal-300 font-bold text-[11px] flex items-center justify-center shrink-0">
+                    <div className="size-7 rounded-full bg-slate-200/80 dark:bg-zinc-700 text-slate-600 dark:text-zinc-300 font-semibold text-[10px] flex items-center justify-center shrink-0">
                       {getInitials(child.name)}
                     </div>
                     <div className="min-w-0 pr-1">
@@ -276,20 +272,13 @@ export function LinkChildDialog({
       )}
 
       {/* Find Student Section Card */}
-      <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-5 shadow-2xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-100 dark:border-zinc-800">
-          <div className="flex items-center gap-2.5">
-            <div className="grid size-8 shrink-0 place-items-center rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
-              <GraduationCap className="size-4" />
-            </div>
-            <div>
-              <h4 className="text-sm font-semibold text-foreground">
-                Find Student
-              </h4>
-              <p className="text-xs text-muted-foreground">
-                Search and select a student to link with this parent.
-              </p>
-            </div>
+      <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-5 shadow-2xs space-y-3.5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-zinc-800">
+          <div className="flex items-center gap-2">
+            <GraduationCap className="size-4 text-brand dark:text-blue-400 shrink-0" />
+            <h4 className="text-sm font-semibold text-foreground">
+              Find Student
+            </h4>
           </div>
 
           <div className="flex items-center justify-between sm:justify-end gap-2.5 w-full sm:w-auto">
@@ -313,7 +302,7 @@ export function LinkChildDialog({
                   id="unlinked-only-toggle"
                   checked={unlinkedOnly}
                   onCheckedChange={setUnlinkedOnly}
-                  className="data-[state=checked]:bg-[#0D9488]"
+                  className="data-[state=checked]:bg-brand"
                 />
                 <Label
                   htmlFor="unlinked-only-toggle"
@@ -331,7 +320,7 @@ export function LinkChildDialog({
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" />
           <Input
             placeholder="Search by name, roll number or class..."
-            className="h-9 rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 pl-9.5 pr-9 text-xs shadow-2xs focus-visible:ring-brand focus-visible:border-brand"
+            className="h-9 rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 pl-9.5 pr-9 text-xs shadow-2xs focus-visible:ring-0 focus-visible:border-brand dark:focus-visible:border-brand"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -351,15 +340,18 @@ export function LinkChildDialog({
         <div>
           {loading ? (
             <div className="text-center py-12">
-              <Loader2 className="size-7 animate-spin mx-auto text-[#0D9488] mb-2" />
+              <Loader2 className="size-7 animate-spin mx-auto text-brand mb-2" />
               <p className="text-xs text-muted-foreground">Searching students...</p>
             </div>
           ) : searchedStudents.length === 0 ? (
-            <div className="text-center py-12 bg-slate-50/60 dark:bg-zinc-800/30 rounded-2xl border border-dashed border-slate-200 dark:border-zinc-700">
-              <p className="text-slate-600 dark:text-zinc-300 text-xs font-semibold">
+            <div className="flex flex-col items-center justify-center text-center py-14 px-6 bg-slate-50/40 dark:bg-zinc-950/30 rounded-2xl border border-slate-200/80 dark:border-zinc-800">
+              <div className="size-14 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-8 ring-brand/5 dark:ring-brand/10 flex items-center justify-center mb-5">
+                <GraduationCap className="size-6" aria-hidden="true" />
+              </div>
+              <p className="text-sm sm:text-base font-semibold tracking-tight text-foreground">
                 No students found
               </p>
-              <p className="text-[11px] text-muted-foreground mt-0.5">
+              <p className="text-xs text-muted-foreground mt-1.5 max-w-sm leading-relaxed">
                 Try changing the class filter or searching with a different keyword.
               </p>
             </div>
@@ -375,7 +367,7 @@ export function LinkChildDialog({
                     onClick={() => toggleStudentSelection(student.id)}
                     className={`flex items-center justify-between p-3 sm:p-3.5 rounded-2xl border transition-all cursor-pointer select-none ${
                       isChecked
-                        ? "bg-[#E6F4F1]/60 dark:bg-teal-950/30 border-[#0D9488]/40 dark:border-teal-800 shadow-2xs"
+                        ? "bg-brand/10 dark:bg-brand/15 border-brand/40 dark:border-brand/30 shadow-2xs"
                         : "bg-white dark:bg-zinc-900 border-slate-200/80 dark:border-zinc-800 hover:bg-slate-50/80 dark:hover:bg-zinc-800/40"
                     }`}
                   >
@@ -383,7 +375,7 @@ export function LinkChildDialog({
                       <div
                         className={`size-5 rounded-full flex items-center justify-center border transition-colors shrink-0 ${
                           isChecked
-                            ? "bg-[#0D9488] border-[#0D9488] text-white"
+                            ? "bg-brand border-brand text-white"
                             : "border-slate-300 dark:border-zinc-600 bg-white dark:bg-zinc-900"
                         }`}
                       >
@@ -427,7 +419,7 @@ export function LinkChildDialog({
                               onLinkChild(student.id);
                             }}
                             disabled={linking}
-                            className="h-8 text-xs bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold rounded-full px-3.5 gap-1.5 shadow-2xs cursor-pointer"
+                            className="h-8 text-xs bg-brand hover:bg-brand/90 text-white font-semibold rounded-full px-3.5 gap-1.5 shadow-2xs cursor-pointer"
                           >
                             {linking && linkingStudentId === student.id ? (
                               <Loader2 className="size-3.5 animate-spin" />
@@ -445,7 +437,7 @@ export function LinkChildDialog({
 
               {hasNextPage && (
                 <div ref={triggerRef} className="py-4 flex justify-center items-center gap-2">
-                  <Loader2 className="size-4 animate-spin text-[#0D9488]" />
+                  <Loader2 className="size-4 animate-spin text-brand" />
                   <span className="text-xs text-muted-foreground">Loading more students...</span>
                 </div>
               )}
@@ -458,7 +450,7 @@ export function LinkChildDialog({
       {selectedStudentIds.length > 0 && (
         <div className="sticky bottom-3 z-20 flex justify-center pt-1">
           <div className="inline-flex items-center gap-2.5 sm:gap-3 rounded-full border border-slate-200/90 dark:border-zinc-700 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md px-3 sm:px-4 py-2 shadow-lg">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 px-3 py-1 text-xs font-semibold">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 px-3 py-1 text-xs font-semibold">
               {selectedStudentIds.length} selected
             </span>
             <button
@@ -473,7 +465,7 @@ export function LinkChildDialog({
               type="button"
               onClick={handleLinkSelected}
               disabled={linking}
-              className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold text-xs px-5 gap-1.5 shadow-2xs cursor-pointer"
+              className="h-9 rounded-full bg-brand hover:bg-brand/90 text-white font-semibold text-xs px-5 gap-1.5 shadow-2xs cursor-pointer"
             >
               {linking ? (
                 <>

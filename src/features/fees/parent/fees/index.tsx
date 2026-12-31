@@ -7,6 +7,7 @@ import { useAppStore } from "@/store/use-app-store";
 import { useParentDashboard } from "@/lib/graphql/hooks";
 import { Card, CardContent } from "@/components/ui/card";
 import { CreditCard } from "lucide-react";
+import { ErrorState } from "@/components/shared/error-state";
 import type { StudentInfo, FeeRecord } from "@/types";
 
 // Sub-components
@@ -28,8 +29,8 @@ export function ParentFees() {
     queryFn: ({ signal }) => allPages<FeeRecord>(`/api/fees?studentId=${selectedStudent.id}`, signal),
   });
   const summary = useMemo(() => feeSummary(studentFees), [studentFees]);
-  if (isError) return <p role="alert">Unable to load students. Please reload.</p>;
-  if (failed) return <button onClick={() => refetch()}>Unable to load fees. Retry</button>;
+  if (isError) return <ErrorState title="Unable to load students" message="Please reload the page to try again." />;
+  if (failed) return <ErrorState title="Unable to load fees" message="Please try again in a moment." onRetry={() => refetch()} retryLabel="Retry" />;
   if (isPending || isLoading) return <FeesSkeleton />;
 
   if (students.length === 0) {

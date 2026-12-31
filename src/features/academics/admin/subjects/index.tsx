@@ -327,7 +327,7 @@ export function AdminSubjects() {
                   <School className="size-4 text-brand dark:text-blue-300" aria-hidden="true" />
                 </span>
                 <span className="text-xs sm:text-sm font-semibold text-foreground leading-tight">{c.name}</span>
-                <span className="text-[10px] font-semibold text-muted-foreground bg-slate-100 dark:bg-zinc-800 border border-slate-200/70 dark:border-zinc-700 px-2.5 py-0.5 rounded-full">
+                <span className="text-[11px] font-medium leading-none text-slate-600 dark:text-zinc-300 bg-slate-100 dark:bg-zinc-800 px-2.5 py-1 rounded-full">
                   Section {c.section}
                 </span>
               </button>

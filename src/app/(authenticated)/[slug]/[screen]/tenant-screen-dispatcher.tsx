@@ -12,12 +12,12 @@ const LoadingScreen = () => <ScreenSkeleton />;
 
 const ParentHomework = dynamic(() => import('@/features/academics/parent/homework').then(m => m.ParentHomework), { loading: LoadingScreen });
 const UserProfileScreen = dynamic(() => import('@/features/identity/shared/profile').then(m => m.UserProfileScreen), { loading: LoadingScreen });
-const TeacherDashboard = dynamic(() => import('@/features/dashboard/teacher/dashboard').then(m => m.TeacherDashboard));
-const StudentDashboard = dynamic(() => import('@/features/dashboard/student/dashboard').then(m => m.StudentDashboard));
-const ParentDashboard = dynamic(() => import('@/features/dashboard/parent/dashboard').then(m => m.ParentDashboard));
-const StaffDashboard = dynamic(() => import('@/features/dashboard/staff/dashboard').then(m => m.StaffDashboard));
-const AdminDashboard = dynamic(() => import('@/features/dashboard/admin/dashboard').then(m => m.AdminDashboard));
-const SuperAdminDashboard = dynamic(() => import('@/features/dashboard/super-admin/dashboard').then(m => m.SuperAdminDashboard));
+const TeacherDashboard = dynamic(() => import('@/features/dashboard/teacher/dashboard').then(m => m.TeacherDashboard), { loading: LoadingScreen });
+const StudentDashboard = dynamic(() => import('@/features/dashboard/student/dashboard').then(m => m.StudentDashboard), { loading: LoadingScreen });
+const ParentDashboard = dynamic(() => import('@/features/dashboard/parent/dashboard').then(m => m.ParentDashboard), { loading: LoadingScreen });
+const StaffDashboard = dynamic(() => import('@/features/dashboard/staff/dashboard').then(m => m.StaffDashboard), { loading: LoadingScreen });
+const AdminDashboard = dynamic(() => import('@/features/dashboard/admin/dashboard').then(m => m.AdminDashboard), { loading: LoadingScreen });
+const SuperAdminDashboard = dynamic(() => import('@/features/dashboard/super-admin/dashboard').then(m => m.SuperAdminDashboard), { loading: LoadingScreen });
 const AdminStudents = dynamic(() => import('@/features/students/admin/students').then(m => m.AdminStudents), { loading: LoadingScreen });
 const AdminTeachers = dynamic(() => import('@/features/people/admin/teachers').then(m => m.AdminTeachers), { loading: LoadingScreen });
 const AdminParents = dynamic(() => import('@/features/students/admin/parents').then(m => m.AdminParents), { loading: LoadingScreen });

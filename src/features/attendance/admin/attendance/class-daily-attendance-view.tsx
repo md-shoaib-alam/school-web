@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ErrorState } from "@/components/shared/error-state";
 import { Input } from "@/components/ui/input";
 import {
   Popover,
@@ -401,7 +402,14 @@ export function ClassDailyAttendanceView({
   }
 
   if (studentsError || attendanceError) {
-    return <div role="alert">Could not load the class register. <Button onClick={() => { void retryStudents(); void retryAttendance(); }}>Try again</Button> <Button onClick={onBack}>Back</Button></div>;
+    return (
+      <ErrorState
+        title="Couldn't load the class register"
+        message="Something went wrong while loading students or attendance records."
+        onBack={onBack}
+        onRetry={() => { void retryStudents(); void retryAttendance(); }}
+      />
+    );
   }
   if (isRealClassId && (studentsLoading || attendanceLoading)) return <p role="status">Loading attendance…</p>;
 

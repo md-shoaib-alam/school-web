@@ -43,6 +43,7 @@ interface GraduatedTabProps {
   graduations: PromotionRecord[];
   totalGraduations?: number;
   academicYearOptions?: string[];
+  hideHistory?: boolean;
 }
 
 export function GraduatedTab({
@@ -62,6 +63,7 @@ export function GraduatedTab({
   graduations,
   totalGraduations,
   academicYearOptions = [],
+  hideHistory = false,
 }: GraduatedTabProps) {
   const yearOptions = academicYearOptions.length > 0
     ? academicYearOptions
@@ -144,28 +146,46 @@ export function GraduatedTab({
           {/* Student Selection */}
           {gradPreview.length > 0 && (
             <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-sm font-medium">
-                  <Users className="size-4" />
-                  <span>Select students to graduate</span>
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                <div className="flex items-center justify-between sm:justify-start gap-2 text-sm font-semibold text-foreground">
+                  <div className="flex items-center gap-2">
+                    <Users className="size-4 text-brand dark:text-blue-400 shrink-0" />
+                    <span>Select students to graduate</span>
+                  </div>
+                  <span className="inline-flex items-center rounded-full bg-brand/10 dark:bg-brand/20 px-2.5 py-0.5 text-[11px] font-semibold text-brand dark:text-blue-300 tabular-nums shrink-0">
+                    {gradSelectedIds.size} / {gradPreview.length}
+                  </span>
                 </div>
-                <div className="flex gap-2">
-                  <Button variant="outline" size="sm" className="rounded-full h-8 text-xs" onClick={() => setGradSelectedIds(new Set(gradPreview.map((s) => s.id)))}>
+                <div className="grid grid-cols-2 sm:flex items-center gap-2 sm:gap-1.5 w-full sm:w-auto">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="rounded-full h-9 sm:h-8 px-3.5 text-xs font-medium cursor-pointer"
+                    onClick={() => setGradSelectedIds(new Set(gradPreview.map((s) => s.id)))}
+                  >
                     Select All
                   </Button>
-                  <Button variant="outline" size="sm" className="rounded-full h-8 text-xs" onClick={() => setGradSelectedIds(new Set())}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="rounded-full h-9 sm:h-8 px-3.5 text-xs font-medium cursor-pointer"
+                    disabled={gradSelectedIds.size === 0}
+                    onClick={() => setGradSelectedIds(new Set())}
+                  >
                     Clear
                   </Button>
                 </div>
               </div>
-              <div 
+              <div
                 data-lenis-prevent
-                className="max-h-72 overflow-y-auto overscroll-contain rounded-lg border bg-card"
+                className="max-h-72 overflow-y-auto overscroll-contain rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-card"
               >
                 <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="w-10">
+                  <TableHeader className="sticky top-0 z-10 bg-slate-50/95 dark:bg-zinc-900/95 backdrop-blur-sm">
+                    <TableRow className="border-slate-100 dark:border-zinc-800 hover:bg-transparent">
+                      <TableHead className="h-11 w-11 pl-4">
                         <Checkbox
                           checked={gradSelectedIds.size === gradPreview.length && gradPreview.length > 0}
                           onCheckedChange={(checked) => {
@@ -174,25 +194,61 @@ export function GraduatedTab({
                           }}
                         />
                       </TableHead>
-                      <TableHead className="w-12">#</TableHead>
-                      <TableHead>Name</TableHead>
-                      <TableHead className="hidden sm:table-cell">Roll No.</TableHead>
+                      <TableHead className="hidden sm:table-cell h-11 w-12 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+                        #
+                      </TableHead>
+                      <TableHead className="h-11 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+                        Name
+                      </TableHead>
+                      <TableHead className="hidden sm:table-cell h-11 pr-5 text-right text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 whitespace-nowrap">
+                        Roll No.
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {gradPreview.map((s, i) => (
-                      <TableRow key={s.id} className={gradSelectedIds.has(s.id) ? 'bg-brand/10 dark:bg-brand/15' : ''}>
-                        <TableCell>
-                          <Checkbox
-                            checked={gradSelectedIds.has(s.id)}
-                            onCheckedChange={() => toggleGradStudent(s.id)}
-                          />
-                        </TableCell>
-                        <TableCell className="text-muted-foreground text-sm">{i + 1}</TableCell>
-                        <TableCell className="text-sm font-medium">{s.name}</TableCell>
-                        <TableCell className="hidden sm:table-cell text-sm text-muted-foreground">#{s.rollNumber}</TableCell>
-                      </TableRow>
-                    ))}
+                    {gradPreview.map((s, i) => {
+                      const selected = gradSelectedIds.has(s.id);
+                      return (
+                        <TableRow
+                          key={s.id}
+                          onClick={() => toggleGradStudent(s.id)}
+                          className={`border-slate-100 dark:border-zinc-800/80 cursor-pointer transition-colors ${
+                            selected
+                              ? "bg-brand/5 dark:bg-brand/10 hover:bg-brand/10 dark:hover:bg-brand/15"
+                              : "hover:bg-slate-50/80 dark:hover:bg-zinc-800/40"
+                          }`}
+                        >
+                          <TableCell className="pl-4 py-3" onClick={(e) => e.stopPropagation()}>
+                            <Checkbox
+                              checked={selected}
+                              onCheckedChange={() => toggleGradStudent(s.id)}
+                            />
+                          </TableCell>
+                          <TableCell className="hidden sm:table-cell py-3 text-xs text-muted-foreground tabular-nums">
+                            {i + 1}
+                          </TableCell>
+                          <TableCell className="py-3 pr-4">
+                            <div className="flex items-center justify-between gap-2 sm:block">
+                              <span className="text-sm font-medium text-foreground truncate">{s.name}</span>
+                              {s.rollNumber && (
+                                <span className="sm:hidden inline-flex items-center rounded-full bg-slate-100 dark:bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:text-zinc-300 tabular-nums shrink-0">
+                                  #{s.rollNumber}
+                                </span>
+                              )}
+                            </div>
+                          </TableCell>
+                          <TableCell className="hidden sm:table-cell py-3 pr-5 text-right">
+                            {s.rollNumber ? (
+                              <span className="inline-flex items-center rounded-full bg-slate-100 dark:bg-zinc-800 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:text-zinc-300 tabular-nums">
+                                #{s.rollNumber}
+                              </span>
+                            ) : (
+                              <span className="text-xs text-muted-foreground">—</span>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
                   </TableBody>
                 </Table>
               </div>
@@ -200,19 +256,28 @@ export function GraduatedTab({
           )}
 
           {/* Submit */}
-          <Button
-            className="w-full sm:w-auto rounded-full h-10 px-5 bg-brand hover:bg-brand/90 text-white font-semibold"
-            onClick={handleGraduate}
-            disabled={gradSubmitting || !gradClassId || !gradAcademicYear || gradSelectedIds.size === 0}
-          >
-            {gradSubmitting ? <Loader2 className="size-4 animate-spin" /> : <GraduationCap className="size-4" />}
-            {gradSubmitting ? 'Graduating...' : `Graduate ${gradSelectedIds.size} Student(s)`}
-          </Button>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pt-3 border-t border-slate-100 dark:border-zinc-800">
+            <p className="text-xs text-muted-foreground text-center sm:text-left">
+              {gradSelectedIds.size > 0
+                ? `${gradSelectedIds.size} student(s) selected to graduate`
+                : "Select a class and at least one student to continue"}
+            </p>
+            <Button
+              className="w-full sm:w-auto rounded-full h-10 px-5 bg-brand hover:bg-brand/90 text-white font-semibold cursor-pointer"
+              onClick={handleGraduate}
+              disabled={gradSubmitting || !gradClassId || !gradAcademicYear || gradSelectedIds.size === 0}
+            >
+              {gradSubmitting ? <Loader2 className="size-4 animate-spin" /> : <GraduationCap className="size-4" />}
+              {gradSubmitting ? "Graduating..." : `Graduate ${gradSelectedIds.size} Student(s)`}
+            </Button>
+          </div>
         </CardContent>
       </Card>
 
       {/* Graduation History */}
-      <GraduationsTable graduations={graduations} totalCount={totalGraduations} />
+      {!hideHistory && (
+        <GraduationsTable graduations={graduations} totalCount={totalGraduations} />
+      )}
     </div>
   );
 }

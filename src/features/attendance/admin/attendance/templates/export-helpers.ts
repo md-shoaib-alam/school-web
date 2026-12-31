@@ -246,7 +246,7 @@ async function renderHtmlToPdfClient(
   }
 }
 
-async function downloadHtmlTemplateAsPdf(
+export async function downloadHtmlTemplateAsPdf(
   html: string,
   filename: string,
   orientation: "landscape" | "portrait"

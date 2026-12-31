@@ -9,7 +9,10 @@ import { FullPageSkeleton } from '@/components/ui/full-page-skeleton';
 import { AccountSwitchOverlay } from '@/components/shared/account-switch-overlay';
 
 import { useHydrated } from "@/hooks/use-hydrated";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { prepareDashboard } from "@/lib/dashboard-entry";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 export default function AuthenticatedLayout({
   children,
@@ -22,6 +25,15 @@ export default function AuthenticatedLayout({
     ...maintenanceQuery(currentUser?.id),
     enabled: Boolean(isLoggedIn && currentUser && currentUser.role !== "super_admin"),
   });
+  const pathname = usePathname();
+  const queries = useQueryClient();
+  // Direct visits and account switches can load the role's code and data
+  // during the maintenance check, just like a fresh login.
+  useEffect(() => {
+    if (hydrated && maintenanceLoading && currentUser && pathname.endsWith("/dashboard")) {
+      prepareDashboard(queries, currentUser);
+    }
+  }, [hydrated, maintenanceLoading, currentUser, pathname, queries]);
   const maintenanceActive = settings?.find(item => item.key === "maintenance_mode")?.value === "true";
   const maintenanceMessage = settings?.find(item => item.key === "maintenance_message")?.value ?? "";
   const isSuperAdmin = currentUser?.role === "super_admin";
@@ -31,7 +43,7 @@ export default function AuthenticatedLayout({
   const shell = !hydrated
     ? <FullPageSkeleton />
     : !isLoggedIn
-      ? <LoginScreen />
+      ? <LoginScreen redirectAfterLogin />
       : !ready
         ? <FullPageSkeleton />
         : !isSuperAdmin && maintenanceActive

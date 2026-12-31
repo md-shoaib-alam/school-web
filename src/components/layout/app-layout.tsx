@@ -26,18 +26,26 @@ function LoadingProgress() {
   const isInitialFetching = useIsFetching({
     predicate: (query) => query.state.status === "pending",
   });
-  return isInitialFetching ? <DelayedProgress /> : null;
-}
+  const [phase, setPhase] = useState<"idle" | "loading" | "done">("idle");
 
-function DelayedProgress() {
-  const [visible, setVisible] = useState(false);
   useEffect(() => {
-    const timer = setTimeout(() => setVisible(true), 150);
-    return () => clearTimeout(timer);
-  }, []);
+    if (isInitialFetching > 0) {
+      if (phase === "loading") return;
+      const timer = setTimeout(() => setPhase("loading"), 180);
+      return () => clearTimeout(timer);
+    }
+    if (phase === "loading") {
+      setPhase("done");
+      return;
+    }
+    if (phase === "done") {
+      const timer = setTimeout(() => setPhase("idle"), 260);
+      return () => clearTimeout(timer);
+    }
+  }, [isInitialFetching, phase]);
 
-  if (!visible) return null;
-  return <div className="loading-progress-bar" />;
+  if (phase === "idle") return null;
+  return <div className="loading-progress-bar" data-state={phase} />;
 }
 
 import { FullPageSkeleton } from "@/components/ui/full-page-skeleton";
