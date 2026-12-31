@@ -25,7 +25,7 @@ import { AttendanceSettingsCard } from "./attendance-settings-card";
 export function AdminSchoolSettings() {
   const { currentTenantId } = useAppStore();
   const [state, dispatch] = useReducer(settingsReducer, initialState);
-  const latestSettingsRef = useRef<TenantSettings>({});
+  const latestSettingsRef = useRef<Partial<TenantSettings>>({});
 
   const fetchSettings = useCallback(async () => {
     if (!currentTenantId) return;
@@ -50,7 +50,7 @@ export function AdminSchoolSettings() {
     async (patch: Partial<TenantSettings>, successMessage: string) => {
       if (!currentTenantId) return;
       const previous = latestSettingsRef.current;
-      const next: TenantSettings = { ...previous, ...patch };
+      const next: Partial<TenantSettings> = { ...previous, ...patch };
       latestSettingsRef.current = next;
       dispatch({ type: "SAVE_START" });
       try {
@@ -63,18 +63,33 @@ export function AdminSchoolSettings() {
           const err = await res.json().catch(() => ({}));
           throw new Error(err.error || "Failed to save settings");
         }
-        dispatch({ type: "SAVE_SUCCESS", payload: next });
+        dispatch({
+          type: "SAVE_SUCCESS",
+          payload: {
+            workingDays: (next.workingDays ?? Array.from(state.workingDays)) as DayKey[],
+            defaultMarksheetTemplateId:
+              next.defaultMarksheetTemplateId ?? state.defaultMarksheetTemplateId,
+            enableModalTabulationPreview:
+              next.enableModalTabulationPreview ?? state.enableModalTabulationPreview,
+            enableModalMarksheetPreview:
+              next.enableModalMarksheetPreview ?? state.enableModalMarksheetPreview,
+            enableModalAdmitCardPreview:
+              next.enableModalAdmitCardPreview ?? state.enableModalAdmitCardPreview,
+            enableGradeSelection:
+              next.enableGradeSelection ?? state.enableGradeSelection,
+          },
+        });
         toast.success(successMessage);
       } catch (err) {
         latestSettingsRef.current = previous;
-        dispatch({ type: "FETCH_SUCCESS", payload: previous });
+        dispatch({ type: "FETCH_SUCCESS", payload: previous as TenantSettings });
         dispatch({ type: "SAVE_ERROR" });
         toast.error(
           err instanceof Error ? err.message : "Failed to save settings",
         );
       }
     },
-    [currentTenantId],
+    [currentTenantId, state],
   );
 
   const toggleDay = (dayKey: DayKey) => {
