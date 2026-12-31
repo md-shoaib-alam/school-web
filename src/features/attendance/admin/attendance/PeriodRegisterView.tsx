@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, CalendarDays, ChevronLeft, ChevronRight, FileSpreadsheet, FileText, Loader2, MoreVertical, SearchX } from "lucide-react";
+import { ArrowLeft, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, FileSpreadsheet, FileText, Loader2, MoreVertical, SearchX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DownloadButton } from "@/components/ui/download-button";
 import { ExportStatusDock, type ExportCapsuleStatus } from "./ExportStatusDock";
@@ -409,7 +409,7 @@ export function PeriodRegisterView({ session, month, classes, selected, days, st
           )}
         </div>
       ) : (
-        <div ref={scrollContainerRef} role="region" aria-label="Monthly register" tabIndex={0} className="no-scrollbar isolate max-h-[65dvh] max-w-full overflow-auto overscroll-x-contain rounded-2xl border bg-card">
+        <div ref={scrollContainerRef} role="region" aria-label="Monthly register" tabIndex={0} className="no-scrollbar isolate max-h-[calc(100dvh-100px)] lg:max-h-[calc(100dvh-110px)] max-w-full overflow-auto overscroll-x-contain rounded-2xl border bg-card">
           <table className="w-full border-separate border-spacing-0 text-center text-xs tabular-nums">
             <thead className="sticky top-0 z-20">
               <tr>
@@ -418,24 +418,60 @@ export function PeriodRegisterView({ session, month, classes, selected, days, st
                 {summary ? summaryHeaders.map(h => <th key={h} className={heading}>{h}</th>) :
                   columns.map(d => {
                     const isToday = d.date === todayStr;
+                    const weekday = new Date(d.date + "T12:00:00").toLocaleDateString("en-IN", { weekday: "short" }).slice(0, 2);
+                    const markable = canEdit ? d.selected.filter(lesson => lesson.timetableId && lesson.lessonVersion) : [];
                     return (
-                      <th key={d.date} ref={isToday ? todayColRef : undefined} scope="col" className={cn(heading,"min-w-16")}>
-                        {isToday ? (
-                          <span className="mx-auto flex size-6 items-center justify-center rounded-full bg-brand text-xs font-bold text-white shadow-xs">
-                            {d.date.slice(-2)}
+                      <th key={d.date} ref={isToday ? todayColRef : undefined} scope="col" className={cn(heading, "min-w-[54px] py-2 border-r border-slate-200/60 dark:border-zinc-800/60 border-b border-slate-200/80 dark:border-zinc-800")}>
+                        <div className="flex flex-col items-center justify-center gap-0.5 normal-case tracking-normal">
+                          <span className="text-[11px] font-medium text-slate-500 dark:text-zinc-400">
+                            {weekday}
                           </span>
-                        ) : (
-                          <span>{d.date.slice(-2)}</span>
-                        )}
-                        <span className="block text-[10px] mt-0.5">{new Date(d.date + "T12:00:00").toLocaleDateString("en-IN",{weekday:"short"})}</span>
-                        {canEdit && d.selected.map(lesson => lesson.timetableId && lesson.lessonVersion && (
-                          <button key={lesson.periodNumber} type="button"
-                            aria-label={`Mark ${subject} period ${lesson.periodNumber} on ${d.date}`}
-                            className="mx-auto mt-1.5 inline-flex h-7 items-center whitespace-nowrap rounded-full bg-brand/10 border border-brand/20 px-2.5 text-[11px] font-semibold tracking-normal text-brand hover:bg-brand/20 dark:text-blue-300 cursor-pointer"
-                            onClick={() => setEdit({ day:d, lesson, students:rows.map(row => row.student) })}>
-                            Mark P{lesson.periodNumber}
-                          </button>
-                        ))}
+                          {isToday ? (
+                            <span className="mx-auto flex size-6 items-center justify-center rounded-full bg-brand text-xs font-bold text-white shadow-xs">
+                              {Number(d.date.slice(-2))}
+                            </span>
+                          ) : (
+                            <span className="text-xs font-bold text-slate-900 dark:text-zinc-100 leading-6 tabular-nums">
+                              {Number(d.date.slice(-2))}
+                            </span>
+                          )}
+                          {markable.length === 1 && (
+                            <button
+                              type="button"
+                              aria-label={`Mark ${subject} period ${markable[0].periodNumber} on ${d.date}`}
+                              title={`Mark P${markable[0].periodNumber}`}
+                              onClick={() => setEdit({ day: d, lesson: markable[0], students: rows.map(row => row.student) })}
+                              className="mx-auto mt-0.5 flex size-5 items-center justify-center rounded-full text-slate-400 hover:bg-brand/15 hover:text-brand dark:text-zinc-500 dark:hover:bg-brand/20 dark:hover:text-blue-300 transition-colors cursor-pointer"
+                            >
+                              <ChevronDown className="size-3.5" />
+                            </button>
+                          )}
+                          {markable.length > 1 && (
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <button
+                                  type="button"
+                                  aria-label={`Mark periods on ${d.date}`}
+                                  title="Select period to mark"
+                                  className="mx-auto mt-0.5 flex size-5 items-center justify-center rounded-full text-slate-400 hover:bg-brand/15 hover:text-brand dark:text-zinc-500 dark:hover:bg-brand/20 dark:hover:text-blue-300 transition-colors cursor-pointer"
+                                >
+                                  <ChevronDown className="size-3.5" />
+                                </button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="center" sideOffset={4} className="w-36 rounded-2xl p-1.5 border border-slate-200/90 dark:border-zinc-800 shadow-lg">
+                                {markable.map(lesson => (
+                                  <DropdownMenuItem
+                                    key={lesson.periodNumber}
+                                    onClick={() => setEdit({ day: d, lesson, students: rows.map(row => row.student) })}
+                                    className="cursor-pointer rounded-xl px-2.5 py-1.5 text-xs font-medium focus:bg-brand/10 focus:text-brand dark:focus:bg-brand/20 dark:focus:text-blue-300"
+                                  >
+                                    Mark P{lesson.periodNumber}
+                                  </DropdownMenuItem>
+                                ))}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          )}
+                        </div>
                       </th>
                     );
                   })}
@@ -480,35 +516,52 @@ export function PeriodRegisterView({ session, month, classes, selected, days, st
       {canEdit && edit && <PeriodMarkDialog edit={edit} classId={selected.id} classLabel={classLabel}
         filtered={!!search.trim()} onClose={() => setEdit(null)} />}
       <Dialog open={!!cell} onOpenChange={open => { if (!open) setDetail(null); }}>
-        {cell && person && <DialogContent className="no-scrollbar max-h-[85dvh] w-[calc(100%-1.5rem)] sm:max-w-[460px] overflow-y-auto rounded-3xl bg-card p-4 sm:p-6 gap-3.5 sm:gap-4">
-          <DialogHeader className="min-w-0 pr-7 pb-3 border-b border-slate-100 dark:border-zinc-800 text-left gap-1">
-            <DialogTitle className="break-words text-base sm:text-lg font-bold tracking-tight leading-snug">{person.student.name}</DialogTitle>
-            <DialogDescription className="text-xs sm:text-[13px] tabular-nums">{classLabel} · {cell.day.date}</DialogDescription>
+        {cell && person && <DialogContent className="no-scrollbar max-h-[85dvh] w-[calc(100%-1.5rem)] sm:max-w-[460px] overflow-y-auto rounded-3xl bg-card p-5 sm:p-6 gap-4">
+          <DialogHeader className="min-w-0 pr-7 pb-3.5 border-b border-slate-100 dark:border-zinc-800 text-left">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-zinc-800 text-xs font-semibold text-slate-500 dark:text-zinc-400">
+                {person.student.name
+                  .split(" ")
+                  .filter(Boolean)
+                  .map((w) => w[0])
+                  .join("")
+                  .slice(0, 2)
+                  .toUpperCase()}
+              </span>
+              <div className="min-w-0 space-y-0.5">
+                <DialogTitle className="break-words text-base sm:text-lg font-bold tracking-tight leading-snug">
+                  {person.student.name}
+                </DialogTitle>
+                <DialogDescription className="text-xs sm:text-[13px] tabular-nums">
+                  {classLabel} · {cell.day.date}
+                </DialogDescription>
+              </div>
+            </div>
           </DialogHeader>
           {cell.entry?.approvedLeave && (
             <p className="rounded-xl bg-muted/60 px-3 py-2 text-xs font-medium text-muted-foreground">
               Approved full-day leave
             </p>
           )}
-          <ol className="min-w-0 divide-y divide-slate-100 dark:divide-zinc-800/80">
+          <ol className="min-w-0 space-y-2.5">
             {cell.day.selected.map(l => {
               const mark = lessonMark(cell.entry, l);
               const meta = [l.startTime && l.endTime && `${l.startTime}–${l.endTime}`, l.teacherName].filter(Boolean).join(" · ");
               return (
-                <li key={l.periodNumber} className="flex items-center justify-between gap-2.5 sm:gap-3 py-2.5 sm:py-3 first:pt-0.5 last:pb-0.5">
-                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                    <span className="inline-flex size-8 sm:size-9 shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-zinc-800 text-[11px] sm:text-xs font-bold text-slate-600 dark:text-zinc-300 tabular-nums">
+                <li key={l.periodNumber} className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/70 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-800/40 px-3.5 py-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-white dark:bg-zinc-800 border border-slate-200/70 dark:border-zinc-700/80 text-xs font-bold text-slate-600 dark:text-zinc-300 tabular-nums">
                       P{l.periodNumber}
                     </span>
                     <div className="min-w-0 space-y-0.5">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <p className="text-sm font-semibold text-foreground truncate">{subjectName(l)}</p>
-                        <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-[10px] sm:text-[10.5px] font-semibold leading-none shrink-0", tone[mark || "pending"])}>
+                        <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-[10.5px] font-semibold leading-none shrink-0", tone[mark || "pending"])}>
                           {mark ? labels[mark] : "Unmarked"}
                         </span>
                       </div>
                       {meta && (
-                        <p className="text-[11px] sm:text-xs text-muted-foreground truncate tabular-nums">{meta}</p>
+                        <p className="text-xs text-muted-foreground truncate tabular-nums">{meta}</p>
                       )}
                     </div>
                   </div>
@@ -516,7 +569,7 @@ export function PeriodRegisterView({ session, month, classes, selected, days, st
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-8 rounded-full px-3 sm:px-3.5 text-xs font-semibold text-brand dark:text-blue-300 bg-brand/10 hover:bg-brand/15 hover:text-brand dark:hover:text-blue-200 border border-brand/25 shrink-0 cursor-pointer"
+                      className="h-8 rounded-full px-3.5 text-xs font-semibold text-brand dark:text-blue-300 bg-brand/10 hover:bg-brand/15 hover:text-brand dark:hover:text-blue-200 border border-brand/25 shrink-0 cursor-pointer"
                       aria-label={`Edit period ${l.periodNumber}`}
                       onClick={() => {
                         setDetail(null);

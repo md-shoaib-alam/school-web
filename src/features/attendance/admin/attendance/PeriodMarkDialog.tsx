@@ -105,30 +105,48 @@ export function PeriodMarkDialog({ edit, classId, classLabel, filtered, onClose 
           </DialogDescription>
         </DialogHeader>
         {students.length > 1 && (
-          <div className="space-y-2">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              Mark all · {editable.length} {filtered ? "matching students" : "students"}
-              {editable.length < students.length && " · Approved leave skipped"}
-            </p>
-            <div className="grid grid-cols-4 gap-1.5">
-              {choices.map((status) => (
-                <button
-                  type="button"
-                  key={status}
-                  disabled={saving || !editable.length}
-                  aria-label={`Mark all ${labels[status]}`}
-                  className={cn(
-                    "h-9 rounded-full border border-border bg-muted/70 text-xs font-semibold text-foreground transition-colors cursor-pointer disabled:opacity-50",
-                    status === "present" && "hover:border-emerald-500/40 hover:bg-emerald-500/10 hover:text-emerald-700 dark:hover:text-emerald-300",
-                    status === "absent" && "hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-300",
-                    status === "late" && "hover:border-amber-500/40 hover:bg-amber-500/10 hover:text-amber-700 dark:hover:text-amber-300",
-                    status === "leave" && "hover:border-blue-500/40 hover:bg-blue-500/10 hover:text-blue-700 dark:hover:text-blue-300",
-                  )}
-                  onClick={() => setDraft(Object.fromEntries(editable.map((s) => [s.id, status])))}
-                >
-                  {labels[status]}
-                </button>
-              ))}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 rounded-2xl border border-slate-200/80 dark:border-zinc-700/70 bg-slate-50/80 dark:bg-zinc-800/45 p-3">
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Mark all
+              </span>
+              <span className="inline-flex items-center rounded-full bg-brand/10 dark:bg-brand/20 px-2 py-0.5 text-[10.5px] font-bold text-brand dark:text-blue-300 tabular-nums">
+                {editable.length}
+              </span>
+              {editable.length < students.length && (
+                <span className="text-[10.5px] text-muted-foreground">· leave skipped</span>
+              )}
+            </div>
+            <div className="grid grid-cols-4 sm:flex items-center gap-1.5">
+              {choices.map((status) => {
+                const dotColor =
+                  status === "present"
+                    ? "bg-emerald-500"
+                    : status === "absent"
+                    ? "bg-rose-500"
+                    : status === "late"
+                    ? "bg-amber-400"
+                    : "bg-blue-500";
+                return (
+                  <button
+                    type="button"
+                    key={status}
+                    disabled={saving || !editable.length}
+                    aria-label={`Mark all ${labels[status]}`}
+                    className={cn(
+                      "inline-flex h-8 items-center justify-center gap-1.5 rounded-full border border-border bg-white dark:bg-zinc-900 px-2.5 sm:px-3 text-[11.5px] font-semibold text-foreground transition-colors cursor-pointer disabled:opacity-50",
+                      status === "present" && "hover:border-emerald-500/40 hover:bg-emerald-500/10 hover:text-emerald-700 dark:hover:text-emerald-300",
+                      status === "absent" && "hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-300",
+                      status === "late" && "hover:border-amber-500/40 hover:bg-amber-500/10 hover:text-amber-700 dark:hover:text-amber-300",
+                      status === "leave" && "hover:border-blue-500/40 hover:bg-blue-500/10 hover:text-blue-700 dark:hover:text-blue-300",
+                    )}
+                    onClick={() => setDraft(Object.fromEntries(editable.map((s) => [s.id, status])))}
+                  >
+                    <span className={cn("size-1.5 rounded-full shrink-0", dotColor)} />
+                    <span>{labels[status]}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}

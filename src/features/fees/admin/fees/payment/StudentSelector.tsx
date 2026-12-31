@@ -155,7 +155,7 @@ export function StudentSelector({ classes, canCreate, onSelectStudent, visible }
                 onSelect={() => updateQuery({ action: "ai-dashboard" }, true)}
                 className="cursor-pointer"
               >
-                <Sparkles className="size-4 mr-2 text-teal-600 dark:text-teal-400" />
+                <Sparkles className="size-4 mr-2 text-brand dark:text-blue-400" />
                 AI Dashboard
               </DropdownMenuItem>
             </DropdownMenuContent>
