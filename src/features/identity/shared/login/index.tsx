@@ -1,12 +1,14 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
+import { prepareDashboard } from "@/lib/dashboard-entry";
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
 import styles from "./login.module.css";
 import { copy } from "./copy";
 import { LoginButtonSkeleton } from "./login-skeleton";
 import { useAppStore, type UserRole } from "@/store/use-app-store";
-import { MAX_ACCOUNTS } from "@/store/app-store/accounts";
+import { dashboardHref, MAX_ACCOUNTS } from "@/store/app-store/accounts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -26,7 +28,8 @@ import { toast } from "sonner";
 import { loginWithElysia } from "@/lib/api";
 import { usePillSlider } from "@/lib/pill-slider";
 
-export function LoginScreen() {
+export function LoginScreen({ redirectAfterLogin = false }: { redirectAfterLogin?: boolean }) {
+  const queries = useQueryClient();
   const router = useRouter();
   const { login } = useAppStore();
 
@@ -116,17 +119,18 @@ export function LoginScreen() {
       if (!signedIn) {
         throw new Error(`You already have ${MAX_ACCOUNTS} accounts signed in on this browser. Sign out of one first.`);
       }
+      // A client transition keeps the previous session's in-memory cache alive.
+      queries.clear();
+      const user = useAppStore.getState().currentUser!;
+      prepareDashboard(queries, user, data.dashboardEntry);
+      // The homepage handles both fresh and restored sessions itself.
+      if (redirectAfterLogin) router.replace(dashboardHref(user));
       return data;
     });
 
     toast.promise(loginPromise, {
       loading: t.loading,
-      success: (data) => {
-        const userData = data.user;
-        const tenantId = userData.tenantSlug || userData.tenantId;
-        window.location.href = tenantId ? `/${tenantId}/dashboard` : "/dashboard";
-        return `Welcome back, ${userData.name}!`;
-      },
+      success: (data) => `Welcome back, ${data.user.name}!`,
       error: (err: unknown) => err instanceof Error ? err.message : "Authentication failed",
     });
 
@@ -153,7 +157,7 @@ export function LoginScreen() {
         <section className={styles.access} dir={direction}>
           <h1>{t.title}</h1>
           <p>{t.subtitle}</p>
-          <form onSubmit={handleLogin} className={styles.form}>
+          <form onFocus={() => { void import("@/components/layout/app-layout").catch(() => {}); }} onSubmit={handleLogin} className={styles.form}>
             <div ref={methodsRef} className={styles.methods}>
               <div ref={methodActivePillRef} aria-hidden="true" className={styles.methodsPill} />
               {(["email", "id"] as const).map(mode => (

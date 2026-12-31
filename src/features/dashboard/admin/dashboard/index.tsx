@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useAppStore } from "@/store/use-app-store";
 import { useQuery } from "@tanstack/react-query";
 import { useTenantResolution } from "@/lib/graphql/hooks/platform.hooks";
-import { api } from "@/lib/api";
+import { adminDashboardQuery } from "@/lib/admin-dashboard-query";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { differenceInDays } from "date-fns";
@@ -60,7 +60,6 @@ import { actionKeywords } from "@/components/layout/dashboard-keywords";
 
 export function AdminDashboard() {
   const { push } = useRouter();
-  const [recharts, setRecharts] = useState<typeof import("recharts") | null>(null);
   const layoutPref = useDashboardLayout();
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -73,11 +72,6 @@ export function AdminDashboard() {
     setCurrentScreen 
   } = useAppStore();
 
-  useEffect(() => {
-    const timer = setTimeout(() => { import("recharts").then(setRecharts); }, 2000);
-    return () => clearTimeout(timer);
-  }, []);
-
   const navigateTo = (screen: string) => {
     setCurrentScreen(screen);
     const tid = currentTenantSlug || currentTenantId || currentUser?.tenantSlug || currentUser?.tenantId;
@@ -88,16 +82,13 @@ export function AdminDashboard() {
     }
   };
 
-  const tenantId = currentTenantId || currentUser?.tenantId;
+  // On reload the store may still contain the URL slug until tenant resolution finishes.
+  const tenantId = currentUser?.tenantId || currentTenantId;
 
   // Optimized: Single network request for everything! (Disabled if layout preference is minimal)
   const { data: dashboardData, isPending, fetchStatus, error } = useQuery({
-    queryKey: ['admin-dashboard', tenantId],
-    queryFn: () => api.get('/dashboard'),
-    staleTime: 5 * 60 * 1000, // Cache for 5 minutes (invalidated automatically on mutations)
+    ...adminDashboardQuery(tenantId, currentUser?.id),
     enabled: !!tenantId && layoutPref === "comprehensive",
-    retry: 2,
-    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 10000),
   });
 
   // In React Query v5, when enabled:false, isPending=true but fetchStatus='idle'
@@ -462,7 +453,6 @@ export function AdminDashboard() {
     <ComprehensiveDashboard
       isLoading={isLoading}
       dashboardData={dashboardData}
-      recharts={recharts}
       isExpired={isExpired}
       isExpiringSoon={isExpiringSoon}
       daysRemaining={daysRemaining}

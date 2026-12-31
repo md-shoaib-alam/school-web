@@ -6,6 +6,7 @@ import { ArrowRight, CalendarDays, AlertCircle, CheckCircle2, Info, Clock, Eye }
 import { api } from "@/lib/api";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Button } from "@/components/ui/button";
+import { ErrorState } from "@/components/shared/error-state";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FixedDock } from "@/components/shared/fixed-dock";
@@ -142,7 +143,9 @@ export function AttendancePicker({
               )}
             </div>
           </div>
-          {error ? <div role="alert">Could not load classes. <Button onClick={() => refetch()}>Try again</Button></div> : classesLoading ? (
+          {error ? (
+            <ErrorState compact message="Could not load classes." onRetry={() => refetch()} />
+          ) : classesLoading ? (
             <div className="grid gap-3 sm:grid-cols-2">
               {[...Array(2)].map((_, i) => (
                 <Skeleton key={i} className="h-28 rounded-2xl" />

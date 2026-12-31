@@ -246,7 +246,7 @@ async function renderHtmlToPdfClient(
   }
 }
 
-async function downloadHtmlTemplateAsPdf(
+export async function downloadHtmlTemplateAsPdf(
   html: string,
   filename: string,
   orientation: "landscape" | "portrait"
@@ -280,7 +280,7 @@ async function downloadHtmlTemplateAsPdf(
   await renderHtmlToPdfClient(html, filename, orientation);
 }
 
-async function resolveSchoolLogoDataUri(logo?: string | null): Promise<string | undefined> {
+export async function resolveSchoolLogoDataUri(logo?: string | null): Promise<string | undefined> {
   if (logo && logo.startsWith("data:image/")) return logo;
   const candidates = logo ? [logo, "/default-school-logo.png"] : ["/default-school-logo.png"];
   for (const url of candidates) {

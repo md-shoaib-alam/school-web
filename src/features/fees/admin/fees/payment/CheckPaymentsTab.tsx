@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
+import { ErrorState } from '@/components/shared/error-state';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
@@ -154,7 +155,7 @@ export function CheckPaymentsTab() {
     blue: 'blue'
   };
 
-  if (isError) return <Button onClick={() => refetch()}>Unable to load payments. Retry</Button>;
+  if (isError) return <ErrorState title="Unable to load payments" message="Please try again in a moment." onRetry={() => refetch()} retryLabel="Retry" />;
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Summary Cards */}

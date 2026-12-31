@@ -1,6 +1,6 @@
 "use client";
 
-import { useReducer, useEffect, useCallback, useMemo, useRef, useState, Suspense } from "react";
+import { useReducer, useEffect, useCallback, useMemo, useState, Suspense } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -47,7 +47,10 @@ import { apiFetch } from "@/lib/api";
 import { useModulePermissions } from "@/features/identity/hooks/use-permissions";
 import { useAppStore } from "@/store/use-app-store";
 import { ClassSelect } from "@/components/ui/class-select";
-import { useQueryClient } from "@tanstack/react-query";
+import { ErrorState } from "@/components/shared/error-state";
+import { useRosterSync } from "./use-roster-sync";
+import { rosterQuery } from "./roster-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/graphql/keys";
 import { useSearchParams, useRouter, usePathname, useParams } from "next/navigation";
 import { useAcademicYears } from "@/features/academics/hooks/use-academic-years";
@@ -142,19 +145,27 @@ type Action =
   | { type: "SET_CURRENT_PAGE"; payload: number }
   | { type: "SET_ITEMS_PER_PAGE"; payload: number };
 
-const initialState: State = {
-  search: "",
-  classFilter: "all",
-  statusFilter: "active",
-  genderFilter: "all",
-  categoryFilter: "all",
-  bloodGroupFilter: "all",
-  rteFilter: "all",
-  sort: "name",
-  sortDir: "asc",
-  currentPage: 1,
-  itemsPerPage: 25,
-};
+function initialState(params: URLSearchParams): State {
+  const positive = (key: string, fallback: number) => {
+    const value = Number(params.get(key));
+    return Number.isSafeInteger(value) && value > 0 ? value : fallback;
+  };
+  return {
+    search: params.get("search") || "",
+    classFilter: params.get("classId") || "all",
+    statusFilter: params.get("status") || "active",
+    genderFilter: params.get("gender") || "all",
+    categoryFilter: params.get("category") || "all",
+    bloodGroupFilter: params.get("bloodGroup") || "all",
+    rteFilter: params.get("rte") || "all",
+    sort: SORT_OPTIONS.find((option) => option.value === params.get("sort"))?.value ?? "name",
+    sortDir: params.get("dir") === "desc" ? "desc" : "asc",
+    currentPage: positive("page", 1),
+    itemsPerPage: Math.min(100, positive("limit", 25)),
+  };
+}
+
+const emptyRows: RosterRow[] = [];
 
 function reducer(state: State, action: Action): State {
   switch (action.type) {
@@ -186,11 +197,12 @@ function reducer(state: State, action: Action): State {
 }
 
 function AdminStudentsContent() {
-  const { currentTenantId } = useAppStore();
+  const { currentTenantId, currentUser } = useAppStore();
   const { canCreate, canEdit, canDelete } = useModulePermissions("students");
   const queryClient = useQueryClient();
 
-  const [state, dispatch] = useReducer(reducer, initialState);
+  const searchParams = useSearchParams();
+  const [state, dispatch] = useReducer(reducer, searchParams, initialState);
   const {
     search,
     classFilter,
@@ -205,7 +217,6 @@ function AdminStudentsContent() {
     itemsPerPage,
   } = state;
 
-  const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
   const params = useParams();
@@ -242,19 +253,11 @@ function AdminStudentsContent() {
   const isAiDashboardView = actionUrlParam === "ai-dashboard" || pathSub === "ai-dashboard";
   const hasReportSubView = Boolean(searchParams.get("reportView"));
 
-  const [rows, setRows] = useState<RosterRow[]>([]);
-  const [totalItems, setTotalItems] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [hasLoaded, setHasLoaded] = useState(false);
   const [trashOpen, setTrashOpen] = useState(() => searchParams.get("trash") === "1");
-  const [reloadTick, setReloadTick] = useState(0);
+  const isSubView = Boolean(studentUrlParam || editUrlParam || isNewAdmission || isImportView ||
+    isSettingsView || isReportsView || isAiDashboardView);
 
-  useEffect(() => {
-    if (!currentTenantId) return;
-    if (studentUrlParam || editUrlParam || isNewAdmission || isImportView || isSettingsView || isReportsView) return;
-    const controller = new AbortController();
-    const timer = setTimeout(() => setLoading(true), 150);
-
+  const rosterParams = useMemo(() => {
     const params = new URLSearchParams({
       page: String(currentPage),
       limit: String(itemsPerPage),
@@ -270,39 +273,8 @@ function AdminStudentsContent() {
     if (bloodGroupFilter !== "all") params.set("bloodGroup", bloodGroupFilter);
     if (rteFilter !== "all") params.set("rte", rteFilter);
 
-    apiFetch(`/api/student-roster?${params.toString()}`, { signal: controller.signal })
-      .then(async (res) => {
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}));
-          throw new Error(err.error || `Request failed (${res.status})`);
-        }
-        return res.json();
-      })
-      .then((data) => {
-        if (controller.signal.aborted) return;
-        setRows(data.items ?? []);
-        setTotalItems(data.totalItems ?? 0);
-        clearTimeout(timer);
-        setHasLoaded(true);
-        setLoading(false);
-      })
-      .catch((err) => {
-        if (err.name === "AbortError") return;
-        clearTimeout(timer);
-        setHasLoaded(true);
-        setLoading(false);
-        toast.error(err.message || "Failed to load students");
-      });
-
-    return () => { clearTimeout(timer); controller.abort(); };
+    return params.toString();
   }, [
-    currentTenantId,
-    studentUrlParam,
-    editUrlParam,
-    isNewAdmission,
-    isImportView,
-    isSettingsView,
-    isReportsView,
     search,
     classFilter,
     genderFilter,
@@ -314,44 +286,21 @@ function AdminStudentsContent() {
     sortDir,
     currentPage,
     itemsPerPage,
-    reloadTick,
   ]);
 
+  const roster = useQuery({
+    ...rosterQuery(currentTenantId, currentUser?.id, rosterParams, apiFetch),
+    enabled: Boolean(currentTenantId) && !isSubView,
+  });
+  useRosterSync(currentTenantId, currentUser?.id,
+    isSubView || roster.isFetching || roster.isPlaceholderData || roster.isError ? null : roster.data?.revision);
+  const rows = roster.data?.items ?? emptyRows;
+  const totalItems = roster.data?.totalItems ?? 0;
   const totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
-
-  // Sync initial URL search params into state (run once on mount)
-  useEffect(() => {
-    const sp = new URLSearchParams(window.location.search);
-    const classIdParam = sp.get("classId");
-    const searchParam = sp.get("search");
-    const sortParam = sp.get("sort");
-    const dirParam = sp.get("dir");
-    const limitParam = sp.get("limit");
-    const pageParam = sp.get("page");
-
-    if (classIdParam) dispatch({ type: "SET_CLASS_FILTER", payload: classIdParam });
-    if (searchParam) dispatch({ type: "SET_SEARCH", payload: searchParam });
-    if (sortParam && SORT_OPTIONS.some((o) => o.value === sortParam)) {
-      dispatch({ type: "SET_SORT", payload: sortParam });
-    }
-    if (dirParam === "asc" || dirParam === "desc") {
-      dispatch({ type: "SET_SORT_DIR", payload: dirParam });
-    }
-    const parsedLimit = limitParam ? Number(limitParam) : NaN;
-    if (Number.isInteger(parsedLimit) && parsedLimit > 0) {
-      dispatch({ type: "SET_ITEMS_PER_PAGE", payload: parsedLimit });
-    }
-    const parsedPage = pageParam ? Number(pageParam) : NaN;
-    if (Number.isInteger(parsedPage) && parsedPage > 0) {
-      dispatch({ type: "SET_CURRENT_PAGE", payload: parsedPage });
-    }
-  }, []);
 
   // Canonicalize `/slug/students` to `/slug/<academicYear>/students/list` on the roster view
   useEffect(() => {
-    if (studentUrlParam || editUrlParam || isNewAdmission || isImportView || isSettingsView || isReportsView) {
-      return;
-    }
+    if (isSubView) return;
     if (pathname !== rosterBasePath) {
       const q = searchParams.toString();
       router.replace(q ? `${rosterBasePath}?${q}` : rosterBasePath, { scroll: false });
@@ -361,18 +310,13 @@ function AdminStudentsContent() {
     rosterBasePath,
     router,
     searchParams,
-    studentUrlParam,
-    editUrlParam,
-    isNewAdmission,
-    isImportView,
-    isSettingsView,
-    isReportsView,
+    isSubView,
   ]);
 
   // Keep the browser URL in sync with the active filters, sort and pagination
   const syncUrl = useCallback(
     (next: Partial<State>) => {
-      const merged = { ...state, ...next };
+      const merged = { ...state, currentPage: 1, ...next };
       const params = new URLSearchParams(searchParams.toString());
       const setOrDelete = (key: string, value: string, keep: boolean) => {
         if (keep) params.set(key, value);
@@ -395,6 +339,15 @@ function AdminStudentsContent() {
     },
     [rosterBasePath, router, searchParams, state],
   );
+
+  // A deletion or status change can remove the last row on the current page.
+  useEffect(() => {
+    if (isSubView || !roster.isSuccess || roster.isPlaceholderData || roster.isFetching) return;
+    if (currentPage > totalPages) {
+      dispatch({ type: "SET_CURRENT_PAGE", payload: totalPages });
+      syncUrl({ currentPage: totalPages });
+    }
+  }, [isSubView, roster.isSuccess, roster.isPlaceholderData, roster.isFetching, currentPage, totalPages, syncUrl]);
 
   // --- Full-page navigation handlers ---
 
@@ -420,29 +373,30 @@ function AdminStudentsContent() {
     router.replace(newQuery ? `${rosterBasePath}?${newQuery}` : rosterBasePath, { scroll: false });
   }, [rosterBasePath, router, searchParams]);
 
+  // Keep the roster position across profile, sibling and edit routes, even on remount.
+  const rosterSuffix = useMemo(() => {
+    const params = new URLSearchParams(searchParams.toString());
+    for (const key of ["student", "studentId", "edit", "action", "reportView", "trash"]) {
+      params.delete(key);
+    }
+    return params.size ? `?${params}` : "";
+  }, [searchParams]);
+
   const handleOpenEdit = (student: StudentInfo) => {
-    const ref = studentRefOf(student as any);
-    router.push(updateInfoPathOf(rosterBasePath, ref), { scroll: false });
+    const ref = studentRefOf(student);
+    router.push(updateInfoPathOf(rosterBasePath, ref) + rosterSuffix, { scroll: false });
   };
 
-  const handleCloseEdit = useCallback(
-    (ref?: string) => {
-      const target = ref ? profilePathOf(rosterBasePath, ref) : rosterBasePath;
-      router.replace(target, { scroll: false });
-    },
-    [rosterBasePath, router],
-  );
+  const handleCloseEdit = (ref: string) => {
+    router.replace(profilePathOf(rosterBasePath, ref) + rosterSuffix, { scroll: false });
+  };
 
   const [viewingStudentSnapshot, setViewingStudentSnapshot] = useState<StudentInfo | null>(null);
 
   const handleCloseView = useCallback(() => {
     setViewingStudentSnapshot(null);
-    const sp = new URLSearchParams(searchParams.toString());
-    sp.delete("student");
-    sp.delete("studentId");
-    const newQuery = sp.toString();
-    router.replace(newQuery ? `${rosterBasePath}?${newQuery}` : rosterBasePath, { scroll: false });
-  }, [rosterBasePath, router, searchParams]);
+    router.replace(rosterBasePath + rosterSuffix, { scroll: false });
+  }, [rosterBasePath, rosterSuffix, router]);
 
   const viewingStudent = useMemo(() => {
     if (!studentUrlParam) return null;
@@ -452,14 +406,15 @@ function AdminStudentsContent() {
   }, [studentUrlParam, rows, viewingStudentSnapshot]);
 
   useEffect(() => {
-    if (!studentUrlParam || editUrlParam || isNewAdmission || isImportView || isSettingsView || isReportsView) return;
+    if (!currentTenantId || !studentUrlParam || editUrlParam || isNewAdmission || isImportView || isSettingsView || isReportsView) return;
     if (viewingStudent) return;
     let isMounted = true;
     (async () => {
       try {
         const res = await apiFetch(`/api/students?tenantId=${currentTenantId}&search=${encodeURIComponent(studentUrlParam)}`);
-        if (res.ok) {
-          const data = await res.json();
+        if (!res.ok) throw new Error(`Student lookup failed (${res.status})`);
+        const data = await res.json();
+        if (isMounted) {
           const items = Array.isArray(data) ? data : data.students || data.items || [];
           const match = items.find(
             (s: any) =>
@@ -468,9 +423,9 @@ function AdminStudentsContent() {
               s.rollNumber === studentUrlParam ||
               s.username === studentUrlParam,
           );
-          if (match && isMounted) {
+          if (match) {
             setViewingStudentSnapshot(match);
-          } else if (!match && isMounted) {
+          } else {
             toast.error("Student not found");
             handleCloseView();
           }
@@ -491,8 +446,8 @@ function AdminStudentsContent() {
 
   const handleOpenView = (student: StudentInfo) => {
     setViewingStudentSnapshot(student);
-    const ref = studentRefOf(student as any);
-    router.push(profilePathOf(rosterBasePath, ref), { scroll: false });
+    const ref = studentRefOf(student);
+    router.push(profilePathOf(rosterBasePath, ref) + rosterSuffix, { scroll: false });
   };
 
   const [visibleCols, setVisibleCols] = useState<Set<string>>(() =>
@@ -601,7 +556,6 @@ function AdminStudentsContent() {
     return (
       <ImportView
         onDone={() => {
-          setReloadTick((t) => t + 1);
           queryClient.invalidateQueries({ queryKey: queryKeys.students });
           handleCloseCreate();
         }}
@@ -615,10 +569,7 @@ function AdminStudentsContent() {
     return (
       <NewAdmissionView
         canCreate={canCreate}
-        onDone={() => {
-          setReloadTick((t) => t + 1);
-          handleCloseCreate();
-        }}
+        onDone={handleCloseCreate}
         onCancel={handleCloseCreate}
       />
     );
@@ -632,7 +583,6 @@ function AdminStudentsContent() {
         studentRef={editUrlParam}
         canEdit={canEdit}
         onDone={() => {
-          setReloadTick((t) => t + 1);
           setViewingStudentSnapshot(null);
           handleCloseEdit(editUrlParam);
         }}
@@ -657,7 +607,7 @@ function AdminStudentsContent() {
             if (found) {
               handleOpenView(found as unknown as StudentInfo);
             } else {
-              router.push(profilePathOf(rosterBasePath, siblingId), { scroll: false });
+              router.push(profilePathOf(rosterBasePath, siblingId) + rosterSuffix, { scroll: false });
             }
           }}
         />
@@ -665,7 +615,8 @@ function AdminStudentsContent() {
     );
   }
 
-  if (loading && !hasLoaded) return <StudentSkeleton />;
+  if (roster.isPending) return <StudentSkeleton />;
+
 
   return (
     <div className="space-y-3 sm:space-y-5">
@@ -683,7 +634,7 @@ function AdminStudentsContent() {
 
           <span className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 text-xs font-medium text-slate-600 dark:text-zinc-300 shadow-2xs">
             <span className="size-1.5 rounded-full bg-[#0D9488] inline-block" />
-            <span className="font-semibold text-slate-800 dark:text-zinc-100 tabular-nums">{totalItems}</span>
+            <span className="font-semibold text-slate-800 dark:text-zinc-100 tabular-nums">{roster.data ? totalItems : "—"}</span>
             <span className="text-slate-400 dark:text-zinc-500">enrolled</span>
           </span>
         </div>
@@ -755,7 +706,7 @@ function AdminStudentsContent() {
                   onSelect={() => openActionView("ai-dashboard")}
                   className="cursor-pointer"
                 >
-                  <Sparkles className="size-4 mr-2 text-teal-600 dark:text-teal-400" />
+                  <Sparkles className="size-4 mr-2 text-brand dark:text-blue-400" />
                   AI Dashboard
                 </DropdownMenuItem>
                 <DropdownMenuItem
@@ -774,14 +725,14 @@ function AdminStudentsContent() {
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onSelect={() => setTrashOpen(true)}
-                  className="cursor-pointer text-rose-600 focus:text-rose-600"
+                  className="cursor-pointer text-rose-600 dark:text-rose-400 focus:text-rose-600 dark:focus:text-rose-400"
                 >
-                  <Trash2 className="size-4 mr-2" />
+                  <Trash2 className="size-4 mr-2 text-rose-600 dark:text-rose-400" />
                   Trash
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
-                  onSelect={() => setReloadTick((t) => t + 1)}
+                  onSelect={() => void roster.refetch()}
                   className="cursor-pointer"
                 >
                   <RotateCw className="size-4 mr-2" />
@@ -808,7 +759,7 @@ function AdminStudentsContent() {
             className="flex-1 min-w-0 lg:w-64 xl:w-72 lg:shrink-0"
             inputClassName="h-9 text-[12.5px]"
           />
-          {search.trim().length > 0 && !loading && (
+          {search.trim().length > 0 && roster.data && !roster.isPlaceholderData && (
             <span className="inline-flex h-9 shrink-0 items-center rounded-full bg-blue-50 border border-blue-500/30 px-3 text-xs font-semibold text-blue-600 dark:bg-blue-950/60 dark:border-blue-700 dark:text-blue-300 tabular-nums whitespace-nowrap">
               {totalItems} found
             </span>
@@ -1053,18 +1004,26 @@ function AdminStudentsContent() {
         </div>
       )}
 
-      {/* Table Content */}
-      <Card
-        className={`rounded-2xl py-0 border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden transition-opacity ${
-          loading ? "opacity-60 pointer-events-none" : "opacity-100"
-        }`}
-      >
-        <CardContent className="p-0">
-          <RosterTable rows={rows} columns={activeColumns} onView={handleOpenView} highlight={search} />
-        </CardContent>
-      </Card>
+      {roster.isRefetchError && (
+        <ErrorState compact message="Couldn’t refresh students. Showing cached results." onRetry={() => void roster.refetch()} />
+      )}
+      {roster.isError && !roster.data ? (
+        <ErrorState title="Failed to load students" message={roster.error.message} onRetry={() => void roster.refetch()} />
+      ) : (
+        <Card
+          aria-busy={roster.isFetching}
+          inert={roster.isPlaceholderData}
+          className={`rounded-2xl py-0 border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden transition-opacity ${
+            roster.isPlaceholderData ? "opacity-60" : "opacity-100"
+          }`}
+        >
+          <CardContent className="p-0">
+            <RosterTable rows={rows} columns={activeColumns} onView={handleOpenView} highlight={search} />
+          </CardContent>
+        </Card>
+      )}
 
-      {!loading && totalItems > 0 && (
+      {totalItems > 0 && (
         <Pagination
           currentPage={currentPage}
           totalPages={totalPages}
@@ -1083,7 +1042,7 @@ function AdminStudentsContent() {
       <StudentTrashDialog
         open={trashOpen}
         onOpenChange={setTrashOpen}
-        onRestored={() => setReloadTick((t) => t + 1)}
+        onRestored={() => void queryClient.invalidateQueries({ queryKey: queryKeys.students })}
       />
     </div>
   );

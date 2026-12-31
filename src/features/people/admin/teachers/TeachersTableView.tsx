@@ -20,6 +20,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { HighlightText } from "@/components/shared/highlight-text";
@@ -75,8 +76,8 @@ export function TeachersTableView({
             >
               <div className="flex items-start justify-between gap-2.5">
                 <div className="flex items-center gap-3 min-w-0">
-                  <Avatar className="size-10 shrink-0 border border-brand/15">
-                    <AvatarFallback className="bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 text-xs font-bold">
+                  <Avatar className="size-10 shrink-0">
+                    <AvatarFallback className="bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 text-[11px] font-semibold">
                       {initials}
                     </AvatarFallback>
                   </Avatar>
@@ -145,12 +146,13 @@ export function TeachersTableView({
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50/80 dark:bg-zinc-800/40 [&_tr]:border-b border-slate-100 dark:border-zinc-800 text-slate-500 dark:text-zinc-400 uppercase text-[11px] font-semibold tracking-wider">
+              <thead className="[&_tr]:border-b border-slate-100 dark:border-zinc-800 text-slate-400 dark:text-zinc-500 uppercase text-[11px] font-semibold tracking-wider">
                 <tr>
-                  <th className="px-4 py-3.5 sm:px-6">Teacher</th>
-                  <th className="px-4 py-3.5 sm:px-6">Experience</th>
-                  <th className="px-4 py-3.5 sm:px-6 hidden lg:table-cell">Qualification</th>
-                  <th className="px-4 py-3.5 sm:px-6 text-right">Actions</th>
+                  <th className="h-12 w-16 pl-4 sm:pl-6 pr-2 text-left align-middle whitespace-nowrap">Photo</th>
+                  <th className="h-12 px-4 text-left align-middle whitespace-nowrap">Name</th>
+                  <th className="h-12 px-4 sm:px-6 text-left align-middle whitespace-nowrap">Experience</th>
+                  <th className="h-12 px-4 sm:px-6 text-left align-middle hidden lg:table-cell whitespace-nowrap">Qualification</th>
+                  <th className="h-12 px-4 sm:px-6 text-right align-middle whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/80">
@@ -169,21 +171,21 @@ export function TeachersTableView({
                           className="hover:bg-slate-50/80 dark:hover:bg-zinc-800/40 transition-colors cursor-pointer"
                           onClick={() => onView(teacher)}
                         >
-                          <TableCell className="px-4 py-3.5 sm:px-6">
-                            <div className="flex items-center gap-3 min-w-0">
-                              <Avatar className="size-9 shrink-0 border border-brand/15">
-                                <AvatarFallback className="bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 text-xs font-bold">
-                                  {initials}
-                                </AvatarFallback>
-                              </Avatar>
-                              <div className="flex flex-col min-w-0">
-                                <span className="font-semibold text-foreground truncate">
-                                  <HighlightText text={teacher.name} query={highlight} />
-                                </span>
-                                <span className="text-xs text-muted-foreground truncate">
-                                  <HighlightText text={teacher.email} query={highlight} />
-                                </span>
-                              </div>
+                          <TableCell className="w-16 pl-4 sm:pl-6 pr-2 py-3.5 align-middle">
+                            <Avatar className="size-9 shrink-0">
+                              <AvatarFallback className="bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 text-[11px] font-semibold">
+                                {initials}
+                              </AvatarFallback>
+                            </Avatar>
+                          </TableCell>
+                          <TableCell className="px-4 py-3.5 align-middle">
+                            <div className="flex flex-col min-w-0">
+                              <span className="font-semibold text-foreground truncate">
+                                <HighlightText text={teacher.name} query={highlight} />
+                              </span>
+                              <span className="text-xs text-muted-foreground truncate">
+                                <HighlightText text={teacher.email} query={highlight} />
+                              </span>
                             </div>
                           </TableCell>
                           <TableCell className="px-4 py-3.5 sm:px-6 text-slate-600 dark:text-zinc-300 font-medium tabular-nums whitespace-nowrap">
@@ -194,78 +196,40 @@ export function TeachersTableView({
                               {teacher.qualification || "N/A"}
                             </Badge>
                           </TableCell>
-                          <TableCell className="px-4 py-3.5 sm:px-6 whitespace-nowrap">
-                            <div className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
-                              {/* Desktop/Tablet Actions (md and above) */}
-                              <div className="hidden md:flex items-center gap-1">
-                                <Button 
-                                  variant="ghost" 
-                                  size="icon" 
-                                  aria-label={`View ${teacher.name}`}
-                                  className="size-8 rounded-full text-muted-foreground hover:text-brand dark:hover:text-blue-300 hover:bg-brand/10 dark:hover:bg-brand/20 cursor-pointer" 
-                                  onClick={() => onView(teacher)}
-                                  title="View Details"
-                                >
-                                  <Eye className="size-3.5" aria-hidden="true" />
-                                </Button>
-                                {canEdit && (
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    aria-label={`Edit ${teacher.name}`}
-                                    className="size-8 rounded-full text-muted-foreground hover:text-brand dark:hover:text-blue-300 hover:bg-brand/10 dark:hover:bg-brand/20 cursor-pointer"
-                                    onClick={() => onEdit(teacher)}
-                                    title="Edit Teacher"
-                                  >
-                                    <Pencil className="size-3.5" aria-hidden="true" />
+                          <TableCell className="px-4 py-3.5 sm:px-6 whitespace-nowrap align-middle">
+                            <div className="flex items-center justify-end" onClick={(e) => e.stopPropagation()}>
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button variant="ghost" size="icon" className="size-8 rounded-full text-muted-foreground hover:text-foreground cursor-pointer">
+                                    <MoreVertical className="size-4" aria-hidden="true" />
+                                    <span className="sr-only">Open menu</span>
                                   </Button>
-                                )}
-                                {canDelete && (
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    aria-label={`Move ${teacher.name} to Trash`}
-                                    className="size-8 rounded-full text-muted-foreground hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
-                                    onClick={() => setDeletingId(teacher.id)}
-                                    title="Move to Trash"
-                                  >
-                                    <Trash2 className="size-3.5" aria-hidden="true" />
-                                  </Button>
-                                )}
-                              </div>
-
-                              {/* Small Tablet Actions (sm to md) */}
-                              <div className="md:hidden">
-                                <DropdownMenu>
-                                  <DropdownMenuTrigger asChild>
-                                    <Button variant="ghost" size="icon" className="size-8 rounded-full">
-                                      <MoreVertical className="size-4" aria-hidden="true" />
-                                      <span className="sr-only">Open menu</span>
-                                    </Button>
-                                  </DropdownMenuTrigger>
-                                  <DropdownMenuContent align="end" className="w-44 rounded-2xl">
-                                    <DropdownMenuItem onClick={() => onView(teacher)} className="cursor-pointer">
-                                      <Eye className="mr-2 h-4 w-4" aria-hidden="true" />
-                                      <span>View Details</span>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end" className="w-44 rounded-2xl p-1.5">
+                                  <DropdownMenuItem onClick={() => onView(teacher)} className="cursor-pointer rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium">
+                                    <Eye className="size-4 text-muted-foreground shrink-0" aria-hidden="true" />
+                                    <span>View Details</span>
+                                  </DropdownMenuItem>
+                                  {canEdit && (
+                                    <DropdownMenuItem onClick={() => onEdit(teacher)} className="cursor-pointer rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium">
+                                      <Pencil className="size-4 text-muted-foreground shrink-0" aria-hidden="true" />
+                                      <span>Edit Teacher</span>
                                     </DropdownMenuItem>
-                                    {canEdit && (
-                                      <DropdownMenuItem onClick={() => onEdit(teacher)} className="cursor-pointer">
-                                        <Pencil className="mr-2 h-4 w-4" aria-hidden="true" />
-                                        <span>Edit Teacher</span>
-                                      </DropdownMenuItem>
-                                    )}
-                                    {canDelete && (
+                                  )}
+                                  {canDelete && (
+                                    <>
+                                      <DropdownMenuSeparator className="my-1" />
                                       <DropdownMenuItem
-                                        className="cursor-pointer text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-950/20"
+                                        className="cursor-pointer rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium text-red-600 dark:text-red-400 focus:text-red-600 dark:focus:text-red-400 focus:bg-red-50 dark:focus:bg-red-950/30"
                                         onSelect={() => setDeletingId(teacher.id)}
                                       >
-                                        <Trash2 className="mr-2 h-4 w-4" aria-hidden="true" />
+                                        <Trash2 className="size-4 shrink-0" aria-hidden="true" />
                                         <span>Move to Trash</span>
                                       </DropdownMenuItem>
-                                    )}
-                                  </DropdownMenuContent>
-                                </DropdownMenu>
-                              </div>
+                                    </>
+                                  )}
+                                </DropdownMenuContent>
+                              </DropdownMenu>
                             </div>
                           </TableCell>
                         </m.tr>

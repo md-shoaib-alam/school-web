@@ -133,7 +133,7 @@ export async function checkAttendanceWeb({ dispatch, date, day, tenantId, classI
     assert.equal((await save(/Save 2 changes/, "/period-attendance")).periodNumber, 2);
     await page.getByText("2 marked").first().waitFor();
     await page.goto(registerUrl);
-    await page.getByText(/This register shows the daily summary/).waitFor();
+    await page.getByRole("region", { name: "Period attendance register" }).waitFor();
     assert.equal(await page.locator('button[title^="Options for "]').count(), 0);
     console.log("PASS website timetable settings, read-only register, persistence and admin lesson save");
     await page.close();

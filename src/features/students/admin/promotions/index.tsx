@@ -250,32 +250,39 @@ function AdminClassChangeContent() {
       )}
 
       {selected.size > 0 && (
-        <div className="flex items-center justify-between gap-2 rounded-full border border-brand/25 bg-brand/10 dark:bg-brand/15 px-3.5 sm:px-4 py-1.5 sm:py-2">
+        <div className="flex items-center justify-between gap-2 rounded-full border border-brand/25 bg-brand/10 dark:bg-brand/15 py-1.5 pl-2.5 sm:pl-3 pr-1.5">
           <div className="flex items-center gap-2 min-w-0">
+            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-brand px-1.5 text-[11px] font-bold text-white tabular-nums shrink-0">
+              {selected.size}
+            </span>
             <span className="text-xs sm:text-[13px] font-semibold text-brand dark:text-blue-300 truncate">
-              <span className="sm:hidden">{selected.size} selected</span>
+              <span className="sm:hidden">selected</span>
               <span className="hidden sm:inline">
-                {selected.size} student{selected.size === 1 ? "" : "s"} selected
+                student{selected.size === 1 ? "" : "s"} selected
               </span>
             </span>
-            <button
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={() => setSelected(new Map())}
-              className="inline-flex items-center gap-1 text-xs font-medium text-brand/80 dark:text-blue-300/80 hover:text-brand dark:hover:text-blue-200 shrink-0"
+              className="h-8 rounded-full px-3 text-xs font-medium text-brand/80 dark:text-blue-300/80 hover:text-brand dark:hover:text-blue-200 hover:bg-brand/15 cursor-pointer"
               aria-label="Clear selection"
             >
               <X className="size-3.5" />
               <span>Clear</span>
-            </button>
+            </Button>
+            <Button
+              size="sm"
+              className="h-8 rounded-full px-3.5 bg-brand hover:bg-brand/90 text-white text-xs font-semibold shrink-0 cursor-pointer"
+              onClick={openForMany}
+            >
+              <MoveRight className="size-3.5" />
+              <span>Change class</span>
+            </Button>
           </div>
-          <Button
-            size="sm"
-            className="h-8 rounded-full px-3 sm:px-3.5 bg-brand hover:bg-brand/90 text-white text-xs font-semibold shrink-0"
-            onClick={openForMany}
-          >
-            <MoveRight className="size-3.5" />
-            Change class
-          </Button>
         </div>
       )}
 

@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { AttendancePicker } from "./picker";
 import { FixedDock } from "@/components/shared/fixed-dock";
+import { ErrorState } from "@/components/shared/error-state";
 import {
   AlertCircle,
   CalendarDays,
@@ -495,7 +496,15 @@ export function TeacherAttendance({ initialClassId = "", initialDate, onBack }: 
     if (onBack) onBack();
     else setMode("pick");
   }
-  if (settingsError) return <div role="alert">{settingsError.message} <Button onClick={() => retrySettings()}>Try again</Button></div>;
+  if (settingsError && !attendanceSettings) {
+    return (
+      <ErrorState
+        title="Couldn't load attendance settings"
+        message={settingsError.message}
+        onRetry={() => retrySettings()}
+      />
+    );
+  }
   if (!attendanceSettings) return <Skeleton className="h-48 rounded-2xl" />;
   if (mode === "pick") {
     return (
@@ -515,7 +524,14 @@ export function TeacherAttendance({ initialClassId = "", initialDate, onBack }: 
   }
 
   if (classesError || (!classesLoading && !selectedClass)) {
-    return <div role="alert" className="space-x-3">This class is unavailable. <Button onClick={() => retryClasses()}>Try again</Button><Button onClick={goBack}>Back</Button></div>;
+    return (
+      <ErrorState
+        title="This class is unavailable"
+        message="We couldn't load this class right now."
+        onRetry={() => retryClasses()}
+        onBack={goBack}
+      />
+    );
   }
   if (classesLoading) {
     return (
@@ -652,7 +668,9 @@ export function TeacherAttendance({ initialClassId = "", initialDate, onBack }: 
           </div>
         </div>
 
-        {attendanceError && <div role="alert">Could not load attendance records. <Button onClick={() => retryAttendance()}>Try again</Button></div>}
+        {attendanceError && (
+          <ErrorState compact message="Could not load attendance records." onRetry={() => retryAttendance()} />
+        )}
 
         {isPeriodMode && (
           <section aria-label="Class timetable" className="rounded-2xl border bg-card p-3 sm:p-4">
@@ -661,7 +679,7 @@ export function TeacherAttendance({ initialClassId = "", initialDate, onBack }: 
               <span className="text-xs text-muted-foreground">{dateDisplay}</span>
             </div>
             {slotError ? (
-              <div role="alert" className="mt-3 text-sm">Could not load the timetable. <Button onClick={() => retrySlots()}>Try again</Button></div>
+              <ErrorState compact className="mt-3" message="Could not load the timetable." onRetry={() => retrySlots()} />
             ) : !slotData ? (
               <Skeleton className="mt-3 h-20 w-full rounded-xl" />
             ) : !slotData.periods.length ? (
@@ -795,7 +813,7 @@ export function TeacherAttendance({ initialClassId = "", initialDate, onBack }: 
       </div>
 
       {/* Attendance List */}
-      {attendanceLoading && !studentsError ? <Skeleton className="h-24 rounded-2xl" /> : studentsError ? <div role="alert">Could not load students. <Button onClick={() => retryStudents()}>Try again</Button></div> : studentsLoading ? (
+      {attendanceLoading && !studentsError ? <Skeleton className="h-24 rounded-2xl" /> : studentsError ? <ErrorState compact message="Could not load students." onRetry={() => retryStudents()} /> : studentsLoading ? (
         <div className="space-y-2.5">
           {[...Array(5)].map((_, i) => (
             <Skeleton key={i} className="h-16 rounded-2xl" />

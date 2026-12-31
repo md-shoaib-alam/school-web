@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Bell, CalendarX2, Check, CreditCard, Megaphone, Trash2, UserX, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { withDeadline } from "@/lib/with-deadline";
 import { apiFetch } from "@/lib/api";
 import { useAppStore } from "@/store/use-app-store";
 import { cn } from "@/lib/utils";
@@ -76,6 +77,14 @@ function typeTint(type: string, title = ""): { icon: React.ReactNode; cls: strin
   };
 }
 
+async function notificationRequest(path: string, method = "GET") {
+  return withDeadline(10_000, async signal => {
+    const response = await apiFetch(`/api/notifications${path}`, { method, signal });
+    if (!response.ok) throw new Error("Notification request failed");
+    return response.json();
+  });
+}
+
 export function NotificationBell() {
   const currentUser = useAppStore((s) => s.currentUser);
   return currentUser?.id ? <UserBell key={currentUser.id} currentUserId={currentUser.id} /> : null;
@@ -90,51 +99,54 @@ function UserBell({ currentUserId }: { currentUserId: string }) {
   const [loadingList, setLoadingList] = useState(false);
 
   const openRef = useRef(false);
-  const unreadRef = useRef(0);
-  useEffect(() => {
-    unreadRef.current = unread;
-  }, [unread]);
-
+  const unreadRef = useRef<number | null>(null);
+  const [saving, setSaving] = useState(false);
+  const writing = useRef(false);
+  const [stale, setStale] = useState(false);
   const countVersion = useRef(0);
   const listVersion = useRef(0);
-  const refreshCount = useCallback(async () => {
-    const version = ++countVersion.current;
-    if (!currentUserId) return;
-    try {
-      const res = await apiFetch("/api/notifications/count");
-      if (res.ok) {
-        const data = await res.json();
-        if (version !== countVersion.current) return;
-        unreadRef.current = Number(data?.unread) || 0;
-        setUnread(unreadRef.current);
-      }
-    } catch {
-      // Badge refresh is best-effort; the next poll retries.
-    }
-  }, [currentUserId]);
+
+  const showCount = useCallback((count: number) => {
+    unreadRef.current = count;
+    setUnread(count);
+  }, []);
 
   const loadList = useCallback(async () => {
-    if (!currentUserId) return;
     const version = ++listVersion.current;
+    const countAtStart = countVersion.current;
     setLoadingList(true);
     try {
-      const res = await apiFetch("/api/notifications");
-      if (res.ok) {
-        const data = await res.json();
-        if (version === listVersion.current) {
-          const list = Array.isArray(data) ? data : [];
-          setItems(list);
-          const listUnread = list.filter((n: NotificationItem) => !n.isRead).length;
-          unreadRef.current = list.length >= 50 ? Math.max(unreadRef.current, listUnread) : listUnread;
-          setUnread(unreadRef.current);
-        }
+      const list = await notificationRequest("");
+      if (version !== listVersion.current || !Array.isArray(list)) return;
+      setItems(list);
+      // A page of 50 may omit older unread items. Never replace the total
+      // with a partial list, or overwrite a newer count response.
+      if (countAtStart === countVersion.current && list.length < 50 && list.every(n => typeof n?.isRead === "boolean")) {
+        showCount(list.filter(n => !n.isRead).length);
       }
     } catch {
-      // Keep whatever list is already shown.
+      // Keep the last confirmed list and count.
     } finally {
       if (version === listVersion.current) setLoadingList(false);
     }
-  }, [currentUserId]);
+  }, [showCount]);
+
+  const refreshCount = useCallback(async () => {
+    if (writing.current) return;
+    const version = ++countVersion.current;
+    try {
+      const data = await notificationRequest("/count");
+      if (version !== countVersion.current) return;
+      if (!Number.isSafeInteger(data?.unread) || data.unread < 0) throw new Error("Invalid unread count");
+      countVersion.current++;
+      showCount(data.unread);
+      setStale(false);
+    } catch {
+      if (version !== countVersion.current) return;
+      setStale(true);
+      if (unreadRef.current === null && !openRef.current) void loadList();
+    }
+  }, [showCount, loadList]);
 
   // Badge: fetch on login, on tab re-focus, on push, then adaptive poll while
   // the tab is visible only — 60s with unreads, 5min when at zero, zero
@@ -153,8 +165,9 @@ function UserBell({ currentUserId }: { currentUserId: string }) {
       timer = setTimeout(async () => {
         if (current !== generation || document.visibilityState !== "visible") return;
         pushQueued = false;
+        const count = refreshCount();
         if (openRef.current && updateList) void loadList();
-        await refreshCount();
+        await count;
         if (current === generation) schedule(unreadRef.current ? FAST_POLL_MS : SLOW_POLL_MS);
       }, delay);
     }
@@ -166,15 +179,27 @@ function UserBell({ currentUserId }: { currentUserId: string }) {
       if (!pushQueued) schedule(150, true);
     };
     schedule(0);
+    window.addEventListener("online", onVisibility);
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener(NOTIFICATIONS_REFRESH_EVENT, onRefreshEvent);
     return () => {
       generation++;
+      countVersion.current++;
+      listVersion.current++;
+      window.removeEventListener("online", onVisibility);
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener(NOTIFICATIONS_REFRESH_EVENT, onRefreshEvent);
     };
   }, [currentUserId, refreshCount, loadList]);
+
+  useEffect(() => {
+    if (!stale) return;
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible" && navigator.onLine) void refreshCount();
+    }, 15_000);
+    return () => clearInterval(timer);
+  }, [stale, refreshCount]);
 
   const onOpenChange = (next: boolean) => {
     openRef.current = next;
@@ -182,19 +207,38 @@ function UserBell({ currentUserId }: { currentUserId: string }) {
     if (next) void loadList();
   };
 
-  const markAsRead = async (item: NotificationItem) => {
-    if (item.isRead) return;
-
-    setItems((prev) => prev.map((n) => (n.id === item.id ? { ...n, isRead: true } : n)));
-    setUnread((prev) => Math.max(0, prev - 1));
-    unreadRef.current = Math.max(0, unreadRef.current - 1);
-
+  // Apply each change only after the server confirms it. A timed-out
+  // write may have committed, so reconcile reads without replaying writes.
+  const save = async (path: string, method: "PATCH" | "DELETE", apply: () => void) => {
+    if (writing.current) return;
+    writing.current = true;
+    countVersion.current++;
+    listVersion.current++;
+    setLoadingList(false);
+    setSaving(true);
     try {
-      await apiFetch(`/api/notifications/${encodeURIComponent(item.id)}/read`, { method: "PATCH" });
-      void refreshCount();
+      const result = await notificationRequest(path, method);
+      if (result?.success !== true) throw new Error("Unconfirmed update");
+      countVersion.current++;
+      listVersion.current++;
+      setLoadingList(false);
+      apply();
     } catch {
-      // Best-effort; converges on next refresh
+      toast.error("Couldn’t confirm the notification update. Please try again.");
+      if (openRef.current) void loadList();
+    } finally {
+      writing.current = false;
+      setSaving(false);
+      void refreshCount();
     }
+  };
+
+  const markAsRead = (item: NotificationItem) => {
+    if (item.isRead) return;
+    return save(`/${encodeURIComponent(item.id)}/read`, "PATCH", () => {
+      setItems(prev => prev.map(n => n.id === item.id ? { ...n, isRead: true } : n));
+      showCount(Math.max(0, (unreadRef.current ?? 0) - 1));
+    });
   };
 
   const openItem = async (item: NotificationItem) => {
@@ -212,48 +256,30 @@ function UserBell({ currentUserId }: { currentUserId: string }) {
     await markAsRead(item);
   };
 
-  const dismiss = async (item: NotificationItem) => {
-    setHiddenIds((prev) => new Set(prev).add(item.id));
-    if (!item.isRead) {
-      setUnread((prev) => Math.max(0, prev - 1));
-      unreadRef.current = Math.max(0, unreadRef.current - 1);
-    }
-    try {
-      if (item.id.startsWith("transient_")) {
-        await apiFetch(`/api/notifications/transient/${encodeURIComponent(item.id)}`, { method: "DELETE" });
-      } else if (!item.isRead) {
-        await apiFetch(`/api/notifications/${encodeURIComponent(item.id)}/read`, { method: "PATCH" });
-        setItems((prev) => prev.map((n) => (n.id === item.id ? { ...n, isRead: true } : n)));
-      }
-      void refreshCount();
-    } catch {
-      // UI already hid it; server state converges on next open.
-    }
+  const dismiss = (item: NotificationItem) => {
+    const hide = () => setHiddenIds(prev => new Set(prev).add(item.id));
+    const transient = item.id.startsWith("transient_");
+    if (!transient && item.isRead) return hide();
+    const id = encodeURIComponent(item.id);
+    return save(transient ? `/transient/${id}` : `/${id}/read`, transient ? "DELETE" : "PATCH", () => {
+      hide();
+      setItems(prev => prev.filter(n => n.id !== item.id));
+      if (!item.isRead) showCount(Math.max(0, (unreadRef.current ?? 0) - 1));
+    });
   };
 
-  const markAllRead = async () => {
-    setItems((prev) => prev.map((n) => ({ ...n, isRead: true })));
-    setHiddenIds(new Set());
-    try {
-      await apiFetch("/api/notifications/read-all", { method: "PATCH" });
-      setUnread(0);
-      unreadRef.current = 0;
-      void refreshCount();
-    } catch {
-      void refreshCount();
-    }
-  };
+  const markAllRead = () => save("/read-all", "PATCH", () => {
+    setItems(prev => prev.map(n => ({ ...n, isRead: true })));
+    showCount(0);
+  });
 
-  const clearAll = async () => {
-    setItems([]);
-    setUnread(0);
-    unreadRef.current = 0;
-    try {
-      await apiFetch("/api/notifications", { method: "DELETE" });
-    } catch {
-      void refreshCount();
-    }
-  };
+  const clearAll = () => save("", "DELETE", () => {
+    // The server clears personal notifications but retains platform notices.
+    const notices = items.filter(n => n.id.startsWith("pn_"));
+    setItems(notices);
+    showCount(notices.filter(n => !n.isRead).length);
+    if (items.length >= 50) void loadList();
+  });
 
   const visibleItems = items.filter((n) => !hiddenIds.has(n.id));
 
@@ -264,6 +290,7 @@ function UserBell({ currentUserId }: { currentUserId: string }) {
           type="button"
           variant="ghost"
           aria-label={`Notifications${unread > 0 ? ` (${unread} unread)` : ""}`}
+          title={stale ? "Unread count may be out of date. Retrying…" : undefined}
           aria-expanded={open}
           className={cn(
             "relative size-8.5 sm:size-9 shrink-0 rounded-xl border bg-card/80 text-foreground hover:bg-muted shadow-2xs cursor-pointer p-0 focus-visible:ring-0 focus-visible:border-brand",
@@ -302,7 +329,7 @@ function UserBell({ currentUserId }: { currentUserId: string }) {
               size="sm"
               className="h-7.5 gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer"
               onClick={markAllRead}
-              disabled={items.length === 0}
+              disabled={saving || items.length === 0}
               title="Mark all as read"
             >
               <Check className="size-3.5" /> Read all
@@ -312,7 +339,7 @@ function UserBell({ currentUserId }: { currentUserId: string }) {
               size="sm"
               className="h-7.5 gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
               onClick={clearAll}
-              disabled={items.length === 0}
+              disabled={saving || items.length === 0}
               title="Clear all notifications"
             >
               <Trash2 className="size-3.5" /> Clear
@@ -320,6 +347,11 @@ function UserBell({ currentUserId }: { currentUserId: string }) {
           </div>
         </div>
 
+        {stale && (
+          <p role="status" className="px-4 py-2 text-xs text-muted-foreground">
+            Unread count may be out of date. Retrying…
+          </p>
+        )}
         <div className="max-h-[420px] overflow-y-auto [scrollbar-width:thin] [scrollbar-color:var(--border)_transparent]">
           {loadingList && visibleItems.length === 0 && (
             <div className="px-4 py-10 text-center text-xs text-muted-foreground">Loading…</div>
@@ -340,9 +372,10 @@ function UserBell({ currentUserId }: { currentUserId: string }) {
                 key={item.id}
                 role="button"
                 tabIndex={0}
-                onClick={() => void openItem(item)}
+                aria-disabled={saving}
+                onClick={() => !saving && void openItem(item)}
                 onKeyDown={(e) => {
-                  if (e.currentTarget === e.target && (e.key === "Enter" || e.key === " ")) {
+                  if (!saving && e.currentTarget === e.target && (e.key === "Enter" || e.key === " ")) {
                     e.preventDefault();
                     void openItem(item);
                   }
@@ -368,6 +401,7 @@ function UserBell({ currentUserId }: { currentUserId: string }) {
                     <button
                       type="button"
                       aria-label="Dismiss notification"
+                      disabled={saving}
                       onClick={(e) => {
                         e.stopPropagation();
                         dismiss(item);

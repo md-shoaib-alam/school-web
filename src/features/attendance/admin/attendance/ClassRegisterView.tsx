@@ -1,6 +1,7 @@
 "use client";
 
 import { useUrlSearch } from "@/hooks/use-url-search";
+import { cn } from "@/lib/utils";
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import {
   Download,
@@ -91,7 +92,6 @@ export interface AttendanceRecordItem {
 }
 
 interface ClassRegisterViewProps {
-  periodMode: boolean;
   offDates?: string[];
   periodDates?: string[];
   classId: string;
@@ -120,13 +120,7 @@ interface ClassRegisterViewProps {
 }
 
 const AVATAR_COLORS = [
-  "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300",
-  "bg-sky-100 text-sky-800 dark:bg-sky-950/70 dark:text-sky-300",
-  "bg-indigo-100 text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-300",
-  "bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300",
-  "bg-violet-100 text-violet-800 dark:bg-violet-950/70 dark:text-violet-300",
-  "bg-teal-100 text-teal-800 dark:bg-teal-950/70 dark:text-teal-300",
-  "bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-300",
+  "bg-slate-100 text-slate-500 dark:bg-zinc-800 dark:text-zinc-400",
 ];
 
 function getInitials(name: string): string {
@@ -179,7 +173,6 @@ const SEED_MONTH_ATTENDANCE: Record<
 };
 
 export function ClassRegisterView({
-  periodMode,
   offDates,
   periodDates,
   classId,
@@ -299,12 +292,12 @@ export function ClassRegisterView({
     if (!el) return;
 
     const onWheel = (e: WheelEvent) => {
-      // 1. Remove left-right slide on mouse wheel
-      if (Math.abs(e.deltaX) > 0) {
-        e.preventDefault();
+      // Allow native horizontal scrolling (trackpad / shift+wheel / mouse tilt wheel)
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+        return;
       }
 
-      // 2. Vertical scroll: Only up and down is good
+      // Vertical scroll: sticky-header transition then scroll student rows
       if (e.deltaY !== 0) {
         const cardEl = cardRef.current;
         const mainEl = el.closest("main");
@@ -375,7 +368,7 @@ export function ClassRegisterView({
   );
   const today = new Date();
   const todayKey = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, "0"), String(today.getDate()).padStart(2, "0")].join("-");
-  const canMark = (day: MonthDayInfo) => !periodMode && day.isWorkingDay && day.date <= todayKey && !periodDates?.includes(day.date);
+  const canMark = (day: MonthDayInfo) => day.isWorkingDay && day.date <= todayKey && !periodDates?.includes(day.date);
   const workingDays = useMemo(() => countWorkingDays(days), [days]);
 
   // Merge server records with committed edits and active staged unsaved edits
@@ -471,21 +464,26 @@ export function ClassRegisterView({
   // Overall attendance statistics
   const overallStats = useMemo(() => {
     let totalPresent = 0;
+    let totalAbsent = 0;
+    let totalPending = 0;
     let totalPossible = 0;
 
     for (const s of students) {
       for (const d of days) {
         if (!d.isWorkingDay) continue;
         const status = attendanceMap.get(`${s.id}_${d.date}`);
-        if (status) {
-          totalPossible++;
-          if (status === "present" || status === "halfDay") totalPresent++;
+        if (!status) {
+          totalPending++;
+          continue;
         }
+        totalPossible++;
+        if (status === "present" || status === "halfDay") totalPresent++;
+        else if (status === "absent") totalAbsent++;
       }
     }
 
     const avg = totalPossible > 0 ? Math.round((totalPresent / totalPossible) * 100) : 0;
-    return { avg, totalPresent, totalPossible };
+    return { avg, totalPresent, totalAbsent, totalPending, totalPossible };
   }, [students, days, attendanceMap]);
 
   // Count of present students for each day (for "Present each day" footer row matching Image)
@@ -870,7 +868,6 @@ export function ClassRegisterView({
 
   return (
     <div className="space-y-5 print:p-0">
-      {periodMode && <p className="text-sm text-muted-foreground">This register shows the daily summary. Edit Period 1 in Attendance to change it.</p>}
       {/* Unified Header: Back + Breadcrumb (left), Class pill (center), Actions (right) */}
       <div className="space-y-2.5">
         {/* Mobile Compact Header (< sm) */}
@@ -881,49 +878,19 @@ export function ClassRegisterView({
               onClick={onBack}
               className="inline-flex h-8.5 items-center gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs hover:bg-slate-50 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer shrink-0"
             >
-              <ArrowLeft className="size-3.5 text-[#0d9488]" />
+              <ArrowLeft className="size-3.5 text-brand dark:text-blue-400" />
               <span>Back</span>
             </button>
 
             <div className="flex items-center gap-1.5 min-w-0">
-              {classes && classes.length > 0 && onSelectClass ? (
-                <Select
-                  value={classSlug}
-                  onValueChange={(val) => onSelectClass(val)}
-                >
-                  <SelectTrigger
-                    size="sm"
-                    className="h-8.5 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs max-w-[165px]"
-                  >
-                    <SelectValue placeholder={classTitle} />
-                  </SelectTrigger>
-                  <SelectContent align="end" className="rounded-2xl p-1">
-                    {classes.map((c) => {
-                      const slug =
-                        c.slug ||
-                        `${c.name}-${c.section}`
-                          .toLowerCase()
-                          .replace(/[^a-z0-9]+/g, "-")
-                          .replace(/^-+|-+$/g, "");
-                      return (
-                        <SelectItem key={c.id} value={slug} className="rounded-xl text-xs">
-                          {c.name}
-                          {c.section ? ` - ${c.section}` : ""}
-                        </SelectItem>
-                      );
-                    })}
-                  </SelectContent>
-                </Select>
-              ) : (
-                <div className="inline-flex h-8.5 items-center gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 shadow-2xs">
-                  <span className="grid size-4.5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
-                    <Users className="size-3" />
-                  </span>
-                  <span className="text-xs font-bold text-slate-900 dark:text-zinc-100 whitespace-nowrap">
-                    {classTitle}
-                  </span>
-                </div>
-              )}
+              <div className="inline-flex h-8.5 items-center gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 shadow-2xs">
+                <span className="grid size-4 place-items-center text-brand dark:text-blue-400">
+                  <Users className="size-3" />
+                </span>
+                <span className="text-xs font-bold text-slate-900 dark:text-zinc-100 whitespace-nowrap">
+                  {classTitle}
+                </span>
+              </div>
 
               {activeTab === "register" && (
                 <DropdownMenu>
@@ -941,17 +908,17 @@ export function ClassRegisterView({
                     <DropdownMenuItem
                       onClick={handleExportExcel}
                       disabled={isExportingExcel}
-                      className="cursor-pointer gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium focus:bg-[#E6F4F1] focus:text-[#0F766E] dark:focus:bg-[#0D9488]/20 dark:focus:text-[#2DD4BF]"
+                      className="cursor-pointer gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium focus:bg-brand/10 focus:text-brand dark:focus:bg-brand/20 dark:focus:text-blue-300"
                     >
-                      <FileSpreadsheet className="size-3.5 text-[#0D9488]" />
+                      <FileSpreadsheet className="size-3.5 text-brand dark:text-blue-400" />
                       <span>Download Excel</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={handleExportPDF}
                       disabled={isExportingPdf}
-                      className="cursor-pointer gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium focus:bg-[#E6F4F1] focus:text-[#0F766E] dark:focus:bg-[#0D9488]/20 dark:focus:text-[#2DD4BF]"
+                      className="cursor-pointer gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium focus:bg-brand/10 focus:text-brand dark:focus:bg-brand/20 dark:focus:text-blue-300"
                     >
-                      <FileText className="size-3.5 text-[#0D9488]" />
+                      <FileText className="size-3.5 text-brand dark:text-blue-400" />
                       <span>Download PDF</span>
                     </DropdownMenuItem>
                   </DropdownMenuContent>
@@ -970,7 +937,7 @@ export function ClassRegisterView({
                 onClick={onBack}
                 className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs hover:bg-slate-50 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer group"
               >
-                <ArrowLeft className="size-3.5 text-[#0d9488] transition-transform group-hover:-translate-x-0.5" />
+                <ArrowLeft className="size-3.5 text-brand dark:text-blue-400 transition-transform group-hover:-translate-x-0.5" />
                 <span>Back</span>
               </button>
               <div className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 px-3 text-xs text-slate-400">
@@ -984,7 +951,7 @@ export function ClassRegisterView({
 
             <div className="flex items-center justify-end lg:justify-center">
               <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
-                <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
+                <span className="grid size-5 place-items-center text-brand dark:text-blue-400">
                   <Users className="size-3.5" />
                 </span>
                 <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-100 whitespace-nowrap">
@@ -994,38 +961,8 @@ export function ClassRegisterView({
             </div>
           </div>
 
-          {/* Right Toolbar: Class Switcher + Excel & PDF */}
-          <div className="flex flex-nowrap items-center justify-between lg:justify-end gap-2">
-          {classes && classes.length > 0 && onSelectClass && (
-            <Select
-              value={classSlug}
-              onValueChange={(val) => onSelectClass(val)}
-            >
-              <SelectTrigger
-                size="sm"
-                className="h-8.5 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-medium text-slate-700 dark:text-zinc-200 shadow-2xs"
-              >
-                <SelectValue placeholder="Switch class" />
-              </SelectTrigger>
-              <SelectContent align="end" className="rounded-2xl p-1">
-                {classes.map((c) => {
-                  const slug =
-                    c.slug ||
-                    `${c.name}-${c.section}`
-                      .toLowerCase()
-                      .replace(/[^a-z0-9]+/g, "-")
-                      .replace(/^-+|-+$/g, "");
-                  return (
-                    <SelectItem key={c.id} value={slug} className="rounded-xl text-xs">
-                      {c.name}
-                      {c.section ? ` - ${c.section}` : ""}
-                    </SelectItem>
-                  );
-                })}
-              </SelectContent>
-            </Select>
-          )}
-
+          {/* Right Toolbar: Excel & PDF */}
+          <div className="flex flex-nowrap items-center justify-end gap-2">
           {activeTab === "register" && (
             <>
               <DownloadButton
@@ -1053,160 +990,174 @@ export function ClassRegisterView({
         </div>
         </div>
 
-        {/* Row 2: Register / Summary tabs (left) + Mobile Month Picker / Desktop Metadata pill (right) */}
-        <div className="flex flex-nowrap sm:flex-wrap items-center justify-between gap-1.5 sm:gap-2 print:hidden">
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => onTabChange("register")}
-              className={`h-8 sm:h-8.5 px-2.5 sm:px-4 rounded-full text-[11px] sm:text-xs font-medium gap-1 sm:gap-1.5 transition-all ${
-                activeTab === "register"
-                  ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-700/80 shadow-2xs"
-                  : "border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
-              }`}
-            >
-              <BookOpen className="size-3 sm:size-3.5" />
-              Register
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => onTabChange("summary")}
-              className={`h-8 sm:h-8.5 px-2.5 sm:px-4 rounded-full text-[11px] sm:text-xs font-medium gap-1 sm:gap-1.5 transition-all ${
-                activeTab === "summary"
-                  ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-700/80 shadow-2xs"
-                  : "border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
-              }`}
-            >
-              <BarChart2 className="size-3 sm:size-3.5" />
-              Summary
-            </Button>
-          </div>
-
-          {activeTab === "register" && (
-            <div className="inline-flex sm:hidden h-8 items-center gap-0.5 border border-slate-200/90 dark:border-zinc-800 rounded-full px-0.5 bg-white dark:bg-zinc-900 shadow-2xs shrink-0">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => onNavigateMonth(getPrevMonth(currentYearMonth))}
-                className="size-6.5 rounded-full text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
-                title="Previous Month"
-              >
-                <ChevronLeft className="size-3.5" />
-              </Button>
-              <div className="px-1 text-[11px] font-semibold text-slate-800 dark:text-zinc-200 flex items-center gap-1 select-none whitespace-nowrap">
-                <CalendarIcon className="size-3 text-[#0D9488]" />
-                <span>{monthLabel.slice(0, 3)} {currentYearMonth.split("-")[0]}</span>
+        {/* Unified Filter Card (Mobile & Desktop) — matches Period Register UI without Subject/Period */}
+        <div className="min-w-0 space-y-2.5 sm:space-y-3.5 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-card p-3 sm:p-5 shadow-2xs print:hidden">
+          <div className="grid min-w-0 grid-cols-[1fr_1.15fr] sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-2.5">
+            {classes && classes.length > 0 && onSelectClass ? (
+              <Select value={classSlug} onValueChange={(val) => onSelectClass(val)}>
+                <SelectTrigger aria-label="Class" className="h-9 sm:h-10 w-full min-w-0 rounded-full border-border bg-muted px-3 sm:px-4 text-xs sm:text-sm font-medium focus-visible:border-brand focus-visible:ring-0">
+                  <SelectValue placeholder={classTitle} />
+                </SelectTrigger>
+                <SelectContent className="rounded-2xl">
+                  {classes.map((c) => {
+                    const slug =
+                      c.slug ||
+                      `${c.name}-${c.section}`
+                        .toLowerCase()
+                        .replace(/[^a-z0-9]+/g, "-")
+                        .replace(/^-+|-+$/g, "");
+                    return (
+                      <SelectItem key={c.id} value={slug} className="rounded-xl text-xs sm:text-sm">
+                        {c.name}{c.section ? ` · ${c.section}` : ""}
+                      </SelectItem>
+                    );
+                  })}
+                </SelectContent>
+              </Select>
+            ) : (
+              <div className="flex h-9 sm:h-10 items-center rounded-full border border-border bg-muted px-3 sm:px-4 text-xs sm:text-sm font-semibold text-foreground truncate">
+                {classTitle}
               </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => onNavigateMonth(getNextMonth(currentYearMonth))}
-                className="size-6.5 rounded-full text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
-                title="Next Month"
-              >
-                <ChevronRight className="size-3.5" />
+            )}
+
+            <div className="flex h-9 sm:h-10 min-w-0 items-center justify-between rounded-full border border-border bg-muted px-0.5 sm:px-1">
+              <Button variant="ghost" size="icon" className="size-7 sm:size-8 rounded-full shrink-0 cursor-pointer" aria-label="Previous month" onClick={() => onNavigateMonth(getPrevMonth(currentYearMonth))}>
+                <ChevronLeft className="size-3.5 sm:size-4" />
+              </Button>
+              <span className="text-xs sm:text-sm font-semibold text-foreground whitespace-nowrap truncate">
+                <span className="sm:hidden">{monthLabel.slice(0, 3)} {currentYearMonth.split("-")[0]}</span>
+                <span className="hidden sm:inline">{monthLabel}</span>
+              </span>
+              <Button variant="ghost" size="icon" className="size-7 sm:size-8 rounded-full shrink-0 cursor-pointer" aria-label="Next month" onClick={() => onNavigateMonth(getNextMonth(currentYearMonth))}>
+                <ChevronRight className="size-3.5 sm:size-4" />
               </Button>
             </div>
-          )}
 
-          <span className="hidden sm:inline-flex h-8.5 items-center gap-1.5 rounded-full border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs text-slate-500 dark:text-zinc-400 shadow-2xs">
-            {activeTab === "summary" ? (
-              <span>Per-student attendance totals for the full session</span>
+            <div className="relative col-span-2 lg:col-span-1">
+              <Input
+                aria-label="Search students"
+                type="search"
+                placeholder="Search name, roll..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="h-9 sm:h-10 w-full rounded-full border-border bg-muted px-3.5 sm:px-4 pr-8 text-xs sm:text-sm font-medium focus-visible:border-brand focus-visible:ring-0"
+              />
+              {search.length > 0 && (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => setSearch("")}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex size-5 items-center justify-center rounded-full text-slate-400 hover:bg-slate-200/70 dark:hover:bg-zinc-700 cursor-pointer"
+                >
+                  <X className="size-3" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+            <div className="relative grid grid-cols-2 h-9 sm:h-10 w-full sm:w-64 rounded-full border border-border bg-muted p-0.5 sm:p-1">
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 sm:top-1 sm:bottom-1 sm:left-1 w-[calc(50%-2px)] sm:w-[calc(50%-4px)] rounded-full bg-brand shadow-2xs transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                  activeTab === "summary" ? "translate-x-full" : "translate-x-0",
+                )}
+              />
+              {(["register", "summary"] as const).map((tab) => {
+                const active = activeTab === tab;
+                return (
+                  <button
+                    key={tab}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => onTabChange(tab)}
+                    className={cn(
+                      "relative z-10 rounded-full text-xs font-semibold capitalize transition-colors duration-200 cursor-pointer",
+                      active
+                        ? "text-white"
+                        : "text-muted-foreground hover:text-foreground hover:bg-slate-200/70 dark:hover:bg-white/[0.07]",
+                    )}
+                  >
+                    {tab}
+                  </button>
+                );
+              })}
+            </div>
+
+            {activeTab === "register" ? (
+              <div className="hidden sm:inline-flex items-center gap-1 rounded-full border border-border bg-muted p-0.5 select-none">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => scrollGrid("left")}
+                  disabled={!canScrollLeft}
+                  className="h-8 px-3 rounded-full text-muted-foreground hover:text-foreground gap-1 text-xs disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                  title="Slide left"
+                >
+                  <ChevronLeft className="size-3.5" />
+                  <span className="text-[11px] font-medium">Slide Left</span>
+                </Button>
+                <div className="h-3.5 w-px bg-border" />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => scrollGrid("right")}
+                  disabled={!canScrollRight}
+                  className="h-8 px-3 rounded-full text-muted-foreground hover:text-foreground gap-1 text-xs disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                  title="Slide right"
+                >
+                  <span className="text-[11px] font-medium">Slide Right</span>
+                  <ChevronRight className="size-3.5" />
+                </Button>
+              </div>
             ) : (
-              <span>
-                {students.length} students · {workingDays} working days ·{" "}
-                <strong className="font-semibold text-[#0D9488] dark:text-teal-400">
-                  {overallStats.avg}% avg
-                </strong>
+              <span className="hidden sm:inline-flex text-xs text-muted-foreground">
+                Per-student attendance totals for the full session
               </span>
             )}
-          </span>
+          </div>
+
+          <dl className="grid grid-cols-4 gap-1.5 sm:gap-2.5 border-t border-slate-100 dark:border-zinc-800 pt-2.5 sm:pt-3.5">
+            {[
+              { label: "Rate", fullLabel: "Attendance", value: overallStats.totalPossible > 0 ? `${overallStats.avg}%` : "—", tone: "text-foreground" },
+              { label: "Present", fullLabel: "Present", value: overallStats.totalPresent, tone: "text-emerald-600 dark:text-emerald-400" },
+              { label: "Absent", fullLabel: "Absent", value: overallStats.totalAbsent, tone: "text-rose-600 dark:text-rose-400" },
+              { label: "Pending", fullLabel: "Unmarked", value: overallStats.totalPending, tone: "text-muted-foreground" },
+            ].map(({ label, fullLabel, value, tone: valueTone }) => (
+              <div key={fullLabel} className="rounded-xl sm:rounded-2xl border border-slate-200/70 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-800/40 px-2 py-2 sm:px-3.5 sm:py-2.5 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-0.5 sm:gap-2 min-w-0">
+                <dt className="text-[9.5px] sm:text-[11px] font-semibold uppercase tracking-wide sm:tracking-wider text-muted-foreground truncate">
+                  <span className="sm:hidden">{label}</span>
+                  <span className="hidden sm:inline">{fullLabel}</span>
+                </dt>
+                <dd className={cn("text-sm sm:text-lg font-bold tabular-nums leading-none", valueTone)}>{value}</dd>
+              </div>
+            ))}
+          </dl>
+
+          {activeTab === "register" && (
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 sm:gap-x-3 text-[10.5px] sm:text-[11px] text-muted-foreground">
+              {[
+                ["P", "Present", "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"],
+                ["A", "Absent", "bg-rose-500/10 text-rose-700 dark:text-rose-300"],
+                ["L", "Late", "bg-amber-500/10 text-amber-700 dark:text-amber-300"],
+                ["LV", "Leave", "bg-blue-500/10 text-blue-700 dark:text-blue-300"],
+                ["—", "Unmarked", "bg-muted text-muted-foreground"],
+              ].map(([code, name, cls]) => (
+                <span key={code} className="inline-flex items-center gap-1">
+                  <span className={cn("inline-flex min-w-4.5 sm:min-w-5 items-center justify-center rounded-md px-1 py-0.5 text-[9.5px] sm:text-[10px] font-bold", cls)}>
+                    {code}
+                  </span>
+                  <span>{name}</span>
+                </span>
+              ))}
+              <span className="hidden sm:inline ml-auto tabular-nums">
+                {students.length} students · {workingDays} working days
+              </span>
+            </div>
+          )}
         </div>
       </div>
-
-      {/* Month Navigation & Slide Controls (ONLY in Register View) */}
-      {activeTab === "register" && (
-        <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-          <div className="hidden sm:flex flex-wrap items-center gap-2">
-            {/* Month selector (Desktop) */}
-            <div className="inline-flex items-center gap-1 border border-slate-200 dark:border-zinc-800 rounded-full p-0.5 bg-white dark:bg-zinc-950 shadow-2xs">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => onNavigateMonth(getPrevMonth(currentYearMonth))}
-                className="size-7 rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
-                title="Previous Month"
-              >
-                <ChevronLeft className="size-4" />
-              </Button>
-              <div className="px-3 text-xs font-semibold text-slate-800 dark:text-zinc-200 flex items-center gap-1.5 select-none">
-                <CalendarIcon className="size-3.5 text-slate-500" />
-                {monthLabel}
-              </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => onNavigateMonth(getNextMonth(currentYearMonth))}
-                className="size-7 rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100"
-                title="Next Month"
-              >
-                <ChevronRight className="size-4" />
-              </Button>
-            </div>
-
-            {/* Quick Slide Left / Right Buttons */}
-            <div className="hidden sm:inline-flex items-center gap-1 border border-slate-200 dark:border-zinc-800 rounded-full p-0.5 bg-white dark:bg-zinc-950 shadow-2xs select-none">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => scrollGrid("left")}
-                disabled={!canScrollLeft}
-                className="h-7 px-2.5 rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 gap-1 text-xs disabled:opacity-30 disabled:pointer-events-none select-none"
-                title="Slide left"
-              >
-                <ChevronLeft className="size-3.5" />
-                <span className="text-[11px] font-medium hidden sm:inline select-none">Slide Left</span>
-              </Button>
-              <div className="h-3 w-px bg-slate-200 dark:bg-zinc-800" />
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => scrollGrid("right")}
-                disabled={!canScrollRight}
-                className="h-7 px-2.5 rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 gap-1 text-xs disabled:opacity-30 disabled:pointer-events-none select-none"
-                title="Slide right"
-              >
-                <span className="text-[11px] font-medium hidden sm:inline select-none">Slide Right</span>
-                <ChevronRight className="size-3.5" />
-              </Button>
-            </div>
-          </div>
-
-          {/* Search students input */}
-          <div className="relative w-full sm:w-64 md:w-72">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-3.5 text-slate-400 dark:text-zinc-500 pointer-events-none" />
-            <Input
-              type="text"
-              placeholder="Search students..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-9 pr-8 h-8.5 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs shadow-2xs focus-visible:ring-brand"
-            />
-            {search.length > 0 && (
-              <button
-                type="button"
-                aria-label="Clear search"
-                onClick={() => setSearch("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex size-5 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 transition-colors cursor-pointer"
-              >
-                <X className="size-3.5" />
-              </button>
-            )}
-          </div>
-        </div>
-      )}
 
       {/* Main Content Area */}
       {activeTab === "register" ? (
@@ -1238,22 +1189,21 @@ export function ClassRegisterView({
 
           <div
             ref={scrollContainerRef}
-            className="overflow-auto relative select-none max-h-[calc(100vh-100px)] lg:max-h-[calc(100vh-110px)]"
-            style={{ scrollbarWidth: "thin" }}
+            className="no-scrollbar overflow-auto relative select-none max-h-[calc(100vh-100px)] lg:max-h-[calc(100vh-110px)]"
           >
             <table className="w-full text-left border-separate border-spacing-0 select-none">
               <thead className="sticky top-0 z-30 shadow-xs">
-                <tr className="bg-[#e6f4f1] dark:bg-zinc-900 text-xs">
+                <tr className="bg-slate-50/90 dark:bg-zinc-900 text-xs">
                   {/* # column header */}
                   <th
-                    className="sticky top-0 left-0 z-40 bg-[#e6f4f1] dark:bg-zinc-900 text-emerald-800 dark:text-emerald-400 font-bold text-center px-1.5 sm:px-2 py-3 w-8 min-w-[32px] max-w-[32px] sm:w-12 sm:min-w-[48px] sm:max-w-[48px] border-r border-slate-200/80 dark:border-zinc-800 border-b border-slate-200/80 dark:border-zinc-800"
+                    className="sticky top-0 left-0 z-40 bg-slate-50 dark:bg-zinc-900 text-slate-400 dark:text-zinc-500 font-semibold text-center px-1.5 sm:px-2 py-3 w-8 min-w-[32px] max-w-[32px] sm:w-12 sm:min-w-[48px] sm:max-w-[48px] border-r border-slate-200/80 dark:border-zinc-800 border-b border-slate-200/80 dark:border-zinc-800"
                   >
                     #
                   </th>
 
                   {/* STUDENTS column header */}
                   <th
-                    className="sticky top-0 left-[32px] sm:left-[48px] z-40 bg-[#e6f4f1] dark:bg-zinc-900 text-emerald-800 dark:text-emerald-400 font-bold px-2.5 sm:px-3.5 py-3 w-[140px] min-w-[140px] max-w-[140px] sm:w-[220px] sm:min-w-[220px] sm:max-w-[220px] border-r-2 border-slate-200/90 dark:border-zinc-700 border-b border-slate-200/80 dark:border-zinc-800 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.06)] dark:shadow-[4px_0_10px_-2px_rgba(0,0,0,0.3)] text-[11px] sm:text-xs uppercase tracking-wider"
+                    className="sticky top-0 left-[32px] sm:left-[48px] z-40 bg-slate-50 dark:bg-zinc-900 text-slate-400 dark:text-zinc-500 font-semibold px-2.5 sm:px-3.5 py-3 w-[140px] min-w-[140px] max-w-[140px] sm:w-[220px] sm:min-w-[220px] sm:max-w-[220px] border-r-2 border-slate-200/90 dark:border-zinc-700 border-b border-slate-200/80 dark:border-zinc-800 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.06)] dark:shadow-[4px_0_10px_-2px_rgba(0,0,0,0.3)] text-[11px] uppercase tracking-wider"
                   >
                     STUDENTS
                   </th>
@@ -1281,7 +1231,7 @@ export function ClassRegisterView({
                       colHeaderClass +=
                         "bg-[#e0e7ff] dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 ";
                     } else {
-                      colHeaderClass += "bg-[#e6f4f1] dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 ";
+                      colHeaderClass += "bg-slate-50 dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 ";
                     }
 
                     const isTodayCol =
@@ -1303,7 +1253,7 @@ export function ClassRegisterView({
                             (currentYearMonth === todayYearMonth && d.dayOfMonth === todayDayOfMonth) ||
                             (currentYearMonth === "2026-09" && d.dayOfMonth === 30)
                           ) ? (
-                            <span className="size-6 rounded-full bg-[#0f766e] text-white font-bold text-xs flex items-center justify-center shadow-xs mx-auto">
+                            <span className="size-6 rounded-full bg-brand text-white font-bold text-xs flex items-center justify-center shadow-xs mx-auto">
                               {d.dayOfMonth}
                             </span>
                           ) : (
@@ -1402,19 +1352,19 @@ export function ClassRegisterView({
                   })}
 
                   {/* Monthly Summary Columns matching Image 1 */}
-                  <th className="sticky top-0 z-30 py-2.5 px-1.5 text-center font-bold text-xs text-[#0f766e] dark:text-emerald-400 border-l-2 border-[#0f766e]/30 dark:border-emerald-700/50 border-r border-slate-200/80 dark:border-zinc-800 border-b border-slate-200/80 dark:border-zinc-800 w-[64px] min-w-[64px] bg-[#e6f4f1] dark:bg-zinc-900">
+                  <th className="sticky top-0 z-30 py-2.5 px-1.5 text-center font-semibold text-xs text-emerald-600 dark:text-emerald-400 border-l-2 border-slate-200/90 dark:border-zinc-700 border-r border-slate-200/80 dark:border-zinc-800 border-b border-slate-200/80 dark:border-zinc-800 w-[64px] min-w-[64px] bg-slate-50 dark:bg-zinc-900">
                     Present
                   </th>
-                  <th className="sticky top-0 z-30 py-2.5 px-1.5 text-center font-bold text-xs text-[#0f766e] dark:text-emerald-400 border-r border-slate-200/80 dark:border-zinc-800 border-b border-slate-200/80 dark:border-zinc-800 w-[50px] min-w-[50px] bg-[#e6f4f1] dark:bg-zinc-900">
+                  <th className="sticky top-0 z-30 py-2.5 px-1.5 text-center font-semibold text-xs text-slate-500 dark:text-zinc-400 border-r border-slate-200/80 dark:border-zinc-800 border-b border-slate-200/80 dark:border-zinc-800 w-[50px] min-w-[50px] bg-slate-50 dark:bg-zinc-900">
                     Late
                   </th>
-                  <th className="sticky top-0 z-30 py-2.5 px-1.5 text-center font-bold text-xs text-[#0f766e] dark:text-emerald-400 border-r border-slate-200/80 dark:border-zinc-800 border-b border-slate-200/80 dark:border-zinc-800 w-[54px] min-w-[54px] bg-[#e6f4f1] dark:bg-zinc-900">
+                  <th className="sticky top-0 z-30 py-2.5 px-1.5 text-center font-semibold text-xs text-slate-500 dark:text-zinc-400 border-r border-slate-200/80 dark:border-zinc-800 border-b border-slate-200/80 dark:border-zinc-800 w-[54px] min-w-[54px] bg-slate-50 dark:bg-zinc-900">
                     Leave
                   </th>
-                  <th className="sticky top-0 z-30 py-2.5 px-1.5 text-center font-bold text-xs text-[#0f766e] dark:text-emerald-400 border-r border-slate-200/80 dark:border-zinc-800 border-b border-slate-200/80 dark:border-zinc-800 w-[58px] min-w-[58px] bg-[#e6f4f1] dark:bg-zinc-900">
+                  <th className="sticky top-0 z-30 py-2.5 px-1.5 text-center font-semibold text-xs text-rose-600 dark:text-rose-400 border-r border-slate-200/80 dark:border-zinc-800 border-b border-slate-200/80 dark:border-zinc-800 w-[58px] min-w-[58px] bg-slate-50 dark:bg-zinc-900">
                     Absent
                   </th>
-                  <th className="sticky top-0 z-30 py-2.5 px-1.5 text-center font-bold text-xs text-[#0f766e] dark:text-emerald-400 border-r border-slate-200/80 dark:border-zinc-800 border-b border-slate-200/80 dark:border-zinc-800 w-[50px] min-w-[50px] bg-[#e6f4f1] dark:bg-zinc-900">
+                  <th className="sticky top-0 z-30 py-2.5 px-1.5 text-center font-semibold text-xs text-slate-500 dark:text-zinc-400 border-r border-slate-200/80 dark:border-zinc-800 border-b border-slate-200/80 dark:border-zinc-800 w-[50px] min-w-[50px] bg-slate-50 dark:bg-zinc-900">
                     %
                   </th>
                 </tr>
@@ -1446,7 +1396,7 @@ export function ClassRegisterView({
                         </td>
                       ))}
                       {/* Summary column skeletons */}
-                      <td className="py-3 px-1.5 text-center border-l-2 border-[#0f766e]/30 dark:border-emerald-700/50 border-r border-slate-100 dark:border-zinc-800/60 border-b border-slate-100 dark:border-zinc-800/60 w-[64px] min-w-[64px]">
+                      <td className="py-3 px-1.5 text-center border-l-2 border-slate-200/90 dark:border-zinc-700 border-r border-slate-100 dark:border-zinc-800/60 border-b border-slate-100 dark:border-zinc-800/60 w-[64px] min-w-[64px]">
                         <Skeleton className="h-4 w-6 mx-auto" />
                       </td>
                       <td className="py-3 px-1 text-center border-r border-slate-100 dark:border-zinc-800/60 border-b border-slate-100 dark:border-zinc-800/60 w-[50px] min-w-[50px]">
@@ -1751,7 +1701,7 @@ export function ClassRegisterView({
                         })}
 
                         {/* 5 Monthly Summary columns for this student matching Image 1 */}
-                        <td className="py-2 px-1 text-center font-bold text-xs text-slate-800 dark:text-zinc-200 border-l-2 border-[#0f766e]/30 dark:border-emerald-700/50 border-r border-slate-100 dark:border-zinc-800/60 border-b border-slate-100 dark:border-zinc-800/60 w-[64px] min-w-[64px] h-11">
+                        <td className="py-2 px-1 text-center font-bold text-xs text-slate-800 dark:text-zinc-200 border-l-2 border-slate-200/90 dark:border-zinc-700 border-r border-slate-100 dark:border-zinc-800/60 border-b border-slate-100 dark:border-zinc-800/60 w-[64px] min-w-[64px] h-11">
                           {summary?.present ?? 0}
                         </td>
                         <td
@@ -1791,11 +1741,11 @@ export function ClassRegisterView({
               </tbody>
 
               {/* Present each day table footer matching user image (media_1790778610047.png) */}
-              <tfoot className="bg-[#e6f4f1]/80 dark:bg-emerald-950/40 text-xs">
+              <tfoot className="bg-slate-50/90 dark:bg-zinc-900/90 text-xs">
                 <tr>
                   <td
                     colSpan={2}
-                    className="sticky left-0 z-20 bg-[#e6f4f1] dark:bg-emerald-950/90 text-[#0f766e] dark:text-emerald-300 font-bold px-4 py-2.5 text-xs border-r-2 border-slate-200/90 dark:border-zinc-700 border-t border-slate-200/80 dark:border-zinc-800 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.06)]"
+                    className="sticky left-0 z-20 bg-slate-50 dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 font-semibold px-4 py-2.5 text-xs border-r-2 border-slate-200/90 dark:border-zinc-700 border-t border-slate-200/80 dark:border-zinc-800 shadow-[4px_0_10px_-2px_rgba(0,0,0,0.06)]"
                   >
                     Present each day
                   </td>
@@ -1825,7 +1775,7 @@ export function ClassRegisterView({
                     );
                   })}
                   {/* Summary columns footer cells */}
-                  <td className="py-2.5 px-1 text-center font-bold text-xs text-slate-800 dark:text-zinc-200 border-l-2 border-[#0f766e]/30 dark:border-emerald-700/50 border-r border-slate-200/80 dark:border-zinc-800 border-t border-slate-200/80 dark:border-zinc-800 w-[64px] min-w-[64px]">
+                  <td className="py-2.5 px-1 text-center font-bold text-xs text-slate-800 dark:text-zinc-200 border-l-2 border-slate-200/90 dark:border-zinc-700 border-r border-slate-200/80 dark:border-zinc-800 border-t border-slate-200/80 dark:border-zinc-800 w-[64px] min-w-[64px]">
                     {overallStats.totalPresent}
                   </td>
                   <td className="py-2.5 px-1 text-center font-bold text-xs text-slate-400 dark:text-zinc-500 border-r border-slate-200/80 dark:border-zinc-800 border-t border-slate-200/80 dark:border-zinc-800 w-[50px] min-w-[50px]">
@@ -1953,7 +1903,7 @@ export function ClassRegisterView({
                 <div
                   className={`text-2xl font-bold tracking-tight ${
                     sessionKpis.classAvg >= 75
-                      ? "text-[#0D9488] dark:text-teal-400"
+                      ? "text-brand dark:text-blue-400"
                       : "text-[#8B1A1A] dark:text-rose-400"
                   }`}
                 >
@@ -2059,7 +2009,7 @@ export function ClassRegisterView({
 
           {/* Full Academic Session Student Summary Table matching Image 1 */}
           <div className="bg-white dark:bg-zinc-950 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs overflow-hidden">
-            <div className="overflow-x-auto">
+            <div className="no-scrollbar overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-slate-50/80 dark:bg-zinc-900/60 border-b border-slate-200/80 dark:border-zinc-800 text-[11px] font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider">
@@ -2105,7 +2055,7 @@ export function ClassRegisterView({
                           {/* Student Info: Avatar + Name + Roll */}
                           <td className="px-4 py-4 whitespace-nowrap">
                             <div className="flex items-center gap-3">
-                              <span className="size-8 rounded-full bg-teal-100 text-teal-800 dark:bg-teal-950/70 dark:text-teal-300 flex items-center justify-center font-bold text-xs shrink-0 select-none">
+                              <span className="size-8 rounded-full bg-slate-100 text-slate-500 dark:bg-zinc-800 dark:text-zinc-400 flex items-center justify-center font-semibold text-[11px] shrink-0 select-none">
                                 {row.initials}
                               </span>
                               <div>
@@ -2235,7 +2185,7 @@ export function ClassRegisterView({
             size="sm"
             onClick={handleSaveAll}
             disabled={isSaving}
-            className="h-8 px-5 rounded-full bg-[#0f766e] hover:bg-[#0d655e] text-white text-xs font-semibold shadow-xs cursor-pointer gap-1.5"
+            className="h-8 px-5 rounded-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold shadow-xs cursor-pointer gap-1.5"
           >
             {isSaving ? (
               <>

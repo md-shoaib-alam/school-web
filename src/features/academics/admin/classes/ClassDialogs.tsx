@@ -30,6 +30,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import type { ClassInfo } from "@/types";
 
 // ==========================================
@@ -46,6 +51,18 @@ function initialsOf(name: string) {
     .toUpperCase();
 }
 
+function useIsSmallScreen() {
+  const [isSmall, setIsSmall] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const update = () => setIsSmall(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return isSmall;
+}
+
 function TeacherPicker({
   value,
   onChange,
@@ -59,9 +76,9 @@ function TeacherPicker({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const isSmall = useIsSmallScreen();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
-  const fieldRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
 
@@ -85,40 +102,20 @@ function TeacherPicker({
 
   useEffect(() => {
     if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (fieldRef.current && !fieldRef.current.contains(e.target as Node)) onOpenChange(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [open, onOpenChange]);
-
-  useEffect(() => {
-    if (!open) return;
-    inputRef.current?.focus();
-  }, [open]);
-
-  const [fit, setFit] = useState({ above: false, listMax: 292 });
-  const measureFit = () => {
-    const r = fieldRef.current?.getBoundingClientRect();
-    if (!r) return;
-    const chrome = 160; // header + pinned none + hints + gap
-    const below = window.innerHeight - r.bottom - 8;
-    const above = r.top - 8;
-    if (below >= 292 + chrome || below >= above) {
-      setFit({ above: false, listMax: Math.max(96, Math.min(292, below - chrome)) });
-    } else {
-      setFit({ above: true, listMax: Math.max(96, Math.min(292, above - chrome)) });
-    }
-  };
-
-  useEffect(() => {
-    if (!open) return;
     listRef.current?.children[active]?.scrollIntoView({ block: "nearest" });
   }, [active, open, shown.length]);
 
   const pick = (id: string) => {
     onChange(id);
     onOpenChange(false);
+  };
+
+  const handleOpenChange = (next: boolean) => {
+    if (next) {
+      setQuery("");
+      setActive(Math.max(0, teachers.findIndex((t) => t.id === value)));
+    }
+    onOpenChange(next);
   };
 
   const onKeyDown = (e: ReactKeyboardEvent) => {
@@ -134,8 +131,6 @@ function TeacherPicker({
     } else if (e.key === "Escape") {
       e.preventDefault();
       e.stopPropagation();
-      onOpenChange(false);
-    } else if (e.key === "Tab") {
       onOpenChange(false);
     }
   };
@@ -156,149 +151,199 @@ function TeacherPicker({
     <span
       className={`flex shrink-0 items-center justify-center rounded-full font-bold ${size} ${
         isSelected
-          ? "bg-brand text-white"
-          : "bg-muted text-muted-foreground"
+          ? "bg-brand/15 text-brand dark:bg-brand/25 dark:text-blue-300"
+          : "bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400"
       }`}
     >
       {initialsOf(name)}
     </span>
   );
 
-  return (
-    <div ref={fieldRef} className="relative">
-      {!open ? (
-        <button
-          type="button"
-          role="combobox"
-          aria-expanded={false}
-          aria-controls="teacher-list"
-          onClick={() => {
-            setQuery("");
-            setActive(Math.max(0, teachers.findIndex((t) => t.id === value)));
-            measureFit();
-            onOpenChange(true);
-          }}
-          className="flex h-12 w-full items-center gap-3 rounded-xl border border-border bg-muted pl-2 pr-3.5 text-left text-[15px] font-medium text-foreground hover:bg-accent/60"
-        >
-          {selected ? (
-            avatar(selected.name, true)
-          ) : (
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
-              –
-            </span>
-          )}
-          <span className={`flex-1 truncate ${selected ? "" : "text-muted-foreground"}`}>
-            {selected ? selected.name : "Unassigned / None"}
-          </span>
-          <ChevronsUpDown className="size-4 shrink-0 opacity-50" />
-        </button>
+  const triggerButton = (
+    <button
+      type="button"
+      role="combobox"
+      aria-expanded={open}
+      aria-controls="teacher-list"
+      onClick={isSmall ? () => handleOpenChange(true) : undefined}
+      className={`flex h-10 w-full items-center gap-2.5 rounded-full border bg-muted pl-1.5 pr-3.5 text-left text-sm font-medium text-foreground transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:border-brand dark:focus-visible:border-brand cursor-pointer ${
+        open ? "border-brand dark:border-brand" : "border-border"
+      }`}
+    >
+      {selected ? (
+        avatar(selected.name, true, "size-7 text-[11px]")
       ) : (
-        <div className="flex h-12 items-center gap-3 rounded-xl border border-brand bg-muted px-3">
-          <Search className="size-4 shrink-0 text-brand dark:text-blue-400" />
-          <input
-            ref={inputRef}
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setActive(0);
-            }}
-            onKeyDown={onKeyDown}
-            role="combobox"
-            aria-expanded
-            aria-controls="teacher-list"
-            aria-label="Search teachers"
-            placeholder="Search teachers…"
-            autoComplete="off"
-            className="min-w-0 flex-1 bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground"
-          />
-          {query && (
-            <button
-              type="button"
-              aria-label="Clear search"
-              onClick={() => {
-                setQuery("");
-                setActive(0);
-                inputRef.current?.focus();
-              }}
-              className="flex size-7 shrink-0 items-center justify-center rounded-full bg-border/60 text-muted-foreground"
-            >
-              <X className="size-3" />
-            </button>
-          )}
-        </div>
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-slate-200 dark:bg-zinc-700 text-muted-foreground text-xs">
+          –
+        </span>
       )}
+      <span className={`flex-1 truncate ${selected ? "" : "text-muted-foreground"}`}>
+        {selected ? selected.name : "Unassigned / None"}
+      </span>
+      <ChevronsUpDown className="size-4 shrink-0 opacity-50" />
+    </button>
+  );
 
-      {open && (
-        <div className={`absolute left-0 right-0 z-50 overflow-hidden rounded-2xl border border-border bg-popover shadow-2xl ${fit.above ? "bottom-[calc(100%+8px)]" : "top-[calc(100%+8px)]"}`}>
-          <div className="flex items-center justify-between px-4 pb-2 pt-3.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            <span>{q ? "Best matches" : "All teachers"}</span>
-            <span>{q ? `${shown.length} of ${teachers.length}` : teachers.length}</span>
-          </div>
-          <ul id="teacher-list" ref={listRef} role="listbox" aria-label="Teachers" style={{ maxHeight: fit.listMax }} className="flex flex-col gap-0.5 overflow-y-auto px-2 pb-1">
-            {shown.length === 0 ? (
-              <li className="px-3 py-5 text-center text-sm text-muted-foreground">
-                No teachers match “{query.trim()}”
-              </li>
-            ) : (
-              shown.map((t, i) => (
-                <li
-                  key={t.id}
-                  role="option"
-                  aria-selected={t.id === value}
-                  onMouseMove={() => i !== active && setActive(i)}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => pick(t.id)}
-                  className={`flex h-14 flex-none cursor-pointer items-center gap-3 rounded-xl px-3 ${
-                    i === active ? "bg-brand/10" : ""
+  const pickerBody = (
+    <>
+      <div className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-2.5">
+        <Search className="size-4 shrink-0 text-brand dark:text-blue-400" />
+        <input
+          ref={inputRef}
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setActive(0);
+          }}
+          onKeyDown={onKeyDown}
+          role="combobox"
+          aria-expanded
+          aria-controls="teacher-list"
+          aria-label="Search teachers"
+          placeholder="Search teachers…"
+          autoComplete="off"
+          className="min-w-0 flex-1 bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground"
+        />
+        {query && (
+          <button
+            type="button"
+            aria-label="Clear search"
+            onClick={() => {
+              setQuery("");
+              setActive(0);
+              inputRef.current?.focus();
+            }}
+            className="flex size-6 shrink-0 items-center justify-center rounded-full bg-border/60 text-muted-foreground hover:text-foreground cursor-pointer"
+          >
+            <X className="size-3" />
+          </button>
+        )}
+      </div>
+      <div className="flex shrink-0 items-center justify-between px-3.5 pb-1.5 pt-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <span>{q ? "Best matches" : "All teachers"}</span>
+        <span>{q ? `${shown.length} of ${teachers.length}` : teachers.length}</span>
+      </div>
+      <ul
+        id="teacher-list"
+        ref={listRef}
+        role="listbox"
+        aria-label="Teachers"
+        className={`flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2 pb-1.5 ${
+          isSmall ? "max-h-[48dvh]" : "max-h-[192px]"
+        }`}
+      >
+        {shown.length === 0 ? (
+          <li className="px-3 py-4 text-center text-xs text-muted-foreground">
+            No teachers match “{query.trim()}”
+          </li>
+        ) : (
+          shown.map((t, i) => (
+            <li
+              key={t.id}
+              role="option"
+              aria-selected={t.id === value}
+              onMouseMove={() => !isSmall && i !== active && setActive(i)}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => pick(t.id)}
+              className={`flex h-11 sm:h-10 flex-none cursor-pointer items-center gap-2.5 rounded-xl px-2.5 ${
+                i === active && !isSmall ? "bg-brand/10" : ""
+              } ${t.id === value && isSmall ? "bg-brand/10" : ""}`}
+            >
+              {avatar(t.name, t.id === value, "size-7 text-[10px]")}
+              <span className="flex-1 truncate text-sm font-medium text-foreground">
+                <Highlight text={t.name} />
+              </span>
+              {t.id === value ? (
+                <Check className="size-4 shrink-0 text-brand dark:text-blue-400" />
+              ) : (
+                <span
+                  className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                    (t.classes || []).length > 0
+                      ? "bg-slate-100 dark:bg-zinc-800 text-muted-foreground"
+                      : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
                   }`}
                 >
-                  {avatar(t.name, t.id === value)}
-                  <span className="flex-1 truncate text-[15px] font-semibold text-foreground">
-                    <Highlight text={t.name} />
-                  </span>
-                  {t.id === value ? (
-                    <Check className="size-5 shrink-0 text-brand dark:text-blue-400" />
-                  ) : (
-                    <span
-                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                        (t.classes || []).length > 0
-                          ? "border border-border text-muted-foreground"
-                          : "bg-brand text-white"
-                      }`}
-                    >
-                      {(t.classes || []).length > 0 ? "Has class" : "Free"}
-                    </span>
-                  )}
-                </li>
-              ))
-            )}
-          </ul>
-          <div className="mt-2 border-t border-border bg-muted/40 p-2">
-            <button
-              type="button"
-              role="option"
-              aria-selected={!value}
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => pick("")}
-              className={`flex h-12 w-full items-center gap-3 rounded-xl px-3 text-left hover:bg-accent/50 ${
-                !value ? "bg-accent" : ""
-              }`}
-            >
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full border-[1.5px] border-dashed border-muted-foreground/50 text-muted-foreground">
-                <UserRound className="size-4" />
-              </span>
-              <span className="flex-1 text-sm font-medium text-muted-foreground">Unassigned / None</span>
-              {!value && <Check className="size-5 shrink-0 text-brand dark:text-blue-400" />}
-            </button>
-          </div>
-          <div className="hidden gap-4 border-t border-border px-4 py-2.5 text-xs text-muted-foreground sm:flex">
-            <span>↑↓ navigate</span>
-            <span>Enter select</span>
-            <span>Esc close</span>
-          </div>
-        </div>
-      )}
-    </div>
+                  {(t.classes || []).length > 0 ? "Has class" : "Free"}
+                </span>
+              )}
+            </li>
+          ))
+        )}
+      </ul>
+      <div className="shrink-0 border-t border-border bg-muted/40 p-1.5">
+        <button
+          type="button"
+          role="option"
+          aria-selected={!value}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => pick("")}
+          className={`flex h-10 sm:h-9 w-full items-center gap-2.5 rounded-xl px-2.5 text-left hover:bg-accent/50 cursor-pointer ${
+            !value ? "bg-accent" : ""
+          }`}
+        >
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-dashed border-muted-foreground/50 text-muted-foreground">
+            <UserRound className="size-3" />
+          </span>
+          <span className="flex-1 text-xs font-medium text-muted-foreground">Unassigned / None</span>
+          {!value && <Check className="size-4 shrink-0 text-brand dark:text-blue-400" />}
+        </button>
+      </div>
+      <div className="hidden shrink-0 gap-4 border-t border-border px-3.5 py-1.5 text-[11px] text-muted-foreground sm:flex">
+        <span>↑↓ navigate</span>
+        <span>Enter select</span>
+        <span>Esc close</span>
+      </div>
+    </>
+  );
+
+  if (isSmall) {
+    return (
+      <>
+        {triggerButton}
+        <Dialog open={open} onOpenChange={handleOpenChange}>
+          <DialogContent
+            showCloseButton={false}
+            onOpenAutoFocus={(e) => e.preventDefault()}
+            className="top-[max(1rem,env(safe-area-inset-top))] translate-y-0 z-[70] flex w-[calc(100%-1.5rem)] max-w-md max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden rounded-3xl border border-border bg-popover p-0 shadow-2xl"
+          >
+            <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
+              <DialogTitle className="text-sm font-bold tracking-tight text-foreground">
+                Select Class Teacher
+              </DialogTitle>
+              <button
+                type="button"
+                aria-label="Close"
+                onClick={() => onOpenChange(false)}
+                className="flex size-7 items-center justify-center rounded-full bg-muted text-muted-foreground hover:text-foreground cursor-pointer"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+            {pickerBody}
+          </DialogContent>
+        </Dialog>
+      </>
+    );
+  }
+
+  return (
+    <Popover modal={true} open={open} onOpenChange={handleOpenChange}>
+      <PopoverTrigger asChild>{triggerButton}</PopoverTrigger>
+      <PopoverContent
+        side="bottom"
+        align="start"
+        sideOffset={6}
+        collisionPadding={12}
+        avoidCollisions
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          inputRef.current?.focus();
+        }}
+        className="z-[60] flex max-h-[min(320px,var(--radix-popover-content-available-height))] w-[var(--radix-popover-trigger-width)] flex-col overflow-hidden rounded-2xl border border-border bg-popover p-0 shadow-xl"
+      >
+        {pickerBody}
+      </PopoverContent>
+    </Popover>
   );
 }
 
@@ -333,8 +378,8 @@ function ClassForm({ value, onChange, enableGradeSelection = false, teachers = [
   // list would otherwise sit under the select popup.
   const closeTeacherOnOpen = (o: boolean) => { if (o) setTeacherOpen(false); };
   return (
-    <div className="grid gap-4 py-2">
-      <div className="grid grid-cols-2 gap-4">
+    <div className="grid gap-4 py-1">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
         <div className="grid gap-2">
           <Label className="text-sm font-semibold text-foreground">Class Name</Label>
           <Select
@@ -349,7 +394,7 @@ function ClassForm({ value, onChange, enableGradeSelection = false, teachers = [
               });
             }}
           >
-            <SelectTrigger className="h-12 w-full rounded-xl border-border bg-muted px-4 text-[15px] font-medium">
+            <SelectTrigger className="h-10 w-full rounded-full border-border bg-muted px-4 text-sm font-medium focus-visible:ring-0 focus-visible:border-brand dark:focus-visible:border-brand">
               <SelectValue placeholder="Select" />
             </SelectTrigger>
             <SelectContent>
@@ -372,7 +417,7 @@ function ClassForm({ value, onChange, enableGradeSelection = false, teachers = [
             onOpenChange={closeTeacherOnOpen}
             onValueChange={(v) => onChange({ ...value, section: v })}
           >
-            <SelectTrigger className="h-12 w-full rounded-xl border-border bg-muted px-4 text-[15px] font-medium">
+            <SelectTrigger className="h-10 w-full rounded-full border-border bg-muted px-4 text-sm font-medium focus-visible:ring-0 focus-visible:border-brand dark:focus-visible:border-brand">
               <SelectValue placeholder="Select" />
             </SelectTrigger>
             <SelectContent>
@@ -393,7 +438,7 @@ function ClassForm({ value, onChange, enableGradeSelection = false, teachers = [
             onOpenChange={closeTeacherOnOpen}
             onValueChange={(v) => onChange({ ...value, grade: v })}
           >
-            <SelectTrigger className="h-12 w-full rounded-xl border-border bg-muted px-4 text-[15px] font-medium">
+            <SelectTrigger className="h-10 w-full rounded-full border-border bg-muted px-4 text-sm font-medium focus-visible:ring-0 focus-visible:border-brand dark:focus-visible:border-brand">
               <SelectValue placeholder="Select class level" />
             </SelectTrigger>
             <SelectContent>
@@ -428,7 +473,7 @@ function ClassForm({ value, onChange, enableGradeSelection = false, teachers = [
           value={value.capacity}
           onChange={(e) => onChange({ ...value, capacity: e.target.value })}
           placeholder="40"
-          className="h-12 rounded-xl border-border bg-muted text-[15px] font-medium"
+          className="h-10 rounded-full border-border bg-muted px-4 text-sm font-medium focus-visible:ring-0 focus-visible:border-brand dark:focus-visible:border-brand"
         />
       </div>
     </div>
@@ -475,22 +520,22 @@ export function ClassDialogs({
     <>
       {/* Add Class Dialog */}
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="sm:max-w-md rounded-3xl bg-card p-6 sm:p-8">
-          <DialogHeader>
-            <DialogTitle className="text-[22px] font-bold">Add New Class</DialogTitle>
-            <DialogDescription>Create a new class section</DialogDescription>
+        <DialogContent className="sm:max-w-[520px] max-h-[90dvh] overflow-y-auto rounded-3xl bg-card p-5 sm:p-7 gap-5">
+          <DialogHeader className="text-left">
+            <DialogTitle className="text-lg font-bold tracking-tight">Add New Class</DialogTitle>
+            <DialogDescription className="text-xs sm:text-sm">Create a new class section</DialogDescription>
           </DialogHeader>
           <ClassForm value={addFormData} onChange={setAddFormData} enableGradeSelection={enableGradeSelection} teachers={teachers} />
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setAddOpen(false)} className="h-12 rounded-xl px-6 bg-muted font-semibold text-[15px]">
+          <DialogFooter className="flex-row justify-end gap-2 pt-1">
+            <Button variant="outline" onClick={() => setAddOpen(false)} className="h-10 rounded-full px-5 font-semibold text-xs sm:text-sm cursor-pointer">
               Cancel
             </Button>
             <Button
-              className="h-12 rounded-xl px-6 bg-brand hover:bg-brand/90 text-brand-foreground font-bold text-[15px]"
+              className="h-10 rounded-full px-5 bg-brand hover:bg-brand/90 text-brand-foreground font-semibold text-xs sm:text-sm cursor-pointer"
               onClick={onAdd}
               disabled={adding || !addFormData.name || !addFormData.section || (!enableGradeSelection ? !getMappedGradeFromName(addFormData.name) : !addFormData.grade)}
             >
-              {adding && <Loader2 className="size-4 mr-2 animate-spin" />}
+              {adding && <Loader2 className="size-4 animate-spin" />}
               {adding ? "Adding..." : "Add Class"}
             </Button>
           </DialogFooter>
@@ -499,22 +544,22 @@ export function ClassDialogs({
 
       {/* Edit Class Dialog */}
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="sm:max-w-md rounded-3xl bg-card p-6 sm:p-8">
-          <DialogHeader>
-            <DialogTitle className="text-[22px] font-bold">Edit Class</DialogTitle>
-            <DialogDescription>Update class details</DialogDescription>
+        <DialogContent className="sm:max-w-[520px] max-h-[90dvh] overflow-y-auto rounded-3xl bg-card p-5 sm:p-7 gap-5">
+          <DialogHeader className="text-left">
+            <DialogTitle className="text-lg font-bold tracking-tight">Edit Class</DialogTitle>
+            <DialogDescription className="text-xs sm:text-sm">Update class details</DialogDescription>
           </DialogHeader>
           <ClassForm value={editData} onChange={setEditData} enableGradeSelection={enableGradeSelection} teachers={teachers} />
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setEditOpen(false)} className="h-12 rounded-xl px-6 bg-muted font-semibold text-[15px]">
+          <DialogFooter className="flex-row justify-end gap-2 pt-1">
+            <Button variant="outline" onClick={() => setEditOpen(false)} className="h-10 rounded-full px-5 font-semibold text-xs sm:text-sm cursor-pointer">
               Cancel
             </Button>
             <Button
-              className="h-12 rounded-xl px-6 bg-brand hover:bg-brand/90 text-brand-foreground font-bold text-[15px]"
+              className="h-10 rounded-full px-5 bg-brand hover:bg-brand/90 text-brand-foreground font-semibold text-xs sm:text-sm cursor-pointer"
               onClick={onEdit}
               disabled={editing || !editData.name || !editData.section || (!enableGradeSelection ? !getMappedGradeFromName(editData.name) : !editData.grade)}
             >
-              {editing && <Loader2 className="size-4 mr-2 animate-spin" />}
+              {editing && <Loader2 className="size-4 animate-spin" />}
               {editing ? "Saving..." : "Save Changes"}
             </Button>
           </DialogFooter>
@@ -523,7 +568,7 @@ export function ClassDialogs({
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
-        <AlertDialogContent>
+        <AlertDialogContent className="rounded-3xl">
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Class</AlertDialogTitle>
             <AlertDialogDescription>
@@ -536,13 +581,13 @@ export function ClassDialogs({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleting} className="rounded-full">Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={onDelete}
               disabled={deleting}
-              className="bg-red-600 hover:bg-red-700 text-white"
+              className="rounded-full bg-red-600 hover:bg-red-700 text-white"
             >
-              {deleting && <Loader2 className="size-4 mr-2 animate-spin" />}
+              {deleting && <Loader2 className="size-4 animate-spin" />}
               {deleting ? "Deleting..." : "Delete"}
             </AlertDialogAction>
           </AlertDialogFooter>

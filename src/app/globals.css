@@ -3,27 +3,6 @@
 @import "lenis/dist/lenis.css";
 @import "@openuidev/react-ui/layered/styles/index.css";
 
-.openui-overview-flush {
-  --openui-dashboard-page: transparent;
-  display: block;
-}
-.openui-overview-flush > *,
-.openui-overview-flush .openui-dashboard-dashboard,
-.openui-overview-flush .openui-dashboard-root {
-  --openui-dashboard-page: transparent !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-}
-.openui-overview-flush .openui-dashboard-kpis {
-  border-radius: 1.5rem !important;
-  border-color: var(--border) !important;
-  background: var(--card) !important;
-  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.03) !important;
-}
-
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -537,18 +516,24 @@
   scrollbar-width: none;
 }
 
-/* Global Loading Progress Bar */
+/* Global Loading Progress Bar (minimal flat hairline) */
 .loading-progress-bar {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  height: 2.5px;
-  background: linear-gradient(90deg, #0d9488 0%, #14b8a6 55%, #2dd4bf 100%);
-  box-shadow: 0 0 8px rgba(13, 148, 136, 0.35);
+  height: 2px;
+  background: var(--brand, #0a61ee);
   z-index: 9999;
   transform-origin: left;
-  animation: loading-progress 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: loading-progress 4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.loading-progress-bar[data-state="done"] {
+  animation: none;
+  transform: scaleX(1);
+  opacity: 0;
+  transition: transform 160ms ease-out, opacity 200ms ease-out 40ms;
 }
 
 @keyframes shimmer {
@@ -623,8 +608,9 @@
 
 @keyframes loading-progress {
   0% { transform: scaleX(0); opacity: 1; }
-  50% { transform: scaleX(0.7); opacity: 1; }
-  100% { transform: scaleX(1); opacity: 0; }
+  20% { transform: scaleX(0.32); opacity: 1; }
+  55% { transform: scaleX(0.68); opacity: 1; }
+  100% { transform: scaleX(0.88); opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

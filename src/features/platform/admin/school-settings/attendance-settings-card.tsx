@@ -86,7 +86,7 @@ export function AttendanceSettingsCard() {
               {value.mode === "period" && (
                 <div className="rounded-xl bg-muted/60 p-3 text-xs leading-relaxed text-muted-foreground">
                   <p>Each class follows its own timetable for the selected day. Breaks are skipped. Days without lessons have no attendance to mark.</p>
-                  <p className="mt-1">The first lesson sets the daily register and parent summary.</p>
+                  <p className="mt-1">Choose a class in the register, then switch subjects to see attendance and export reports for one subject at a time.</p>
                   {slug && <Link href={`/${encodeURIComponent(slug)}/timetable`} className="mt-2 inline-flex items-center gap-1.5 font-semibold text-brand hover:underline dark:text-blue-300">
                     <CalendarDays className="size-4" /> View timetable
                   </Link>}

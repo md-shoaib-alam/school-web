@@ -6,8 +6,12 @@ import { useCallback, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
+import { ErrorState } from "@/components/shared/error-state";
 import { apiFetch } from "@/lib/api";
 import { ClassRegisterList, type ClassItem } from "./ClassRegisterList";
+import { PeriodRegisterSkeleton } from "./PeriodRegisterSkeleton";
+import { PeriodRegisterView } from "./PeriodRegisterView";
+import type { RegisterDay } from "./period-register";
 import { ClassRegisterView } from "./ClassRegisterView";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -50,6 +54,7 @@ export function AttendanceRegisterView({
 
   const classSlug = routeClassSlug || searchParams.get("classSlug") || "";
   const [activeTab, setActiveTab] = useUrlTab(initialTab, ["register", "summary"]);
+  const [layout, setLayout] = useUrlTab("daily", ["daily", "period"], "registerLayout");
   const currentYearMonth =
     routeMonth || searchParams.get("month") || getDefaultYearMonth();
 
@@ -76,9 +81,9 @@ export function AttendanceRegisterView({
 
   // Single optimized endpoint: returns classes, selectedClass, students, month records, and SQL-aggregated summaryCounts
   const { currentTenantId, currentUser } = useAppStore();
-  const includeSummary = activeTab === "summary" ? "1" : "0";
-  const { data: registerData, isLoading, isPlaceholderData } = useQuery({
-    queryKey: ["attendance-register-bundle", classSlug, currentYearMonth, includeSummary, currentTenantId, currentUser?.id],
+  const includeSummary = !periodMode && layout === "daily" && activeTab === "summary" ? "1" : "0";
+  const { data: registerData, isLoading, isPlaceholderData, error, refetch } = useQuery({
+    queryKey: ["attendance-register-bundle", classSlug, currentYearMonth, includeSummary, currentTenantId, currentUser?.id, periodMode],
     queryFn: async () => {
       const params = new URLSearchParams();
       if (classSlug) params.set("classSlug", classSlug);
@@ -86,14 +91,14 @@ export function AttendanceRegisterView({
       if (includeSummary === "1") params.set("includeSummary", "1");
       const res = await apiFetch(`/api/attendance/register?${params.toString()}`);
       if (!res.ok) {
-        return { classes: [], selectedClass: null, students: [], records: [], summaryCounts: {} };
+        throw new Error("Could not load the attendance register.");
       }
       return res.json();
     },
     // Preserve this class header while fetching the other panel. Never reuse another class or month.
     placeholderData: (previous, query) => {
       const key = query?.queryKey;
-      if (!previous || key?.[1] !== classSlug || key[2] !== currentYearMonth || key[4] !== currentTenantId || key[5] !== currentUser?.id) return undefined;
+      if (!previous || key?.[1] !== classSlug || key[2] !== currentYearMonth || key[4] !== currentTenantId || key[5] !== currentUser?.id || key[6] !== periodMode) return undefined;
       return { classes: previous.classes, selectedClass: previous.selectedClass };
     },
     staleTime: 10_000,
@@ -113,6 +118,11 @@ export function AttendanceRegisterView({
       ) || null
     );
   }, [registerData, classes, classSlug]);
+
+  if (error) return <ErrorState title="Couldn't load attendance register" message={error.message} onRetry={() => refetch()} retryLabel="Retry" />;
+  const byPeriod = registerData?.periodMode ?? periodMode;
+  const showPeriods = byPeriod || layout === "period";
+  if (classSlug && showPeriods && (isLoading || isPlaceholderData)) return <PeriodRegisterSkeleton />;
 
   if (classSlug && isLoading && !selectedClass) {
     return (
@@ -184,10 +194,34 @@ export function AttendanceRegisterView({
   }
 
   if (classSlug && selectedClass) {
+    if (showPeriods) {
+      const route = (slug: string, month: string) => {
+        const params = new URLSearchParams();
+        if (activeTab === "summary") params.set("tab", "summary");
+        if (!byPeriod) params.set("registerLayout", "period");
+        router.push(`${basePath}/register/${encodeURIComponent(slug)}/${month}${params.size ? "?" + params : ""}`, { scroll: false });
+      };
+      return <PeriodRegisterView
+        key={selectedClass.id + currentYearMonth}
+        session={sessionStartDate && sessionEndDate ? sessionStartDate.slice(0,4) + "-" + sessionEndDate.slice(2,4) : undefined}
+        month={currentYearMonth} classes={classes} selected={selectedClass}
+        days={(registerData?.periodDays ?? []).filter((day: RegisterDay) => day.marked ||
+          ((!sessionStartDate || day.date >= sessionStartDate) && (!sessionEndDate || day.date <= sessionEndDate)))}
+        students={registerData?.students ?? []} daily={registerData?.records ?? []}
+        summary={activeTab === "summary"} onTab={setActiveTab} navigate={route}
+        back={() => navigateRegister({ tab: activeTab, classSlug: null })}
+        onDaily={!byPeriod ? () => setLayout("daily") : undefined}
+      />;
+    }
     return (
+      <>
+      {periodMode && registerData?.periodDates?.length > 0 && (
+        <button className="mb-2 rounded-full border px-3 py-2 text-xs font-medium text-brand" onClick={() => setLayout("period")}>
+          View period history
+        </button>
+      )}
       <ClassRegisterView
         key={String(periodMode) + selectedClass.id + currentYearMonth}
-        periodMode={periodMode}
         offDates={registerData?.offDates}
         periodDates={registerData?.periodDates}
         classId={selectedClass.id}
@@ -223,6 +257,7 @@ export function AttendanceRegisterView({
           });
         }}
       />
+      </>
     );
   }
 

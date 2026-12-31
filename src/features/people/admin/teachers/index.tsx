@@ -519,15 +519,15 @@ export function AdminTeachers() {
                 onSelect={openAiDashboard}
                 className="cursor-pointer"
               >
-                <Sparkles className="size-4 mr-2 text-teal-600 dark:text-teal-400" />
+                <Sparkles className="size-4 mr-2 text-brand dark:text-blue-400" />
                 AI Dashboard
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onSelect={() => setTrashOpen(true)}
-                className="text-rose-600 focus:text-rose-600 cursor-pointer"
+                className="text-rose-600 dark:text-rose-400 focus:text-rose-600 dark:focus:text-rose-400 cursor-pointer"
               >
-                <Trash2 className="size-4 mr-2" />
+                <Trash2 className="size-4 mr-2 text-rose-600 dark:text-rose-400" />
                 Trash
               </DropdownMenuItem>
             </DropdownMenuContent>

@@ -30,6 +30,7 @@ import {
   Clock,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ErrorState } from "@/components/shared/error-state";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -1415,8 +1416,8 @@ function GeneratedReportView({
   }, [activeColIds]);
 
   const roster = useReportRoster();
-  if (roster.isPending) return <p>Loading students…</p>;
-  if (roster.isError) return <Button onClick={() => roster.refetch()}>Could not load students. Retry</Button>;
+  if (roster.isPending) return <p role="status" className="py-10 text-center text-sm text-muted-foreground">Loading students…</p>;
+  if (roster.isError) return <ErrorState title="Could not load students" message="Please try again in a moment." onRetry={() => roster.refetch()} retryLabel="Retry" />;
   const students = filterRows(roster.data, template.config.classes, template.config.sessions, template.config.sortBy, template.config.sortDirection);
 
   // Export CSV

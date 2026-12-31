@@ -20,7 +20,9 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ErrorState } from "@/components/shared/error-state";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Popover,
   PopoverContent,
@@ -401,9 +403,73 @@ export function ClassDailyAttendanceView({
   }
 
   if (studentsError || attendanceError) {
-    return <div role="alert">Could not load the class register. <Button onClick={() => { void retryStudents(); void retryAttendance(); }}>Try again</Button> <Button onClick={onBack}>Back</Button></div>;
+    return (
+      <ErrorState
+        title="Couldn't load the class register"
+        message="Something went wrong while loading students or attendance records."
+        onBack={onBack}
+        onRetry={() => { void retryStudents(); void retryAttendance(); }}
+      />
+    );
   }
-  if (isRealClassId && (studentsLoading || attendanceLoading)) return <p role="status">Loading attendance…</p>;
+  if (isRealClassId && (studentsLoading || attendanceLoading)) {
+    return (
+      <div
+        role="status"
+        aria-label="Loading attendance"
+        className="flex flex-col min-h-[calc(100vh-56px-32px)] lg:min-h-[calc(100vh-56px-48px)] space-y-4 pt-1"
+      >
+        {/* Header skeleton: Back (left), Class badge (center), Date pill (right) */}
+        <div className="flex items-center justify-between gap-2 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+          <Skeleton className="h-9 w-20 rounded-full" />
+          <Skeleton className="h-9 w-36 rounded-full mx-auto hidden lg:block" />
+          <Skeleton className="h-9 w-36 rounded-full ml-auto" />
+        </div>
+
+        {/* Mobile class badge */}
+        <Skeleton className="h-9 w-40 rounded-full lg:hidden" />
+
+        {/* Summary / Toolbar skeleton */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <Skeleton className="h-10 w-full sm:w-72 rounded-full" />
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <Skeleton className="h-9 flex-1 sm:flex-none sm:w-28 rounded-full" />
+            <Skeleton className="h-9 flex-1 sm:flex-none sm:w-28 rounded-full" />
+          </div>
+        </div>
+
+        {/* Student marking list card skeleton */}
+        <div className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-card overflow-hidden">
+          <div className="hidden sm:flex items-center justify-between px-5 h-11 border-b border-slate-100 dark:border-zinc-800">
+            <Skeleton className="h-3 w-20 rounded-full" />
+            <Skeleton className="h-3 w-24 rounded-full" />
+          </div>
+          <div className="divide-y divide-slate-100 dark:divide-zinc-800/80">
+            {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+              <div
+                key={i}
+                className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3"
+              >
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <Skeleton className="hidden sm:block h-3.5 w-6 rounded-full shrink-0" />
+                  <Skeleton className="size-9 rounded-full shrink-0" />
+                  <div className="space-y-1.5 min-w-0 flex-1">
+                    <Skeleton className="h-4 w-36 max-w-full rounded-full" />
+                    <Skeleton className="h-3 w-20 rounded-full" />
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <Skeleton className="h-8 w-10 sm:w-20 rounded-full" />
+                  <Skeleton className="h-8 w-10 sm:w-20 rounded-full" />
+                  <Skeleton className="h-8 w-10 sm:w-16 rounded-full hidden sm:block" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col min-h-[calc(100vh-56px-32px)] lg:min-h-[calc(100vh-56px-48px)] space-y-4">
@@ -418,7 +484,7 @@ export function ClassDailyAttendanceView({
                 onClick={onBack}
                 className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs hover:bg-slate-50 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer group"
               >
-                <ArrowLeft className="size-3.5 text-[#0d9488] transition-transform group-hover:-translate-x-0.5" />
+                <ArrowLeft className="size-3.5 text-brand dark:text-blue-400 transition-transform group-hover:-translate-x-0.5" />
                 <span>Back</span>
               </button>
               {unsavedCount > 0 && (
@@ -669,7 +735,7 @@ export function ClassDailyAttendanceView({
 
       {/* 3. Students Daily Attendance Table (Desktop >= md) */}
       <div className="hidden md:flex bg-white dark:bg-zinc-950 rounded-2xl border border-slate-200/80 dark:border-zinc-800/80 shadow-xs overflow-hidden flex-col">
-        <div className="overflow-x-auto relative" style={{ scrollbarWidth: "thin" }}>
+        <div className="no-scrollbar overflow-x-auto relative">
           <table className="w-full text-left border-collapse">
             <thead className="sticky top-0 z-20">
               <tr className="border-b border-slate-100 dark:border-zinc-800/80 bg-slate-50/95 dark:bg-zinc-900/95 backdrop-blur-xs">

@@ -3,6 +3,7 @@
  * Includes silent token refresh with request queuing and automatic retry.
  */
 
+import { withDeadline } from './with-deadline';
 import { env } from './env';
 import { triggerGlobalRefresh } from './query-client';
 import {
@@ -273,7 +274,7 @@ async function request<T>(
   method: string,
   path: string,
   body?: unknown,
-  options?: { params?: Record<string, any> },
+  options?: { params?: Record<string, any>; signal?: AbortSignal },
   attempt: number = 0,
   authToken?: string
 ): Promise<T> {
@@ -295,6 +296,7 @@ async function request<T>(
   const res = await fetch(url, {
     method,
     headers: buildHeaders(isFormData, authToken),
+    signal: options?.signal,
     body: isFormData ? (body as FormData) : (body ? JSON.stringify(body) : undefined),
     keepalive: true,
   });
@@ -344,7 +346,7 @@ function extractApiErrorMessage(body: any, status: number): string {
 // ── Public API ──
 
 export const api = {
-  get: async <T = any>(path: string, options?: { params?: Record<string, any> }): Promise<T> => {
+  get: async <T = any>(path: string, options?: { params?: Record<string, any>; signal?: AbortSignal }): Promise<T> => {
     return request<T>('GET', path, undefined, options);
   },
 
@@ -398,7 +400,12 @@ export const api = {
 
 /** Login via Elysia : returns token + user data */
 export async function loginWithElysia(email: string, password: string) {
+  return withDeadline(20000, signal => submitLogin(email, password, signal));
+}
+
+async function submitLogin(email: string, password: string, signal: AbortSignal) {
   const res = await fetch(`${API_BASE}/auth/login`, {
+    signal,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password }),

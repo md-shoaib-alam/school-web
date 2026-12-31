@@ -31,8 +31,9 @@ export function useAttendanceSettings(tenantId: string | null) {
     queryKey: ["attendance-settings", tenantId],
     queryFn: ({ signal }) => requestAttendanceSettings(undefined, signal),
     enabled: !!tenantId,
-    staleTime: 0,
-    refetchOnWindowFocus: true,
-    retry: 1,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 15 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    retry: 2,
   });
 }
