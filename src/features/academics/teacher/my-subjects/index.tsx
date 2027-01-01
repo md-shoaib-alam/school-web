@@ -47,19 +47,6 @@ function formatTime(time: string): string {
   return `${displayHour}:${min} ${ampm}`;
 }
 
-function getShortDay(day: string) {
-  const map: Record<string, string> = {
-    monday: "Mon",
-    tuesday: "Tue",
-    wednesday: "Wed",
-    thursday: "Thu",
-    friday: "Fri",
-    saturday: "Sat",
-    sunday: "Sun",
-  };
-  return map[day.toLowerCase()] || day.substring(0, 3);
-}
-
 const DAY_ORDER: Record<string, number> = {
   monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6, sunday: 7
 };

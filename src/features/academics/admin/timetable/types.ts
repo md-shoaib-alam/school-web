@@ -1,4 +1,4 @@
-import type { ClassInfo, TimetableSlot as BaseTimetableSlot } from "@/types";
+import type { TimetableSlot as BaseTimetableSlot } from "@/types";
 
 export type ViewMode = "grid" | "list" | "day";
 

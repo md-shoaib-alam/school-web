@@ -4,7 +4,7 @@ import { useUrlTab } from "@/hooks/use-url-tab";
 import { useState, useMemo, useEffect } from 'react';
 import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ExamRecord, ClassOption } from './types';
-import { ActiveExamsTabs, TabType } from './active/ActiveExamsTabs';
+import { ActiveExamsTabs } from './active/ActiveExamsTabs';
 import { ActiveExamsPagination } from './active/ActiveExamsPagination';
 import { ActiveExamsSkeleton } from './active/ActiveExamsSkeleton';
 import { ActiveExamsEmptyState } from './active/ActiveExamsEmptyState';
@@ -91,21 +91,6 @@ export function ActiveExamsView({
 
   const allCurrentSelected =
     paginatedExams.length > 0 && paginatedExams.every((e) => selectedExamIds.includes(e.id));
-
-  const toggleSelectAll = () => {
-    if (allCurrentSelected) {
-      setSelectedExamIds((prev) => prev.filter((id) => !paginatedExams.some((e) => e.id === id)));
-    } else {
-      const idsToAdd = paginatedExams.map((e) => e.id);
-      setSelectedExamIds((prev) => Array.from(new Set([...prev, ...idsToAdd])));
-    }
-  };
-
-  const toggleSelectRow = (id: string) => {
-    setSelectedExamIds((prev) =>
-      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
-    );
-  };
 
   const handleDeleteExamIds = (ids: string[]) => {
     if (ids.length > 0) {

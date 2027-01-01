@@ -1,4 +1,3 @@
-import type { TimetableSlot } from "@/types";
 
 export type ViewMode = "grid" | "list" | "day";
 

@@ -53,7 +53,6 @@ import { TeacherProfessionalCard } from "./TeacherProfessionalCard";
 import { TeacherSubjectsCard } from "./TeacherSubjectsCard";
 import { TeacherClassesCard } from "./TeacherClassesCard";
 import { TeacherProfileSkeleton } from "@/features/identity/shared/profile/TeacherProfileSkeleton";
-import { FixedDock } from "@/components/shared/fixed-dock";
 
 interface TeacherProfileViewProps {
   teacher: TeacherInfo;

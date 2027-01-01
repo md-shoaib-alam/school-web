@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { CopyButton } from "@/components/ui/copy-button";
-import { Edit2, Loader2, Mail, Phone, UserRound } from "lucide-react";
+import { Edit2, Loader2, UserRound } from "lucide-react";
 import type { RoleConfigEntry } from "./user-detail-sheet-model";
 
 interface UserBasicInfoSectionProps {

@@ -2,7 +2,6 @@ import { TableCell, TableHead } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { 
-  statusColors, 
   TabType, 
   Student, 
   Teacher, 

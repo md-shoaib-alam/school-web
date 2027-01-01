@@ -20,7 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Loader2, Coins, Calendar, NotebookPen, CreditCard } from "lucide-react";
+import { Loader2, Coins, CreditCard } from "lucide-react";
 import { useFeeCategories } from "@/features/fees/hooks/use-fees";
 import { api } from "@/lib/api";
 import { toast } from "sonner";

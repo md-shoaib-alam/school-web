@@ -1,4 +1,3 @@
-import type { GradeRecord } from "@/types";
 
 export type AssessmentGrade = {
   id: string;

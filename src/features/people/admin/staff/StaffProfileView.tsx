@@ -19,8 +19,7 @@ import {
 import {
   ChevronLeft, Printer, Pencil, MoreVertical,
   User, Phone, Mail, Briefcase, Calendar,
-  Building2, FileText, StickyNote, Droplets, Users, Globe, Star,
-  CreditCard, ShieldCheck, CheckCircle2, XCircle, Clock, Upload, Download, Trash2, Loader2, Shield, Camera,
+  FileText, StickyNote, ShieldCheck, CheckCircle2, XCircle, Clock, Upload, Download, Trash2, Loader2, Shield, Camera,
 } from "lucide-react";
 import { toast } from "sonner";
 import { CopyButton } from "@/components/ui/copy-button";

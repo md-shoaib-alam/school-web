@@ -89,12 +89,14 @@ const server = Bun.serve({
         return Response.json({ error: "Try saving again" }, { status: 503 });
       }
       saves.push(save);
-      const day = days.find((d) => d.date === save.date);
-      for (const { studentId, status } of save.records) {
-        const entry = (day.entries[studentId] ??= { statuses: [] });
-        entry.statuses[save.periodNumber - 1] = status;
+      for (const save of saves.at(-1).lessons) {
+        const day = days.find((d) => d.date === save.date);
+        for (const { studentId, status } of save.records) {
+          const entry = (day.entries[studentId] ??= { statuses: [] });
+          entry.statuses[save.periodNumber - 1] = status;
+        }
       }
-      return Response.json({ success: true, saved: save.records.length });
+      return Response.json({ success: true });
     }
     if (path === "/api/attendance/register") {
       const periodMode = !req.headers.get("referer")?.includes("/daily");
@@ -169,7 +171,12 @@ try {
       el.scrollTop = 0;
     });
     const download = async (name) => {
-      const [file] = await Promise.all([page.waitForEvent("download", { timeout: 20000 }), button(name).click()]);
+      if (width === 320) await button("Export options").click();
+      const target =
+        width === 320
+          ? page.getByRole("menuitem", { name: new RegExp(name) })
+          : button("Download Period Register " + name);
+      const [file] = await Promise.all([page.waitForEvent("download", { timeout: 20000 }), target.click()]);
       const data = await Bun.file(await file.path()).arrayBuffer();
       if (name === "PDF") {
         assert.equal(Buffer.from(data).toString("ascii", 0, 5), "%PDF-");
@@ -229,22 +236,16 @@ try {
     await row.getByRole("button").first().tap();
     await button("Edit period 3").click();
     await button("Present").tap();
-    await button("Save 1 change").click();
-    await page.getByText("Try saving again").waitFor();
-    await button("Save 1 change").click();
+    await button("Apply 1 change").click();
     await dialog.waitFor({ state: "hidden" });
-    assert.deepEqual(saves[0], {
-      classId: "7",
-      date: "2026-04-01",
-      periodNumber: 3,
-      timetableId: "slot-3",
-      lessonVersion: "version-3",
-      records: [{ studentId: "0", status: "present" }],
-    });
+    await grid.waitFor();
+    assert.equal(saves.length, 0);
+    assert(await subject.isDisabled());
     assert.deepEqual(await row.locator("td").allTextContents(), ["100%", "P"]);
     await page.getByLabel("Search students").fill("");
     await choose("Period", "All periods");
-    await button("Mark Math period 1 on 2026-04-01").tap();
+    await button("Mark periods on 2026-04-01").tap();
+    await page.getByRole("menuitem", { name: "Mark P1" }).click();
     await button("Mark all Present").tap();
     await dialog
       .getByRole("group", { name: "Student 2", exact: true })
@@ -255,12 +256,34 @@ try {
       0,
     );
     assert(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth));
-    await button("Save 17 changes").click();
+    await button("Apply 17 changes").click();
     await dialog.waitFor({ state: "hidden" });
-    assert.equal(saves[1].periodNumber, 1);
-    assert.equal(saves[1].records.length, 17);
-    assert(!saves[1].records.some((r) => r.studentId === "1"));
-    assert.equal(saves[1].records.find((r) => r.studentId === "2").status, "absent");
+    await button("Mark Math period 1 on 2026-04-02").tap();
+    await button("Mark all Late").tap();
+    await button("Apply 17 changes").click();
+    await dialog.waitFor({ state: "hidden" });
+    await fits();
+    assert.equal(saves.length, 0);
+    await button("Save all").tap();
+    await page.getByText("Try saving again").waitFor();
+    await button("Save all").tap();
+    await button("Save all").waitFor({ state: "hidden" });
+    assert.equal(saves.length, 1);
+    assert.equal(saves[0].subject, "Math");
+    assert.deepEqual(
+      saves[0].lessons.map((l) => [l.date, l.periodNumber]),
+      [
+        ["2026-04-01", 3],
+        ["2026-04-01", 1],
+        ["2026-04-02", 1],
+      ],
+    );
+    assert.equal(days[1].entries[0].statuses[0], "late");
+    await dialog.waitFor({ state: "hidden" });
+    assert.equal(saves[0].lessons[1].periodNumber, 1);
+    assert.equal(saves[0].lessons[1].records.length, 17);
+    assert(!saves[0].lessons[1].records.some((r) => r.studentId === "1"));
+    assert.equal(saves[0].lessons[1].records.find((r) => r.studentId === "2").status, "absent");
     assert.deepEqual(days[0].entries[0].statuses, ["present", "present", "present"]);
     await page.getByLabel("Search students").fill("ADM100");
     await choose("Period", "Period 3");

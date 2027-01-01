@@ -5,16 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { AlertCircle, Loader2, FileText, Printer, Download, Sparkles, Layout } from "lucide-react";
+import { AlertCircle, Loader2, Printer, Download, Sparkles, Layout } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-
-const examTypeLabels: Record<string, string> = {
-  unit_test: 'Unit Test',
-  midterm: 'Mid-Term',
-  final: 'Final Exam',
-  quiz: 'Quiz',
-  practical: 'Practical',
-};
 
 interface ConfigurationCardProps {
   availableExamTypes: string[];

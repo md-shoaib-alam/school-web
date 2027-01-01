@@ -5,7 +5,6 @@ import type { Html5Qrcode } from 'html5-qrcode';
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
@@ -19,7 +18,6 @@ import {
   CheckCircle2,
   AlertCircle,
   Clock,
-  Sparkles,
   Zap,
   X,
 } from 'lucide-react';

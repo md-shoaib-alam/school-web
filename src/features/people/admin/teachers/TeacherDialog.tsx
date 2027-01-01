@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,17 +23,12 @@ import {
   Loader2,
   X,
   User,
-  GraduationCap,
   Briefcase,
   Mail,
   Phone,
-  Calendar,
   MapPin,
-  Upload,
   RotateCcw,
   Plus,
-  Check,
-  Building2,
   Camera,
   CheckCircle2,
 } from "lucide-react";

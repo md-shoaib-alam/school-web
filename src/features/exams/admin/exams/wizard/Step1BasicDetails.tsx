@@ -1,6 +1,6 @@
 'use client';
 
-import { FileText, Trophy, Users, GraduationCap, Calendar, Info, ArrowRight } from 'lucide-react';
+import { FileText, Trophy, Users, GraduationCap, Calendar, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';

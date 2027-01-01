@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,21 +18,12 @@ import {
   Users, 
   Building2, 
   History,
-  CheckCircle2,
-  Info,
   Send,
   Trash2,
   Loader2,
-  Lightbulb,
-  Eye,
-  Zap,
   RotateCcw,
   Megaphone,
-  X,
-  FileText,
-  AlertCircle,
-  ChevronDown,
-  ChevronUp
+  FileText
 } from "lucide-react";
 import {
   AlertDialog,

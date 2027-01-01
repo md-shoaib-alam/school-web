@@ -1,12 +1,11 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   Pencil,
-  ClipboardList,
   Calculator,
   FlaskConical,
   BookOpen,
@@ -14,10 +13,8 @@ import {
   Languages,
   Laptop,
   GraduationCap,
-  Eye,
-  Layers,
 } from 'lucide-react';
-import { ProcessedExam, ProcessedExamSubject } from '../active/ActiveExamTableRow';
+import { ProcessedExam } from '../active/ActiveExamTableRow';
 import { ExamRecord } from '../types';
 
 interface ExamSubjectsTabProps {

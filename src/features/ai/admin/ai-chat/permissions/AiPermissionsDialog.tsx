@@ -1,7 +1,7 @@
 "use client";
 
 import {PeopleAccess} from "./PeopleAccess";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ShieldCheck, Loader2, Save, Eye, Plus, Pencil, Trash2, Users } from "lucide-react";
 import { apiFetch } from "@/lib/api";

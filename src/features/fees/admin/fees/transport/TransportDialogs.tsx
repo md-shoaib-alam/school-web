@@ -9,7 +9,6 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { formatLocalDate } from "@/lib/date";
 import { parseISO } from "date-fns";
 import { useState } from "react";
-import { toast } from "sonner";
 
 export const formatVehicleType = (type: string) => {
   if (!type) return "";

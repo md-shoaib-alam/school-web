@@ -45,7 +45,7 @@ export function LoginScreen({ redirectAfterLogin = false }: { redirectAfterLogin
   const [selectedLanguage, setSelectedLanguage] = useState<keyof typeof copy>("English");
   const t = copy[selectedLanguage];
   const isEmail = loginMode === "email";
-  const direction = selectedLanguage === "English" ? "ltr" : "rtl";
+  const direction = "ltr";
 
   const methodsRef = useRef<HTMLDivElement>(null);
   const methodActivePillRef = useRef<HTMLDivElement>(null);
@@ -138,7 +138,7 @@ export function LoginScreen({ redirectAfterLogin = false }: { redirectAfterLogin
   };
 
   return (
-    <main className={styles.page} lang={{ English: "en", Arabic: "ar", Urdu: "ur" }[selectedLanguage]}>
+    <main className={styles.page} lang={{ English: "en", Hindi: "hi" }[selectedLanguage]}>
       <div className={styles.login}>
         <header className={styles.header}>
           <div className={styles.brand}>
@@ -149,10 +149,34 @@ export function LoginScreen({ redirectAfterLogin = false }: { redirectAfterLogin
             </svg>
             SchoolSaaS
           </div>
-          <div className={styles.language} aria-label={t.language}>
-            <Globe size={15} />
-            <span>{t.locale}</span>
-          </div>
+          <Popover>
+            <PopoverTrigger asChild>
+              <button type="button" className={styles.language} aria-label={t.language}>
+                <Globe size={15} />
+                <span>{t.locale}</span>
+              </button>
+            </PopoverTrigger>
+            <PopoverContent
+              align="end"
+              sideOffset={8}
+              className="w-36 rounded-2xl border border-slate-200/80 bg-white p-1.5 text-slate-900 shadow-xl"
+            >
+              {(Object.keys(copy) as (keyof typeof copy)[]).map((lang) => (
+                <button
+                  key={lang}
+                  type="button"
+                  onClick={() => setSelectedLanguage(lang)}
+                  className={`w-full rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors cursor-pointer ${
+                    selectedLanguage === lang
+                      ? "bg-slate-100 text-slate-900 font-semibold"
+                      : "text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  {copy[lang].locale}
+                </button>
+              ))}
+            </PopoverContent>
+          </Popover>
         </header>
         <section className={styles.access} dir={direction}>
           <h1>{t.title}</h1>

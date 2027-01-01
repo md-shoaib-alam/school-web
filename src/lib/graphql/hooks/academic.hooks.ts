@@ -4,7 +4,6 @@ import { graphqlQuery, graphqlMutate } from '../core'
 import { queryKeys } from '../keys'
 import { 
   SUBJECTS, CLASSES, TEACHERS, STUDENTS, PARENTS, NOTICES, FEES, ATTENDANCE, STAFF, CUSTOM_ROLES,
-  CREATE_SUBJECT, UPDATE_SUBJECT, DELETE_SUBJECT,
   CREATE_CUSTOM_ROLE, UPDATE_CUSTOM_ROLE, DELETE_CUSTOM_ROLE, ASSIGN_ROLE_TO_USER
 } from '../queries'
 import { 
@@ -176,42 +175,6 @@ export function useCustomRoles(tenantId?: string) {
     queryFn: () => graphqlQuery<{ customRoles: any[] }>(CUSTOM_ROLES, { tenantId }).then(d => d.customRoles),
     staleTime: 10 * 60 * 1000,
     enabled: !!tenantId,
-  })
-}
-
-function useCreateSubject() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (data: any) => graphqlMutate<{ createSubject: any }>(CREATE_SUBJECT, { data }).then(d => d.createSubject),
-    onSuccess: () => {
-      toast.success('Subject created successfully')
-      queryClient.invalidateQueries({ queryKey: queryKeys.subjects })
-    },
-    onError: (error) => toast.error('Error creating subject', { description: error.message }),
-  })
-}
-
-function useUpdateSubject() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: any }) => graphqlMutate<{ updateSubject: any }>(UPDATE_SUBJECT, { id, data }).then(d => d.updateSubject),
-    onSuccess: () => {
-      toast.success('Subject updated successfully')
-      queryClient.invalidateQueries({ queryKey: queryKeys.subjects })
-    },
-    onError: (error) => toast.error('Error updating subject', { description: error.message }),
-  })
-}
-
-function useDeleteSubject() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (id: string) => graphqlMutate<{ deleteSubject: boolean }>(DELETE_SUBJECT, { id }),
-    onSuccess: () => {
-      toast.success('Subject deleted')
-      queryClient.invalidateQueries({ queryKey: queryKeys.subjects })
-    },
-    onError: (error) => toast.error('Error deleting subject', { description: error.message }),
   })
 }
 

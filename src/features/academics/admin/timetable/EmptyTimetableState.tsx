@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Plus, BookOpen, Clock, CalendarDays, CheckCircle2 } from "lucide-react";
+import { Plus, BookOpen, CalendarDays } from "lucide-react";
 import {
   Dialog,
   DialogContent,

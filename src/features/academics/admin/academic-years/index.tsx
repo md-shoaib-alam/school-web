@@ -7,16 +7,13 @@ import {
   Trash2, 
   Edit2, 
   CheckCircle2, 
-  Clock, 
   MoreVertical,
   CalendarDays,
-  ShieldCheck,
-  AlertCircle,
   Layers,
   Users
 } from "lucide-react";
 import Image from "next/image";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

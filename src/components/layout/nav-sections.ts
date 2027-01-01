@@ -18,7 +18,7 @@ const SECTIONS: Partial<Record<UserRole, { label: string; keys: string[] }[]>> =
       keys: ["feature-control", "roles", "manage-admins", "platform-notices", "send-notification"],
     },
     { label: "Reliability", keys: ["platform-analytics", "queue-status", "audit-logs"] },
-    { label: "Reports & Settings", keys: ["reports", "settings"] },
+    { label: "Reports & Settings", keys: ["reports", "ai-settings", "settings"] },
   ],
   admin: [
     { label: "Overview", keys: ["dashboard"] },
@@ -30,7 +30,7 @@ const SECTIONS: Partial<Record<UserRole, { label: string; keys: string[] }[]>> =
     },
     { label: "Finance", keys: ["fees-group", "expenses"] },
     { label: "Communication", keys: ["notices", "tickets"] },
-    { label: "Reports & Settings", keys: ["reports", "roles"] },
+    { label: "Reports & Settings", keys: ["reports", "roles", "ai-group"] },
   ],
   staff: [
     { label: "Overview", keys: ["dashboard"] },

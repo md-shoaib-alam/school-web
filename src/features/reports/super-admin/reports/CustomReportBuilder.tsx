@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { Settings, CheckSquare, Square, Download, Building2, Users, Heart, UserCheck } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { ReportType, ExportFormat, ColumnDefinition } from "./types";

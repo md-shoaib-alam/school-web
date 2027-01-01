@@ -24,8 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Building2, Plus } from "lucide-react";
 import {
   Tenant,
-  ITEMS_PER_PAGE,
-  emptyFormData
+  ITEMS_PER_PAGE
 } from "./types";
 import { tenantsReducer, initialState } from "./reducer";
 import {

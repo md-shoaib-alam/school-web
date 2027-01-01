@@ -7,7 +7,6 @@ import { useBillingData } from "@/lib/graphql/hooks";
 // Sub-components
 import { BillingHeader } from "./BillingHeader";
 import { MetricCards } from "./MetricCards";
-import { RevenueTrends } from "./RevenueTrends";
 import { DistributionCharts } from "./DistributionCharts";
 import { TenantBillingTable } from "./TenantBillingTable";
 import { TransactionTable } from "./TransactionTable";

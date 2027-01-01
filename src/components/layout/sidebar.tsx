@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { roleColors, roleLabels, type NavItem } from "./nav-config";
 import { feeGroup } from "../../features/fees/admin/fees/navigation";
 import { firstNavMatch } from "./nav-sections";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 // Sub-components
 import { SidebarHeader } from "./sidebar/SidebarHeader";

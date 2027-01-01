@@ -10,7 +10,7 @@ import { useTenantMetadata } from "@/lib/graphql/hooks/platform.hooks";
 import { ScreenSkeleton } from "@/components/ui/full-page-skeleton";
 import { AdmitCardUpgradeCard } from '../../../billing/admin/subscription/AdmitCardUpgradeCard';
 import {
-  FileText, Printer, Loader2, School, Download, Crown, IdCard,
+  Printer, Loader2, School, Download, Crown, IdCard,
 } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from "sonner";

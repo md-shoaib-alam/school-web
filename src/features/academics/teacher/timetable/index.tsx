@@ -6,7 +6,6 @@ import { api } from "@/lib/api";
 import { useQuery } from "@tanstack/react-query";
 import { useState, useMemo } from "react";
 import { useAppStore } from "@/store/use-app-store";
-import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -19,14 +18,9 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  LayoutGrid,
-  List,
-  CalendarDays,
   Calendar,
   Clock,
-  BookOpen,
   User,
-  GraduationCap,
   Coffee,
   Utensils,
   ChevronLeft,
@@ -96,11 +90,6 @@ const SUBJECT_COLORS = [
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
-
-function toDayIndex(jsDay: number): number {
-  if (jsDay >= 1 && jsDay <= 6) return jsDay - 1;
-  return 0;
-}
 
 function timeToMinutes(time: string): number {
   const [h, m] = time.split(":").map(Number);

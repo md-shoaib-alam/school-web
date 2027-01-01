@@ -1,11 +1,11 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { FileSpreadsheet, ArrowRight, Printer, Download } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { ProcessedExam } from '../active/ActiveExamTableRow';
 import { fetchAllStudents, apiFetch } from '@/lib/api';
 

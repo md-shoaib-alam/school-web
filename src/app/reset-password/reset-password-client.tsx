@@ -10,7 +10,6 @@ import {
   CheckCircle2,
   ArrowLeft,
   Loader2,
-  ArrowRight,
   Phone,
   Users,
   Star,

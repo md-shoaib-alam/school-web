@@ -34,8 +34,6 @@ import {
   Search,
   SlidersHorizontal,
   Trophy,
-  User,
-  Users,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { AvatarGroup } from "@/components/ui/avatar-group";

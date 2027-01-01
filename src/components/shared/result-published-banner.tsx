@@ -5,7 +5,7 @@ import { useRouter, useParams } from "next/navigation";
 import { apiFetch } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Trophy, FileText, X, Sparkles } from "lucide-react";
+import { Trophy, FileText, X } from "lucide-react";
 
 interface PublishedExam {
   id: string;

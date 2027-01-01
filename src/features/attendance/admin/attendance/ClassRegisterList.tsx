@@ -1,7 +1,7 @@
 "use client";
 
 import { useUrlSearch } from "@/hooks/use-url-search";
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
 import { Search, BookOpen, BarChart2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";

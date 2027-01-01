@@ -1701,7 +1701,13 @@ export function ClassRegisterView({
                         })}
 
                         {/* 5 Monthly Summary columns for this student matching Image 1 */}
-                        <td className="py-2 px-1 text-center font-bold text-xs text-slate-800 dark:text-zinc-200 border-l-2 border-slate-200/90 dark:border-zinc-700 border-r border-slate-100 dark:border-zinc-800/60 border-b border-slate-100 dark:border-zinc-800/60 w-[64px] min-w-[64px] h-11">
+                        <td
+                          className={`py-2 px-1 text-center text-xs font-bold tabular-nums border-l-2 border-slate-200/90 dark:border-zinc-700 border-r border-slate-100 dark:border-zinc-800/60 border-b border-slate-100 dark:border-zinc-800/60 w-[64px] min-w-[64px] h-11 ${
+                            (summary?.present ?? 0) > 0
+                              ? "text-emerald-600 dark:text-emerald-400"
+                              : "text-slate-400 dark:text-zinc-500"
+                          }`}
+                        >
                           {summary?.present ?? 0}
                         </td>
                         <td
@@ -1731,8 +1737,29 @@ export function ClassRegisterView({
                         >
                           {summary?.absent ?? 0}
                         </td>
-                        <td className="py-2 px-1 text-center font-bold text-xs text-[#991b1b] dark:text-rose-400 border-r border-slate-100 dark:border-zinc-800/60 border-b border-slate-100 dark:border-zinc-800/60 w-[50px] min-w-[50px] h-11">
-                          {summary?.rate ?? 0}%
+                        <td
+                          className={`py-2 px-1 text-center font-bold text-xs tabular-nums border-r border-slate-100 dark:border-zinc-800/60 border-b border-slate-100 dark:border-zinc-800/60 w-[50px] min-w-[50px] h-11 ${
+                            (() => {
+                              const marked =
+                                (summary?.present ?? 0) +
+                                (summary?.late ?? 0) +
+                                (summary?.absent ?? 0) +
+                                (summary?.leave ?? 0);
+                              const rate = summary?.rate ?? 0;
+                              if (marked === 0) return "text-slate-400 dark:text-zinc-500";
+                              if (rate >= 75) return "text-emerald-600 dark:text-emerald-400";
+                              if (rate >= 50) return "text-amber-600 dark:text-amber-400";
+                              return "text-rose-600 dark:text-rose-400";
+                            })()
+                          }`}
+                        >
+                          {(summary?.present ?? 0) +
+                            (summary?.late ?? 0) +
+                            (summary?.absent ?? 0) +
+                            (summary?.leave ?? 0) ===
+                          0
+                            ? "—"
+                            : `${summary?.rate ?? 0}%`}
                         </td>
                       </tr>
                     );

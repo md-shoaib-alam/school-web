@@ -39,7 +39,6 @@ import {
   UserCircle,
   MoreVertical,
   Calendar,
-  Sparkles,
 } from "lucide-react";
 import { StaffRecord, getInitials, avatarStyle, roleBadgeStyle, StaffViewMode } from "./types";
 import { HighlightText } from "@/components/shared/highlight-text";

@@ -1,11 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Clock, Coffee, Calendar, Utensils, User } from "lucide-react";
+import { Coffee, Calendar, Utensils, User } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DAY_LABELS, DAY_FULL_LABELS } from "./constants";
-import { formatTime, isCurrentPeriod, getBreakIcon } from "./helpers";
+import { formatTime, isCurrentPeriod } from "./helpers";
 import type { TimetableSlot } from "./types";
 
 interface ListViewProps {

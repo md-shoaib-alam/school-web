@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { toast } from "sonner";
-import type { FeeCategory, FeeStructure, FeeConcession, FeeReceipt, FeeItem } from '@/features/fees/admin/fees/types';
+import type { FeeCategory, FeeStructure, FeeConcession, FeeReceipt } from '@/features/fees/admin/fees/types';
 
 // ── Categories ─────────────────────────────────────────────────────────────
 
@@ -121,18 +121,5 @@ export function useFeeAssignment(classId: string, feeCategoryId: string, academi
     queryKey: ['fee-assign', classId, feeCategoryId, academicYear],
     queryFn: () => api.get('/fee-assign', { params: { classId, feeCategoryId, academicYear } }),
     enabled: !!classId && !!feeCategoryId && !!academicYear
-  });
-}
-
-function useExecuteFeeAssign() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (data: any) => api.post<any>('/fee-assign', data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['fee-assign'] });
-      queryClient.invalidateQueries({ queryKey: ['fees'] });
-      toast.success('Fee assignment updated!');
-    },
-    onError: (err: any) => toast.error(err.message || 'Assignment failed')
   });
 }

@@ -2,7 +2,7 @@
 
 import { useUrlTab } from "@/hooks/use-url-tab";
 import { apiFetch } from "@/lib/api";
-import { useState, useReducer, useEffect, useCallback } from "react";
+import { useReducer, useEffect, useCallback } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 

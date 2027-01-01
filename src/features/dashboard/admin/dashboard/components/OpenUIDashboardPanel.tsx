@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { parseMessage } from "@openuidev/react-lang";
 import { useTheme } from "next-themes";
 import {

@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { Loader2, Printer, Download } from 'lucide-react';
 import { MARKSHEET_TEMPLATES } from '../marksheet-templates';
 

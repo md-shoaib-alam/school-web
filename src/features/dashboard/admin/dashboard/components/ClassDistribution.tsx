@@ -15,17 +15,6 @@ const pieChartConfig = {
   students: { label: "Students", color: "#10b981" },
 } satisfies ChartConfig;
 
-const COLORS = [
-  "#10b981",
-  "#059669",
-  "#047857",
-  "#065f46",
-  "#34d399",
-  "#6ee7b7",
-  "#a7f3d0",
-  "#d1fae5",
-];
-
 interface ClassDistributionProps {
   isLoading: boolean;
   data: any[];

@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { Check, Loader2 } from 'lucide-react';
 import { FixedDock } from '@/components/shared/fixed-dock';
 import { useAppStore } from '@/store/use-app-store';

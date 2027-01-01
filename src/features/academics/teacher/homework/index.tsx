@@ -26,10 +26,9 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useAppStore } from "@/store/use-app-store";
 import { 
-  History, Calendar as CalendarIcon, ArrowLeft, ArrowRight, ShieldAlert,
-  HelpCircle, ChevronLeft, ChevronRight, Lock
+  History, Calendar as CalendarIcon, ChevronLeft, ChevronRight
 } from "lucide-react";
-import { differenceInDays, parseISO, startOfDay } from "date-fns";
+import { parseISO, startOfDay } from "date-fns";
 import { Button } from "@/components/ui/button";
 
 export function TeacherAssignments({ showCompleted = false }: { showCompleted?: boolean }) {
@@ -312,15 +311,6 @@ export function TeacherAssignments({ showCompleted = false }: { showCompleted?: 
     const comparisonLatest = startOfDay(today);
     
     return targetDate >= comparisonEarliest && targetDate <= comparisonLatest;
-  };
-
-  const isAssignmentLocked = (dueDateStr: string) => {
-    try {
-      const dueDate = parseISO(dueDateStr);
-      return !isDateWithinSubscriptionLimit(dueDate);
-    } catch {
-      return false;
-    }
   };
 
   const [isCalendarFilterOpen, setIsCalendarFilterOpen] = useState(false);

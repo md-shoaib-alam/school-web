@@ -1,4 +1,4 @@
-import { useState, useEffect, Fragment } from "react";
+import { useState, Fragment } from "react";
 import {
   Dialog,
   DialogContent,
@@ -11,8 +11,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Separator } from "@/components/ui/separator";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { 
@@ -22,7 +20,6 @@ import {
   UserPlus, 
   UserMinus, 
   Users, 
-  CheckCircle2, 
   Check,
   X,
   UserCircle2,
@@ -42,7 +39,6 @@ import {
   AvailableUser, 
   PLATFORM_MODULES, 
   PERMISSION_ACTIONS, 
-  ACTION_LABELS, 
   COLOR_PRESETS,
   getInitials 
 } from "./types";

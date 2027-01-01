@@ -1,5 +1,4 @@
 import { CheckCircle2, Clock, XCircle, GraduationCap } from "lucide-react";
-import { ClassOption } from "./types";
 
 export const statusConfig: Record<
   string,
@@ -27,14 +26,6 @@ export const statusConfig: Record<
   },
 };
 
-export function getCurrentAcademicYear(): string {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = now.getMonth(); // 0-based
-  // Academic year runs Apr–Mar; if before Apr, use prev year
-  return m >= 3 ? `${y}-${y + 1}` : `${y - 1}-${y}`;
-}
-
 export function getNumericGrade(gradeStr: string): number {
   if (!gradeStr) return 0;
   const normalized = gradeStr.trim().toLowerCase();
@@ -44,33 +35,3 @@ export function getNumericGrade(gradeStr: string): number {
   const parsed = parseInt(gradeStr);
   return isNaN(parsed) ? 0 : parsed;
 }
-
-export const getNextClass = (
-  fromClassId: string,
-  allClasses: ClassOption[],
-): ClassOption | null => {
-  const fromClass = allClasses.find((c) => c.id === fromClassId);
-  if (!fromClass) return null;
-
-  const fromGrade = getNumericGrade(fromClass.grade);
-  const candidates = allClasses.filter((c) => getNumericGrade(c.grade) === fromGrade + 1);
-  const nextClass = candidates.length > 0
-    ? candidates.reduce((best, current) =>
-        current.section.localeCompare(best.section) < 0 ? current : best
-      )
-    : null;
-
-  return nextClass;
-};
-
-export const isLastClass = (
-  classId: string,
-  classes: ClassOption[],
-): boolean => {
-  const cls = classes.find((c) => c.id === classId);
-  if (!cls) return false;
-  const grade = getNumericGrade(cls.grade);
-  const maxGrade = Math.max(...classes.map((c) => getNumericGrade(c.grade)));
-  return grade >= maxGrade;
-};
-

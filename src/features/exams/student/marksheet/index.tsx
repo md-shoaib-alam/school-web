@@ -3,7 +3,6 @@
 import { useEffect, useReducer, useMemo, useState, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { apiFetch } from '@/lib/api';
-import { useAppStore } from '@/store/use-app-store';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { GraduationCap, FileText, AlertCircle, Download, Loader2 } from 'lucide-react';

@@ -2,7 +2,7 @@
 
 import { useUrlSearch } from "@/hooks/use-url-search";
 import { apiFetch } from "@/lib/api";
-import { useState, useEffect, useCallback, useMemo, useReducer } from "react";
+import { useEffect, useCallback, useMemo, useReducer } from "react";
 import { toast } from "sonner";
 
 // Sub-components

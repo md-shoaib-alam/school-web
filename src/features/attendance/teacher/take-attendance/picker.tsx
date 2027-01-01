@@ -2,14 +2,13 @@
 
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, CalendarDays, AlertCircle, CheckCircle2, Info, Clock, Eye } from "lucide-react";
+import { ArrowRight, CalendarDays, CheckCircle2, Eye } from "lucide-react";
 import { api } from "@/lib/api";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/shared/error-state";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { FixedDock } from "@/components/shared/fixed-dock";
 import { useAppStore } from "@/store/use-app-store";
 import { cn } from "@/lib/utils";
 import { DateStrip } from "./date-strip";

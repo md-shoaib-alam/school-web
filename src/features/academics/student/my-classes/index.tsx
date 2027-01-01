@@ -5,10 +5,9 @@ import { scheduleLoad } from "@/lib/schedule-load";
 import { apiFetch } from "@/lib/api";
 import { useEffect, useState, useCallback } from "react";
 import { useAppStore } from "@/store/use-app-store";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { BookOpen, GraduationCap, User } from "lucide-react";
 import type { StudentInfo, SubjectInfo } from "@/types";
 

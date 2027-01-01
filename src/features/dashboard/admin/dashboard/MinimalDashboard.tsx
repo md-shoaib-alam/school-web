@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 
-import { useState } from "react";
 import { Search } from "lucide-react";
 import { SubscriptionAlert } from "./components/SubscriptionAlert";
 

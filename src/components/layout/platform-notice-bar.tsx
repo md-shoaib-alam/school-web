@@ -3,10 +3,8 @@
 import { usePreference } from "@/hooks/use-preference";
 import { useQuery } from "@tanstack/react-query";
 import { graphqlQuery, ACTIVE_PLATFORM_NOTICE } from "@/lib/graphql/hooks";
-import { AlertCircle, X, Megaphone } from "lucide-react";
-import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { X, Megaphone } from "lucide-react";
+import { useState } from "react";
 
 export function PlatformNoticeBar() {
   const [isVisible, setIsVisible] = useState(true);

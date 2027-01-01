@@ -3,9 +3,9 @@
 import { useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Clock, User, MapPin, Coffee, Calendar } from "lucide-react";
+import { Coffee, Calendar } from "lucide-react";
 import type { TimetableSlot } from "@/types";
-import { DAYS, DAY_LABELS, DAY_FULL_LABELS, formatTime } from "./types";
+import { DAYS, DAY_LABELS, formatTime } from "./types";
 
 function getDisplayDate(dayKey: string): { formattedDate: string; fullDay: string } {
   const dayIndexMap: Record<string, number> = {

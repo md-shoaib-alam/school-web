@@ -5,12 +5,12 @@ import { queryKeys } from '../keys'
 import { api } from '@/lib/api'
 import { 
   BILLING_DATA, TENANTS, USERS, AUDIT_LOGS, 
-  CREATE_TENANT, UPDATE_TENANT, DELETE_TENANT, TOGGLE_TENANT_STATUS, SUBSCRIPTIONS,
+  DELETE_TENANT, TOGGLE_TENANT_STATUS, SUBSCRIPTIONS,
   TOGGLE_USER_STATUS, CREATE_USER, UPDATE_USER, TENANT_DETAIL, RESTORE_TENANT, TENANT_METADATA
 } from '../queries'
 import { 
   BillingDataResponse, TenantsResponse, UsersResponse, 
-  AuditLogsResponse, TenantInput, TenantBasic, SubscriptionsResponse, TenantDetailData
+  AuditLogsResponse, TenantBasic, SubscriptionsResponse, TenantDetailData
 } from '../types'
 
 export function useTenantResolution(slug?: string) {

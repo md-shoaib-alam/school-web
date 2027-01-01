@@ -4,7 +4,7 @@ import { useUrlTab } from "@/hooks/use-url-tab";
 import { useReducer, useEffect } from "react";
 import { apiFetch, fetchAllStudents } from "@/lib/api";
 import { toast } from "sonner";
-import { initialState, gradeManagementReducer, Assessment } from "./types";
+import { initialState, gradeManagementReducer } from "./types";
 import { useAppStore } from "@/store/use-app-store";
 
 export function useGradeManagement() {

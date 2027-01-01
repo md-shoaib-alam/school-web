@@ -29,7 +29,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { CalendarClock, Crown, Loader2, Star } from "lucide-react";
+import { CalendarClock, Loader2 } from "lucide-react";
 import { SubscriptionRecord } from "./types";
 
 function termEnd(period: string) {

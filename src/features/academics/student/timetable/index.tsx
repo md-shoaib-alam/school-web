@@ -3,12 +3,12 @@
 import { useUrlTab } from "@/hooks/use-url-tab";
 import { api } from "@/lib/api";
 import { useQuery } from "@tanstack/react-query";
-import { useState, useCallback, useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { BookOpen } from "lucide-react";
 import type { TimetableSlot } from "@/types";
 
-import { ViewMode, DAYS, getNow, SUBJECT_COLORS } from "./types";
+import { DAYS, getNow, SUBJECT_COLORS } from "./types";
 import { TimetableSkeleton } from "./timetable-skeleton";
 import { TimetableHeader } from "./timetable-header";
 import { TimetableSummary } from "./timetable-summary";

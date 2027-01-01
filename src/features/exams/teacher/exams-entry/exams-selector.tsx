@@ -6,7 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { CheckCircle2, School, Loader2, BookOpen } from "lucide-react";
+import { CheckCircle2, Loader2, BookOpen } from "lucide-react";
 import { ClassSelect } from "@/components/ui/class-select";
 import { ClassInfo, ExamRecord } from "./types";
 

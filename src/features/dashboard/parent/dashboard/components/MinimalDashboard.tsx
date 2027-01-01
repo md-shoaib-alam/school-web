@@ -1,13 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAppStore } from "@/store/use-app-store";
-import { cn } from "@/lib/utils";
 import { 
   Search, 
   Baby, 
-  GraduationCap, 
   UserCheck, 
   Coins, 
   Bell, 

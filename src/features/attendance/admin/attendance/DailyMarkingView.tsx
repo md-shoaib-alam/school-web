@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/shared/error-state";
 import { useAttendanceSettings } from "../../settings";
@@ -24,7 +23,6 @@ import {
   BookOpen,
   BarChart2,
   FileSpreadsheet,
-  RotateCcw,
   X,
 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";

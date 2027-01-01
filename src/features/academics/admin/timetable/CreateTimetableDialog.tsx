@@ -7,7 +7,6 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -19,7 +18,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { DAY_LABELS, DAY_FULL_LABELS } from "./constants";
 import type { AvailableSubject, AvailableTeacher, FormSlot } from "./types";
 import { useState } from "react";

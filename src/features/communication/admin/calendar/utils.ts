@@ -25,16 +25,6 @@ export function isToday(dateStr: string): boolean {
   return isSameDay(dateStr, new Date());
 }
 
-function formatDisplayDate(dateStr: string): string {
-  const d = new Date(dateStr + "T00:00:00");
-  return d.toLocaleDateString("en-US", {
-    weekday: "long",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-}
-
 export function eventFallsOnDate(ev: CalendarEvent, dayStr: string): boolean {
   if (ev.date === dayStr) return true;
   if (ev.endDate && ev.endDate >= dayStr && ev.date <= dayStr) return true;

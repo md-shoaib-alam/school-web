@@ -11,7 +11,7 @@ import { api } from '@/lib/api';
 import { useFeeCategories, useFeeStructures, useCreateFeeStructure, useFeeAssignment } from '@/features/fees/hooks/use-fees';
 import { useAcademicYears } from '@/features/academics/hooks/use-academic-years';
 import { useDebounce } from '@/hooks/use-debounce';
-import type { FeeStructure, FeeCategory, ClassOption } from '../types';
+import type { FeeStructure, ClassOption } from '../types';
 
 // Sub-components
 import { FeeStructuresTable } from './FeeStructuresTable';

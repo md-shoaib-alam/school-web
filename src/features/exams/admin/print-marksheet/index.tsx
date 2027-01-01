@@ -4,7 +4,7 @@ import { useState, useMemo, useEffect, Suspense } from 'react';
 import Image from 'next/image';
 import { Card } from '@/components/ui/card';
 import { 
-  FileText, Trophy, ChevronDown, Award, ClipboardList, Printer, Crown
+  FileText, Trophy, ChevronDown, Award, ClipboardList, Printer
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';

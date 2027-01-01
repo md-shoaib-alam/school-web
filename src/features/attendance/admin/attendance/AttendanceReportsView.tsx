@@ -75,25 +75,7 @@ interface ClassOption {
 
 import {
   getSessionMonthsAndPresets,
-  type SessionMonthOption,
-  type QuickFillPreset,
 } from "./session-months";
-
-function downloadBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.setAttribute("href", url);
-  link.setAttribute("download", filename);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-}
-
-function downloadCsv(filename: string, content: string) {
-  const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
-  downloadBlob(blob, filename);
-}
 
 export function AdminStudentAttendanceReports({
   onBackToAttendance,

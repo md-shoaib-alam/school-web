@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { 
-  Trophy, Users, CheckCircle2, XCircle, AlertCircle, 
+  Trophy, CheckCircle2, XCircle, AlertCircle,
   Printer, BookOpen, GraduationCap, Calendar, Clock, Loader2, Download
 } from 'lucide-react';
 import { ExamRecord } from './types';
