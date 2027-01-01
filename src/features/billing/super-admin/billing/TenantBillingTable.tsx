@@ -1,11 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
+import { useState, useMemo } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -16,8 +9,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Building2, ArrowUpDown, IndianRupee, ChevronLeft, ChevronRight, ExternalLink, Users } from "lucide-react";
+import { Building2, ArrowUpDown, IndianRupee, ExternalLink, Users } from "lucide-react";
 import { TenantBilling, SortKey, SortDir, planBadgeConfig } from "./types";
 import { DataTablePagination } from "@/components/ui/data-table-pagination";
 import { StatusBadge } from "@/components/ui/status-badge";

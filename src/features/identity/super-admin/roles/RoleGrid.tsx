@@ -6,9 +6,7 @@ import {
   UserCheck, 
   Search, 
   Shield, 
-  Layers, 
   Users, 
-  MoreVertical, 
   Pencil, 
   UserPlus, 
   Trash2, 
@@ -42,7 +40,6 @@ import {
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import {
   AlertDialog,

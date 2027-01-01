@@ -13,7 +13,7 @@ import {
   useParents,
   useClassesMin,
 } from "@/lib/graphql/hooks/academic.hooks";
-import { useQuery, useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
+import { useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/graphql/keys";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { Pagination } from "@/components/shared/pagination";
@@ -48,7 +48,6 @@ import { EditParentDialog } from "./ParentDialog";
 import { CreateParentDialog } from "./CreateParentDialog";
 import { LinkChildDialog } from "./LinkChildDialog";
 import { ParentSkeleton } from "./ParentSkeleton";
-import { ParentDetailDialog } from "./ParentDetailDialog";
 import { ParentCreatedSuccessDialog, type ParentCreatedData } from "./ParentCreatedSuccessDialog";
 import { ParentProfileView } from "./ParentProfileView";
 import { ParentInfo, StudentInfo } from "./types";

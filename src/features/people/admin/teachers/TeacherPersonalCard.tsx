@@ -3,7 +3,6 @@
 import { useRef } from "react";
 import {
   User,
-  Upload,
   Calendar,
   Droplets,
   Users,
@@ -18,7 +17,6 @@ import {
   Camera,
 } from "lucide-react";
 import { ProfileSection } from "@/components/ui/profile-section";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";

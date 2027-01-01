@@ -20,8 +20,6 @@ import { SubscriptionTable } from "./SubscriptionTable";
 import { SubscriptionDialogs } from "./SubscriptionDialogs";
 import { SubscriptionRecord } from "./types";
 
-const ITEMS_PER_PAGE = 25;
-
 type State = {
   selectedTenant: string;
   debouncedSearch: string;

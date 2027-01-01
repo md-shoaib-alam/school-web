@@ -74,20 +74,3 @@ export const growthChartConfig: ChartConfig = {
   newUsers: { label: "New Users", color: "var(--chart-2)" },
   revenue: { label: "Revenue ($)", color: "var(--chart-3)" },
 };
-
-export const planChartConfig: ChartConfig = {
-  count: { label: "Schools", color: "var(--chart-1)" },
-};
-
-export const USER_CHART_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)"];
-
-export const PLAN_COLORS: Record<string, string> = {
-  basic: "var(--muted-foreground)",
-  standard: "var(--chart-1)",
-  premium: "var(--chart-3)",
-  enterprise: "var(--chart-5)",
-};
-
-function formatAction(action: string): string {
-  return action.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-}

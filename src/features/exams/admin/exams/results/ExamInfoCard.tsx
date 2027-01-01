@@ -1,7 +1,7 @@
 "use client";
 
 import { Card, CardContent } from "@/components/ui/card";
-import { FileText, BookOpen, Users, CalendarDays, Clock } from "lucide-react";
+import { FileText, CalendarDays, Clock } from "lucide-react";
 import type { ExamRecord } from "../types";
 
 interface ExamInfoCardProps {

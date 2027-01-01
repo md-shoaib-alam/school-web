@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { Zap, UserCheck, FilePlus, ClipboardList, Calendar, ChevronRight, QrCode } from 'lucide-react';
 
 interface QuickActionsProps {

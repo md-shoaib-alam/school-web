@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { Crown, Sparkles, Zap, Shield } from "lucide-react";
+import { Crown, Sparkles, Zap } from "lucide-react";
 import { SCHOOL_PLANS } from "@/features/billing/lib/billing-constants";
 
 export const TenantPlanBadge = memo(({ plan }: { plan: string }) => {

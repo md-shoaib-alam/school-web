@@ -5,7 +5,6 @@ import { useMemo, useState, useEffect, useRef, useReducer } from 'react';
 import { apiFetch, fetchAllStudents } from '@/lib/api';
 import { toast } from "sonner";
 import { useReactToPrint } from 'react-to-print';
-import { Printer, Loader2 } from 'lucide-react';
 import { MARKSHEET_TEMPLATES } from './marksheet-templates';
 import { MarksheetControls } from './marksheet-preview/MarksheetControls';
 import { MarksheetStandaloneToolbar } from './marksheet-preview/MarksheetStandaloneToolbar';

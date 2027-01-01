@@ -19,9 +19,8 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
-  CalendarDays, Briefcase,
-  FileText, AlertTriangle, Plus,
-  ChevronDown, Crown, Sparkles
+  CalendarDays, FileText, Plus,
+  Crown, Sparkles
 } from 'lucide-react';
 import { toast } from "sonner";
 import { useRouter, useParams } from 'next/navigation';

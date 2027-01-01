@@ -2,7 +2,7 @@
 
 import { useUrlSearch } from "@/hooks/use-url-search";
 import { useFirstListPaint } from "@/hooks/use-first-list-paint";
-import { useState, useReducer, useEffect, useRef } from "react";
+import { useReducer } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { BookOpen, Eye, Search, Plus, School, X } from "lucide-react";
 import { Button } from "@/components/ui/button";

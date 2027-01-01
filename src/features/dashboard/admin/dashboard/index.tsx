@@ -66,9 +66,7 @@ export function AdminDashboard() {
   const { 
     currentUser, 
     currentTenantId, 
-    currentTenantName, 
     currentTenantSlug, 
-    currentTenantLogo,
     setCurrentScreen 
   } = useAppStore();
 
@@ -316,7 +314,6 @@ export function AdminDashboard() {
       icon: <Banknote className="size-5" />,
       screen: "make-payment",
       color: "bg-emerald-600 hover:bg-emerald-700",
-      keywords: ["invoice", "bill", "pay", "fees"],
       category: "Fees & Finance",
     },
     {
@@ -324,7 +321,6 @@ export function AdminDashboard() {
       icon: <FileCheck className="size-5" />,
       screen: "check-receipt",
       color: "bg-teal-600 hover:bg-teal-700",
-      keywords: ["invoice", "receipt", "bill", "payment check"],
       category: "Fees & Finance",
     },
     {
@@ -376,7 +372,6 @@ export function AdminDashboard() {
       icon: <Wallet className="size-5" />,
       screen: "expenses",
       color: "bg-rose-500 hover:bg-rose-600",
-      keywords: ["spending", "payment", "bill", "payout", "invoice"],
       category: "Fees & Finance",
     },
 
@@ -458,9 +453,6 @@ export function AdminDashboard() {
       daysRemaining={daysRemaining}
       tenantId={tenantId || null}
       currentTenantSlug={currentTenantSlug || null}
-      currentTenantName={currentTenantName}
-      currentTenantLogo={currentTenantLogo}
-      currentUser={currentUser}
     />
   );
 }

@@ -1,4 +1,4 @@
-import { AppUser, UserRole } from './types';
+import { UserRole } from './types';
 
 export const STORAGE_KEYS = {
   USER: 'schoolsaas_user:v1',
@@ -8,40 +8,12 @@ export const STORAGE_KEYS = {
   SEARCH_QUERIES: 'schoolsaas_searches',
 } as const;
 
-export const CACHE_TTL = 5 * 60 * 1000;
 export const SESSION_EXPIRY_DAYS = 30;
-
-interface CacheEntry<T> {
-  data: T;
-  timestamp: number;
-}
-
-const apiCache = new Map<string, CacheEntry<unknown>>();
-
-function getCached<T>(key: string): T | null {
-  const entry = apiCache.get(key);
-  if (!entry) return null;
-  if (Date.now() - entry.timestamp > CACHE_TTL) {
-    apiCache.delete(key);
-    return null;
-  }
-  return entry.data as T;
-}
-
-function setCached<T>(key: string, data: T): void {
-  apiCache.set(key, { data, timestamp: Date.now() });
-  try {
-    localStorage.setItem(`schoolsaas_cache_${key}`, JSON.stringify(data));
-    localStorage.setItem(`schoolsaas_cache_ts_${key}`, String(Date.now()));
-  } catch { /* ignore */ }
-}
 
 export function invalidateCache(key?: string): void {
   if (key) {
-    apiCache.delete(key);
     try { localStorage.removeItem(`schoolsaas_cache_${key}`); localStorage.removeItem(`schoolsaas_cache_ts_${key}`); } catch { /* ignore */ }
   } else {
-    apiCache.clear();
     try {
       Object.keys(localStorage).forEach((k) => {
         if (k.startsWith('schoolsaas_cache_')) localStorage.removeItem(k);

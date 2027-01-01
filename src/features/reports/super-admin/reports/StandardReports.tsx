@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { FileSpreadsheet, Download, Building2, Users, TrendingUp, IndianRupee, FileText } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 

@@ -1,17 +1,13 @@
 'use client';
 
-import React from 'react';
-import { Card } from '@/components/ui/card';
 import {
   CalendarCheck,
   XCircle,
   Clock,
   CalendarDays,
   Star,
-  CalendarRange,
 } from 'lucide-react';
 import { AttendanceMetrics } from './types';
-import { MONTH_NAMES } from './utils';
 import { cn } from '@/lib/utils';
 
 interface MonthlyMetricCardsProps {

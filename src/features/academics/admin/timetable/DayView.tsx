@@ -1,11 +1,10 @@
 "use client";
 
 import { useMemo } from "react";
-import { Clock, Coffee, Calendar, Utensils, User, ChevronLeft, ChevronRight } from "lucide-react";
+import { Coffee, Calendar, Utensils, User, ChevronLeft, ChevronRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { DAY_LABELS, DAY_FULL_LABELS } from "./constants";
-import { formatTime, getSubjectBadgeClass, isCurrentPeriod } from "./helpers";
+import { formatTime, isCurrentPeriod } from "./helpers";
 import type { TimetableSlot } from "./types";
 
 function getDisplayDate(dayKey: string): { formattedDate: string; fullDay: string } {

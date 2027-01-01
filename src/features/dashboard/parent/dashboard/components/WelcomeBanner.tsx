@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Calendar, School } from "lucide-react";
+import { Calendar } from "lucide-react";
 import { useAppStore } from "@/store/use-app-store";
 
 interface WelcomeBannerProps {

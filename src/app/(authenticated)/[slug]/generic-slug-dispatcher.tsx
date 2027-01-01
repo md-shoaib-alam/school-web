@@ -10,7 +10,6 @@ import { ScreenSkeleton } from "@/components/ui/full-page-skeleton";
 
 const LoadingScreen = () => <ScreenSkeleton />;
 
-const AdminDashboard = dynamic(() => import("@/features/dashboard/admin/dashboard").then((m) => m.AdminDashboard), { loading: LoadingScreen });
 const SuperAdminDashboard = dynamic(() => import("@/features/dashboard/super-admin/dashboard").then((m) => m.SuperAdminDashboard), { loading: LoadingScreen });
 const SuperAdminTenants = dynamic(() => import("@/features/platform/super-admin/tenants").then((m) => m.SuperAdminTenants), { loading: LoadingScreen });
 const SuperAdminDeletedTenants = dynamic(() => import("@/features/platform/super-admin/deleted-tenants").then((m) => m.SuperAdminDeletedTenants), { loading: LoadingScreen });
@@ -34,10 +33,6 @@ const SuperAdminQueueStatus = dynamic(() => import("@/features/operations/super-
 const SuperAdminAiSettings = dynamic(() => import("@/features/ai/super-admin/ai-settings").then((m) => m.SuperAdminAiSettings), { loading: LoadingScreen });
 
 const UserProfileScreen = dynamic(() => import("@/features/identity/shared/profile").then((m) => m.UserProfileScreen), { loading: LoadingScreen });
-const TeacherDashboard = dynamic(() => import("@/features/dashboard/teacher/dashboard").then((m) => m.TeacherDashboard), { loading: LoadingScreen });
-const StudentDashboard = dynamic(() => import("@/features/dashboard/student/dashboard").then((m) => m.StudentDashboard), { loading: LoadingScreen });
-const ParentDashboard = dynamic(() => import("@/features/dashboard/parent/dashboard").then((m) => m.ParentDashboard), { loading: LoadingScreen });
-const StaffDashboard = dynamic(() => import("@/features/dashboard/staff/dashboard").then((m) => m.StaffDashboard), { loading: LoadingScreen });
 const NotFoundScreen = dynamic(() => import("@/features/errors/shared/error/not-found").then((m) => m.NotFoundScreen));
 
 const emptySubscribe = () => () => {};

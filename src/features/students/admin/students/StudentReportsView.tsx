@@ -19,14 +19,11 @@ import {
   Printer,
   RefreshCw,
   FileText,
-  Check,
   ChevronDown,
   ChevronsUpDown,
   X,
   Pencil,
   Trash2,
-  Users,
-  GraduationCap,
   Clock,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -58,7 +55,6 @@ import { filterRows, mapStudent, type RosterRecord } from "@/features/reports/li
 const createId = () => crypto.randomUUID();
 
 // Types
-type ReportFilterTab = "all" | "row-level" | "summary";
 type ReportType = "row-level" | "summary";
 
 interface ReportTemplateConfig {
@@ -125,15 +121,6 @@ function useReportRoster() {
     queryFn: async ({ signal }) => (await allPages<RosterRecord>("/api/student-roster?status=all", signal)).map(mapStudent),
     gcTime: 0, staleTime: 0,
   });
-}
-
-function getReportsBasePath(pathname: string): string {
-  const parts = pathname.split("/").filter(Boolean);
-  const reportsIdx = parts.lastIndexOf("reports");
-  if (reportsIdx !== -1) {
-    return "/" + parts.slice(0, reportsIdx + 1).join("/");
-  }
-  return pathname;
 }
 
 function getGeneratedTimestamp(): string {

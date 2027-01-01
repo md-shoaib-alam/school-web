@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { TeacherWelcomeBanner } from './components/TeacherWelcomeBanner';
 import { TeacherStats } from './components/TeacherStats';
 import { TodaySchedule } from './components/TodaySchedule';

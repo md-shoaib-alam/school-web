@@ -17,7 +17,6 @@ import { useSearchParams, useRouter, usePathname } from "next/navigation";
 
 // Sub-components
 import { TeacherDialog } from "./TeacherDialog";
-import { TeacherDetailDialog } from "./TeacherDetailDialog";
 import { TeacherProfileView } from "./TeacherProfileView";
 import { TeacherSkeleton } from "./TeacherSkeleton";
 import { TeacherProfileSkeleton } from "@/features/identity/shared/profile/TeacherProfileSkeleton";

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import { useParams, redirect } from 'next/navigation';
 import { useAppStore } from '@/store/use-app-store';
 import { hasPermission } from '@/lib/permissions';

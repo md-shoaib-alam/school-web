@@ -1,7 +1,7 @@
 'use client';
 
 import { useUrlTab } from "@/hooks/use-url-tab";
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { ArrowLeft, ChevronRight, Pencil, FileText, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ProcessedExam } from '../active/ActiveExamTableRow';

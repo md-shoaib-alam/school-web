@@ -1,5 +1,4 @@
-import React, { memo, useState } from "react";
-import Image from "next/image";
+import { useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -28,8 +27,6 @@ import {
   ArrowLeft,
   MoreVertical,
   BarChart3,
-  Clock,
-  LayoutDashboard,
 } from "lucide-react";
 import { Tenant } from "./types";
 import { TenantPlanBadge, TenantStatusBadge } from "./badges";

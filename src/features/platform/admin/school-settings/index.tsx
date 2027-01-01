@@ -1,7 +1,7 @@
 "use client";
 
 import { apiFetch } from "@/lib/api";
-import React, { useEffect, useCallback, useReducer, useRef } from "react";
+import { useEffect, useCallback, useReducer, useRef } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Settings } from "lucide-react";
 import { toast } from "sonner";

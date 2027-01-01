@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { BookOpen, ChevronRight } from 'lucide-react';
 
 interface TeacherSubjectsProps {

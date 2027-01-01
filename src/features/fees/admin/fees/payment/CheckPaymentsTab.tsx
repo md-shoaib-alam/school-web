@@ -5,7 +5,7 @@ import { filterDate } from "../filter-date";
 import { useListQuery, useUrlSearch } from "@/hooks/use-url-search";
 import { HighlightText } from "@/components/shared/highlight-text";
 import { useMemo, useState, useRef } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
@@ -24,7 +24,6 @@ import {
   Popover, PopoverContent, PopoverTrigger,
 } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
-import { DateRange } from 'react-day-picker';
 import { Search, IndianRupee, TrendingUp, Percent, Eye, Calendar as CalendarIcon, X, BarChart3, ArrowLeft, ChevronRight } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { useQuery } from '@tanstack/react-query';
@@ -147,13 +146,6 @@ export function CheckPaymentsTab() {
       subtext: 'Average per txn'
     },
   ];
-
-  const colorMap: Record<string, string> = {
-    emerald: 'emerald',
-    amber: 'amber',
-    violet: 'violet',
-    blue: 'blue'
-  };
 
   if (isError) return <ErrorState title="Unable to load payments" message="Please try again in a moment." onRetry={() => refetch()} retryLabel="Retry" />;
   return (

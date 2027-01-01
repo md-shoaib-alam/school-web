@@ -1,11 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import type { StudentRow } from "./ClassRegisterView";
 import { labels, lessonMark, subjectName, type Lesson, type Mark, type RegisterDay } from "./period-register";
@@ -26,65 +23,27 @@ const selectedStyle = {
 
 interface Props {
   edit: PeriodEdit;
-  classId: string;
+  onApply: (records: { studentId: string; status: Mark }[]) => void;
   classLabel: string;
   filtered: boolean;
   onClose: () => void;
 }
 
-export function PeriodMarkDialog({ edit, classId, classLabel, filtered, onClose }: Props) {
+export function PeriodMarkDialog({ edit, onApply, classLabel, filtered, onClose }: Props) {
   const { day, lesson, students } = edit;
-  const { periodNumber, timetableId, lessonVersion } = lesson;
-  const queryClient = useQueryClient();
+  const { periodNumber } = lesson;
   const [draft, setDraft] = useState<Record<string, Mark>>({});
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
   const editable = students.filter((s) => !day.entries[s.id]?.approvedLeave);
   const records = editable.flatMap(({ id }) => {
     const status = draft[id];
     return status && status !== lessonMark(day.entries[id], lesson) ? [{ studentId: id, status }] : [];
   });
 
-  async function save() {
-    if (saving || !records.length || !timetableId || !lessonVersion) return;
-    setSaving(true);
-    setError("");
-    try {
-      const response = await apiFetch("/api/period-attendance", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ classId, date: day.date, periodNumber, timetableId, lessonVersion, records }),
-      });
-      const result = await response.json().catch(() => null);
-      if (!response.ok || !result?.success) {
-        if (response.status === 409)
-          void queryClient.invalidateQueries({ queryKey: ["attendance-register-bundle"] });
-        setError(result?.error || "Attendance could not be saved. Please try again.");
-        return;
-      }
-      await Promise.all(
-        [
-          "attendance-register-bundle",
-          "attendance-slots",
-          "teacher-attendance",
-          "attendance-status",
-          "attendance-classes",
-        ].map((key) => queryClient.invalidateQueries({ queryKey: [key] })),
-      );
-      toast.success(`Saved ${subjectName(lesson)} · Period ${periodNumber}`);
-      onClose();
-    } catch {
-      setError("Could not confirm the save. Check your connection and retry.");
-    } finally {
-      setSaving(false);
-    }
-  }
-
   return (
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open && !saving) onClose();
+        if (!open) onClose();
       }}
     >
       <DialogContent
@@ -131,7 +90,7 @@ export function PeriodMarkDialog({ edit, classId, classLabel, filtered, onClose 
                   <button
                     type="button"
                     key={status}
-                    disabled={saving || !editable.length}
+                    disabled={!editable.length}
                     aria-label={`Mark all ${labels[status]}`}
                     className={cn(
                       "inline-flex h-8 items-center justify-center gap-1.5 rounded-full border border-border bg-white dark:bg-zinc-900 px-2.5 sm:px-3 text-[11.5px] font-semibold text-foreground transition-colors cursor-pointer disabled:opacity-50",
@@ -170,7 +129,6 @@ export function PeriodMarkDialog({ edit, classId, classLabel, filtered, onClose 
                       <button
                         type="button"
                         key={status}
-                        disabled={saving}
                         aria-pressed={current === status}
                         className={cn(
                           "h-9 rounded-full border text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50",
@@ -196,26 +154,20 @@ export function PeriodMarkDialog({ edit, classId, classLabel, filtered, onClose 
             );
           })}
         </div>
-        {error && (
-          <p role="alert" className="text-xs font-medium text-red-600 dark:text-red-400">
-            {error}
-          </p>
-        )}
         <div className="flex flex-row justify-end gap-2 pt-3 border-t border-slate-100 dark:border-zinc-800">
           <Button
             variant="outline"
-            disabled={saving}
             onClick={onClose}
-            className="h-10 rounded-full px-5 text-xs sm:text-sm font-semibold cursor-pointer"
+            className="h-10 rounded-full px-3 text-xs sm:text-sm font-semibold cursor-pointer"
           >
             Cancel
           </Button>
           <Button
-            disabled={saving || !records.length}
-            onClick={save}
-            className="h-10 rounded-full px-5 bg-brand hover:bg-brand/90 text-white text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-50"
+            disabled={!records.length}
+            onClick={() => onApply(records)}
+            className="h-10 rounded-full px-3 bg-brand hover:bg-brand/90 text-white text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-50"
           >
-            {saving ? "Saving…" : `Save ${records.length} ${records.length === 1 ? "change" : "changes"}`}
+            {`Apply ${records.length} ${records.length === 1 ? "change" : "changes"}`}
           </Button>
         </div>
       </DialogContent>

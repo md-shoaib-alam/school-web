@@ -3,7 +3,7 @@
 import { useUrlSearch } from "@/hooks/use-url-search";
 import { useFirstListPaint } from "@/hooks/use-first-list-paint";
 import { apiFetch } from "@/lib/api";
-import { useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { useMemo, useReducer, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";

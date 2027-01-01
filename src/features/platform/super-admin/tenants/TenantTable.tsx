@@ -20,8 +20,6 @@ import {
 import Image from "next/image";
 import {
   Building2,
-  Globe,
-  MoreVertical,
   Eye,
   Database,
   ShieldCheck,

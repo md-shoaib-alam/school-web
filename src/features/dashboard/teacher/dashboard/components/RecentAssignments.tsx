@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { FileText, Calendar, Users, ChevronRight } from 'lucide-react';
 
 interface RecentAssignmentsProps {

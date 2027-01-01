@@ -1,4 +1,3 @@
-import React from "react";
 import { CreditCard } from "lucide-react";
 
 export function SubscriptionHero() {

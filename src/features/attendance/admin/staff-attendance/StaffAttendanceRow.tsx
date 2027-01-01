@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Check, X } from 'lucide-react';
 import { cn } from '@/lib/utils';

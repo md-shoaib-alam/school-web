@@ -20,6 +20,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { usePeriodDraft } from "./use-period-draft";
 import { PeriodMarkDialog, type PeriodEdit } from "./PeriodMarkDialog";
 import { useAppStore } from "@/store/use-app-store";
 import { cn } from "@/lib/utils";
@@ -60,6 +61,12 @@ export function PeriodRegisterView({ session, month, classes, selected, days, st
   const logo = useAppStore(state => state.currentTenantLogo);
   const role = useAppStore(state => state.currentUser?.role);
   const canEdit = !onDaily && (role === "admin" || role === "super_admin");
+  const draft = usePeriodDraft(selected.id, days);
+  const preview = draft.preview;
+  const dateCount = new Set(draft.pending.map(item => item.date)).size;
+  const changeCount = draft.pending.reduce((n,item) => n + item.records.length, 0);
+  const changedCells = useMemo(() => new Set(draft.pending.flatMap(item =>
+    item.records.map(record => item.date + ":" + record.studentId))), [draft.pending]);
   const [edit, setEdit] = useState<PeriodEdit | null>(null);
   const [periodFilter, setPeriod] = useState("");
   const [subjectFilter, setSubject] = useState("");
@@ -84,7 +91,7 @@ export function PeriodRegisterView({ session, month, classes, selected, days, st
     }
   }, []);
   const { subjects, subject, periods, period, register } = useMemo(() => {
-    const calendar = periodCalendar(days, daily);
+    const calendar = periodCalendar(preview, daily);
     const lessons = calendar.flatMap(d => d.lessons);
     const subjects = [...new Set(lessons.map(subjectName))].sort((a,b) => a.localeCompare(b));
     const subject = subjects.includes(subjectFilter) ? subjectFilter : subjects[0] ?? "";
@@ -93,7 +100,7 @@ export function PeriodRegisterView({ session, month, classes, selected, days, st
     const term = search.trim().toLowerCase();
     const visible = students.filter(s => [s.name, s.rollNumber, s.admissionNo].some(v => String(v ?? "").toLowerCase().includes(term)));
     return { subjects, subject, periods, period, register: buildRegister(visible, calendar, period, subject) };
-  }, [students, days, daily, periodFilter, subjectFilter, search]);
+  }, [students, preview, daily, periodFilter, subjectFilter, search]);
   const { columns, rows, total } = register;
   useEffect(() => {
     const rafId = requestAnimationFrame(() => {
@@ -132,12 +139,12 @@ export function PeriodRegisterView({ session, month, classes, selected, days, st
   };
 
   return (
-    <section aria-label="Period attendance register" className="min-w-0 space-y-4">
+    <section aria-label="Period attendance register" className={cn("min-w-0 space-y-4", draft.dirty && "pb-24")}>
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
-            onClick={back}
+            disabled={draft.dirty} onClick={back}
             aria-label="Back to classes"
             className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 sm:px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs hover:bg-slate-50 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer group shrink-0"
           >
@@ -171,7 +178,7 @@ export function PeriodRegisterView({ session, month, classes, selected, days, st
                 label={type}
                 keepLabel
                 title={`Download Period Register ${type}`}
-                disabled={!rows.length || !columns.length || (!!busy && busy !== type)}
+                disabled={draft.dirty || !rows.length || !columns.length || (!!busy && busy !== type)}
                 state={busy === type ? "downloading" : "idle"}
                 onDownload={() => exportFile(type)}
                 className="h-9 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs"
@@ -185,7 +192,7 @@ export function PeriodRegisterView({ session, month, classes, selected, days, st
                 <Button
                   variant="outline"
                   size="icon"
-                  disabled={!!busy || !rows.length || !columns.length}
+                  disabled={draft.dirty || !!busy || !rows.length || !columns.length}
                   className="size-9 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 shadow-2xs shrink-0 focus-visible:ring-0"
                   aria-label="Export options"
                 >
@@ -195,7 +202,7 @@ export function PeriodRegisterView({ session, month, classes, selected, days, st
               <DropdownMenuContent align="end" sideOffset={6} className="w-44 rounded-2xl p-1.5 border border-slate-200/90 dark:border-zinc-800 shadow-lg">
                 <DropdownMenuItem
                   onClick={() => exportFile("Excel")}
-                  disabled={!!busy || !rows.length || !columns.length}
+                  disabled={draft.dirty || !!busy || !rows.length || !columns.length}
                   className="cursor-pointer gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium focus:bg-brand/10 focus:text-brand dark:focus:bg-brand/20 dark:focus:text-blue-300"
                 >
                   <FileSpreadsheet className="size-3.5 text-brand dark:text-blue-400" />
@@ -203,7 +210,7 @@ export function PeriodRegisterView({ session, month, classes, selected, days, st
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => exportFile("PDF")}
-                  disabled={!!busy || !rows.length || !columns.length}
+                  disabled={draft.dirty || !!busy || !rows.length || !columns.length}
                   className="cursor-pointer gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium focus:bg-brand/10 focus:text-brand dark:focus:bg-brand/20 dark:focus:text-blue-300"
                 >
                   <FileText className="size-3.5 text-brand dark:text-blue-400" />
@@ -218,6 +225,7 @@ export function PeriodRegisterView({ session, month, classes, selected, days, st
       <div className="min-w-0 space-y-2.5 sm:space-y-3.5 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-card p-3 sm:p-5 shadow-2xs">
         <div className="grid min-w-0 grid-cols-[1fr_1.15fr] sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-2.5">
           <Select
+            disabled={draft.dirty}
             value={selected.id}
             onValueChange={(val) => {
               const cls = classes.find((c) => c.id === val);
@@ -237,14 +245,14 @@ export function PeriodRegisterView({ session, month, classes, selected, days, st
           </Select>
 
           <div className="flex h-9 sm:h-10 min-w-0 items-center justify-between rounded-full border border-border bg-muted px-0.5 sm:px-1">
-            <Button variant="ghost" size="icon" className="size-7 sm:size-8 rounded-full shrink-0 cursor-pointer" aria-label="Previous month" onClick={() => go(getPrevMonth(month))}>
+            <Button variant="ghost" size="icon" className="size-7 sm:size-8 rounded-full shrink-0 cursor-pointer" aria-label="Previous month" disabled={draft.dirty} onClick={() => go(getPrevMonth(month))}>
               <ChevronLeft className="size-3.5 sm:size-4" />
             </Button>
             <span className="text-xs font-semibold sm:text-sm text-foreground whitespace-nowrap truncate">
               <span className="sm:hidden">{monthLabel.slice(0, 3)} {month.split("-")[0]}</span>
               <span className="hidden sm:inline">{monthLabel}</span>
             </span>
-            <Button variant="ghost" size="icon" className="size-7 sm:size-8 rounded-full shrink-0 cursor-pointer" aria-label="Next month" onClick={() => go(getNextMonth(month))}>
+            <Button variant="ghost" size="icon" className="size-7 sm:size-8 rounded-full shrink-0 cursor-pointer" aria-label="Next month" disabled={draft.dirty} onClick={() => go(getNextMonth(month))}>
               <ChevronRight className="size-3.5 sm:size-4" />
             </Button>
           </div>
@@ -262,7 +270,7 @@ export function PeriodRegisterView({ session, month, classes, selected, days, st
         <div className="grid min-w-0 grid-cols-2 gap-2 sm:gap-2.5 sm:grid-cols-3">
           <Select
             value={subject || "__none__"}
-            disabled={!subjects.length}
+            disabled={draft.dirty || !subjects.length}
             onValueChange={(val) => {
               setSubject(val === "__none__" ? "" : val);
               setPeriod("");
@@ -366,7 +374,7 @@ export function PeriodRegisterView({ session, month, classes, selected, days, st
             </div>
           )}
           <p className="hidden sm:block leading-relaxed">
-            Late counts as attended · Leave &amp; unmarked excluded from %{!summary && (canEdit ? " · Mark a period below or tap a student cell to edit" : " · Tap a cell for details")}
+            Late counts as attended · Leave &amp; unmarked excluded from %{!summary && (canEdit ? " · Apply edits on each date, then tap Save all" : " · Tap a cell for details")}
           </p>
         </div>
       </div>
@@ -440,8 +448,8 @@ export function PeriodRegisterView({ session, month, classes, selected, days, st
                               type="button"
                               aria-label={`Mark ${subject} period ${markable[0].periodNumber} on ${d.date}`}
                               title={`Mark P${markable[0].periodNumber}`}
-                              onClick={() => setEdit({ day: d, lesson: markable[0], students: rows.map(row => row.student) })}
-                              className="mx-auto mt-0.5 flex size-5 items-center justify-center rounded-full text-slate-400 hover:bg-brand/15 hover:text-brand dark:text-zinc-500 dark:hover:bg-brand/20 dark:hover:text-blue-300 transition-colors cursor-pointer"
+                              disabled={draft.saving} onClick={() => setEdit({ day: d, lesson: markable[0], students: rows.map(row => row.student) })}
+                              className="mx-auto mt-0.5 flex size-9 items-center justify-center rounded-full text-slate-400 hover:bg-brand/15 hover:text-brand dark:text-zinc-500 dark:hover:bg-brand/20 dark:hover:text-blue-300 transition-colors cursor-pointer"
                             >
                               <ChevronDown className="size-3.5" />
                             </button>
@@ -453,7 +461,7 @@ export function PeriodRegisterView({ session, month, classes, selected, days, st
                                   type="button"
                                   aria-label={`Mark periods on ${d.date}`}
                                   title="Select period to mark"
-                                  className="mx-auto mt-0.5 flex size-5 items-center justify-center rounded-full text-slate-400 hover:bg-brand/15 hover:text-brand dark:text-zinc-500 dark:hover:bg-brand/20 dark:hover:text-blue-300 transition-colors cursor-pointer"
+                                  className="mx-auto mt-0.5 flex size-9 items-center justify-center rounded-full text-slate-400 hover:bg-brand/15 hover:text-brand dark:text-zinc-500 dark:hover:bg-brand/20 dark:hover:text-blue-300 transition-colors cursor-pointer"
                                 >
                                   <ChevronDown className="size-3.5" />
                                 </button>
@@ -462,7 +470,7 @@ export function PeriodRegisterView({ session, month, classes, selected, days, st
                                 {markable.map(lesson => (
                                   <DropdownMenuItem
                                     key={lesson.periodNumber}
-                                    onClick={() => setEdit({ day: d, lesson, students: rows.map(row => row.student) })}
+                                    disabled={draft.saving} onClick={() => setEdit({ day: d, lesson, students: rows.map(row => row.student) })}
                                     className="cursor-pointer rounded-xl px-2.5 py-1.5 text-xs font-medium focus:bg-brand/10 focus:text-brand dark:focus:bg-brand/20 dark:focus:text-blue-300"
                                   >
                                     Mark P{lesson.periodNumber}
@@ -487,7 +495,7 @@ export function PeriodRegisterView({ session, month, classes, selected, days, st
                   {summary ? summaryCounts(totals).map((n,i) =>
                     <td key={i}>{n}</td>) : cells.map(c => (
                     <td key={c.day.date} className="p-1">
-                      <button className={cn("min-h-10 w-full whitespace-nowrap rounded-lg px-1.5 font-semibold",tone[c.displayStatus])}
+                      <button className={cn("min-h-10 w-full whitespace-nowrap rounded-lg px-1.5 font-semibold",tone[c.displayStatus], changedCells.has(c.day.date + ":" + student.id) && "ring-2 ring-inset ring-brand")}
                         aria-label={`${student.name}, ${c.day.date}, ${subject}, ${c.text}`}
                         onClick={() => setDetail({student:student.id,date:c.day.date})}>{c.text}</button>
                     </td>
@@ -513,7 +521,18 @@ export function PeriodRegisterView({ session, month, classes, selected, days, st
           ))}
         </figure>
       )}
-      {canEdit && edit && <PeriodMarkDialog edit={edit} classId={selected.id} classLabel={classLabel}
+      {canEdit && draft.dirty && (
+        <div className="sticky z-30 bottom-[calc(5rem+env(safe-area-inset-bottom))] mx-auto flex max-w-lg flex-wrap items-center justify-center gap-2 rounded-2xl border bg-card p-2 shadow-lg">
+          <div className="min-w-0 flex-auto text-center text-xs font-medium">
+            <span className="block truncate">{draft.pending[0].subject} · {dateCount} {dateCount === 1 ? "date" : "dates"}</span>
+            {changeCount} unsaved {changeCount === 1 ? "mark" : "marks"}
+          </div>
+          <Button variant="outline" disabled={draft.saving} onClick={() => { if (window.confirm("Discard all unsaved attendance changes?")) draft.discard(); }}>Discard</Button>
+          <Button disabled={draft.saving} onClick={draft.save}>{draft.saving ? "Saving…" : "Save all"}</Button>
+          {draft.error && <p className="w-full text-center text-xs text-destructive" role="alert">{draft.error}</p>}
+        </div>
+      )}
+      {canEdit && edit && <PeriodMarkDialog edit={edit} onApply={records => { draft.apply(edit, records); setEdit(null); }} classLabel={classLabel}
         filtered={!!search.trim()} onClose={() => setEdit(null)} />}
       <Dialog open={!!cell} onOpenChange={open => { if (!open) setDetail(null); }}>
         {cell && person && <DialogContent className="no-scrollbar max-h-[85dvh] w-[calc(100%-1.5rem)] sm:max-w-[460px] overflow-y-auto rounded-3xl bg-card p-5 sm:p-6 gap-4">
@@ -570,7 +589,7 @@ export function PeriodRegisterView({ session, month, classes, selected, days, st
                       variant="ghost"
                       size="sm"
                       className="h-8 rounded-full px-3.5 text-xs font-semibold text-brand dark:text-blue-300 bg-brand/10 hover:bg-brand/15 hover:text-brand dark:hover:text-blue-200 border border-brand/25 shrink-0 cursor-pointer"
-                      aria-label={`Edit period ${l.periodNumber}`}
+                      disabled={draft.saving} aria-label={`Edit period ${l.periodNumber}`}
                       onClick={() => {
                         setDetail(null);
                         setEdit({ day: cell.day, lesson: l, students: [person.student] });

@@ -5,8 +5,6 @@ import Link from "next/link";
 import { usePillSlider } from "@/lib/pill-slider";
 import { 
   ShieldCheck, 
-  Camera, 
-  Bell, 
   Trash2, 
   Lock, 
   Mail, 
@@ -16,12 +14,9 @@ import {
   ExternalLink,
   Menu,
   ChevronDown,
-  Sparkles,
   Smartphone,
   Server,
   Layers,
-  MapPin,
-  Phone,
   Cookie,
   Bot
 } from "lucide-react";

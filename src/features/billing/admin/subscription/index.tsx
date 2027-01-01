@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { useRouter, useParams } from "next/navigation";
 import { Check } from "lucide-react";
 import { useAppStore } from "@/store/use-app-store";

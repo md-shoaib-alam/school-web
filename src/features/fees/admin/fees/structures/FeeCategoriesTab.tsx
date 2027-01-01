@@ -3,8 +3,8 @@
 import { useUrlSearch } from "@/hooks/use-url-search";
 import { FeeActions } from "../FeeSectionTabs";
 import { HighlightText } from "@/components/shared/highlight-text";
-import { useState, useEffect, useMemo, useCallback, useReducer } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { useMemo, useReducer } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
@@ -25,7 +25,7 @@ import {
 import { Search, Plus, Tag, CheckCircle2, Ban, Pencil, Trash2 } from 'lucide-react';
 import { toast } from "sonner";
 import { undoableDelete } from '@/lib/undo-delete';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
 import { useFeeCategories, useCreateFeeCategory } from '@/features/fees/hooks/use-fees';
 import { frequencyConfig } from '../config';

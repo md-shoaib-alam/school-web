@@ -15,8 +15,6 @@ import {
   RotateCcw,
   MessageSquare,
   Check,
-  CheckCircle2,
-  AlertCircle,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";

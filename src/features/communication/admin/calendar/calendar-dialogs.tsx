@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Loader2 } from "lucide-react";
 import { DatePicker } from "@/components/ui/date-picker";
-import { CalendarEvent, EventFormData, ALL_EVENT_TYPES, EVENT_TYPE_COLORS, EVENT_TYPE_LABELS, TARGET_ROLE_LABELS } from "./types";
+import { CalendarEvent, EventFormData, ALL_EVENT_TYPES, EVENT_TYPE_LABELS, TARGET_ROLE_LABELS } from "./types";
 import { formatDateISO } from "./utils";
 
 interface CalendarDialogsProps {

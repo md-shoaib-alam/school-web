@@ -1,4 +1,4 @@
-import { ClassOption, SubjectOption } from '../types';
+import { ClassOption } from '../types';
 
 export interface BulkSubjectRow {
   key: string;

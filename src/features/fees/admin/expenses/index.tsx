@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useReducer, useRef } from "react";
+import { useReducer, useRef } from "react";
 import { Wallet, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useExpenses } from "@/features/fees/hooks/use-expenses";

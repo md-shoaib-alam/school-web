@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { AppState, AppUser, UserRole } from './types';
 import { 
   STORAGE_KEYS, invalidateCache, parseScreenFromPath, parseTenantFromPath, 
-  isValidScreen, CACHE_TTL
+  isValidScreen
 } from './utils';
 import { getCookie } from '@/lib/cookies';
 import { API_BASE, api, logoutWithElysia } from '@/lib/api';

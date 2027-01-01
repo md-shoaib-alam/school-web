@@ -1,5 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { createRoot } from "react-dom/client";
+import { useState, useRef, useEffect } from 'react';
 import { toast } from "sonner";
 import { useReactToPrint } from 'react-to-print';
 import { Printer, Loader2, Download } from 'lucide-react';

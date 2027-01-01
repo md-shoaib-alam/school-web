@@ -5,11 +5,8 @@ import { api, fetchAllStudents } from "@/lib/api";
 import { useAttendanceSettings } from "../../settings";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect, useMemo } from "react";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
@@ -27,22 +24,14 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { AttendancePicker } from "./picker";
-import { FixedDock } from "@/components/shared/fixed-dock";
 import { ErrorState } from "@/components/shared/error-state";
 import {
   AlertCircle,
-  CalendarDays,
-  Save,
-  CheckCircle,
   Users,
   UserCheck,
   UserX,
-  Clock,
-  CheckCircle2,
-  PenLine,
   Loader2,
   WifiOff,
-  Send,
   Check,
   ArrowLeft,
   Search,
@@ -126,28 +115,6 @@ const STATUS_OPTIONS: Array<{
 ];
 
 // ─── Helpers ──────────────────────────────────────────────────
-
-const getStatusBg = (status: AttendanceStatus) => {
-  switch (status) {
-    case "present":
-      return "bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-200/50 dark:border-emerald-900/30";
-    case "absent":
-      return "bg-red-50/40 dark:bg-red-950/20 border-red-200/50 dark:border-red-900/30";
-    default:
-      return "bg-card border-border hover:bg-muted/30";
-  }
-};
-
-const getStatusIcon = (status: AttendanceStatus) => {
-  switch (status) {
-    case "present":
-      return <UserCheck className="size-3.5" />;
-    case "absent":
-      return <UserX className="size-3.5" />;
-    default:
-      return null;
-  }
-};
 
 const getInitials = (name: string) =>
   name

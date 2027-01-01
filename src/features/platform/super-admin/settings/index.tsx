@@ -2,10 +2,8 @@
 
 import { apiFetch } from "@/lib/api";
 import { useEffect, useReducer } from "react";
-import { Globe, Settings, Save, Loader2, ShieldAlert, Home, ChevronRight } from "lucide-react";
-import Link from "next/link";
+import { Globe, Settings, Save, Loader2, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";

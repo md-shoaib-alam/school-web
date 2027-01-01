@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,7 +29,6 @@ import {
   Pencil,
   MapPin,
   Camera,
-  Upload,
 } from "lucide-react";
 import { toast } from "sonner";
 import { toSquareDataUrl } from "@/lib/image-utils";

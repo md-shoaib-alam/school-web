@@ -1,4 +1,3 @@
-import { toast } from "sonner";
 
 export const ALL_DAYS = [
   { key: "monday", label: "Monday", short: "Mon", icon: "📅" },

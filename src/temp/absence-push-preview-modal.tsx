@@ -9,7 +9,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { BellRing, Send, Check } from "lucide-react";
+import { BellRing, Send } from "lucide-react";
 import { api } from "@/lib/api";
 import { toast } from "sonner";
 

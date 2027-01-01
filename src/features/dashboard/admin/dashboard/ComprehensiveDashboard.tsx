@@ -20,9 +20,6 @@ interface ComprehensiveDashboardProps {
   daysRemaining: number | null;
   tenantId: string | null;
   currentTenantSlug: string | null;
-  currentTenantName: string | null;
-  currentTenantLogo: string | null;
-  currentUser: any;
 }
 
 export function ComprehensiveDashboard({
@@ -33,9 +30,6 @@ export function ComprehensiveDashboard({
   daysRemaining,
   tenantId,
   currentTenantSlug,
-  currentTenantName,
-  currentTenantLogo,
-  currentUser,
 }: ComprehensiveDashboardProps) {
   const router = useRouter();
   const useOpenUI = useOpenUIDashboardMode() === "openui";

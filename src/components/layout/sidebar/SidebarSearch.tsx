@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Search, X } from "lucide-react";
 import { useAppStore } from "@/store/use-app-store";
 

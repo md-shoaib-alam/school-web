@@ -12,10 +12,8 @@ import {
   Eye, 
   Server,
   UserPlus,
-  Shield,
   UserCog,
-  Bell,
-  Send
+  Bell
 } from "lucide-react";
 
 export interface PlatformRoleRecord {

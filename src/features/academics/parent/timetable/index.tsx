@@ -8,12 +8,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useAppStore } from "@/store/use-app-store";
 import { useParentDashboard } from "@/lib/graphql/hooks";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Clock, BookOpen, CalendarDays, User, MapPin } from "lucide-react";
-import type { StudentInfo, TimetableSlot } from "@/types";
+import type { TimetableSlot } from "@/types";
 import { ChildSelector } from "../../../students/parent/ChildSelector";
 
 const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"] as const;

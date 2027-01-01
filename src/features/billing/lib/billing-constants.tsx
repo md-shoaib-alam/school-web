@@ -1,5 +1,5 @@
 import React from "react";
-import { Zap, Shield, Crown, Building2, BookOpen, Star } from "lucide-react";
+import { Zap, Shield, Crown, BookOpen, Star } from "lucide-react";
 
 export interface PlanFeature {
   text: string;

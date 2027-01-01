@@ -1,27 +1,18 @@
 "use client";
 
 import { useUrlTab } from "@/hooks/use-url-tab";
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { PillTabs } from "@/components/ui/pill-tabs";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { DatePicker } from "@/components/ui/date-picker";
-import {
   ChevronLeft, Printer, Pencil, MoreVertical,
-  User, Users, Phone, Mail, Briefcase,
-  Link as LinkIcon, GraduationCap,
+  User, Users, Phone, Mail, Link as LinkIcon, GraduationCap,
   CreditCard, FileText, StickyNote, MoreHorizontal,
   Building2, ChevronUp, ChevronDown, Eye, EyeOff, Lock,
-  Upload, MapPin, Unlink2, Camera, Loader2
+  Unlink2, Camera, Loader2
 } from "lucide-react";
 import { toast } from "sonner";
 import { CopyButton } from "@/components/ui/copy-button";

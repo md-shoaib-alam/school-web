@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { BookOpen, Users, FileText, UserCheck, ArrowRight } from 'lucide-react';
 
 interface TeacherStatsProps {

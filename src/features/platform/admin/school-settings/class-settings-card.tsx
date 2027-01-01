@@ -1,4 +1,3 @@
-import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { School } from "lucide-react";
 import { StatusToggle } from "./status-toggle";

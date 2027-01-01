@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { useState, useMemo } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
@@ -22,12 +22,11 @@ import {
 import { Percent, DollarSign, Plus, ThumbsUp, Ban, Trash2 } from 'lucide-react';
 import { toast } from "sonner";
 import { undoableDelete } from '@/lib/undo-delete';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch, fetchAllStudents } from '@/lib/api';
 import { useFeeConcessions, useCreateFeeConcession, useFeeCategories } from '@/features/fees/hooks/use-fees';
 import { FeeActions } from "../FeeSectionTabs";
 import { concessionStatusConfig } from '../config';
-import type { FeeConcession, FeeCategory, StudentOption, ClassOption } from '../types';
 
 interface ConcessionsTabProps {
   canCreate: boolean;

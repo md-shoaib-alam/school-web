@@ -1,7 +1,7 @@
 "use client";
 
 import { useUrlSearch } from "@/hooks/use-url-search";
-import { useCallback, useEffect, useMemo, useState, Suspense } from "react";
+import { useCallback, useMemo, useState, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/search-input";
 import { ClassSelect } from "@/components/ui/class-select";

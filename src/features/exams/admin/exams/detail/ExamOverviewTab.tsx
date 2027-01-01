@@ -1,8 +1,6 @@
 'use client';
 
-import React from 'react';
 import { Card } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
 import { GraduationCap, FileText, Calendar, CheckCircle2, Clock, CircleAlert, ArrowRight } from 'lucide-react';
 import { ProcessedExam } from '../active/ActiveExamTableRow';
 import { formatMockupDate } from '../active/activeExamsUtils';

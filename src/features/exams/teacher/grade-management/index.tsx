@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ClipboardList, Users, Eye, FileText, CheckCircle2, Clock } from "lucide-react";
+import { Users, Eye, FileText, CheckCircle2, Clock } from "lucide-react";
 import { useModulePermissions } from "@/features/identity/hooks/use-permissions";
 
 // Refactored child components

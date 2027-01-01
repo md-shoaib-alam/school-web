@@ -54,31 +54,3 @@ export function isRootAdmin(user: AppUser | null): boolean {
   if (!user) return false;
   return user.role === 'super_admin' && !user.platformRole;
 }
-
-/**
- * Get the permission array for a specific module
- */
-function getModulePermissions(
-  user: AppUser | null,
-  module: string
-): string[] {
-  if (!user) return [];
-
-  if (user.role === 'super_admin' && !user.platformRole) {
-    return ['view', 'create', 'edit', 'delete'];
-  }
-
-  if (user.role === 'admin') {
-    return ['view', 'create', 'edit', 'delete'];
-  }
-
-  if (user.platformRole?.permissions?.[module]) {
-    return user.platformRole.permissions[module];
-  }
-
-  if (user.customRole?.permissions?.[module]) {
-    return user.customRole.permissions[module];
-  }
-
-  return [];
-}

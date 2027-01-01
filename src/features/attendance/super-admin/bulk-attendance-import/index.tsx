@@ -11,13 +11,11 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { 
   ClipboardList, 
-  Shield,
   Building2, 
   CheckCircle2, 
   AlertTriangle, 
@@ -26,7 +24,6 @@ import {
   Check, 
   ChevronsUpDown, 
   CalendarDays,
-  ArrowRight,
   RefreshCw,
   XCircle,
   FileCheck2

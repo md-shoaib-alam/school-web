@@ -1,13 +1,12 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import type { StaffAttendanceItem } from "./types";
 import { useAppStore } from "@/store/use-app-store";
 import QRCode from 'qrcode';
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
@@ -16,12 +15,8 @@ import { Badge } from '@/components/ui/badge';
 import {
   QrCode,
   RotateCw,
-  Clock,
   Sparkles,
-  Users,
   CheckCircle2,
-  ShieldCheck,
-  Wifi,
   Maximize2,
   Minimize2,
   X,
