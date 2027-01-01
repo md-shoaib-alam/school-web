@@ -1,7 +1,7 @@
 "use client";
 
 import { scheduleLoad } from "@/lib/schedule-load";
-import { useState, useEffect, useLayoutEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams } from "next/navigation";
 import Script from "next/script";
 import Link from "next/link";
@@ -9,8 +9,8 @@ import { apiFetch } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils";
-import { usePillSlider } from "@/lib/pill-slider";
+
+
 import { Shield, Clock, TrendingUp, Users, TriangleAlert, Check, Sparkles } from "lucide-react";
 import {
   AlertDialog,
@@ -53,31 +53,10 @@ export function ParentSubscription() {
   const [parentId, setParentId] = useState<string | null>(null);
   const [activeSubscription, setActiveSubscription] = useState<SubscriptionRecord | null>(null);
   const [allSubscriptions, setAllSubscriptions] = useState<SubscriptionRecord[]>([]);
-  const [billingCycle, setBillingCycle] = useState<"monthly" | "quarterly" | "yearly">("quarterly");
-
-  // Pill slider animation (exact same spring mechanism as the sidebar)
-  const cycleContainerRef = useRef<HTMLDivElement>(null);
-  const activePill = useRef<HTMLDivElement>(null);
-  const hoverPill = useRef<HTMLDivElement>(null);
-  const isFirstMount = useRef(true);
-  const place = usePillSlider(cycleContainerRef);
-
-  useLayoutEffect(() => {
-    if (loading || !cycleContainerRef.current) return;
-    const target = cycleContainerRef.current.querySelector<HTMLElement>(`[data-cycle="${billingCycle}"]`);
-    place(activePill.current, target, isFirstMount.current);
-    if (isFirstMount.current) isFirstMount.current = false;
-  }, [billingCycle, place, loading]);
-
-  useEffect(() => {
-    const onResize = () => {
-      if (!cycleContainerRef.current) return;
-      const target = cycleContainerRef.current.querySelector<HTMLElement>(`[data-cycle="${billingCycle}"]`);
-      place(activePill.current, target, true);
-    };
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, [billingCycle, place]);
+  const [billingCycle, setBillingCycle] = useState<"monthly" | "quarterly" | "yearly">("monthly");
+  const [configuredPlans, setConfiguredPlans] = useState<string[]>([]);
+  const [refreshPending, setRefreshPending] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   // Dialog States
   const [purchaseDialogOpen, setPurchaseDialogOpen] = useState(false);
@@ -91,11 +70,16 @@ export function ParentSubscription() {
       const res = await apiFetch("/api/subscriptions");
       if (!res.ok) throw new Error("Failed to fetch subscriptions");
       const data = await res.json();
+      setLoadFailed(false);
+      setRefreshPending(!!data.refreshPending);
+      setConfiguredPlans(data.configuredPlans ?? []);
+      const cycle = data.activeSubscription?.period;
+      if (["monthly", "quarterly", "yearly"].includes(cycle)) setBillingCycle(cycle);
       setParentId(data.parent?.id || null);
       setActiveSubscription(data.activeSubscription || null);
       setAllSubscriptions(data.subscriptions || []);
     } catch {
-      toast.error("Failed to load subscription data");
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -104,6 +88,10 @@ export function ParentSubscription() {
   useEffect(() => scheduleLoad(fetchSubscriptions), [fetchSubscriptions]);
 
   const handlePurchase = (plan: Plan) => {
+    if (activeSubscription && !activeSubscription.autoRenew && (plan.id === "basic" || activeSubscription.transactionId?.startsWith("sub_"))) {
+      toast.info("Auto-renew is off. You can choose a new plan when this term ends.");
+      return;
+    }
     if (plan.id === "basic") {
       if (activeSubscription) {
         handleCancelSubscription(activeSubscription.id);
@@ -115,14 +103,11 @@ export function ParentSubscription() {
   };
 
   const confirmPurchase = async () => {
-    if (!purchasingPlan || !parentId) return;
+    if (!purchasingPlan || !parentId || processing || refreshPending) return;
     setProcessing(true);
     try {
       // 1. Upgrade/Downgrade if active Razorpay subscription exists
       if (activeSubscription && activeSubscription.transactionId?.startsWith("sub_")) {
-        const currentPrice = activeSubscription.amount;
-        const newPrice = purchasingPlan.pricing[billingCycle].price;
-        const immediate = newPrice > currentPrice;
 
         const res = await apiFetch("/api/subscriptions/razorpay/update-subscription", {
           method: "POST",
@@ -131,17 +116,14 @@ export function ParentSubscription() {
             subscriptionId: activeSubscription.transactionId,
             planId: purchasingPlan.id,
             period: billingCycle,
-            immediate,
           }),
         });
 
         const updateData = await res.json();
         if (!res.ok) throw new Error(updateData.error || "Failed to update subscription");
 
-        toast.success(immediate ? "Plan Upgraded!" : "Plan Downgrade Scheduled", {
-          description: immediate
-            ? `Your ${purchasingPlan.name} features are now active.`
-            : `Your downgrade to ${purchasingPlan.name} will take effect after this cycle.`,
+        toast.success("Plan change submitted", {
+          description: "Your new plan is scheduled for the next billing cycle.",
         });
 
         setPurchaseDialogOpen(false);
@@ -150,6 +132,7 @@ export function ParentSubscription() {
         return;
       }
 
+      if (!(window as any).Razorpay) throw new Error("Checkout is still loading. Please retry in a moment.");
       // 2. Create New Subscription Order on Backend
       const res = await apiFetch("/api/subscriptions/razorpay/create-subscription", {
         method: "POST",
@@ -168,38 +151,37 @@ export function ParentSubscription() {
       const options = {
         key: orderData.keyId,
         subscription_id: orderData.subscriptionId,
-        name: currentUser?.tenantName ? `${currentUser.tenantName} - Premium` : "Parent Premium",
+        name: currentUser?.tenantName || "Parent subscription",
         description: `Unlocking ${purchasingPlan.name} Access`,
-        image: currentUser?.tenantLogo || "https://cdn-icons-png.flaticon.com/512/3135/3135715.png",
+        image: currentUser?.tenantLogo || undefined,
         handler: async (response: any) => {
           setProcessing(true);
           try {
-            const verifyRes = await apiFetch("/api/subscriptions/razorpay/verify-subscription", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_subscription_id: response.razorpay_subscription_id,
-                razorpay_signature: response.razorpay_signature,
-                parentId,
-                planId: purchasingPlan.id,
-                planName: purchasingPlan.name,
-                amount: purchasingPlan.pricing[billingCycle].price,
-                period: billingCycle,
-              }),
+            if (response.razorpay_subscription_id !== orderData.subscriptionId) throw new Error("Checkout mismatch");
+            const proof = JSON.stringify({
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_subscription_id: orderData.subscriptionId,
+              razorpay_signature: response.razorpay_signature,
             });
+            for (let attempt = 0; attempt < 3; attempt++) {
+              const verified = await apiFetch("/api/subscriptions/razorpay/verify-subscription", {
+                method: "POST", headers: { "Content-Type": "application/json" }, body: proof,
+              });
+              if (verified.ok && (await verified.json()).success) break;
+              if (attempt === 2 || verified.status !== 409) throw new Error("Verification failed");
+              await new Promise(resolve => setTimeout(resolve, 1500 * (attempt + 1)));
+            }
 
-            if (!verifyRes.ok) throw new Error("Verification failed");
-
-            toast.success("Welcome to Premium!", {
+            toast.success(`${purchasingPlan.name} activated`, {
               description: `Your ${purchasingPlan.name} features are now active.`,
             });
 
             setPurchaseDialogOpen(false);
             fetchSubscriptions();
           } catch {
-            toast.error("Activation Failed", {
-              description: "We could not verify your payment. Please contact support.",
+            setPurchaseDialogOpen(false);
+            toast.error("Activation not confirmed", {
+              description: "If debited, do not pay again. Contact support with your payment ID.",
             });
           } finally {
             setProcessing(false);
@@ -253,7 +235,7 @@ export function ParentSubscription() {
 
       if (!res.ok) throw new Error("Cancel failed");
       toast.success("Subscription Cancelled", {
-        description: "Auto-renew is turned off. Your premium access remains until period end.",
+        description: "Auto-renew is turned off. Your plan access remains until period end.",
       });
       await fetchSubscriptions();
     } catch (error: any) {
@@ -265,14 +247,19 @@ export function ParentSubscription() {
     }
   };
 
-  const currentPlanId = (
-    activeSubscription?.planId ||
-    activeSubscription?.planName?.toLowerCase().replace(" plan", "") ||
-    "basic"
-  ).toLowerCase();
+  const currentPlanId = PLANS.find(plan => plan.id === activeSubscription?.planId?.toLowerCase())?.id
+    ?? activeSubscription?.planName?.trim().toLowerCase().split(/\s+/)[0]
+    ?? "basic";
 
   if (loading) {
     return <ParentSubscriptionSkeleton />;
+  }
+
+  if (loadFailed || !parentId) {
+    return <div className="p-6 text-center space-y-3">
+      <p>{loadFailed ? "Unable to load your subscription." : "Contact your school to link your parent account."}</p>
+      <Button onClick={fetchSubscriptions}>Retry</Button>
+    </div>;
   }
 
   return (
@@ -280,7 +267,7 @@ export function ParentSubscription() {
       <Script
         id="razorpay-checkout"
         src="https://checkout.razorpay.com/v1/checkout.js"
-        strategy="lazyOnload"
+        strategy="afterInteractive"
       />
 
       {/* Page Header */}
@@ -304,7 +291,7 @@ export function ParentSubscription() {
             variant="outline"
             className="self-start sm:self-center shrink-0 rounded-full border-[#0D9488]/25 bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 px-3 py-1 text-xs font-semibold capitalize"
           >
-            Current: {activeSubscription?.planName || `${currentPlanId} Plan`}
+            {refreshPending ? "Checking renewal" : `Current: ${activeSubscription?.planName || currentPlanId}`}
           </Badge>
         </div>
       </div>
@@ -317,86 +304,20 @@ export function ParentSubscription() {
         />
       )}
 
-      {/* Billing Cycle Switcher with Sidebar Pill Slider Animation */}
-      <div className="flex justify-center">
-        <div
-          ref={cycleContainerRef}
-          className="relative grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 rounded-full bg-slate-100/90 dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 w-full sm:w-fit shadow-2xs select-none"
-          onPointerOver={(event) => {
-            const target = (event.target as HTMLElement).closest<HTMLElement>("[data-cycle]");
-            place(hoverPill.current, target && target.dataset.cycle !== billingCycle ? target : null);
-          }}
-          onPointerLeave={() => {
-            place(hoverPill.current, null);
-          }}
-        >
-          {/* Hover Pill */}
-          <div
-            ref={hoverPill}
-            aria-hidden="true"
-            className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-white/60 dark:bg-zinc-800/60 opacity-0 will-change-transform"
-          />
-
-          {/* Active Pill */}
-          <div
-            ref={activePill}
-            aria-hidden="true"
-            className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-white dark:bg-zinc-800 text-foreground shadow-sm opacity-0 will-change-transform border border-slate-200/70 dark:border-zinc-700"
-          />
-
-          {/* Monthly */}
-          <button
-            type="button"
-            data-cycle="monthly"
-            onClick={() => setBillingCycle("monthly")}
-            className={cn(
-              "relative z-10 h-9 sm:h-10 px-2 sm:px-5 text-xs sm:text-sm font-medium transition-colors text-center rounded-full inline-flex items-center justify-center whitespace-nowrap cursor-pointer",
-              billingCycle === "monthly"
-                ? "text-foreground font-semibold"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            Monthly
-          </button>
-
-          {/* Quarterly */}
-          <button
-            type="button"
-            data-cycle="quarterly"
-            onClick={() => setBillingCycle("quarterly")}
-            className={cn(
-              "relative z-10 h-9 sm:h-10 px-2 sm:px-5 text-xs sm:text-sm font-medium transition-colors text-center rounded-full inline-flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap cursor-pointer min-w-0",
-              billingCycle === "quarterly"
-                ? "text-foreground font-semibold"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <span className="truncate">Quarterly</span>
-            <span className="text-[10px] sm:text-[11px] bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 font-semibold px-1.5 sm:px-2 py-0.5 rounded-full border border-[#0D9488]/20 whitespace-nowrap shrink-0">
-              <span className="sm:hidden">-14%</span>
-              <span className="hidden sm:inline">Save 14%</span>
-            </span>
-          </button>
-
-          {/* Yearly */}
-          <button
-            type="button"
-            data-cycle="yearly"
-            onClick={() => setBillingCycle("yearly")}
-            className={cn(
-              "relative z-10 h-9 sm:h-10 px-2 sm:px-5 text-xs sm:text-sm font-medium transition-colors text-center rounded-full inline-flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap cursor-pointer min-w-0",
-              billingCycle === "yearly"
-                ? "text-foreground font-semibold"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <span className="truncate">Yearly</span>
-            <span className="text-[10px] sm:text-[11px] bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 font-semibold px-1.5 sm:px-2 py-0.5 rounded-full border border-[#0D9488]/20 whitespace-nowrap shrink-0">
-              <span className="sm:hidden">-35%</span>
-              <span className="hidden sm:inline">Save 35%</span>
-            </span>
-          </button>
+      {refreshPending && (
+        <div role="status" className="rounded-2xl border p-4 text-sm">
+          We could not confirm your renewal yet. Please check again before paying.
+          <Button variant="outline" className="ml-2" onClick={fetchSubscriptions}>Check again</Button>
         </div>
+      )}
+      <div role="group" aria-label="Billing cycle" className="mx-auto grid w-full max-w-sm grid-cols-3 gap-1 rounded-full border bg-muted p-1">
+        {(["monthly", "quarterly", "yearly"] as const).map(cycle => (
+          <button key={cycle} type="button" aria-pressed={billingCycle === cycle}
+            disabled={processing} onClick={() => setBillingCycle(cycle)}
+            className="min-w-0 rounded-full py-2 text-xs font-medium capitalize text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm sm:text-sm">
+            {cycle}
+          </button>
+        ))}
       </div>
 
       {/* Plan Cards Grid (Content from test-app) */}
@@ -405,10 +326,11 @@ export function ParentSubscription() {
           <PlanCard
             key={plan.id}
             plan={plan}
-            isActive={currentPlanId === plan.id}
+            isActive={!refreshPending && currentPlanId === plan.id && (plan.id === "basic" || billingCycle === activeSubscription?.period)}
             cycle={billingCycle}
             onPurchase={handlePurchase}
-            processing={processing}
+            unavailable={plan.id !== "basic" && !configuredPlans.includes(`${plan.id}-${billingCycle}`)}
+            processing={processing || refreshPending}
           />
         ))}
       </div>
@@ -530,13 +452,13 @@ export function ParentSubscription() {
             <p className="font-medium">Cancel subscription</p>
             <p className="text-sm text-muted-foreground mt-0.5" suppressHydrationWarning>
               {activeSubscription.endDate
-                ? `Your portal keeps premium access until ${formatSubscriptionDate(activeSubscription.endDate)}.`
-                : "Your portal keeps premium access for the current period."}
+                ? `Your portal keeps plan access until ${formatSubscriptionDate(activeSubscription.endDate)}.`
+                : "Your portal keeps plan access for the current period."}
             </p>
           </div>
-          {activeSubscription.status === "cancelled" ? (
+          {!activeSubscription.autoRenew ? (
             <Badge variant="secondary" className="font-medium">
-              Cancelling — access until{" "}
+              Auto-renew off — access until{" "}
               {activeSubscription.endDate
                 ? formatSubscriptionDate(activeSubscription.endDate)
                 : "period end"}
@@ -582,6 +504,7 @@ export function ParentSubscription() {
         plan={purchasingPlan}
         cycle={billingCycle}
         processing={processing}
+        scheduled={!!activeSubscription?.transactionId?.startsWith("sub_")}
         onConfirm={confirmPurchase}
         userName={currentUser?.name}
       />
@@ -595,7 +518,7 @@ export function ParentSubscription() {
             </div>
             <AlertDialogTitle>Cancel subscription?</AlertDialogTitle>
             <AlertDialogDescription>
-              Your premium features will remain active until the end of the current billing cycle.
+              Your plan features will remain active until the end of the current billing cycle.
               After that, your account will revert to the free plan and automatic renewals will stop.
             </AlertDialogDescription>
           </AlertDialogHeader>

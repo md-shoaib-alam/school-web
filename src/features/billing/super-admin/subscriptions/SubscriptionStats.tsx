@@ -20,6 +20,8 @@ interface SubscriptionStatsProps {
   isFetchingNextPage?: boolean;
   tenantSearch: string;
   onTenantSearchChange: (value: string) => void;
+  popoverOpen?: boolean;
+  onPopoverOpenChange?: (open: boolean) => void;
 }
 
 export function SubscriptionStats({
@@ -34,8 +36,12 @@ export function SubscriptionStats({
   isFetchingNextPage,
   tenantSearch,
   onTenantSearchChange,
+  popoverOpen,
+  onPopoverOpenChange,
 }: SubscriptionStatsProps) {
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = popoverOpen ?? internalOpen;
+  const setOpen = onPopoverOpenChange ?? setInternalOpen;
   const [showStatsOnMobile, setShowStatsOnMobile] = useState(false);
 
   const observer = useRef<IntersectionObserver | null>(null);
@@ -63,7 +69,7 @@ export function SubscriptionStats({
     : 0;
   const nonSubscribers = !selectedTenant
     ? null
-    : Math.max(0, parentsTotal - (stats?.totalSubscriptions || 0));
+    : Math.max(0, parentsTotal - activePlans);
 
   return (
     <div className="space-y-4">
@@ -200,100 +206,104 @@ export function SubscriptionStats({
         </div>
       </div>
 
-      {/* Mobile Toggle Dropdown Button for Stats */}
-      <div className="flex sm:hidden items-center justify-between">
-        <button
-          type="button"
-          onClick={() => setShowStatsOnMobile((prev) => !prev)}
-          className="w-full flex items-center justify-between px-3.5 py-2 rounded-xl border border-border bg-card hover:bg-muted/40 text-xs font-semibold text-foreground transition-all shadow-2xs cursor-pointer"
-        >
-          <div className="flex items-center gap-2">
-            <div className="size-6 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-              <BarChart3 className="size-3.5" />
-            </div>
-            <span>Subscription Overview Stats</span>
-          </div>
-          <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-            <span>{showStatsOnMobile ? "Hide" : "Show"}</span>
-            {showStatsOnMobile ? (
-              <ChevronUp className="size-3.5" />
-            ) : (
-              <ChevronDown className="size-3.5" />
-            )}
-          </div>
-        </button>
-      </div>
-
-      {/* 2. Separate Stats Card — collapsible on mobile, always visible on desktop */}
-      <div className={`${showStatsOnMobile ? "block" : "hidden"} sm:block rounded-2xl border border-border bg-card shadow-2xs overflow-hidden`}>
-        <div className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-border">
-          {/* Active Plans */}
-          <div className="px-3 sm:px-5 py-3 sm:py-4 flex items-start justify-between gap-1">
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5 sm:gap-2 mb-1">
-                <div className="size-7 sm:size-8 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center shrink-0">
-                  <Users className="size-3.5 sm:size-4 text-emerald-600 dark:text-emerald-400" />
+      {selectedTenant && (
+        <>
+          {/* Mobile Toggle Dropdown Button for Stats */}
+          <div className="flex sm:hidden items-center justify-between">
+            <button
+              type="button"
+              onClick={() => setShowStatsOnMobile((prev) => !prev)}
+              className="w-full flex items-center justify-between px-3.5 py-2 rounded-xl border border-border bg-card hover:bg-muted/40 text-xs font-semibold text-foreground transition-all shadow-2xs cursor-pointer"
+            >
+              <div className="flex items-center gap-2">
+                <div className="size-6 rounded-lg bg-brand/10 text-brand dark:text-blue-400 flex items-center justify-center">
+                  <BarChart3 className="size-3.5" />
                 </div>
-                <p className="text-xs text-muted-foreground font-medium leading-tight">Active plans</p>
+                <span>Subscription Overview Stats</span>
               </div>
-              <p className="text-xl sm:text-2xl font-bold text-foreground mt-1">{activePlans}</p>
-              <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-0.5 font-medium">+0 this month</p>
-            </div>
+              <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                <span>{showStatsOnMobile ? "Hide" : "Show"}</span>
+                {showStatsOnMobile ? (
+                  <ChevronUp className="size-3.5" />
+                ) : (
+                  <ChevronDown className="size-3.5" />
+                )}
+              </div>
+            </button>
           </div>
 
-          {/* Total Revenue */}
-          <div className="px-3 sm:px-5 py-3 sm:py-4 flex items-start justify-between gap-1">
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5 sm:gap-2 mb-1">
-                <div className="size-7 sm:size-8 rounded-lg bg-violet-50 dark:bg-violet-900/20 flex items-center justify-center shrink-0">
-                  <IndianRupee className="size-3.5 sm:size-4 text-violet-600 dark:text-violet-400" />
+          {/* 2. Separate Stats Card — collapsible on mobile, always visible on desktop */}
+          <div className={`${showStatsOnMobile ? "block" : "hidden"} sm:block rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-card shadow-2xs overflow-hidden`}>
+            <div className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-border">
+              {/* Active Plans */}
+              <div className="px-3 sm:px-5 py-3 sm:py-4 flex items-start justify-between gap-1">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 sm:gap-2 mb-1">
+                    <div className="size-7 sm:size-8 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center shrink-0">
+                      <Users className="size-3.5 sm:size-4 text-emerald-600 dark:text-emerald-400" />
+                    </div>
+                    <p className="text-xs text-muted-foreground font-medium leading-tight">Active plans</p>
+                  </div>
+                  <p className="text-xl sm:text-2xl font-bold text-foreground mt-1 tabular-nums">{activePlans}</p>
+                  <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-0.5 font-medium">+0 this month</p>
                 </div>
-                <p className="text-xs text-muted-foreground font-medium leading-tight">Total revenue</p>
               </div>
-              <p className="text-xl sm:text-2xl font-bold text-foreground mt-1 flex items-center gap-0.5">
-                <span className="text-sm sm:text-base font-semibold">₹</span>
-                {totalRevenue.toLocaleString()}
-              </p>
-              <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-0.5 font-medium">+0 this month</p>
-            </div>
-          </div>
 
-          {/* Avg Plan Value */}
-          <div className="px-3 sm:px-5 py-3 sm:py-4 flex items-start justify-between gap-1">
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5 sm:gap-2 mb-1">
-                <div className="size-7 sm:size-8 rounded-lg bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center shrink-0">
-                  <BarChart3 className="size-3.5 sm:size-4 text-blue-600 dark:text-blue-400" />
+              {/* Total Revenue */}
+              <div className="px-3 sm:px-5 py-3 sm:py-4 flex items-start justify-between gap-1">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 sm:gap-2 mb-1">
+                    <div className="size-7 sm:size-8 rounded-lg bg-brand/10 flex items-center justify-center shrink-0">
+                      <IndianRupee className="size-3.5 sm:size-4 text-brand dark:text-blue-400" />
+                    </div>
+                    <p className="text-xs text-muted-foreground font-medium leading-tight">Total revenue</p>
+                  </div>
+                  <p className="text-xl sm:text-2xl font-bold text-foreground mt-1 flex items-center gap-0.5 tabular-nums">
+                    <span className="text-sm sm:text-base font-semibold">₹</span>
+                    {totalRevenue.toLocaleString()}
+                  </p>
+                  <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-0.5 font-medium">+0 this month</p>
                 </div>
-                <p className="text-xs text-muted-foreground font-medium leading-tight">Avg plan value</p>
               </div>
-              <p className="text-xl sm:text-2xl font-bold text-foreground mt-1 flex items-center gap-0.5">
-                <span className="text-sm sm:text-base font-semibold">₹</span>
-                {avgValue.toLocaleString()}
-              </p>
-              <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-0.5 font-medium">+0 this month</p>
-            </div>
-          </div>
 
-          {/* Non-subscribers */}
-          <div className="px-3 sm:px-5 py-3 sm:py-4 flex items-start justify-between gap-1">
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5 sm:gap-2 mb-1">
-                <div className="size-7 sm:size-8 rounded-lg bg-orange-50 dark:bg-orange-900/20 flex items-center justify-center shrink-0">
-                  <UserX className="size-3.5 sm:size-4 text-orange-600 dark:text-orange-400" />
+              {/* Avg Plan Value */}
+              <div className="px-3 sm:px-5 py-3 sm:py-4 flex items-start justify-between gap-1">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 sm:gap-2 mb-1">
+                    <div className="size-7 sm:size-8 rounded-lg bg-brand/10 flex items-center justify-center shrink-0">
+                      <BarChart3 className="size-3.5 sm:size-4 text-brand dark:text-blue-400" />
+                    </div>
+                    <p className="text-xs text-muted-foreground font-medium leading-tight">Avg plan value</p>
+                  </div>
+                  <p className="text-xl sm:text-2xl font-bold text-foreground mt-1 flex items-center gap-0.5 tabular-nums">
+                    <span className="text-sm sm:text-base font-semibold">₹</span>
+                    {avgValue.toLocaleString()}
+                  </p>
+                  <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-0.5 font-medium">+0 this month</p>
                 </div>
-                <p className="text-xs text-muted-foreground font-medium leading-tight">Non-subscribers</p>
               </div>
-              <p className="text-xl sm:text-2xl font-bold text-foreground mt-1">
-                {nonSubscribers === null ? "–" : nonSubscribers}
-              </p>
-              <p className="text-xs text-muted-foreground mt-0.5 font-medium">
-                {nonSubscribers === null ? "No data yet" : "without a plan"}
-              </p>
+
+              {/* Non-subscribers */}
+              <div className="px-3 sm:px-5 py-3 sm:py-4 flex items-start justify-between gap-1">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 sm:gap-2 mb-1">
+                    <div className="size-7 sm:size-8 rounded-lg bg-amber-50 dark:bg-amber-900/20 flex items-center justify-center shrink-0">
+                      <UserX className="size-3.5 sm:size-4 text-amber-600 dark:text-amber-400" />
+                    </div>
+                    <p className="text-xs text-muted-foreground font-medium leading-tight">Non-subscribers</p>
+                  </div>
+                  <p className="text-xl sm:text-2xl font-bold text-foreground mt-1 tabular-nums">
+                    {nonSubscribers === null ? "–" : nonSubscribers}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-0.5 font-medium">
+                    {nonSubscribers === null ? "No data yet" : "without a plan"}
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
+        </>
+      )}
     </div>
   );
 }

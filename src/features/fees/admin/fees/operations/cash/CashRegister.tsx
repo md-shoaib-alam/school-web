@@ -27,7 +27,7 @@ export function CashRegister({ data, send, date }: { data: Register; send: Send;
             ["Expected net cash", data.expected, Wallet],
           ] as const
         ).map(([label, amount, Icon]) => (
-          <div key={label} className="flex items-center gap-3 rounded-2xl border bg-card p-4 shadow-2xs">
+          <div key={label} className="flex items-center gap-3 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-card p-4 shadow-2xs">
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300">
               <Icon className="size-5" />
             </span>
@@ -40,13 +40,13 @@ export function CashRegister({ data, send, date }: { data: Register; send: Send;
       </div>
       <section className={panel}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-semibold">Cash reconciliation</h2>
+          <h2 className="text-sm sm:text-base font-bold">Cash reconciliation</h2>
           <span
             role="status"
             className={
               mismatch
-                ? "font-medium text-amber-700 dark:text-amber-400"
-                : "font-medium text-brand dark:text-blue-300"
+                ? "text-xs font-semibold text-amber-700 dark:text-amber-400"
+                : "text-xs font-semibold text-brand dark:text-blue-300"
             }
           >
             {counted === ""
@@ -57,13 +57,13 @@ export function CashRegister({ data, send, date }: { data: Register; send: Send;
           </span>
         </div>
         <form
-          className={row}
+          className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto] sm:items-end"
           onSubmit={(e) => {
             const f = fields(e);
             send({ kind: "count", day: date, counted: Number(counted), note: f.get("note") });
           }}
         >
-          <label>
+          <label className="grid gap-1.5 text-xs font-medium text-muted-foreground min-w-0">
             Net cash counted (₹)
             <Input
               name="counted"
@@ -75,9 +75,10 @@ export function CashRegister({ data, send, date }: { data: Register; send: Send;
               value={counted}
               onChange={(e) => setCounted(e.target.value)}
               required
+              className="h-10 rounded-full bg-muted/40 border-border/80 px-4 text-sm text-foreground tabular-nums focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0"
             />
           </label>
-          <label>
+          <label className="grid gap-1.5 text-xs font-medium text-muted-foreground min-w-0">
             Difference explanation
             <Input
               name="note"
@@ -85,18 +86,36 @@ export function CashRegister({ data, send, date }: { data: Register; send: Send;
               required={mismatch}
               pattern={mismatch ? ".*\\S.*" : undefined}
               placeholder={mismatch ? "Explain the difference" : "Optional"}
+              className="h-10 rounded-full bg-muted/40 border-border/80 px-4 text-sm text-foreground focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0"
             />
           </label>
-          <Button className={primary}>Save count</Button>
+          <Button className="h-10 px-6 rounded-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold cursor-pointer shrink-0">
+            Save count
+          </Button>
         </form>
       </section>
       <section className={panel}>
-        <h2 className="flex items-center gap-2 font-semibold">
-          <History className="size-4 text-brand" /> Count history
-        </h2>
-        {!data.counts.length && <p className="text-muted-foreground">No counts recorded for this date.</p>}
+        <div className="flex items-center gap-2.5">
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300">
+            <History className="size-4" />
+          </span>
+          <h2 className="text-sm sm:text-base font-bold">Count history</h2>
+        </div>
+        {!data.counts.length ? (
+          <div className="flex flex-col items-center justify-center py-8 px-4 text-center rounded-xl border border-dashed border-slate-200/90 dark:border-zinc-800 bg-muted/20 gap-2.5">
+            <div className="size-12 rounded-full bg-brand/10 ring-8 ring-brand/5 text-brand dark:text-blue-300 flex items-center justify-center">
+              <History className="size-5 stroke-[1.75]" />
+            </div>
+            <div className="space-y-0.5">
+              <p className="text-sm font-semibold text-foreground">No counts recorded</p>
+              <p className="text-xs text-muted-foreground">
+                Saved cash counts for this date will appear here.
+              </p>
+            </div>
+          </div>
+        ) : null}
         {data.counts.map((c) => (
-          <div key={c.id} className="border-t pt-3">
+          <div key={c.id} className="border-t border-slate-100 dark:border-zinc-800/80 pt-3">
             <div className="flex flex-wrap justify-between gap-2 tabular-nums">
               <span>
                 {new Date(c.createdAt).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" })} ·{" "}

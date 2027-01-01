@@ -1,3 +1,4 @@
+import { schoolPlanName, licenseStatus } from "../../lib/school-subscription";
 
 export interface TenantSubscription {
   id: string;
@@ -23,9 +24,7 @@ export interface TenantSubscription {
 }
 
 export function getStatusBadge(status: string, endDate: string | null | undefined) {
-  const now = new Date();
-  const expiry = endDate ? new Date(endDate) : null;
-
+  status = licenseStatus(status, endDate);
   if (status === "trial") {
     return (
       <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/60 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-900/50">
@@ -43,14 +42,7 @@ export function getStatusBadge(status: string, endDate: string | null | undefine
   if (status !== "active") {
     return (
       <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200/60 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-900/50">
-        <span className="size-1.5 rounded-full bg-rose-500" /> {status}
-      </span>
-    );
-  }
-  if (expiry && expiry < now) {
-    return (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200/60 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-900/50">
-        <span className="size-1.5 rounded-full bg-rose-500" /> Expired
+        <span className="size-1.5 rounded-full bg-rose-500" /> {status.charAt(0).toUpperCase() + status.slice(1)}
       </span>
     );
   }
@@ -62,24 +54,9 @@ export function getStatusBadge(status: string, endDate: string | null | undefine
 }
 
 export function getPlanBadge(plan: string) {
-  const p = (plan || "").toLowerCase();
-  if (p === "premium") {
-    return (
-      <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200/60 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-900/50">
-        Premium
-      </span>
-    );
-  }
-  if (p === "standard") {
-    return (
-      <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200/60 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900/50">
-        Standard
-      </span>
-    );
-  }
   return (
     <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-muted text-foreground border  dark:bg-slate-800">
-      Basic
+      {schoolPlanName(plan)}
     </span>
   );
 }

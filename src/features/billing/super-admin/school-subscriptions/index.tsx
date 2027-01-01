@@ -28,8 +28,10 @@ export function SuperAdminSchoolSubscriptions() {
   const [editingTenant, setEditingTenant] = useState<any>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  const { data: tenantsData, isLoading, refetch } = useTenants({
+  const { data: tenantsData, isLoading, isError, refetch } = useTenants({
     search: search || undefined,
+    plan: planFilter,
+    status: statusFilter,
     page: currentPage,
     limit: ITEMS_PER_PAGE,
   });
@@ -42,7 +44,7 @@ export function SuperAdminSchoolSubscriptions() {
       name: tenant.name,
       slug: tenant.slug || "",
       logo: tenant.logo || null,
-      address: tenant.address || "Bengaluru, Karnataka",
+      address: tenant.address || "Address unavailable",
       plan: tenant.plan,
       startDate: tenant.startDate || tenant.createdAt || "",
       endDate: tenant.endDate || "",
@@ -51,7 +53,7 @@ export function SuperAdminSchoolSubscriptions() {
       maxParents: tenant.maxParents,
       maxClasses: tenant.maxClasses,
       status: tenant.status,
-      studentCount: tenant.studentCount ?? tenant._count?.users ?? 0,
+      studentCount: tenant.studentCount ?? 0,
       teacherCount: tenant.teacherCount ?? 0,
       parentCount: tenant.parentCount ?? 0,
     });
@@ -63,16 +65,22 @@ export function SuperAdminSchoolSubscriptions() {
   const [isSubmittingAction, setIsSubmittingAction] = useState(false);
 
   const handleUpdate = async () => {
+    const limits = [editingTenant.maxStudents, editingTenant.maxTeachers, editingTenant.maxParents, editingTenant.maxClasses];
+    if (limits.some(n => n === "" || n == null || !Number.isInteger(Number(n)) || n < 0 || n > 2147483647)) {
+      toast.error("Enter a non-negative whole number for each limit");
+      setIsConfirmUpdateOpen(false);
+      return;
+    }
     setIsSubmittingAction(true);
     try {
       const payload = {
         plan: editingTenant.plan,
         status: editingTenant.status,
-        maxStudents: parseInt(editingTenant.maxStudents) || 0,
-        maxTeachers: parseInt(editingTenant.maxTeachers) || 0,
-        maxParents: parseInt(editingTenant.maxParents) || 0,
-        maxClasses: parseInt(editingTenant.maxClasses) || 0,
-        endDate: editingTenant.endDate || null,
+        maxStudents: Number(editingTenant.maxStudents) || 0,
+        maxTeachers: Number(editingTenant.maxTeachers) || 0,
+        maxParents: Number(editingTenant.maxParents) || 0,
+        maxClasses: Number(editingTenant.maxClasses) || 0,
+        endDate: editingTenant.endDate || "",
       };
 
       await updateTenant.mutateAsync({
@@ -80,7 +88,6 @@ export function SuperAdminSchoolSubscriptions() {
         data: payload,
       });
 
-      toast.success("School subscription updated successfully");
       setIsConfirmUpdateOpen(false);
       setIsDialogOpen(false);
       refetch();
@@ -109,16 +116,16 @@ export function SuperAdminSchoolSubscriptions() {
     }
   };
 
+  if (isError) return <div className="p-6 text-center">
+    <p>Could not load school subscriptions.</p>
+    <button className="mt-3 text-brand" onClick={() => refetch()}>Retry</button>
+  </div>;
+
   const totalSchools = tenantsData?.stats?.total ?? 0;
   const activeLicenses = (tenantsData?.stats?.active ?? 0) + (tenantsData?.stats?.trial ?? 0);
   const expiringSoon = tenantsData?.stats?.expiring ?? 0;
-  const totalStudents = tenantsData?.tenants?.reduce((acc: number, t: any) => acc + (t.maxStudents || 0), 0) ?? 0;
-
-  const filteredTenants: TenantSubscription[] = (tenantsData?.tenants || []).filter((t: any) => {
-    if (statusFilter !== "all" && t.status !== statusFilter) return false;
-    if (planFilter !== "all" && t.plan?.toLowerCase() !== planFilter.toLowerCase()) return false;
-    return true;
-  });
+  const totalStudents = tenantsData?.stats?.students ?? 0;
+  const filteredTenants: TenantSubscription[] = tenantsData?.tenants ?? [];
 
   return (
     <div className="space-y-5 pb-10">
@@ -147,9 +154,9 @@ export function SuperAdminSchoolSubscriptions() {
           setCurrentPage(1);
         }}
         statusFilter={statusFilter}
-        onStatusFilterChange={setStatusFilter}
+        onStatusFilterChange={v => { setStatusFilter(v); setCurrentPage(1); }}
         planFilter={planFilter}
-        onPlanFilterChange={setPlanFilter}
+        onPlanFilterChange={v => { setPlanFilter(v); setCurrentPage(1); }}
       />
 
       {/* 4. Main Subscriptions Content */}
@@ -225,7 +232,7 @@ export function SuperAdminSchoolSubscriptions() {
             {/* Table summary row */}
             <div className="p-3.5 sm:p-4 border-b border-border flex items-center justify-between gap-2">
               <p className="text-xs font-semibold text-muted-foreground">
-                Showing <strong className="text-foreground font-bold">{filteredTenants.length}</strong> of {totalSchools} schools
+                Showing <strong className="text-foreground font-bold">{filteredTenants.length}</strong> of {tenantsData?.total ?? 0} schools
               </p>
             </div>
 

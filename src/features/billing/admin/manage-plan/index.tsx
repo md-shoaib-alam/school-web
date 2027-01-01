@@ -4,9 +4,10 @@ import { useState } from "react";
 import Script from "next/script";
 import Link from "next/link";
 import { useRouter, useParams } from "next/navigation";
-import { ArrowLeft, BadgeCheck, Building2, Check, CreditCard, Star, TriangleAlert } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Building2, Check, CreditCard, Info, Receipt, Star, TriangleAlert } from "lucide-react";
 import { useAppStore } from "@/store/use-app-store";
 import { useTenantMetadata } from "@/lib/graphql/hooks/platform.hooks";
+import { licenseStatus, schoolPlanName } from "../../lib/school-subscription";
 import { SCHOOL_PLANS, SchoolPlan } from "@/features/billing/lib/billing-constants";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -48,6 +49,10 @@ export function ManagePlanScreen() {
   const tenant = detailData?.tenant;
 
   const handleUpgrade = async (plan: SchoolPlan) => {
+    if (!(window as any).Razorpay) {
+      toast.error("Checkout is still loading. Please retry in a moment.");
+      return;
+    }
     setIsUpdating(true);
     try {
       const orderData = await api.post("/tenants/create-subscription-order", {
@@ -61,24 +66,27 @@ export function ManagePlanScreen() {
         amount: amount,
         currency: currency,
         name: "Eylisia School SaaS",
-        description: `Upgrade to ${plan.name} Plan`,
-        image: "https://z-cdn.chatglm.cn/z-ai/static/logo.svg",
+        description: `Upgrade to ${plan.name}`,
+        image: tenant?.logo || undefined,
         order_id: orderId,
         handler: async (response: any) => {
           setIsUpdating(true);
           try {
+            if (response.razorpay_order_id !== orderId) throw new Error("Checkout mismatch");
             await api.post("/tenants/verify-subscription-payment", {
-              razorpay_order_id: response.razorpay_order_id,
+              razorpay_order_id: orderId,
               razorpay_payment_id: response.razorpay_payment_id,
               razorpay_signature: response.razorpay_signature,
             });
 
             toast.success("Subscription Active!", {
-              description: `You are now on the ${plan.name} plan.`,
+              description: `You are now on the ${plan.name}.`,
             });
 
-            queryClient.invalidateQueries({ queryKey: ["tenant-detail", currentTenantId] });
+            queryClient.invalidateQueries({ queryKey: ["tenant", "detail", currentTenantId] });
             queryClient.invalidateQueries({ queryKey: ["tenant", "metadata", currentTenantId] });
+            queryClient.invalidateQueries({ queryKey: ["tenant-resolution"] });
+            queryClient.invalidateQueries({ queryKey: ["tenant-invoices", currentTenantId] });
             push(`/${slug}/school-subscription`);
           } catch (verifyErr: any) {
             toast.error("Verification Failed", {
@@ -115,16 +123,18 @@ export function ManagePlanScreen() {
     }
   };
 
-  if (isDetailLoading || !tenant) {
+  if (isDetailLoading) {
     return <ManagePlanSkeleton />;
   }
+
+  if (!tenant) return <p className="p-6 text-center">Could not load your school subscription.</p>;
 
   const currentId = (tenant.plan || "").toLowerCase();
   const renewalParsed = tenant.endDate ? new Date(tenant.endDate) : null;
   const renewal =
     renewalParsed && !Number.isNaN(renewalParsed.getTime()) ? renewalParsed : null;
   const isCancelled = tenant.status === "cancelled";
-  const isExpired = renewal ? renewal.getTime() < Date.now() : false;
+  const isExpired = licenseStatus(tenant.status, tenant.endDate) === "expired" || isCancelled;
   const invoices = ((invoiceData as any)?.invoices ?? []) as InvoiceRow[];
   const visibleInvoices = showAllInvoices ? invoices : invoices.slice(0, 3);
   const fmtDate = (v: string) =>
@@ -139,7 +149,7 @@ export function ManagePlanScreen() {
           : undefined,
       });
       queryClient.invalidateQueries({ queryKey: ["tenant", "metadata", currentTenantId] });
-      queryClient.invalidateQueries({ queryKey: ["tenant-detail", currentTenantId] });
+      queryClient.invalidateQueries({ queryKey: ["tenant", "detail", currentTenantId] });
     } catch (err: any) {
       toast.error("Could not cancel subscription", {
         description: err.message || "Please try again.",
@@ -155,28 +165,28 @@ export function ManagePlanScreen() {
       />
 
       {/* Compact Pill Header with Back Button */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 flex-wrap">
+      <div className="flex items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
             onClick={() => push(`/${slug}/school-subscription`)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-card px-3.5 text-xs font-semibold text-foreground hover:bg-slate-50 dark:hover:bg-zinc-800/70 transition-colors cursor-pointer shadow-2xs"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-card px-3 sm:px-3.5 text-xs font-semibold text-foreground hover:bg-slate-50 dark:hover:bg-zinc-800/70 transition-colors cursor-pointer shadow-2xs"
           >
             <ArrowLeft className="size-3.5 text-brand dark:text-blue-400" />
             <span>Back</span>
           </button>
 
-          <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-card px-3.5 shadow-2xs">
+          <div className="inline-flex h-9 min-w-0 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-card px-3.5 shadow-2xs">
             <span className="grid size-4 place-items-center text-brand dark:text-blue-400 shrink-0">
               <CreditCard className="size-3.5" />
             </span>
-            <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-foreground whitespace-nowrap">
+            <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-foreground whitespace-nowrap truncate">
               Manage Plan
             </h1>
           </div>
         </div>
 
-        <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-card px-3.5 shadow-2xs max-w-full">
+        <div className="hidden sm:inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-card px-3.5 shadow-2xs max-w-[260px] shrink-0">
           <span className="grid size-4 place-items-center text-brand dark:text-blue-400 shrink-0">
             <Building2 className="size-3.5" />
           </span>
@@ -186,6 +196,20 @@ export function ManagePlanScreen() {
         </div>
       </div>
 
+      {!SCHOOL_PLANS.some(plan => plan.id === currentId) && (
+        <div className="rounded-2xl border border-brand/20 bg-brand/5 dark:bg-brand/10 px-3.5 py-3 sm:px-4 flex items-start sm:items-center gap-2.5">
+          <span className="mt-0.5 sm:mt-0 grid size-6 place-items-center rounded-full bg-brand/15 text-brand dark:text-blue-400 shrink-0">
+            <Info className="size-3.5" />
+          </span>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            Current subscription:{" "}
+            <strong className="font-semibold text-foreground">
+              {schoolPlanName(currentId)}
+            </strong>
+            . Contact support to renew custom terms — choosing a listed plan replaces your current limits.
+          </p>
+        </div>
+      )}
       <div className="grid gap-4 md:grid-cols-3">
         {SCHOOL_PLANS.map((p) => {
           const isCurrent = p.id === currentId;
@@ -253,7 +277,7 @@ export function ManagePlanScreen() {
                   !(isCurrent && !isExpired) && "bg-brand hover:bg-brand/90 text-white"
                 )}
                 variant={isCurrent && !isExpired ? "outline" : "default"}
-                disabled={(isCurrent && !isExpired) || isUpdating}
+                disabled={tenant.status === "suspended" || (isCurrent && !isExpired) || isUpdating}
                 onClick={() => handleUpgrade(p)}
               >
                 {isCurrent ? (isExpired ? `Renew ${p.name}` : "Current plan") : `Choose ${p.name}`}
@@ -264,11 +288,24 @@ export function ManagePlanScreen() {
       </div>
 
       <section className="border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 bg-card shadow-2xs">
-        <h2 className="text-base font-bold mb-4">Invoices</h2>
+        <div className="flex items-center gap-2.5 mb-4">
+          <span className="grid size-8 place-items-center rounded-xl bg-brand/10 text-brand dark:text-blue-400 shrink-0">
+            <Receipt className="size-4" />
+          </span>
+          <h2 className="text-base font-bold leading-none">Invoices</h2>
+        </div>
         {invoices.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No invoices yet. They appear here after each payment.
-          </p>
+          <div className="flex flex-col items-center justify-center text-center py-8 px-4 rounded-xl border border-dashed border-slate-200/90 dark:border-zinc-800 bg-muted/20 gap-3">
+            <div className="size-12 rounded-full bg-brand/10 ring-8 ring-brand/5 flex items-center justify-center text-brand dark:text-blue-400">
+              <Receipt className="size-5 stroke-[1.75]" />
+            </div>
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-foreground">No invoices yet</p>
+              <p className="text-xs text-muted-foreground max-w-xs">
+                They will appear here automatically after each payment.
+              </p>
+            </div>
+          </div>
         ) : (
           <>
             <div className="overflow-x-auto">
@@ -328,33 +365,38 @@ export function ManagePlanScreen() {
         )}
       </section>
 
-      <section className="border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 bg-card shadow-2xs flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="font-semibold text-sm">Cancel subscription</p>
-          <p className="text-xs text-muted-foreground mt-0.5" suppressHydrationWarning>
-            {renewal
-              ? `Your school keeps access until ${fmtDate(renewal.toISOString())}.`
-              : "Your school keeps access for the current period."}
-          </p>
+      {tenant.status !== "suspended" && (!isExpired || isCancelled) && <section className="border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-4 sm:px-5 sm:py-4 bg-card shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <span className="grid size-9 place-items-center rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 shrink-0">
+            <TriangleAlert className="size-4" />
+          </span>
+          <div>
+            <p className="font-bold text-sm text-foreground leading-tight">Cancel subscription</p>
+            <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed" suppressHydrationWarning>
+              {renewal
+                ? `Your school keeps access until ${fmtDate(renewal.toISOString())}.`
+                : "Your school keeps access for the current period."}
+            </p>
+          </div>
         </div>
         {isCancelled ? (
-          <Badge variant="secondary" className="rounded-full font-medium">
-            Cancelling — access until {renewal ? fmtDate(renewal.toISOString()) : "period end"}
+          <Badge variant="secondary" className="rounded-full font-medium self-start sm:self-center">
+            Cancelled — expiry {renewal ? fmtDate(renewal.toISOString()) : "period end"}
           </Badge>
         ) : (
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button
                 variant="outline"
-                className="h-9 px-4 rounded-full text-xs font-semibold border-rose-200/90 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:text-rose-600 cursor-pointer"
+                className="w-full sm:w-auto h-10 sm:h-9 px-5 rounded-full text-xs font-semibold border border-rose-500/25 bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/15 hover:text-rose-600 dark:hover:text-rose-300 cursor-pointer shrink-0 transition-colors"
               >
                 Cancel plan
               </Button>
             </AlertDialogTrigger>
-            <AlertDialogContent className="sm:max-w-[420px] rounded-3xl border border-slate-200/90 dark:border-zinc-800 bg-card p-5 sm:p-6 gap-5">
-              <AlertDialogHeader className="space-y-2 text-left">
+            <AlertDialogContent className="w-[calc(100%-2rem)] sm:max-w-[420px] rounded-3xl border border-slate-200/90 dark:border-zinc-800 bg-card p-5 sm:p-6 gap-5">
+              <AlertDialogHeader className="p-0 items-start text-left space-y-2.5">
                 <div className="flex items-center gap-3">
-                  <div className="flex size-10 items-center justify-center rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 shrink-0">
+                  <div className="flex size-10 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 shrink-0">
                     <TriangleAlert className="size-5" />
                   </div>
                   <AlertDialogTitle className="text-base font-bold">Cancel subscription?</AlertDialogTitle>
@@ -370,7 +412,7 @@ export function ManagePlanScreen() {
                     : "Logins pause at the end of the current period. Nothing is deleted."}
                 </AlertDialogDescription>
               </AlertDialogHeader>
-              <AlertDialogFooter className="flex-row justify-end gap-2.5 pt-2 border-t border-slate-100 dark:border-zinc-800/80">
+              <AlertDialogFooter className="flex flex-row items-center justify-end gap-2.5 bg-transparent rounded-none p-0 pt-4 border-t border-slate-100 dark:border-zinc-800/80">
                 <AlertDialogCancel className="h-9 px-4 rounded-full text-xs font-semibold mt-0 cursor-pointer">
                   Keep my plan
                 </AlertDialogCancel>
@@ -384,7 +426,7 @@ export function ManagePlanScreen() {
             </AlertDialogContent>
           </AlertDialog>
         )}
-      </section>
+      </section>}
 
       {/* Policy Links */}
       <footer className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 pt-2 text-xs text-muted-foreground">

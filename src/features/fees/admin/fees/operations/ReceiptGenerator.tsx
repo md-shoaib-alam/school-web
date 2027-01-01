@@ -25,7 +25,7 @@ export function ReceiptGenerator({ saved, code, academicYear, send }: {
       send({kind:"receipt-rule",rule:display});
     }}>
       <RuleCard receipt title="Receipt Auto-Generation" icon={Hash}
-        iconTint="bg-emerald-50 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-300"
+        iconTint="bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300"
         description="Customize new receipt numbers. Turn off to use standard numbering."
         rule={display} schoolCode={code ?? ""} academicYear={academicYear}
         onChange={patch => setRule(current => ({...current,...patch}))} />

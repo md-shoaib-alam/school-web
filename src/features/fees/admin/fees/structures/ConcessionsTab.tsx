@@ -17,9 +17,12 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
 } from '@/components/ui/dialog';
 import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Percent, DollarSign, Plus, ThumbsUp, Ban, Trash2 } from 'lucide-react';
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Percent, DollarSign, Plus, ThumbsUp, Ban, Trash2, MoreVertical } from 'lucide-react';
 import { toast } from "sonner";
 import { undoableDelete } from '@/lib/undo-delete';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -79,6 +82,8 @@ export function ConcessionsTab({ canCreate, canEdit, canDelete }: ConcessionsTab
   const [addForm, setAddForm] = useState({ classId: '', studentId: '', concessionType: 'percentage', amount: '', reason: '', feeCategoryId: '', validFrom: '', validUntil: '' });
   const [adding, setAdding] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [revokeTarget, setRevokeTarget] = useState<{ id: string; studentName: string } | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; studentName: string } | null>(null);
 
   const filtered = useMemo(() => {
     return concessions.filter(c => {
@@ -150,7 +155,7 @@ export function ConcessionsTab({ canCreate, canEdit, canDelete }: ConcessionsTab
       <FeeActions
         right={
           canCreate ? (
-            <Button className="h-9 px-3.5 sm:px-4 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold shadow-2xs gap-1.5" onClick={() => setAddOpen(true)}>
+            <Button className="h-9 px-3.5 sm:px-4 rounded-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold shadow-2xs gap-1.5" onClick={() => setAddOpen(true)}>
               <Plus className="size-3.5" />
               <span className="sm:hidden">Add</span>
               <span className="hidden sm:inline">Add Concession</span>
@@ -164,7 +169,7 @@ export function ConcessionsTab({ canCreate, canEdit, canDelete }: ConcessionsTab
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
         <Card className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs py-0 gap-0">
           <CardContent className="p-3.5 sm:p-4 flex items-center gap-3">
-            <div className="size-9 sm:size-11 rounded-full flex items-center justify-center bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0"><Percent className="size-4 sm:size-5" /></div>
+            <div className="size-9 sm:size-11 rounded-full flex items-center justify-center bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 shrink-0"><Percent className="size-4 sm:size-5" /></div>
             <div className="min-w-0">
               <p className="text-[11px] sm:text-xs text-muted-foreground truncate">Active Concessions</p>
               <p className="text-lg sm:text-2xl font-bold tabular-nums">{activeConcessions.length}</p>
@@ -214,7 +219,7 @@ export function ConcessionsTab({ canCreate, canEdit, canDelete }: ConcessionsTab
       <Card className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs overflow-hidden py-0 gap-0">
         <CardHeader className="px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-zinc-800 flex flex-row items-center justify-between space-y-0">
           <CardTitle className="text-sm sm:text-base font-semibold">Fee Concessions</CardTitle>
-          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
+          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300">
             {filtered.length}
           </span>
         </CardHeader>
@@ -250,20 +255,51 @@ export function ConcessionsTab({ canCreate, canEdit, canDelete }: ConcessionsTab
                           <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100 dark:border-zinc-800/80">
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <Badge variant="outline" className="rounded-full text-[10px] capitalize">{c.concessionType.replace('_', ' ')}</Badge>
-                              <span className="text-xs font-bold text-[#0D9488]">{amtText}</span>
+                              <span className="text-xs font-bold text-brand dark:text-blue-300">{amtText}</span>
                             </div>
                             {(canEdit || canDelete) && (
-                              <div className="flex items-center gap-1 shrink-0">
-                                {canEdit && c.status !== 'active' && (
-                                  <Button variant="outline" size="icon" className="size-7 rounded-full text-[#0D9488] border-[#0D9488]/30" onClick={() => handleAction(c.id, 'active')} title="Approve"><ThumbsUp className="size-3" /></Button>
-                                )}
-                                {canEdit && c.status === 'active' && (
-                                  <Button variant="outline" size="icon" className="size-7 rounded-full text-amber-600 border-amber-200" onClick={() => handleAction(c.id, 'revoked')} title="Revoke"><Ban className="size-3" /></Button>
-                                )}
-                                {canDelete && (
-                                  <Button variant="outline" size="icon" className="size-7 rounded-full text-red-500 border-red-200" onClick={() => handleDelete(c.id)} disabled={deleting}><Trash2 className="size-3" /></Button>
-                                )}
-                              </div>
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <button
+                                    type="button"
+                                    aria-label={`Actions for ${c.studentName}`}
+                                    className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-slate-100 hover:text-foreground dark:hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
+                                  >
+                                    <MoreVertical className="size-4" />
+                                  </button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end" className="w-44 rounded-2xl border-slate-200/90 dark:border-zinc-800 p-1.5 shadow-lg">
+                                  {canEdit && c.status !== 'active' && (
+                                    <DropdownMenuItem
+                                      onClick={() => handleAction(c.id, 'active')}
+                                      className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium cursor-pointer"
+                                    >
+                                      <ThumbsUp className="size-4 text-brand dark:text-blue-400" />
+                                      Approve Concession
+                                    </DropdownMenuItem>
+                                  )}
+                                  {canEdit && c.status === 'active' && (
+                                    <DropdownMenuItem
+                                      onClick={() => setRevokeTarget({ id: c.id, studentName: c.studentName })}
+                                      className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium cursor-pointer"
+                                    >
+                                      <Ban className="size-4 text-amber-500" />
+                                      Revoke Concession
+                                    </DropdownMenuItem>
+                                  )}
+                                  {canEdit && canDelete && <DropdownMenuSeparator className="my-1" />}
+                                  {canDelete && (
+                                    <DropdownMenuItem
+                                      disabled={deleting}
+                                      onClick={() => setDeleteTarget({ id: c.id, studentName: c.studentName })}
+                                      className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium text-rose-600 focus:text-rose-600 dark:text-rose-400 dark:focus:text-rose-400 cursor-pointer"
+                                    >
+                                      <Trash2 className="size-4" />
+                                      Delete Concession
+                                    </DropdownMenuItem>
+                                  )}
+                                </DropdownMenuContent>
+                              </DropdownMenu>
                             )}
                           </div>
                         </div>
@@ -276,15 +312,15 @@ export function ConcessionsTab({ canCreate, canEdit, canDelete }: ConcessionsTab
               {/* Desktop Table */}
               <div className="hidden sm:block overflow-x-auto">
               <Table>
-                <TableHeader className="bg-slate-50/80 dark:bg-zinc-800/40">
-                  <TableRow>
-                    <TableHead className="pl-5 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Student</TableHead>
-                    <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Type</TableHead>
-                    <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Amount</TableHead>
-                    <TableHead className="hidden md:table-cell text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Reason</TableHead>
-                    <TableHead className="hidden lg:table-cell text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Valid Until</TableHead>
-                    <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Status</TableHead>
-                    {(canEdit || canDelete) && <TableHead className="w-28 text-center text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Actions</TableHead>}
+                <TableHeader className="bg-transparent">
+                  <TableRow className="border-slate-100 dark:border-zinc-800 hover:bg-transparent">
+                    <TableHead className="h-12 pl-5 text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold">Student</TableHead>
+                    <TableHead className="h-12 text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold">Type</TableHead>
+                    <TableHead className="h-12 text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold">Amount</TableHead>
+                    <TableHead className="hidden md:table-cell h-12 text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold">Reason</TableHead>
+                    <TableHead className="hidden lg:table-cell h-12 text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold">Valid Until</TableHead>
+                    <TableHead className="h-12 text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold">Status</TableHead>
+                    {(canEdit || canDelete) && <TableHead className="h-12 pr-5 w-20 text-right text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold">Actions</TableHead>}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -314,43 +350,49 @@ export function ConcessionsTab({ canCreate, canEdit, canDelete }: ConcessionsTab
                           <Badge variant="outline" className={`${statusCfg.bg} rounded-full border-0 capitalize`}>{c.status}</Badge>
                         </TableCell>
                         {(canEdit || canDelete) && (
-                          <TableCell className="text-center py-3.5">
-                            <div className="flex items-center justify-center gap-1">
-                              {canEdit && c.status !== 'active' && (
-                                <Button variant="ghost" size="icon" className="size-7 rounded-full text-[#0D9488] hover:bg-[#E6F4F1]/60" onClick={() => handleAction(c.id, 'active')} title="Approve"><ThumbsUp className="size-3.5" /></Button>
-                              )}
-                              {canEdit && c.status === 'active' && (
-                                <AlertDialog>
-                                  <AlertDialogTrigger asChild>
-                                    <Button variant="ghost" size="icon" className="size-7 rounded-full text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-900/30" title="Revoke"><Ban className="size-3.5" /></Button>
-                                  </AlertDialogTrigger>
-                                  <AlertDialogContent className="rounded-3xl">
-                                    <AlertDialogHeader>
-                                      <AlertDialogTitle>Revoke Concession</AlertDialogTitle>
-                                      <AlertDialogDescription>Are you sure you want to revoke this concession for {c.studentName}? This will reset the concession discount on pending fees.</AlertDialogDescription>
-                                    </AlertDialogHeader>
-                                    <AlertDialogFooter>
-                                      <AlertDialogCancel className="rounded-full">Cancel</AlertDialogCancel>
-                                      <AlertDialogAction onClick={() => handleAction(c.id, 'revoked')} className="rounded-full bg-amber-600 hover:bg-amber-700 text-white">Revoke</AlertDialogAction>
-                                    </AlertDialogFooter>
-                                  </AlertDialogContent>
-                                </AlertDialog>
-                              )}
-                              {canDelete && (
-                                <AlertDialog>
-                                  <AlertDialogTrigger asChild>
-                                    <Button variant="ghost" size="icon" className="size-7 rounded-full text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30"><Trash2 className="size-3.5" /></Button>
-                                  </AlertDialogTrigger>
-                                  <AlertDialogContent className="rounded-3xl">
-                                    <AlertDialogHeader><AlertDialogTitle>Delete Concession</AlertDialogTitle><AlertDialogDescription>Delete concession for {c.studentName}?</AlertDialogDescription></AlertDialogHeader>
-                                    <AlertDialogFooter>
-                                      <AlertDialogCancel className="rounded-full">Cancel</AlertDialogCancel>
-                                      <AlertDialogAction onClick={() => handleDelete(c.id)} disabled={deleting} className="rounded-full bg-red-600 hover:bg-red-700">{deleting ? 'Deleting...' : 'Delete'}</AlertDialogAction>
-                                    </AlertDialogFooter>
-                                  </AlertDialogContent>
-                                </AlertDialog>
-                              )}
-                            </div>
+                          <TableCell className="pr-5 text-right py-3.5">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <button
+                                  type="button"
+                                  aria-label={`Actions for ${c.studentName}`}
+                                  className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-slate-100 hover:text-foreground dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                                >
+                                  <MoreVertical className="size-4" />
+                                </button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="w-44 rounded-2xl border-slate-200/90 dark:border-zinc-800 p-1.5 shadow-lg">
+                                {canEdit && c.status !== 'active' && (
+                                  <DropdownMenuItem
+                                    onClick={() => handleAction(c.id, 'active')}
+                                    className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium cursor-pointer"
+                                  >
+                                    <ThumbsUp className="size-4 text-brand dark:text-blue-400" />
+                                    Approve Concession
+                                  </DropdownMenuItem>
+                                )}
+                                {canEdit && c.status === 'active' && (
+                                  <DropdownMenuItem
+                                    onClick={() => setRevokeTarget({ id: c.id, studentName: c.studentName })}
+                                    className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium cursor-pointer"
+                                  >
+                                    <Ban className="size-4 text-amber-500" />
+                                    Revoke Concession
+                                  </DropdownMenuItem>
+                                )}
+                                {canEdit && canDelete && <DropdownMenuSeparator className="my-1" />}
+                                {canDelete && (
+                                  <DropdownMenuItem
+                                    disabled={deleting}
+                                    onClick={() => setDeleteTarget({ id: c.id, studentName: c.studentName })}
+                                    className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium text-rose-600 focus:text-rose-600 dark:text-rose-400 dark:focus:text-rose-400 cursor-pointer"
+                                  >
+                                    <Trash2 className="size-4" />
+                                    Delete Concession
+                                  </DropdownMenuItem>
+                                )}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
                           </TableCell>
                         )}
                       </TableRow>
@@ -501,7 +543,7 @@ export function ConcessionsTab({ canCreate, canEdit, canDelete }: ConcessionsTab
               Cancel
             </Button>
             <Button
-              className="flex-1 sm:flex-none h-10 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-5 text-xs font-semibold"
+              className="flex-1 sm:flex-none h-10 rounded-full bg-brand hover:bg-brand/90 text-white px-5 text-xs font-semibold"
               onClick={handleAdd}
               disabled={adding || !addForm.studentId}
             >
@@ -510,6 +552,55 @@ export function ConcessionsTab({ canCreate, canEdit, canDelete }: ConcessionsTab
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Revoke Concession Confirmation */}
+      <AlertDialog open={!!revokeTarget} onOpenChange={(o) => { if (!o) setRevokeTarget(null); }}>
+        <AlertDialogContent className="rounded-3xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Revoke Concession</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to revoke this concession for {revokeTarget?.studentName}? This will reset the concession discount on pending fees.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="rounded-full">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (revokeTarget) handleAction(revokeTarget.id, 'revoked');
+                setRevokeTarget(null);
+              }}
+              className="rounded-full bg-amber-600 hover:bg-amber-700 text-white border-none"
+            >
+              Revoke
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Delete Concession Confirmation */}
+      <AlertDialog open={!!deleteTarget} onOpenChange={(o) => { if (!o) setDeleteTarget(null); }}>
+        <AlertDialogContent className="rounded-3xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Concession</AlertDialogTitle>
+            <AlertDialogDescription>
+              Delete concession for {deleteTarget?.studentName}?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="rounded-full">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (deleteTarget) handleDelete(deleteTarget.id);
+                setDeleteTarget(null);
+              }}
+              disabled={deleting}
+              className="rounded-full bg-rose-600 hover:bg-rose-700 text-white border-none"
+            >
+              {deleting ? 'Deleting...' : 'Delete'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

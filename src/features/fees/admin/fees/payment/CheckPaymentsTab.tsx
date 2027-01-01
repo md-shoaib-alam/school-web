@@ -297,9 +297,9 @@ export function CheckPaymentsTab() {
 
       {/* Payment Method Distribution (Desktop always; Mobile in Detail View) */}
       {Object.keys(methodDistribution).length > 0 && (
-        <Card className={`${showDetails ? 'block' : 'hidden sm:block'} py-0 gap-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden`}>
-          <div className="px-4 py-2.5 sm:px-5 sm:py-3 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
-            <h3 className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-muted-foreground">Payment Method Distribution</h3>
+        <Card className={`${showDetails ? 'block' : 'hidden sm:block'} py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-card shadow-2xs overflow-hidden`}>
+          <div className="px-4 py-2.5 sm:px-5 sm:py-3 border-b border-slate-100 dark:border-zinc-800">
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">Payment Method Distribution</h3>
           </div>
           <CardContent className="p-0 sm:p-4">
             {/* Mobile Clean Rows (< sm) */}
@@ -328,7 +328,7 @@ export function CheckPaymentsTab() {
               {Object.entries(methodDistribution).map(([method, data]) => {
                 const cfg = paymentMethodConfig[method] || paymentMethodConfig.cash;
                 return (
-                  <div key={method} className="group flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200/70 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-950/40 hover:border-brand/30 transition-colors">
+                  <div key={method} className="group flex items-center gap-2.5 p-2.5 rounded-xl border border-border/80 bg-muted/30 hover:border-brand/30 transition-colors">
                     <div className={`size-9 rounded-lg flex items-center justify-center shrink-0 ${cfg.color}`}>
                       {cfg.icon}
                     </div>
@@ -348,11 +348,11 @@ export function CheckPaymentsTab() {
 
       {/* Filters */}
       <div className="flex flex-col lg:flex-row gap-2 sm:gap-2.5 items-stretch lg:items-center flex-wrap">
-        <div className="relative w-full lg:flex-1 lg:max-w-sm">
+        <div className="relative w-full lg:flex-1 lg:min-w-[220px]">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
           <Input
             placeholder="Search by name, phone, or receipt #..."
-            className="pl-9.5 pr-8 h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs sm:text-sm shadow-2xs"
+            className="pl-9.5 pr-8 h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs sm:text-sm shadow-2xs focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0"
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
@@ -446,40 +446,49 @@ export function CheckPaymentsTab() {
           {loading ? (
             <div className="p-4 sm:p-6 space-y-3">{[...Array(8)].map((_, i) => <Skeleton key={i} className="h-12 w-full rounded-xl" />)}</div>
           ) : filtered.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
-              <IndianRupee className="size-10 mb-2 opacity-30" />
-              <p className="text-sm">No payments found</p>
-              <p className="text-xs mt-1">Payments will appear here once fees are collected</p>
+            <div className="flex flex-col items-center justify-center py-14 px-4 text-center gap-3">
+              <div className="size-14 rounded-full bg-brand/10 ring-8 ring-brand/5 text-brand dark:text-blue-300 flex items-center justify-center">
+                <IndianRupee className="size-6 stroke-[1.75]" />
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-foreground">No payments found</p>
+                <p className="text-xs text-muted-foreground">Payments will appear here once fees are collected.</p>
+              </div>
             </div>
           ) : (
             <>
               {/* Mobile Card Rows */}
-              <div className="sm:hidden p-3 bg-slate-50/40 dark:bg-zinc-950/30 space-y-2.5">
+              <div className="sm:hidden p-3 bg-muted/20 space-y-2.5">
                 {filtered.map(p => {
                   const cfg = paymentMethodConfig[p.paymentMethod] || paymentMethodConfig.cash;
                   const stCfg = receiptStatusConfig[p.status] || receiptStatusConfig.completed;
+                  const dotColor = p.status === "completed" ? "bg-emerald-500" : p.status === "cancelled" || p.status === "refunded" ? "bg-rose-500" : "bg-amber-500";
+                  const dateLabel = (() => {
+                    try { return format(parseISO(p.paidDate), "dd MMM yyyy"); } catch { return p.paidDate; }
+                  })();
                   return (
                     <button
                       key={p.id}
                       type="button"
                       onClick={() => openPayment(p)}
-                      className="w-full text-left rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5 shadow-2xs space-y-2.5 hover:border-brand/30 active:scale-[0.99] transition-all cursor-pointer block"
+                      className="w-full text-left rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-card p-3.5 shadow-2xs space-y-2.5 hover:border-brand/30 active:scale-[0.99] transition-all cursor-pointer block"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="size-9 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center text-xs font-bold shrink-0">
+                          <div className="size-8 rounded-full bg-slate-100 text-slate-500 dark:bg-zinc-800 dark:text-zinc-400 flex items-center justify-center text-[11px] font-semibold shrink-0">
                             {p.studentName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
                           </div>
                           <div className="min-w-0">
                             <p className="font-semibold text-sm text-foreground truncate">
                               <HighlightText text={p.studentName} query={search} />
                             </p>
-                            <p className="font-mono text-[11px] text-muted-foreground truncate">
+                            <p className="font-mono text-[11px] text-brand dark:text-blue-300 truncate">
                               <HighlightText text={p.receiptNumber} query={search} />
                             </p>
                           </div>
                         </div>
-                        <Badge variant="outline" className={`${stCfg.bg} rounded-full border-0 font-semibold capitalize text-[10.5px] px-2.5 py-0.5 shrink-0`}>
+                        <Badge variant="outline" className={`${stCfg.bg} rounded-full border-0 font-semibold capitalize text-[10.5px] px-2.5 py-0.5 shrink-0 inline-flex items-center gap-1.5`}>
+                          <span className={`size-1.5 rounded-full shrink-0 ${dotColor}`} />
                           {p.status}
                         </Badge>
                       </div>
@@ -489,7 +498,7 @@ export function CheckPaymentsTab() {
                             {cfg.icon}{p.paymentMethod}
                           </span>
                           <span className="text-[11px] text-muted-foreground tabular-nums truncate">
-                            {p.paidDate}
+                            {dateLabel}
                           </span>
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
@@ -505,55 +514,62 @@ export function CheckPaymentsTab() {
               </div>
 
               {/* Desktop Table */}
-              <div className="hidden sm:block overflow-x-auto">
+              <div className="hidden sm:block overflow-x-auto no-scrollbar">
               <Table>
-                <TableHeader className="bg-slate-50/80 dark:bg-zinc-800/40">
-                  <TableRow>
-                    <TableHead className="pl-5 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Receipt #</TableHead>
-                    <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Student</TableHead>
-                    <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Method</TableHead>
-                    <TableHead className="hidden md:table-cell text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Original</TableHead>
-                    <TableHead className="hidden md:table-cell text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Concession</TableHead>
-                    <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Paid</TableHead>
-                    <TableHead className="hidden md:table-cell text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Date</TableHead>
-                    <TableHead className="w-24 text-center text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Status</TableHead>
-                    <TableHead className="w-16 text-center text-[11px] uppercase tracking-wider text-slate-500 font-semibold">View</TableHead>
+                <TableHeader className="bg-transparent">
+                  <TableRow className="hover:bg-transparent border-b border-slate-100 dark:border-zinc-800">
+                    <TableHead className="h-12 pl-5 text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold whitespace-nowrap">Receipt #</TableHead>
+                    <TableHead className="h-12 text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold whitespace-nowrap">Student</TableHead>
+                    <TableHead className="h-12 text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold whitespace-nowrap">Method</TableHead>
+                    <TableHead className="hidden md:table-cell h-12 text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold whitespace-nowrap">Original</TableHead>
+                    <TableHead className="hidden md:table-cell h-12 text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold whitespace-nowrap">Concession</TableHead>
+                    <TableHead className="h-12 text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold whitespace-nowrap">Paid</TableHead>
+                    <TableHead className="hidden md:table-cell h-12 text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold whitespace-nowrap">Date</TableHead>
+                    <TableHead className="h-12 w-28 text-center text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold whitespace-nowrap">Status</TableHead>
+                    <TableHead className="h-12 w-16 pr-5 text-right text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold whitespace-nowrap">View</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filtered.map(p => {
                     const cfg = paymentMethodConfig[p.paymentMethod] || paymentMethodConfig.cash;
                     const stCfg = receiptStatusConfig[p.status] || receiptStatusConfig.completed;
+                    const dotColor = p.status === "completed" ? "bg-emerald-500" : p.status === "cancelled" || p.status === "refunded" ? "bg-rose-500" : "bg-amber-500";
+                    const dateLabel = (() => {
+                      try { return format(parseISO(p.paidDate), "dd MMM yyyy"); } catch { return p.paidDate; }
+                    })();
                     return (
-                      <TableRow key={p.id} className="hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 transition-colors">
-                        <TableCell className="pl-5">
+                      <TableRow key={p.id} className="border-b border-slate-100 dark:border-zinc-800/80 last:border-none hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 transition-colors">
+                        <TableCell className="pl-5 py-3.5 whitespace-nowrap">
                           <span className="font-mono text-xs font-semibold text-brand dark:text-blue-300">
                             <HighlightText text={p.receiptNumber} query={search} />
                           </span>
                         </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2">
-                            <div className="size-7 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center text-[10px] font-semibold shrink-0">
+                        <TableCell className="py-3.5">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="size-8 rounded-full bg-slate-100 text-slate-500 dark:bg-zinc-800 dark:text-zinc-400 flex items-center justify-center text-[11px] font-semibold shrink-0">
                               {p.studentName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
                             </div>
-                            <span className="font-medium text-sm truncate">
+                            <span className="font-medium text-[13px] text-foreground truncate">
                               <HighlightText text={p.studentName} query={search} />
                             </span>
                           </div>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="py-3.5 whitespace-nowrap">
                           <div className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${cfg.color}`}>{cfg.icon}{p.paymentMethod}</div>
                         </TableCell>
-                        <TableCell className="hidden md:table-cell text-sm text-muted-foreground tabular-nums">₹{p.totalAmount.toLocaleString()}</TableCell>
-                        <TableCell className="hidden md:table-cell text-sm text-amber-600 dark:text-amber-400 tabular-nums">{p.concessionTotal > 0 ? `-₹${p.concessionTotal.toLocaleString()}` : '–'}</TableCell>
-                        <TableCell><span className="font-semibold text-sm text-emerald-600 dark:text-emerald-400 tabular-nums">₹{p.paidAmount.toLocaleString()}</span></TableCell>
-                        <TableCell className="hidden md:table-cell text-sm text-muted-foreground">{p.paidDate}</TableCell>
-                        <TableCell className="text-center">
-                          <Badge variant="outline" className={`${stCfg.bg} rounded-full border-0 font-medium capitalize text-xs`}>{p.status}</Badge>
+                        <TableCell className="hidden md:table-cell py-3.5 text-sm text-muted-foreground tabular-nums whitespace-nowrap">₹{p.totalAmount.toLocaleString()}</TableCell>
+                        <TableCell className="hidden md:table-cell py-3.5 text-sm text-amber-600 dark:text-amber-400 tabular-nums whitespace-nowrap">{p.concessionTotal > 0 ? `-₹${p.concessionTotal.toLocaleString()}` : '–'}</TableCell>
+                        <TableCell className="py-3.5 whitespace-nowrap"><span className="font-semibold text-sm text-emerald-600 dark:text-emerald-400 tabular-nums">₹{p.paidAmount.toLocaleString()}</span></TableCell>
+                        <TableCell className="hidden md:table-cell py-3.5 text-xs text-muted-foreground tabular-nums whitespace-nowrap">{dateLabel}</TableCell>
+                        <TableCell className="py-3.5 text-center">
+                          <Badge variant="outline" className={`${stCfg.bg} rounded-full border-0 font-medium capitalize text-[11px] px-2.5 inline-flex items-center gap-1.5 whitespace-nowrap`}>
+                            <span className={`size-1.5 rounded-full shrink-0 ${dotColor}`} />
+                            {p.status}
+                          </Badge>
                         </TableCell>
-                        <TableCell className="text-center">
-                          <Button variant="ghost" size="icon" className="size-7 rounded-full text-brand dark:text-blue-300 hover:bg-brand/10" onClick={() => openPayment(p)}>
-                            <Eye className="size-3.5" />
+                        <TableCell className="py-3.5 pr-5 text-right">
+                          <Button variant="ghost" size="icon" className="size-8 rounded-full text-brand dark:text-blue-300 hover:bg-brand/10 cursor-pointer" onClick={() => openPayment(p)}>
+                            <Eye className="size-4" />
                           </Button>
                         </TableCell>
                       </TableRow>

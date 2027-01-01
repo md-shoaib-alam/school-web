@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties } from 'react';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { FullPageSkeleton } from '@/components/ui/full-page-skeleton';
-import { roleColors, roleLabels } from '@/components/layout/nav-config';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Check } from 'lucide-react';
+import { roleLabels } from '@/components/layout/nav-config';
 import {
   clearAccountSwitch,
   parseAccountSwitch,
@@ -14,28 +14,24 @@ import {
 import { cn } from '@/lib/utils';
 
 /*
- * The layer an account switch plays on the page it lands on.
- *
- * switchTo() writes a signal into sessionStorage and reloads. This reads it back and draws the
- * incoming shell twice over, in the same shapes the app already uses while it boots: first as
- * dashed blueprints on a dotted grid, then swept into the familiar shimmer by a scan line. When
- * the real screen is ready underneath the layer fades to it, so the load reads as one drawing
- * resolving rather than one skeleton replacing another.
+ * Full-screen minimalist spotlight reveal played when switching accounts.
+ * Features a top-edge progress beam, an orbiting precision arc around the
+ * incoming monogram, and a masked upward typographic reveal before lifting
+ * smoothly away to expose the live workspace.
  */
 
-// Overlap the drawing with session startup. Background polling and
-// below-the-fold charts must never hold the incoming account behind it.
-const BUILD = 140;
-const SWEEP = 110;
-const SETTLE = 80;
+const MIN_HOLD = 440;
+const COMPLETE_HOLD = 200;
+const EXIT_MS = 320;
 
 const initialsOf = (name: string) =>
   name
     .split(' ')
+    .filter(Boolean)
     .map((part) => part[0])
     .join('')
     .slice(0, 2)
-    .toUpperCase();
+    .toUpperCase() || 'AC';
 
 const emptySubscribe = () => () => {};
 
@@ -61,44 +57,39 @@ export function AccountSwitchOverlay({ ready }: { ready: boolean }) {
   const { currentUser } = useAppStore();
   const signal = useAccountSwitchSignal();
   const reduced = useReducedMotion();
-  const [built, setBuilt] = useState(false);
-  // The gate opened and the scan line is crossing.
-  const [sweeping, setSweeping] = useState(false);
-  // The sweep and the beat on the finished shell are over.
-  const [swept, setSwept] = useState(false);
 
-  // The layer has faded and is off the screen.
+  const [held, setHeld] = useState(false);
+  const [completing, setCompleting] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const [dismissed, setDismissed] = useState(false);
 
-  // The session we landed on is not the one that asked to be landed on: a back/forward or a
-  // sign-out in between, so there is nothing to hand over.
+  // If the landed session doesn't match the requested switch (back/forward or sign-out), drop it.
   const wrongAccount = !!signal && !!currentUser && currentUser.id !== signal.to;
-  const leaving = swept;
 
   useEffect(() => {
     if (!signal || wrongAccount || dismissed) return;
-    const timer = window.setTimeout(() => setBuilt(true), reduced ? 0 : BUILD);
+    const timer = window.setTimeout(() => setHeld(true), reduced ? 0 : MIN_HOLD);
     return () => window.clearTimeout(timer);
   }, [signal, wrongAccount, dismissed, reduced]);
 
   useEffect(() => {
-    if (sweeping || !built || !ready) return;
-    const timer = window.setTimeout(() => setSweeping(true), 0);
+    if (!held || !ready || completing) return;
+    const timer = window.setTimeout(() => setCompleting(true), 0);
     return () => window.clearTimeout(timer);
-  }, [sweeping, built, ready]);
+  }, [held, ready, completing]);
 
   useEffect(() => {
-    if (!sweeping || swept) return;
-    const timer = window.setTimeout(() => setSwept(true), reduced ? 0 : SWEEP);
+    if (!completing || leaving) return;
+    const timer = window.setTimeout(() => setLeaving(true), reduced ? 0 : COMPLETE_HOLD);
     return () => window.clearTimeout(timer);
-  }, [sweeping, swept, reduced]);
+  }, [completing, leaving, reduced]);
 
   useEffect(() => {
     if (!leaving) return;
     const timer = window.setTimeout(() => {
       clearAccountSwitch();
       setDismissed(true);
-    }, reduced ? 0 : SETTLE);
+    }, reduced ? 0 : EXIT_MS);
     return () => window.clearTimeout(timer);
   }, [leaving, reduced]);
 
@@ -108,55 +99,259 @@ export function AccountSwitchOverlay({ ready }: { ready: boolean }) {
 
   if (!signal || wrongAccount || dismissed) return null;
 
-  const fade = { transitionDuration: reduced ? '0ms' : `${SWEEP}ms` };
-
-  // The identity lives in the shell's own header row and only in the solid copy: while the sheet
-  // is being drawn, the header is placeholders and blue lines like everything else, and the real
-  // name arrives with the sweep instead of sitting on top of the drawing as a finished bar.
-  const identity = (
-    <>
-      <Avatar className="size-8 shrink-0">
-        <AvatarFallback className={cn('text-[10px] font-semibold text-white', roleColors[signal.role])}>
-          {initialsOf(signal.name)}
-        </AvatarFallback>
-      </Avatar>
-      <div className="min-w-0">
-        <p className="truncate text-sm font-medium text-foreground">Switching to {signal.name}</p>
-        <p className="truncate text-xs text-muted-foreground">
-          {roleLabels[signal.role]}
-          {signal.tenantName ? ` · ${signal.tenantName}` : ''}
-        </p>
-      </div>
-      <p className="ml-auto shrink-0 text-xs text-muted-foreground">{sweeping ? 'Opening' : 'Loading'}</p>
-    </>
-  );
+  const exitDuration = reduced ? 0 : EXIT_MS / 1000;
+  const initials = initialsOf(signal.name);
 
   return (
-    <div
+    <motion.div
       role="status"
       aria-live="polite"
       aria-busy={!leaving}
+      initial={{ opacity: 1, y: 0 }}
+      animate={leaving ? { opacity: 0, y: reduced ? 0 : -24, scale: reduced ? 1 : 0.99 } : { opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: exitDuration, ease: [0.16, 1, 0.3, 1] }}
       className={cn(
-        'fixed inset-0 z-[100] overflow-hidden bg-background transition-opacity ease-spring',
-        leaving ? 'opacity-0' : 'opacity-100',
+        'fixed inset-0 z-[100] flex min-h-dvh w-full flex-col items-center justify-between overflow-hidden bg-background px-6 pt-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]',
+        leaving && 'pointer-events-none',
       )}
-      style={{ transitionDuration: reduced ? '0ms' : `${SETTLE}ms` }}
     >
-      {/* The shell the app is already showing while it boots, so nothing new appears when this
-          layer steps aside. The blueprint copy is laid over it and swept away. */}
-      <div className="absolute inset-0 transition-opacity ease-spring" style={{ opacity: sweeping ? 1 : 0, ...fade }}>
-        <FullPageSkeleton header={identity} />
+      {/* Top-edge precision progress beam with subtle live shimmer */}
+      <div className="pointer-events-none fixed inset-x-0 top-0 h-[3px] overflow-hidden bg-border/35">
+        <motion.div
+          className="relative h-full w-full origin-left bg-brand shadow-[0_0_16px_rgba(10,97,238,0.55)]"
+          initial={{ scaleX: reduced ? 1 : 0.08 }}
+          animate={{ scaleX: completing ? 1 : 0.78 }}
+          transition={{
+            duration: reduced ? 0 : completing ? 0.22 : 0.85,
+            ease: [0.16, 1, 0.3, 1],
+          }}
+        >
+          {!reduced && !completing && (
+            <motion.span
+              aria-hidden="true"
+              className="absolute inset-y-0 w-32 bg-gradient-to-r from-transparent via-white/60 to-transparent"
+              initial={{ left: '-25%' }}
+              animate={{ left: '110%' }}
+              transition={{ duration: 1.2, repeat: Infinity, ease: 'easeInOut' }}
+            />
+          )}
+        </motion.div>
       </div>
+
+      {/* Overhead spotlight glow + subtle lower ambient balance */}
       <div
-        className="blueprint-grid blueprint-draw absolute inset-0 transition-opacity ease-spring"
-        style={{ opacity: sweeping ? 0 : 1, ...fade, '--print-ms': `${BUILD}ms` } as CSSProperties}
-      >
-        <FullPageSkeleton blueprint />
-        {/* The print head. Everything below it is masked off until it passes, so the sidebar, the
-            stat cards and the table are all drawn by the same travelling line. */}
-        {!built && !reduced && <span className="account-switch-head" />}
-        {sweeping && !reduced && <span className="account-switch-scan" style={{ animationDuration: `${SWEEP}ms` }} />}
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-28 left-1/2 h-[440px] w-[760px] max-w-[140vw] -translate-x-1/2 rounded-full bg-brand/[0.09] dark:bg-brand/[0.16] blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-[-160px] left-1/2 h-[320px] w-[520px] max-w-[120vw] -translate-x-1/2 rounded-full bg-brand/[0.05] dark:bg-brand/[0.08] blur-3xl"
+      />
+
+      {/* Top spacer for balanced optical centering */}
+      <div aria-hidden="true" className="h-6 shrink-0" />
+
+      {/* Centered Monogram + Orbiting Arc + Masked Typography */}
+      <div className="relative z-10 flex w-full max-w-2xl flex-col items-center text-center">
+        <div className="relative mb-8 sm:mb-10 flex size-24 sm:size-28 md:size-32 items-center justify-center">
+          {/* Completion ripple wave */}
+          {!reduced && completing && (
+            <motion.span
+              aria-hidden="true"
+              className="absolute inset-0 rounded-full border border-emerald-500/40"
+              initial={{ scale: 0.9, opacity: 0.8 }}
+              animate={{ scale: 1.55, opacity: 0 }}
+              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            />
+          )}
+
+          {/* Precision outer track */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 120 120"
+            className="absolute inset-0 size-full -rotate-90"
+          >
+            <circle
+              cx="60"
+              cy="60"
+              r="56"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              className="text-border/70"
+            />
+            <motion.circle
+              cx="60"
+              cy="60"
+              r="56"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              className={cn(
+                'transition-colors duration-200',
+                completing ? 'text-emerald-500' : 'text-brand',
+              )}
+              strokeDasharray={352}
+              initial={{ strokeDashoffset: reduced ? 0 : 280 }}
+              animate={{ strokeDashoffset: completing ? 0 : 84 }}
+              transition={{
+                duration: reduced ? 0 : completing ? 0.24 : 0.78,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+            />
+          </svg>
+
+          {/* Subtle counter-rotating dash ring while loading */}
+          {!reduced && !completing && (
+            <motion.svg
+              aria-hidden="true"
+              viewBox="0 0 120 120"
+              className="absolute inset-[-10px] sm:inset-[-13px] size-[calc(100%+20px)] sm:size-[calc(100%+26px)] text-brand/25"
+              animate={{ rotate: 360 }}
+              transition={{ duration: 5, repeat: Infinity, ease: 'linear' }}
+            >
+              <circle
+                cx="60"
+                cy="60"
+                r="57"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.25"
+                strokeDasharray="6 14"
+              />
+            </motion.svg>
+          )}
+
+          {/* Inner Glass Monogram / Check Morph */}
+          <motion.div
+            initial={reduced ? false : { scale: 0.85, opacity: 0 }}
+            animate={completing ? { scale: 1.04, opacity: 1 } : { scale: 1, opacity: 1 }}
+            transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+            className={cn(
+              'flex size-[72px] sm:size-[84px] md:size-24 items-center justify-center rounded-full border backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_28px_-12px_rgba(0,0,0,0.35)] transition-colors duration-200',
+              completing
+                ? 'border-emerald-500/35 bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
+                : 'border-border/80 bg-card/85 text-foreground',
+            )}
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              {completing ? (
+                <motion.span
+                  key="done"
+                  initial={reduced ? false : { scale: 0.45, rotate: -15, opacity: 0 }}
+                  animate={{ scale: 1, rotate: 0, opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ type: 'spring', stiffness: 440, damping: 22 }}
+                >
+                  <Check className="size-8 sm:size-9 stroke-[2.6]" />
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="initials"
+                  initial={reduced ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ scale: 0.8, opacity: 0 }}
+                  transition={{ duration: 0.14 }}
+                  className="text-2xl sm:text-3xl font-bold tracking-tight"
+                >
+                  {initials}
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </motion.div>
+        </div>
+
+        {/* Masked upward typographic reveal: Eyebrow */}
+        <div className="h-5 overflow-hidden">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.p
+              key={completing ? 'ready' : 'loading'}
+              initial={reduced ? false : { y: '100%', opacity: 0 }}
+              animate={{ y: '0%', opacity: 1 }}
+              exit={reduced ? { opacity: 0 } : { y: '-100%', opacity: 0 }}
+              transition={{ duration: reduced ? 0 : 0.24, ease: [0.16, 1, 0.3, 1] }}
+              className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground"
+            >
+              <span
+                className={cn(
+                  'size-1.5 rounded-full transition-colors',
+                  completing ? 'bg-emerald-500' : 'bg-brand animate-pulse',
+                )}
+              />
+              <span>{completing ? 'Welcome back' : 'Signing in as'}</span>
+            </motion.p>
+          </AnimatePresence>
+        </div>
+
+        {/* Masked upward typographic reveal: Incoming Name */}
+        <div className="mt-2 sm:mt-3 max-w-full overflow-hidden px-2">
+          <motion.h2
+            initial={reduced ? false : { y: '100%', opacity: 0 }}
+            animate={{ y: '0%', opacity: 1 }}
+            transition={{
+              duration: reduced ? 0 : 0.44,
+              delay: reduced ? 0 : 0.06,
+              ease: [0.16, 1, 0.3, 1],
+            }}
+            className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-foreground leading-[1.1] break-words"
+          >
+            {signal.name}
+          </motion.h2>
+        </div>
+
+        {/* Masked upward typographic reveal: Role & School */}
+        <div className="mt-3 sm:mt-4 max-w-full overflow-hidden px-4">
+          <motion.p
+            initial={reduced ? false : { y: '100%', opacity: 0 }}
+            animate={{ y: '0%', opacity: 1 }}
+            transition={{
+              duration: reduced ? 0 : 0.38,
+              delay: reduced ? 0 : 0.13,
+              ease: [0.16, 1, 0.3, 1],
+            }}
+            className="text-sm sm:text-base font-medium text-muted-foreground leading-relaxed"
+          >
+            <span className="text-brand dark:text-blue-400 font-semibold">
+              {roleLabels[signal.role]}
+            </span>
+            {signal.tenantName && (
+              <>
+                <span aria-hidden="true" className="mx-2 text-muted-foreground/40">
+                  /
+                </span>
+                <span>{signal.tenantName}</span>
+              </>
+            )}
+          </motion.p>
+        </div>
       </div>
-    </div>
+
+      {/* Minimal bottom status indicator */}
+      <motion.div
+        initial={reduced ? false : { opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: reduced ? 0 : 0.32, delay: reduced ? 0 : 0.18, ease: [0.16, 1, 0.3, 1] }}
+        className="relative z-10 inline-flex items-center gap-2 text-[11px] sm:text-xs font-medium text-muted-foreground"
+      >
+        {completing ? (
+          <span>Opening workspace</span>
+        ) : (
+          <>
+            <span>Preparing workspace</span>
+            <span aria-hidden="true" className="inline-flex items-center gap-1">
+              {[0, 1, 2].map((i) => (
+                <motion.span
+                  key={i}
+                  className="size-1 rounded-full bg-brand"
+                  animate={reduced ? undefined : { opacity: [0.3, 1, 0.3] }}
+                  transition={{ duration: 1, repeat: Infinity, delay: i * 0.16, ease: 'easeInOut' }}
+                />
+              ))}
+            </span>
+          </>
+        )}
+      </motion.div>
+    </motion.div>
   );
 }

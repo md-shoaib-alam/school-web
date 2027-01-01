@@ -205,7 +205,7 @@ export function AdminTimetable() {
 
   const refreshSchedule = (classId: string) => {
     void queryClient.invalidateQueries({ queryKey: ["timetable", classId] });
-    for (const key of ["attendance-status", "attendance-slots", "attendance-classes"]) {
+    for (const key of ["attendance-status", "attendance-slots", "attendance-classes", "attendance-day-summary"]) {
       void queryClient.invalidateQueries({ queryKey: [key, currentTenantId] });
     }
   };

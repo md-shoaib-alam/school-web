@@ -5,13 +5,39 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ShieldCheck, UserPlus } from "lucide-react";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { ShieldCheck, UserPlus, MoreVertical, Pencil, Trash2, FilterX } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Pagination } from "@/components/shared/pagination";
  
- import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { FilterX } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useParams, useRouter } from "next/navigation";
+import { format, parseISO } from "date-fns";
+
+function formatShortDate(dateStr?: string) {
+  if (!dateStr) return "—";
+  try {
+    return format(parseISO(dateStr), "dd MMM yyyy");
+  } catch {
+    return dateStr;
+  }
+}
+
+function initialsOf(name?: string) {
+  return (name || "ST")
+    .split(" ")
+    .filter(Boolean)
+    .map((p) => p[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
 
 interface StudentAssignmentsViewProps {
   loadingAssignments: boolean;
@@ -56,6 +82,7 @@ export function StudentAssignmentsView({
   const { slug } = useParams();
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(15);
+  const [removeTarget, setRemoveTarget] = useState<{ id: string; name: string } | null>(null);
 
   const filteredAssignments = selectedRouteId
     ? assignments.filter((a) => (a.route?.id || a.routeId) === selectedRouteId)
@@ -139,11 +166,44 @@ export function StudentAssignmentsView({
                        </div>
                        <TransportBalance billing={a.billing} />
                        <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100 dark:border-zinc-800/80">
-                         <span className="text-[11px] text-muted-foreground">Start: {a.startDate}</span>
-                         <div className="flex items-center gap-1.5">
-                           <Button variant="outline" size="sm" className="h-7 px-3 rounded-full text-xs text-brand border-brand/30" onClick={() => onEditAssignment(a)}>Edit</Button>
-                           <Button variant="outline" size="sm" className="h-7 px-3 rounded-full text-xs text-red-600 border-red-200" onClick={() => onDelete(a.id)} disabled={isDeleting}>Remove</Button>
-                         </div>
+                         <span className="text-[11px] text-muted-foreground">Start: {formatShortDate(a.startDate)}</span>
+                         <DropdownMenu>
+                           <DropdownMenuTrigger asChild>
+                             <button
+                               type="button"
+                               aria-label={`Actions for ${a.student?.user?.name || a.studentName || "student"}`}
+                               className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-slate-100 hover:text-foreground dark:hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
+                             >
+                               <MoreVertical className="size-4" />
+                             </button>
+                           </DropdownMenuTrigger>
+                           <DropdownMenuContent
+                             align="end"
+                             className="w-44 rounded-2xl border-slate-200/90 dark:border-zinc-800 p-1.5 shadow-lg"
+                           >
+                             <DropdownMenuItem
+                               onClick={() => onEditAssignment(a)}
+                               className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium cursor-pointer"
+                             >
+                               <Pencil className="size-4 text-brand dark:text-blue-400" />
+                               Edit Assignment
+                             </DropdownMenuItem>
+                             <DropdownMenuSeparator className="my-1" />
+                             <DropdownMenuItem
+                               disabled={isDeleting}
+                               onClick={() =>
+                                 setRemoveTarget({
+                                   id: a.id,
+                                   name: a.student?.user?.name || a.studentName || "Unknown Student",
+                                 })
+                               }
+                               className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium text-rose-600 focus:text-rose-600 dark:text-rose-400 dark:focus:text-rose-400 cursor-pointer"
+                             >
+                               <Trash2 className="size-4" />
+                               {isDeleting && deletingId === a.id ? "Removing..." : "Remove Assignment"}
+                             </DropdownMenuItem>
+                           </DropdownMenuContent>
+                         </DropdownMenu>
                        </div>
                      </div>
                    ))}
@@ -152,70 +212,73 @@ export function StudentAssignmentsView({
              </div>
 
              {/* Desktop Table */}
-             <div className="hidden sm:block overflow-x-auto">
+             <div className="hidden sm:block overflow-x-auto no-scrollbar">
                <Table>
-                 <TableHeader className="bg-slate-50/80 dark:bg-zinc-800/40">
-                   <TableRow>
-                     <TableHead className="pl-5 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Student</TableHead>
-                     <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Class</TableHead>
-                     <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Route</TableHead>
-                     <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Start Date</TableHead>
-                     <TableHead className="text-xs">Transport totals</TableHead>
-                     <TableHead className="text-right pr-5 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Actions</TableHead>
+                 <TableHeader className="bg-transparent">
+                   <TableRow className="hover:bg-transparent border-b border-slate-100 dark:border-zinc-800">
+                     <TableHead className="h-12 pl-5 text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold whitespace-nowrap">Student</TableHead>
+                     <TableHead className="h-12 text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold whitespace-nowrap">Class</TableHead>
+                     <TableHead className="h-12 text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold whitespace-nowrap">Route</TableHead>
+                     <TableHead className="h-12 text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold whitespace-nowrap">Start Date</TableHead>
+                     <TableHead className="h-12 text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold whitespace-nowrap">Transport Totals</TableHead>
+                     <TableHead className="h-12 text-right pr-5 text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold whitespace-nowrap">Actions</TableHead>
                    </TableRow>
                  </TableHeader>
                  <TableBody>
                    {paginatedAssignments.length === 0 ? (
                      <TableRow><TableCell colSpan={6} className="text-center py-12 text-muted-foreground">No students assigned to transport</TableCell></TableRow>
-                   ) : paginatedAssignments.map((a: any) => (
-                     <TableRow key={a.id} className="hover:bg-slate-50/70 dark:hover:bg-zinc-800/30">
-                       <TableCell className="pl-5 py-3.5 font-medium text-sm">{a.student?.user?.name || a.studentName || 'Unknown Student'}</TableCell>
-                       <TableCell className="py-3.5 text-xs text-muted-foreground">{a.student?.class?.name}-{a.student?.class?.section || 'N/A'}</TableCell>
-                       <TableCell className="py-3.5 text-sm">{a.route?.name || 'Unknown Route'}</TableCell>
-                       <TableCell className="py-3.5 text-xs">{a.startDate}</TableCell>
-                       <TableCell><TransportBalance billing={a.billing} /></TableCell>
-                       <TableCell className="py-3.5 text-right pr-5 flex items-center justify-end gap-1.5">
-                         <Button
-                           variant="outline"
-                           size="sm"
-                           className="rounded-full h-7 px-3 text-xs text-brand border-brand/30 hover:bg-brand/10/60"
-                           onClick={() => onEditAssignment(a)}
-                         >
-                           Edit
-                         </Button>
-
-                         <AlertDialog>
-                           <AlertDialogTrigger asChild>
-                             <Button 
-                               variant="outline" 
-                               size="sm" 
-                               className="rounded-full border-red-200 hover:border-red-300 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/20 h-7 px-3 text-xs font-medium"
-                               disabled={isDeleting}
+                   ) : paginatedAssignments.map((a: any) => {
+                     const studentName = a.student?.user?.name || a.studentName || 'Unknown Student';
+                     return (
+                     <TableRow key={a.id} className="border-b border-slate-100 dark:border-zinc-800/80 last:border-none hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 transition-colors">
+                       <TableCell className="pl-5 py-3.5">
+                         <div className="flex items-center gap-2.5 min-w-0">
+                           <div className="size-8 rounded-full bg-slate-100 text-slate-500 dark:bg-zinc-800 dark:text-zinc-400 flex items-center justify-center font-semibold text-[11px] shrink-0">
+                             {initialsOf(studentName)}
+                           </div>
+                           <span className="font-medium text-[13px] text-foreground truncate">{studentName}</span>
+                         </div>
+                       </TableCell>
+                       <TableCell className="py-3.5 text-xs text-muted-foreground whitespace-nowrap">{a.student?.class?.name}-{a.student?.class?.section || 'N/A'}</TableCell>
+                       <TableCell className="py-3.5 text-[13px] whitespace-nowrap">{a.route?.name || 'Unknown Route'}</TableCell>
+                       <TableCell className="py-3.5 text-xs text-muted-foreground tabular-nums whitespace-nowrap">{formatShortDate(a.startDate)}</TableCell>
+                       <TableCell className="whitespace-nowrap"><TransportBalance billing={a.billing} /></TableCell>
+                       <TableCell className="py-3.5 text-right pr-5">
+                         <DropdownMenu>
+                           <DropdownMenuTrigger asChild>
+                             <button
+                               type="button"
+                               aria-label={`Actions for ${studentName}`}
+                               className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-slate-100 hover:text-foreground dark:hover:bg-zinc-800 transition-colors cursor-pointer"
                              >
-                               {isDeleting && deletingId === a.id ? 'Removing...' : 'Remove'}
-                             </Button>
-                           </AlertDialogTrigger>
-                           <AlertDialogContent className="rounded-3xl">
-                             <AlertDialogHeader>
-                               <AlertDialogTitle>Remove Assignment</AlertDialogTitle>
-                               <AlertDialogDescription>
-                                 Are you sure you want to remove transport assignment for {a.student?.user?.name || 'this student'}? This action cannot be undone.
-                               </AlertDialogDescription>
-                             </AlertDialogHeader>
-                             <AlertDialogFooter>
-                               <AlertDialogCancel className="rounded-full">Cancel</AlertDialogCancel>
-                               <AlertDialogAction 
-                                 onClick={() => onDelete(a.id)}
-                                 className="bg-red-600 hover:bg-red-700 text-white"
-                               >
-                                 Remove
-                               </AlertDialogAction>
-                             </AlertDialogFooter>
-                           </AlertDialogContent>
-                         </AlertDialog>
+                               <MoreVertical className="size-4" />
+                             </button>
+                           </DropdownMenuTrigger>
+                           <DropdownMenuContent
+                             align="end"
+                             className="w-44 rounded-2xl border-slate-200/90 dark:border-zinc-800 p-1.5 shadow-lg"
+                           >
+                             <DropdownMenuItem
+                               onClick={() => onEditAssignment(a)}
+                               className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium cursor-pointer"
+                             >
+                               <Pencil className="size-4 text-brand dark:text-blue-400" />
+                               Edit Assignment
+                             </DropdownMenuItem>
+                             <DropdownMenuSeparator className="my-1" />
+                             <DropdownMenuItem
+                               disabled={isDeleting}
+                               onClick={() => setRemoveTarget({ id: a.id, name: studentName })}
+                               className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium text-rose-600 focus:text-rose-600 dark:text-rose-400 dark:focus:text-rose-400 cursor-pointer"
+                             >
+                               <Trash2 className="size-4" />
+                               {isDeleting && deletingId === a.id ? "Removing..." : "Remove Assignment"}
+                             </DropdownMenuItem>
+                           </DropdownMenuContent>
+                         </DropdownMenu>
                        </TableCell>
                      </TableRow>
-                   ))}
+                   );})}
                  </TableBody>
                </Table>
              </div>
@@ -235,6 +298,30 @@ export function StudentAssignmentsView({
            </>
          )}
        </CardContent>
+
+       <AlertDialog open={!!removeTarget} onOpenChange={(open) => { if (!open) setRemoveTarget(null); }}>
+         <AlertDialogContent>
+           <AlertDialogHeader>
+             <AlertDialogTitle>Remove Assignment</AlertDialogTitle>
+             <AlertDialogDescription>
+               Are you sure you want to remove transport assignment for{" "}
+               <strong className="font-semibold text-foreground">{removeTarget?.name}</strong>? This action cannot be undone.
+             </AlertDialogDescription>
+           </AlertDialogHeader>
+           <AlertDialogFooter>
+             <AlertDialogCancel>Cancel</AlertDialogCancel>
+             <AlertDialogAction
+               onClick={() => {
+                 if (removeTarget) onDelete(removeTarget.id);
+                 setRemoveTarget(null);
+               }}
+               className="bg-rose-600 hover:bg-rose-700 text-white border-none"
+             >
+               Remove
+             </AlertDialogAction>
+           </AlertDialogFooter>
+         </AlertDialogContent>
+       </AlertDialog>
      </Card>
    );
  }

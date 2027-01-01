@@ -11,9 +11,10 @@ interface PlanCardProps {
   cycle: "monthly" | "quarterly" | "yearly";
   onPurchase: (plan: Plan) => void;
   processing?: boolean;
+  unavailable?: boolean;
 }
 
-export function PlanCard({ plan, isActive, cycle, onPurchase, processing }: PlanCardProps) {
+export function PlanCard({ plan, isActive, cycle, onPurchase, processing, unavailable }: PlanCardProps) {
   const currentPricing = plan.pricing[cycle];
   const price = currentPricing?.price ?? 0;
   const originalPrice = currentPricing?.originalPrice;
@@ -79,7 +80,7 @@ export function PlanCard({ plan, isActive, cycle, onPurchase, processing }: Plan
             )}
           </div>
           {originalPrice && originalPrice > price && (
-            <div className="flex items-center gap-2 pt-0.5">
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
               <span className="text-xs text-muted-foreground/60 line-through tabular-nums font-medium">
                 ₹{originalPrice.toLocaleString("en-IN")}
               </span>
@@ -135,10 +136,10 @@ export function PlanCard({ plan, isActive, cycle, onPurchase, processing }: Plan
         <Button
           className="w-full h-11 rounded-xl text-sm font-semibold shadow-xs transition-transform active:scale-[0.99]"
           variant={isActive ? "outline" : "default"}
-          disabled={isActive || processing}
-          onClick={() => (isActive ? null : onPurchase({ ...plan, price } as any))}
+          disabled={isActive || processing || unavailable}
+          onClick={() => onPurchase(plan)}
         >
-          {isActive ? "Current plan" : price === 0 ? "Switch to Free" : `Choose ${plan.name}`}
+          {isActive ? "Current plan" : unavailable ? "Currently unavailable" : price === 0 ? "Switch to Free" : `Choose ${plan.name}`}
         </Button>
       </div>
     </div>

@@ -58,6 +58,8 @@ export function SubscriptionFilters({
             <SelectItem value="active">Active</SelectItem>
             <SelectItem value="trial">Trial Mode</SelectItem>
             <SelectItem value="suspended">Suspended</SelectItem>
+            <SelectItem value="expired">Expired</SelectItem>
+            <SelectItem value="cancelled">Cancelled</SelectItem>
           </SelectContent>
         </Select>
 
@@ -71,9 +73,10 @@ export function SubscriptionFilters({
           </SelectTrigger>
           <SelectContent className="text-xs rounded-xl">
             <SelectItem value="all">All Plans</SelectItem>
-            <SelectItem value="basic">Basic</SelectItem>
-            <SelectItem value="standard">Standard</SelectItem>
-            <SelectItem value="premium">Premium</SelectItem>
+            <SelectItem value="basic">Starter Plan</SelectItem>
+            <SelectItem value="standard">Growth Plan</SelectItem>
+            <SelectItem value="premium">Institution Plan</SelectItem>
+            <SelectItem value="enterprise">Enterprise Plan</SelectItem>
           </SelectContent>
         </Select>
       </div>

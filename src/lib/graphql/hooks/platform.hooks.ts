@@ -185,6 +185,10 @@ export function useUpdateTenant() {
         return old
       })
       queryClient.invalidateQueries({ queryKey: ['tenants'] })
+      queryClient.invalidateQueries({ queryKey: ['tenants-infinite'] })
+      queryClient.invalidateQueries({ queryKey: ['tenant', 'metadata', updatedTenant.id] })
+      queryClient.invalidateQueries({ queryKey: ['tenant', 'detail', updatedTenant.id] })
+      queryClient.invalidateQueries({ queryKey: ['platform', 'stats'] })
     },
     onError: (error: any) => {
       toast.error('Failed to update tenant', { description: error.message })
@@ -197,8 +201,7 @@ export function useDeleteTenant() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (id: string) => graphqlMutate<{ deleteTenant: boolean }>(DELETE_TENANT, { id }).then(d => d.deleteTenant),
-    onSuccess: (_, deletedId) => {
-      toast.error('School moved to bin')
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tenants'] })
       queryClient.invalidateQueries({ queryKey: ['platform', 'stats'] })
     },
@@ -243,8 +246,8 @@ export function useToggleTenantStatus() {
   return useMutation({
     mutationFn: ({ id, status }: { id: string; status: string }) => graphqlMutate<{ toggleTenantStatus: TenantBasic }>(TOGGLE_TENANT_STATUS, { id, status }).then(d => d.toggleTenantStatus),
     onSuccess: () => {
-      toast.success('Tenant status updated')
       queryClient.invalidateQueries({ queryKey: ['tenants'] })
+      queryClient.invalidateQueries({ queryKey: ['platform', 'stats'] })
     },
     onError: (error) => {
       toast.error('Failed to update status', { description: error.message })

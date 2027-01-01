@@ -21,7 +21,7 @@ const formatSubscriptionDate = (dateStr?: string | null) => {
 };
 
 export function CurrentPlanBanner({ subscription, onCancel }: CurrentPlanBannerProps) {
-  const isCancelled = subscription.status === "cancelled";
+  const isCancelled = !subscription.autoRenew;
   const renewal = subscription.endDate ? new Date(subscription.endDate) : null;
   const daysLeft = renewal
     ? Math.max(0, Math.ceil((renewal.getTime() - Date.now()) / 86_400_000))
@@ -56,7 +56,7 @@ export function CurrentPlanBanner({ subscription, onCancel }: CurrentPlanBannerP
                 )}
                 aria-hidden
               />
-              {isCancelled ? "Cancelling" : "Active"}
+              {isCancelled ? "Auto-renew off" : "Active"}
             </Badge>
           </div>
           <p className="text-sm text-muted-foreground mt-1 flex items-center gap-1.5 flex-wrap">

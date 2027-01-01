@@ -81,16 +81,32 @@ export function CheckReceiptTab({ canEdit, canDelete }: CheckReceiptTabProps) {
   const loading = loadingReceipts;
 
   const formatReceiptNumber = (num: string) => num || '';
+  const formatDisplayDate = (dateStr?: string) => {
+    if (!dateStr) return "—";
+    try {
+      return format(parseISO(dateStr), "dd MMM yyyy");
+    } catch {
+      return dateStr;
+    }
+  };
+  const initialsOf = (name?: string) =>
+    (name || "ST")
+      .split(" ")
+      .filter(Boolean)
+      .map((part) => part[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
 
   return (
-    <div className="space-y-4 sm:space-y-6">
+    <div className="space-y-4 sm:space-y-5">
       {/* Filters */}
       <div className="grid grid-cols-2 lg:flex lg:flex-row gap-2 sm:gap-2.5 items-center">
-        <div className="col-span-2 relative w-full lg:max-w-xs">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+        <div className="col-span-2 relative w-full lg:flex-1 lg:min-w-[220px]">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
           <Input 
             placeholder="Search receipt # or student..." 
-            className="pl-9.5 h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs shadow-2xs" 
+            className="pl-9.5 h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs shadow-2xs focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0" 
             value={search} 
             onChange={e => setSearch(e.target.value)} 
           />
@@ -173,31 +189,40 @@ export function CheckReceiptTab({ canEdit, canDelete }: CheckReceiptTabProps) {
           ) : (
             <>
               {/* Mobile 1-per-row Card Grid */}
-              <div className="sm:hidden p-2.5 bg-slate-50/40 dark:bg-zinc-950/30">
+              <div className="sm:hidden p-3 bg-muted/20">
                 {receipts.length === 0 ? (
-                  <div className="text-center py-12 text-muted-foreground">
-                    <Receipt className="size-10 mx-auto mb-2 opacity-30" />
-                    <p className="text-sm">No receipts found</p>
+                  <div className="flex flex-col items-center justify-center py-12 px-4 text-center gap-3">
+                    <div className="size-12 rounded-full bg-brand/10 ring-8 ring-brand/5 text-brand dark:text-blue-300 flex items-center justify-center">
+                      <Receipt className="size-5 stroke-[1.75]" />
+                    </div>
+                    <p className="text-sm font-semibold text-foreground">No receipts found</p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 gap-2.5">
                     {receipts.map(r => {
                       const statusCfg = receiptStatusConfig[r.status] || receiptStatusConfig.completed;
+                      const dotColor = r.status === "completed" ? "bg-emerald-500" : r.status === "cancelled" || r.status === "refunded" ? "bg-rose-500" : "bg-amber-500";
                       return (
-                        <div key={r.id} className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5 space-y-2.5 shadow-2xs">
+                        <div key={r.id} className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-card p-3.5 space-y-2.5 shadow-2xs">
                           <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0">
-                              <p className="font-semibold text-sm text-foreground truncate">{r.studentName}</p>
-                              <p className="font-mono text-[11px] font-semibold text-brand dark:text-blue-300 mt-0.5">{formatReceiptNumber(r.receiptNumber)}</p>
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <div className="size-8 rounded-full bg-slate-100 text-slate-500 dark:bg-zinc-800 dark:text-zinc-400 flex items-center justify-center font-semibold text-[11px] shrink-0">
+                                {initialsOf(r.studentName)}
+                              </div>
+                              <div className="min-w-0">
+                                <p className="font-semibold text-sm text-foreground truncate">{r.studentName}</p>
+                                <p className="font-mono text-[11px] font-semibold text-brand dark:text-blue-300 mt-0.5 truncate">{formatReceiptNumber(r.receiptNumber)}</p>
+                              </div>
                             </div>
-                            <Badge variant="outline" className={`${statusCfg.bg} rounded-full border-0 capitalize text-[10px] font-semibold px-2.5 shrink-0`}>
+                            <Badge variant="outline" className={`${statusCfg.bg} rounded-full border-0 capitalize text-[10px] font-semibold px-2.5 shrink-0 inline-flex items-center gap-1.5`}>
+                              <span className={`size-1.5 rounded-full shrink-0 ${dotColor}`} />
                               {r.status}
                             </Badge>
                           </div>
-                          <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100 dark:border-zinc-800/80">
+                          <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-zinc-800/80">
                             <div className="min-w-0">
                               <p className="text-sm font-bold text-foreground tabular-nums">₹{r.paidAmount.toLocaleString()}</p>
-                              <p className="text-[11px] text-muted-foreground capitalize">{r.paymentMethod} · {r.paidDate}</p>
+                              <p className="text-[11px] text-muted-foreground capitalize tabular-nums">{r.paymentMethod} · {formatDisplayDate(r.paidDate)}</p>
                             </div>
                             <DocumentPreview receipt={r} />
                           </div>
@@ -209,46 +234,66 @@ export function CheckReceiptTab({ canEdit, canDelete }: CheckReceiptTabProps) {
               </div>
 
               {/* Desktop Table */}
-              <div className="hidden sm:block overflow-x-auto scrollbar-thin scrollbar-thumb-zinc-200 dark:scrollbar-thumb-zinc-800 scrollbar-track-transparent scroll-smooth">
+              <div className="hidden sm:block overflow-x-auto no-scrollbar">
                 <Table>
-                  <TableHeader className="bg-slate-50/80 dark:bg-zinc-800/40">
-                    <TableRow>
-                      <TableHead className="w-[120px] pl-5 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Receipt #</TableHead>
-                      <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Student</TableHead>
-                      <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Amount</TableHead>
-                      <TableHead className="hidden md:table-cell text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Method</TableHead>
-                      <TableHead className="hidden md:table-cell text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Date</TableHead>
-                      <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Status</TableHead>
-                      <TableHead className="w-24 text-center text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Actions</TableHead>
+                  <TableHeader className="bg-transparent">
+                    <TableRow className="hover:bg-transparent border-b border-slate-100 dark:border-zinc-800">
+                      <TableHead className="h-12 pl-5 text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold whitespace-nowrap">Receipt #</TableHead>
+                      <TableHead className="h-12 text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold whitespace-nowrap">Student</TableHead>
+                      <TableHead className="h-12 text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold whitespace-nowrap">Amount</TableHead>
+                      <TableHead className="hidden md:table-cell h-12 text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold whitespace-nowrap">Method</TableHead>
+                      <TableHead className="hidden md:table-cell h-12 text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold whitespace-nowrap">Date</TableHead>
+                      <TableHead className="h-12 text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold whitespace-nowrap">Status</TableHead>
+                      <TableHead className="h-12 w-28 text-right pr-5 text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold whitespace-nowrap">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {receipts.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={7} className="text-center py-12 text-muted-foreground">
-                          <Receipt className="size-10 mx-auto mb-2 opacity-30" /><p>No receipts found</p>
+                      <TableRow className="hover:bg-transparent">
+                        <TableCell colSpan={7} className="py-14 text-center">
+                          <div className="flex flex-col items-center justify-center gap-3">
+                            <div className="size-14 rounded-full bg-brand/10 ring-8 ring-brand/5 text-brand dark:text-blue-300 flex items-center justify-center">
+                              <Receipt className="size-6 stroke-[1.75]" />
+                            </div>
+                            <p className="text-sm font-semibold text-foreground">No receipts found</p>
+                          </div>
                         </TableCell>
                       </TableRow>
                     ) : receipts.map(r => {
                       const statusCfg = receiptStatusConfig[r.status] || receiptStatusConfig.completed;
+                      const dotColor = r.status === "completed" ? "bg-emerald-500" : r.status === "cancelled" || r.status === "refunded" ? "bg-rose-500" : "bg-amber-500";
                       return (
-                        <TableRow key={r.id} className="hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 transition-colors">
-                          <TableCell className="pl-5 py-3.5">
+                        <TableRow key={r.id} className="border-b border-slate-100 dark:border-zinc-800/80 last:border-none hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 transition-colors">
+                          <TableCell className="pl-5 py-3.5 whitespace-nowrap">
                             <span className="font-mono text-xs font-semibold text-brand dark:text-blue-300" title={r.receiptNumber}>
                               {formatReceiptNumber(r.receiptNumber)}
                             </span>
                           </TableCell>
-                          <TableCell className="font-medium text-sm py-3.5">{r.studentName}</TableCell>
-                          <TableCell className="font-semibold py-3.5 tabular-nums">₹{r.paidAmount.toLocaleString()}</TableCell>
-                          <TableCell className="hidden md:table-cell py-3.5">
+                          <TableCell className="py-3.5">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <div className="size-8 rounded-full bg-slate-100 text-slate-500 dark:bg-zinc-800 dark:text-zinc-400 flex items-center justify-center font-semibold text-[11px] shrink-0">
+                                {initialsOf(r.studentName)}
+                              </div>
+                              <span className="font-medium text-[13px] text-foreground truncate">{r.studentName}</span>
+                            </div>
+                          </TableCell>
+                          <TableCell className="font-semibold py-3.5 tabular-nums whitespace-nowrap">₹{r.paidAmount.toLocaleString()}</TableCell>
+                          <TableCell className="hidden md:table-cell py-3.5 whitespace-nowrap">
                             <div className="flex items-center gap-1.5 text-muted-foreground">
                               {paymentMethodIcons[r.paymentMethod] || <Banknote className="size-4" />}
                               <span className="text-xs capitalize">{r.paymentMethod}</span>
                             </div>
                           </TableCell>
-                          <TableCell className="hidden md:table-cell text-xs text-muted-foreground py-3.5">{r.paidDate}</TableCell>
-                          <TableCell className="py-3.5"><Badge variant="outline" className={`${statusCfg.bg} rounded-full border-0 capitalize text-[10px] px-2.5`}>{r.status}</Badge></TableCell>
-                          <TableCell className="text-center py-3.5">
+                          <TableCell className="hidden md:table-cell text-xs text-muted-foreground py-3.5 tabular-nums whitespace-nowrap">
+                            {formatDisplayDate(r.paidDate)}
+                          </TableCell>
+                          <TableCell className="py-3.5">
+                            <Badge variant="outline" className={`${statusCfg.bg} rounded-full border-0 capitalize text-[11px] font-medium px-2.5 inline-flex items-center gap-1.5 whitespace-nowrap`}>
+                              <span className={`size-1.5 rounded-full shrink-0 ${dotColor}`} />
+                              {r.status}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-right pr-5 py-3.5">
                             <DocumentPreview receipt={r} />
                           </TableCell>
                         </TableRow>
@@ -258,17 +303,22 @@ export function CheckReceiptTab({ canEdit, canDelete }: CheckReceiptTabProps) {
                 </Table>
               </div>
 
-              {/* Pagination UI */}
-              <DataTablePagination
-                page={page}
-                totalPages={totalPages}
-                onPageChange={(p) => setPage(p)}
-                summary={`Showing ${(page - 1) * limit + 1} to ${Math.min(page * limit, totalItems)} of ${totalItems}`}
-              />
             </>
           )}
         </CardContent>
       </Card>
+
+      {/* Pagination UI */}
+      {!loading && totalPages > 1 && (
+        <div className="px-1">
+          <DataTablePagination
+            page={page}
+            totalPages={totalPages}
+            onPageChange={(p) => setPage(p)}
+            summary={`Showing ${(page - 1) * limit + 1} to ${Math.min(page * limit, totalItems)} of ${totalItems}`}
+          />
+        </div>
+      )}
     </div>
   );
 }

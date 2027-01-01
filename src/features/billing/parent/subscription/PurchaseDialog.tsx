@@ -17,6 +17,7 @@ interface PurchaseDialogProps {
   onOpenChange: (open: boolean) => void;
   plan: Plan | null;
   cycle: "monthly" | "quarterly" | "yearly";
+  scheduled: boolean;
   processing: boolean;
   onConfirm: () => void;
   userName?: string;
@@ -27,6 +28,7 @@ export function PurchaseDialog({
   onOpenChange,
   plan,
   cycle,
+  scheduled,
   processing,
   onConfirm,
 }: PurchaseDialogProps) {
@@ -47,13 +49,15 @@ export function PurchaseDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[460px] rounded-2xl p-6">
+      <DialogContent className="sm:max-w-[460px] rounded-2xl p-4 sm:p-6 max-h-[90dvh] overflow-y-auto">
         <DialogHeader className="space-y-1.5 text-left">
           <DialogTitle className="text-lg font-semibold tracking-tight">
             Confirm subscription
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            You are subscribing to the <span className="font-medium text-foreground">{plan?.name} Plan</span> for your parent portal.
+            {scheduled
+              ? `Your ${plan?.name} plan starts at the next billing cycle. No payment is due today.`
+              : `You are subscribing to the ${plan?.name} plan for your parent portal. Billing repeats every ${cycle === "monthly" ? "month" : cycle === "quarterly" ? "3 months" : "year"} for up to 12 payments unless cancelled.`}
           </DialogDescription>
         </DialogHeader>
 
@@ -149,7 +153,7 @@ export function PurchaseDialog({
             </div>
 
             {/* Action Buttons with Proper Spacing */}
-            <div className="flex items-center justify-end gap-3 pt-2">
+            <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
               <Button
                 type="button"
                 variant="outline"
@@ -170,7 +174,7 @@ export function PurchaseDialog({
                     <Loader2 className="size-4 animate-spin" />
                     <span>Connecting...</span>
                   </>
-                ) : (
+                ) : scheduled ? "Schedule change" : (
                   <>
                     <Lock className="size-3.5" aria-hidden />
                     <span>Pay ₹{price.toLocaleString("en-IN")}</span>

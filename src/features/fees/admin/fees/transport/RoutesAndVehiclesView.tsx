@@ -5,7 +5,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Map as MapIcon, Truck, Bus, Pencil, Eye, Plus, Users, MapPin } from "lucide-react";
+import { Map as MapIcon, Truck, Bus, Pencil, Eye, Plus, Users, MapPin, MoreVertical } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { formatVehicleType } from "./TransportDialogs";
@@ -72,9 +78,9 @@ export function RoutesAndVehiclesView({
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs py-0">
+        <Card className="rounded-2xl border-slate-200/90 dark:border-zinc-800 bg-card shadow-2xs py-0">
           <CardContent className="p-3.5 sm:p-4 flex items-center gap-3">
-            <div className="size-9 sm:size-10 rounded-full bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+            <div className="size-9 sm:size-10 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
               <Truck className="size-4 sm:size-5" />
             </div>
             <div className="min-w-0">
@@ -87,9 +93,9 @@ export function RoutesAndVehiclesView({
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs py-0">
+        <Card className="rounded-2xl border-slate-200/90 dark:border-zinc-800 bg-card shadow-2xs py-0">
           <CardContent className="p-3.5 sm:p-4 flex items-center gap-3">
-            <div className="size-9 sm:size-10 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <div className="size-9 sm:size-10 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
               <Users className="size-4 sm:size-5" />
             </div>
             <div className="min-w-0">
@@ -99,9 +105,9 @@ export function RoutesAndVehiclesView({
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs py-0">
+        <Card className="rounded-2xl border-slate-200/90 dark:border-zinc-800 bg-card shadow-2xs py-0">
           <CardContent className="p-3.5 sm:p-4 flex items-center gap-3">
-            <div className="size-9 sm:size-10 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+            <div className="size-9 sm:size-10 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
               <Bus className="size-4 sm:size-5" />
             </div>
             <div className="min-w-0">
@@ -113,10 +119,10 @@ export function RoutesAndVehiclesView({
       </div>
 
       {/* Main Content */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-6 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-5 items-stretch">
         {/* Transport Routes Card */}
-        <Card className="xl:col-span-2 min-w-0 rounded-2xl border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden py-0 gap-0">
-          <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0 px-4 py-3.5 sm:px-6 sm:py-4 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
+        <Card className="xl:col-span-2 min-w-0 rounded-2xl border-slate-200/90 dark:border-zinc-800 bg-card shadow-2xs overflow-hidden py-0 gap-0">
+          <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0 px-4 py-3.5 sm:px-6 sm:py-4 border-b border-slate-100 dark:border-zinc-800">
             <div className="flex items-center gap-3 min-w-0">
               <div className="size-9 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
                 <MapIcon className="size-4" />
@@ -196,26 +202,45 @@ export function RoutesAndVehiclesView({
                               {studentCount} {studentCount === 1 ? "Student" : "Students"}
                             </Badge>
                           </button>
-                          <div className="flex items-center gap-1 shrink-0">
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="size-8 rounded-full text-brand hover:bg-brand/15 dark:hover:bg-brand/25 cursor-pointer"
-                              onClick={() => router.push(`/${slug}/transport-fee/${encodeURIComponent(r.name)}`)}
-                              title="View Route Details"
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <button
+                                type="button"
+                                aria-label={`Actions for ${r.name}`}
+                                className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-slate-100 hover:text-foreground dark:hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
+                              >
+                                <MoreVertical className="size-4" />
+                              </button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                              align="end"
+                              className="w-44 rounded-2xl border-slate-200/90 dark:border-zinc-800 p-1.5 shadow-lg"
                             >
-                              <Eye className="size-4" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="size-8 rounded-full text-muted-foreground hover:text-foreground cursor-pointer"
-                              onClick={() => onEditRoute(r)}
-                              title="Edit Route"
-                            >
-                              <Pencil className="size-3.5" />
-                            </Button>
-                          </div>
+                              <DropdownMenuItem
+                                onClick={() => router.push(`/${slug}/transport-fee/${encodeURIComponent(r.name)}`)}
+                                className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium cursor-pointer"
+                              >
+                                <Eye className="size-4 text-brand dark:text-blue-400" />
+                                View Details
+                              </DropdownMenuItem>
+                              {onViewStudents && (
+                                <DropdownMenuItem
+                                  onClick={() => onViewStudents(r.id)}
+                                  className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium cursor-pointer"
+                                >
+                                  <Users className="size-4 text-brand dark:text-blue-400" />
+                                  View Students
+                                </DropdownMenuItem>
+                              )}
+                              <DropdownMenuItem
+                                onClick={() => onEditRoute(r)}
+                                className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium cursor-pointer"
+                              >
+                                <Pencil className="size-4 text-muted-foreground" />
+                                Edit Route
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </div>
                       </div>
                     );
@@ -223,15 +248,15 @@ export function RoutesAndVehiclesView({
                 </div>
 
                 {/* Desktop Table (>= sm) */}
-                <div className="hidden sm:block overflow-x-auto">
+                <div className="hidden sm:block overflow-x-auto no-scrollbar">
                   <Table>
-                    <TableHeader className="bg-slate-50/80 dark:bg-zinc-800/40">
+                    <TableHeader className="bg-transparent">
                       <TableRow className="border-slate-100 dark:border-zinc-800 hover:bg-transparent">
-                        <TableHead className="pl-6 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Route Name</TableHead>
-                        <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Vehicle</TableHead>
-                        <TableHead className="hidden md:table-cell text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Fee Range</TableHead>
-                        <TableHead className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Students</TableHead>
-                        <TableHead className="pr-6 w-24 text-right text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Actions</TableHead>
+                        <TableHead className="h-12 pl-6 text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold">Route Name</TableHead>
+                        <TableHead className="h-12 text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold">Vehicle</TableHead>
+                        <TableHead className="hidden md:table-cell h-12 text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold">Fee Range</TableHead>
+                        <TableHead className="h-12 text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold">Students</TableHead>
+                        <TableHead className="h-12 pr-6 w-24 text-right text-[11px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 font-semibold">Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -279,27 +304,46 @@ export function RoutesAndVehiclesView({
                                 </Badge>
                               </button>
                             </TableCell>
-                            <TableCell className="pr-6 py-3.5">
-                              <div className="flex items-center justify-end gap-1">
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="size-8 rounded-full text-brand hover:bg-brand/15 dark:hover:bg-brand/25 cursor-pointer"
-                                  onClick={() => router.push(`/${slug}/transport-fee/${encodeURIComponent(r.name)}`)}
-                                  title="View Route Details"
+                            <TableCell className="pr-6 py-3.5 text-right">
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <button
+                                    type="button"
+                                    aria-label={`Actions for ${r.name}`}
+                                    className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-slate-100 hover:text-foreground dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                                  >
+                                    <MoreVertical className="size-4" />
+                                  </button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent
+                                  align="end"
+                                  className="w-44 rounded-2xl border-slate-200/90 dark:border-zinc-800 p-1.5 shadow-lg"
                                 >
-                                  <Eye className="size-4" />
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="size-8 rounded-full text-muted-foreground hover:text-foreground cursor-pointer"
-                                  onClick={() => onEditRoute(r)}
-                                  title="Edit Route"
-                                >
-                                  <Pencil className="size-3.5" />
-                                </Button>
-                              </div>
+                                  <DropdownMenuItem
+                                    onClick={() => router.push(`/${slug}/transport-fee/${encodeURIComponent(r.name)}`)}
+                                    className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium cursor-pointer"
+                                  >
+                                    <Eye className="size-4 text-brand dark:text-blue-400" />
+                                    View Details
+                                  </DropdownMenuItem>
+                                  {onViewStudents && (
+                                    <DropdownMenuItem
+                                      onClick={() => onViewStudents(r.id)}
+                                      className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium cursor-pointer"
+                                    >
+                                      <Users className="size-4 text-brand dark:text-blue-400" />
+                                      View Students
+                                    </DropdownMenuItem>
+                                  )}
+                                  <DropdownMenuItem
+                                    onClick={() => onEditRoute(r)}
+                                    className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium cursor-pointer"
+                                  >
+                                    <Pencil className="size-4 text-muted-foreground" />
+                                    Edit Route
+                                  </DropdownMenuItem>
+                                </DropdownMenuContent>
+                              </DropdownMenu>
                             </TableCell>
                           </TableRow>
                         );
@@ -313,10 +357,10 @@ export function RoutesAndVehiclesView({
         </Card>
 
         {/* Vehicles Card */}
-        <Card className="min-w-0 rounded-2xl border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden py-0 gap-0">
-          <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0 px-4 py-3.5 sm:px-5 sm:py-4 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
+        <Card className="min-w-0 rounded-2xl border-slate-200/90 dark:border-zinc-800 bg-card shadow-2xs overflow-hidden py-0 gap-0">
+          <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0 px-4 py-3.5 sm:px-5 sm:py-4 border-b border-slate-100 dark:border-zinc-800">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="size-9 rounded-full bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+              <div className="size-9 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
                 <Truck className="size-4" />
               </div>
               <div className="min-w-0">
@@ -361,23 +405,38 @@ export function RoutesAndVehiclesView({
                     <div className="flex items-center gap-1.5 shrink-0">
                       <Badge
                         variant="outline"
-                        className={`rounded-full border-0 text-[11px] font-semibold capitalize px-2.5 py-0.5 ${
+                        className={`rounded-full border-0 text-[11px] font-semibold capitalize px-2.5 py-0.5 inline-flex items-center gap-1.5 ${
                           isActive
-                            ? "bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300"
-                            : "bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400"
+                            ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                            : "bg-rose-500/10 text-rose-600 dark:text-rose-400"
                         }`}
                       >
+                        <span className={`size-1.5 rounded-full shrink-0 ${isActive ? "bg-emerald-500" : "bg-rose-500"}`} />
                         {v.status}
                       </Badge>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-8 rounded-full text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
-                        onClick={() => onEditVehicle(v)}
-                        title="Edit Vehicle"
-                      >
-                        <Pencil className="size-3.5" />
-                      </Button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <button
+                            type="button"
+                            aria-label={`Actions for ${v.number}`}
+                            className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-slate-200/70 hover:text-foreground dark:hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
+                          >
+                            <MoreVertical className="size-4" />
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent
+                          align="end"
+                          className="w-40 rounded-2xl border-slate-200/90 dark:border-zinc-800 p-1.5 shadow-lg"
+                        >
+                          <DropdownMenuItem
+                            onClick={() => onEditVehicle(v)}
+                            className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium cursor-pointer"
+                          >
+                            <Pencil className="size-4 text-brand dark:text-blue-400" />
+                            Edit Vehicle
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </div>
                   </div>
                 );

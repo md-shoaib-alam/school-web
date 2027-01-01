@@ -8,11 +8,13 @@ import {
   useCreateTenant,
   useUpdateTenant,
   useDeleteTenant,
+  useRestoreTenant,
   useToggleTenantStatus,
   useCreateUser,
 } from "@/lib/graphql/hooks";
 import { useModulePermissions } from "@/features/identity/hooks/use-permissions";
 import { toast } from "sonner";
+import { UndoActionButton } from "@/lib/undo-delete";
 
 // Sub-components
 import { TenantStats } from "./TenantStats";
@@ -21,7 +23,7 @@ import { TenantTable } from "./TenantTable";
 import { TenantDialogs } from "./TenantDialogs";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Building2, Plus } from "lucide-react";
+import { AlertTriangle, Building2, CheckCircle2, Plus } from "lucide-react";
 import {
   Tenant,
   ITEMS_PER_PAGE
@@ -78,6 +80,7 @@ export function SuperAdminTenants() {
   const createTenant = useCreateTenant();
   const updateTenant = useUpdateTenant();
   const deleteTenant = useDeleteTenant();
+  const restoreTenant = useRestoreTenant();
   const toggleTenantStatus = useToggleTenantStatus();
   const createUser = useCreateUser();
 
@@ -185,9 +188,30 @@ export function SuperAdminTenants() {
 
   const handleToggleStatus = async () => {
     if (!pendingStatusTenant) return;
-    const newStatus = pendingStatusTenant.status === "active" ? "suspended" : "active";
-    await toggleTenantStatus.mutateAsync({ id: pendingStatusTenant.id, status: newStatus });
+    const target = pendingStatusTenant;
+    const previousStatus = target.status;
+    const newStatus = previousStatus === "active" ? "suspended" : "active";
+    await toggleTenantStatus.mutateAsync({ id: target.id, status: newStatus });
     setPendingStatusTenant(null);
+    const toastId = toast(
+      newStatus === "suspended" ? `${target.name} suspended` : `${target.name} activated`,
+      {
+        description:
+          newStatus === "suspended"
+            ? "All users are blocked from signing in."
+            : "Access has been restored for all users.",
+        duration: 5000,
+        action: (
+          <UndoActionButton
+            duration={5000}
+            onUndo={() => {
+              toast.dismiss(toastId);
+              toggleTenantStatus.mutate({ id: target.id, status: previousStatus });
+            }}
+          />
+        ),
+      }
+    );
   };
 
   const onRequestToggleStatus = (tenant: Tenant) => {
@@ -196,9 +220,23 @@ export function SuperAdminTenants() {
 
   const handleDelete = async () => {
     if (!deletingTenant) return;
-    await deleteTenant.mutateAsync(deletingTenant.id);
+    const target = deletingTenant;
+    await deleteTenant.mutateAsync(target.id);
     dispatch({ type: "SET_DELETE_DIALOG_OPEN", open: false });
     dispatch({ type: "SET_DELETING_TENANT", tenant: null });
+    const toastId = toast(`${target.name} moved to bin`, {
+      description: "You can restore it now or from Deleted Schools.",
+      duration: 5000,
+      action: (
+        <UndoActionButton
+          duration={5000}
+          onUndo={() => {
+            toast.dismiss(toastId);
+            restoreTenant.mutate(target.id);
+          }}
+        />
+      ),
+    });
   };
 
   const handleCreateAdmin = async () => {
@@ -353,20 +391,49 @@ export function SuperAdminTenants() {
       <AlertDialog open={!!pendingStatusTenant} onOpenChange={(open) => !open && setPendingStatusTenant(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>
-              {pendingStatusTenant?.status === "active" ? "Suspend this school?" : "Activate this school?"}
-            </AlertDialogTitle>
+            <div className="flex items-center gap-3">
+              <div
+                className={
+                  pendingStatusTenant?.status === "active"
+                    ? "size-10 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0"
+                    : "size-10 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0"
+                }
+              >
+                {pendingStatusTenant?.status === "active" ? (
+                  <AlertTriangle className="size-5" />
+                ) : (
+                  <CheckCircle2 className="size-5" />
+                )}
+              </div>
+              <AlertDialogTitle>
+                {pendingStatusTenant?.status === "active" ? "Suspend this school?" : "Activate this school?"}
+              </AlertDialogTitle>
+            </div>
             <AlertDialogDescription>
-              {pendingStatusTenant?.status === "active"
-                ? `Suspending immediately blocks all users of ${pendingStatusTenant?.name} from signing in until reactivated.`
-                : `This reactivates ${pendingStatusTenant?.name} and restores access for all of its users.`}
+              {pendingStatusTenant?.status === "active" ? (
+                <>
+                  Suspending immediately blocks all users of{" "}
+                  <strong className="font-semibold text-foreground">{pendingStatusTenant?.name}</strong>{" "}
+                  from signing in until reactivated.
+                </>
+              ) : (
+                <>
+                  This reactivates{" "}
+                  <strong className="font-semibold text-foreground">{pendingStatusTenant?.name}</strong>{" "}
+                  and restores access for all of its users.
+                </>
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel onClick={() => setPendingStatusTenant(null)}>Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={(e) => { e.preventDefault(); handleToggleStatus(); }}
-              className={pendingStatusTenant?.status === "active" ? "bg-destructive text-destructive-foreground hover:bg-destructive/90" : ""}
+              className={
+                pendingStatusTenant?.status === "active"
+                  ? "bg-rose-600 text-white hover:bg-rose-700 border-none"
+                  : "bg-brand text-white hover:bg-brand/90 border-none"
+              }
             >
               {pendingStatusTenant?.status === "active" ? "Suspend" : "Activate"}
             </AlertDialogAction>

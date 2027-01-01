@@ -31,23 +31,32 @@ export function MonthlyTrend({ kind, data, isLoading, recharts }: TrendProps) {
   const fees = kind === "fees";
   const title = fees ? "Fee collections" : "Attendance rate";
   const Icon = fees ? IndianRupee : Activity;
-  const rows = data.slice(-range).map(row => ({
-    month: row.month,
-    value: "amount" in row ? Number(row.amount) : row.records === 0 ? null : row.rate,
-  }));
-  const recorded = rows.filter((row): row is { month: string; value: number } => row.value !== null);
+  const rows = data.slice(-range).map(row => {
+    if ("amount" in row) {
+      const amount = Number(row.amount ?? 0);
+      return { month: row.month, value: amount, hasRecords: amount > 0 };
+    }
+    const hasRecords = row.records !== 0;
+    return { month: row.month, value: hasRecords ? Number(row.rate ?? 0) : 0, hasRecords };
+  });
+  const recorded = rows.filter(row => row.hasRecords);
   const sum = recorded.reduce((total, row) => total + row.value, 0);
-  const peak = recorded.reduce<typeof recorded[number] | undefined>(
+  const peak = rows.reduce<typeof rows[number] | undefined>(
     (best, row) => !best || row.value >= best.value ? row : best, undefined,
   );
   const latest = rows.at(-1);
   const format = (value: number | null | undefined) =>
     value == null ? "—" : fees ? `₹${rupees.format(value)}` : `${Number(value.toFixed(1))}%`;
   const ticks = fees ? feeTicks(peak?.value || 1) : [0, 25, 50, 75, 100];
-  const empty = !peak || (fees && peak.value === 0);
-  const summary = fees ? "Total collected" : recorded.length === rows.length
-    ? "Monthly average"
-    : `Average of ${recorded.length} recorded ${recorded.length === 1 ? "month" : "months"}`;
+  const hasAnyRows = rows.length > 0;
+  const headlineValue = fees ? sum : recorded.length > 0 ? sum / recorded.length : 0;
+  const summary = fees
+    ? "Total collected"
+    : recorded.length === 0
+      ? "No records yet"
+      : recorded.length === rows.length
+        ? "Monthly average"
+        : `Average of ${recorded.length} recorded ${recorded.length === 1 ? "month" : "months"}`;
   const color = fees ? "text-emerald-600 dark:text-emerald-400" : "text-blue-600 dark:text-blue-400";
 
   function chart(lib: NonNullable<TrendProps["recharts"]>) {
@@ -76,7 +85,10 @@ export function MonthlyTrend({ kind, data, isLoading, recharts }: TrendProps) {
               return (
                 <div className="rounded-xl border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md">
                   <div className="text-muted-foreground">{row.month}</div>
-                  <strong className="tabular-nums">{row.value == null ? "No records" : format(row.value)}</strong>
+                  <strong className="tabular-nums">
+                    {format(row.value)}
+                    {!row.hasRecords && !fees ? " · No records" : ""}
+                  </strong>
                 </div>
               );
             }}
@@ -105,17 +117,17 @@ export function MonthlyTrend({ kind, data, isLoading, recharts }: TrendProps) {
           </span>
           {title}
         </h3>
-        <div role="group" aria-label={`${title} period`} className="flex rounded-lg bg-muted p-0.5">
+        <div role="group" aria-label={`${title} period`} className="flex rounded-full bg-muted p-0.5 border border-border/60">
           {[3, 6].map(months => (
             <button key={months} type="button" aria-label={`Last ${months} months`} aria-pressed={range === months}
               onClick={() => setRange(months)}
-              className="h-7 rounded-md px-2.5 text-xs font-medium text-muted-foreground transition-colors aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm">
+              className="h-7 rounded-full px-3 text-xs font-semibold text-muted-foreground transition-colors cursor-pointer aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-xs">
               {months}M
             </button>
           ))}
         </div>
       </div>
-      {isLoading || !recharts ? <MonthlyTrendSkeleton /> : empty ? (
+      {isLoading || !recharts ? <MonthlyTrendSkeleton /> : !hasAnyRows ? (
         <div className="grid min-h-52 flex-1 place-items-center text-center text-sm text-muted-foreground">
           {fees ? "No fees collected" : "No attendance recorded"} in the last {range} months.
         </div>
@@ -123,7 +135,7 @@ export function MonthlyTrend({ kind, data, isLoading, recharts }: TrendProps) {
         <>
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
             <strong className="break-all text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">
-              {format(fees ? sum : sum / recorded.length)}
+              {format(headlineValue)}
             </strong>
             <span className="text-xs text-muted-foreground">
               {summary} · {rows[0].month}–{latest?.month}
@@ -132,19 +144,21 @@ export function MonthlyTrend({ kind, data, isLoading, recharts }: TrendProps) {
           <div className={cn("my-auto motion-safe:animate-in motion-safe:fade-in duration-300", color)}>
             {chart(recharts)}
             <ul className="sr-only">
-              {rows.map(row => <li key={row.month}>{row.month} {row.value == null ? "No records" : format(row.value)}</li>)}
+              {rows.map(row => <li key={row.month}>{row.month} {format(row.value)}</li>)}
             </ul>
           </div>
           <dl className="grid grid-cols-2 divide-x border-t pt-3 text-xs text-muted-foreground">
             <div className="pr-2">
               <dt>Current month · {latest?.month}</dt>
               <dd className="mt-1 break-words text-sm font-semibold tabular-nums text-foreground sm:text-base">
-                {latest?.value == null ? "No records" : format(latest.value)}
+                {format(latest?.value ?? 0)}
               </dd>
             </div>
             <div className="pl-4 sm:pl-6">
-              <dt>Peak month · {peak.month}</dt>
-              <dd className={cn("mt-1 break-words text-sm font-semibold tabular-nums sm:text-base", color)}>{format(peak.value)}</dd>
+              <dt>Peak month · {peak?.month ?? "—"}</dt>
+              <dd className={cn("mt-1 break-words text-sm font-semibold tabular-nums sm:text-base", color)}>
+                {format(peak?.value ?? 0)}
+              </dd>
             </div>
           </dl>
         </>

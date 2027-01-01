@@ -170,7 +170,7 @@ export function SubscriptionDialogs({
                     setCreateForm((p: any) => ({ 
                       ...p, 
                       period: val,
-                      amount: selectedPrice || p.amount 
+                      amount: selectedPrice ?? p.amount
                     }));
                   }}
                 >
@@ -308,7 +308,7 @@ export function SubscriptionDialogs({
                     setEditForm((p: any) => ({
                       ...p,
                       period: val,
-                      amount: selectedPrice || p.amount,
+                      amount: selectedPrice ?? p.amount,
                       status: "active",
                       endDate: termEnd(val),
                     }));
@@ -381,20 +381,7 @@ export function SubscriptionDialogs({
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs font-semibold">Auto Renew</Label>
-                <Select
-                  value={editForm.autoRenew ? "yes" : "no"}
-                  onValueChange={(val) =>
-                    setEditForm((p: any) => ({ ...p, autoRenew: val === "yes" }))
-                  }
-                >
-                  <SelectTrigger className="w-full h-10 rounded-full border-slate-200/90 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 px-3.5 text-xs focus-visible:border-brand focus-visible:ring-0">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="rounded-xl text-xs">
-                    <SelectItem value="yes">Enabled</SelectItem>
-                    <SelectItem value="no">Disabled</SelectItem>
-                  </SelectContent>
-                </Select>
+                <p className="text-sm text-muted-foreground">{editForm.autoRenew ? "Enabled" : "Off"}</p>
               </div>
             </div>
           </div>
@@ -448,6 +435,10 @@ export function SubscriptionDialogs({
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2.5">
+              <p className="text-xs text-muted-foreground">
+                Days are added from the later of today or the expiry date. This changes access only.
+                Turn off recurring billing through the parent account before extending a Razorpay plan.
+              </p>
               <Label className="text-xs font-semibold">Number of days to add</Label>
               <div className="grid grid-cols-3 gap-2">
                 {["30", "90", "365"].map((d) => {
@@ -516,17 +507,17 @@ export function SubscriptionDialogs({
 
       {/* Delete Confirmation */}
       <AlertDialog open={!!deleteOpen} onOpenChange={(open) => !open && onDeleteOpenChange(null)}>
-        <AlertDialogContent className="sm:max-w-[420px] rounded-3xl border border-slate-200/90 dark:border-zinc-800 bg-card p-5 sm:p-6 gap-5">
-          <AlertDialogHeader className="space-y-2 text-left">
+        <AlertDialogContent className="w-[calc(100%-2rem)] sm:max-w-[420px] rounded-3xl border border-slate-200/90 dark:border-zinc-800 bg-card p-5 sm:p-6 gap-5">
+          <AlertDialogHeader className="p-0 items-start text-left space-y-2.5">
             <div className="flex items-center gap-3">
-              <div className="size-10 rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+              <div className="size-10 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
                 <Trash2 className="size-5" />
               </div>
               <AlertDialogTitle className="text-base font-bold text-foreground">
                 Delete subscription?
               </AlertDialogTitle>
             </div>
-            <AlertDialogDescription className="text-xs text-muted-foreground leading-relaxed pt-1">
+            <AlertDialogDescription className="text-xs text-muted-foreground leading-relaxed">
               This will permanently delete the subscription record for{" "}
               <span className="font-semibold text-foreground">
                 {parentDisplayName(deleteOpen)}
@@ -535,7 +526,7 @@ export function SubscriptionDialogs({
               cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="flex-row justify-end gap-2.5 pt-2 border-t border-slate-100 dark:border-zinc-800/80">
+          <AlertDialogFooter className="flex flex-row items-center justify-end gap-2.5 bg-transparent rounded-none p-0 pt-4 border-t border-slate-100 dark:border-zinc-800/80">
             <AlertDialogCancel
               disabled={deleting}
               className="h-10 px-5 rounded-full text-xs font-semibold border-slate-200/90 dark:border-zinc-700 cursor-pointer mt-0"

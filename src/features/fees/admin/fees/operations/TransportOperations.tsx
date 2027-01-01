@@ -144,10 +144,11 @@ export function TransportOperations({ data, send, ridesOnly }: { ridesOnly: bool
           <span
             className={
               b.plan?.enabled
-                ? "rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 px-2.5 py-0.5 text-xs font-medium"
-                : "rounded-full bg-muted text-muted-foreground px-2.5 py-0.5 text-xs font-medium"
+                ? "inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2.5 py-0.5 text-xs font-semibold"
+                : "inline-flex items-center gap-1.5 rounded-full bg-muted text-muted-foreground px-2.5 py-0.5 text-xs font-semibold"
             }
           >
+            <span className={`size-1.5 rounded-full shrink-0 ${b.plan?.enabled ? "bg-emerald-500" : "bg-muted-foreground/60"}`} />
             {b.plan?.enabled ? "Enabled" : "Paused"}
           </span>
         </div>
@@ -172,7 +173,7 @@ export function TransportOperations({ data, send, ridesOnly }: { ridesOnly: bool
               type="month"
               name="month"
               defaultValue={b.plan?.firstMonth ?? today().slice(0, 7)}
-              className="h-10 sm:h-9 rounded-xl bg-background text-foreground"
+              className="h-10 rounded-full bg-muted/40 border-border/80 px-4 text-sm text-foreground focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0"
             />
           </label>
           <label className="grid gap-1.5 text-xs font-medium text-muted-foreground min-w-0">
@@ -184,10 +185,10 @@ export function TransportOperations({ data, send, ridesOnly }: { ridesOnly: bool
               max="31"
               required
               defaultValue={b.plan?.day ?? 1}
-              className="h-10 sm:h-9 rounded-xl bg-background text-foreground"
+              className="h-10 rounded-full bg-muted/40 border-border/80 px-4 text-sm text-foreground tabular-nums focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0"
             />
           </label>
-          <label className="flex items-center gap-2.5 h-10 sm:h-9 px-3.5 rounded-xl border border-input bg-background/60 text-sm font-medium text-foreground cursor-pointer select-none min-w-0">
+          <label className="flex items-center gap-2.5 h-10 px-4 rounded-full border border-border/80 bg-muted/40 text-sm font-medium text-foreground cursor-pointer select-none min-w-0">
             <input
               type="checkbox"
               name="enabled"
@@ -196,7 +197,7 @@ export function TransportOperations({ data, send, ridesOnly }: { ridesOnly: bool
             />
             <span className="truncate">Enable monthly charges</span>
           </label>
-          <Button className="h-10 sm:h-9 w-full rounded-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold">
+          <Button className="h-10 w-full rounded-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold cursor-pointer">
             Save schedule
           </Button>
         </form>
