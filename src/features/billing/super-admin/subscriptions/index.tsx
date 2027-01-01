@@ -1,5 +1,6 @@
 "use client";
 
+import { PRICE_LOOKUP } from "../../parent/subscription/constants";
 import { useUrlSearch } from "@/hooks/use-url-search";
 import { apiFetch } from "@/lib/api";
 import { useReducer, useEffect, useMemo, useState } from "react";
@@ -11,7 +12,8 @@ import {
   queryKeys,
 } from "@/lib/graphql/hooks";
 import { useQueryClient } from "@tanstack/react-query";
-import { CreditCard } from "lucide-react";
+import { Building2, CreditCard, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 // Sub-components
 import { SubscriptionStats } from "./SubscriptionStats";
@@ -88,7 +90,7 @@ const initialState: State = {
     parentId: "",
     planId: "standard",
     planName: "Standard",
-    amount: 299,
+    amount: PRICE_LOOKUP.yearly.standard,
     period: "yearly",
     paymentMethod: "card",
   },
@@ -169,6 +171,7 @@ export function SuperAdminSubscriptions() {
 
   const [tenantSearch, setTenantSearch] = useState("");
   const [debouncedTenantSearch, setDebouncedTenantSearch] = useState("");
+  const [schoolPopoverOpen, setSchoolPopoverOpen] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -215,7 +218,7 @@ export function SuperAdminSubscriptions() {
     status: statusFilter === "all" ? undefined : statusFilter,
     search: debouncedSearch || undefined,
     page: 1,
-    limit: 100
+    limit: 1
   }, {
     enabled: !!selectedTenant
   });
@@ -226,10 +229,12 @@ export function SuperAdminSubscriptions() {
     page,
     limit,
     {
+      withoutSubscription: statusFilter === "none",
       enabled: !useSubsData && !!selectedTenant
     }
   );
 
+  const { data: parentTotals } = useParents(selectedTenant || undefined, undefined, 1, 1, { enabled: !!selectedTenant });
   const loading = useSubsData ? loadingSubs : (selectedTenant ? loadingParents : false);
 
   const invalidate = () => {
@@ -318,7 +323,7 @@ export function SuperAdminSubscriptions() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ action: "admin-create", ...createForm }),
           });
-          if (!res.ok) throw new Error("Failed to create subscription");
+          if (!res.ok) throw new Error((await res.json()).error || "Failed to create subscription");
           invalidate();
           dispatch({ type: 'SET_CREATE_DIALOG_OPEN', payload: false });
           return "Subscription created successfully";
@@ -384,7 +389,7 @@ export function SuperAdminSubscriptions() {
               days: Number(extendDays),
             }),
           });
-          if (!res.ok) throw new Error("Failed to extend subscription");
+          if (!res.ok) throw new Error((await res.json()).error || "Failed to extend subscription");
           invalidate();
           dispatch({ type: 'SET_EXTEND_DIALOG_OPEN', payload: null });
           return `Extended by ${extendDays} days successfully`;
@@ -420,36 +425,61 @@ export function SuperAdminSubscriptions() {
         onTenantChange={(v) => dispatch({ type: 'SET_SELECTED_TENANT', payload: v })}
         tenants={tenants}
         onNewSetup={() => dispatch({ type: 'SET_CREATE_DIALOG_OPEN', payload: true })}
-        parentsTotal={parentsData?.total || 0}
+        parentsTotal={parentTotals?.total || 0}
         fetchNextPage={fetchNextTenantsPage}
         hasNextPage={hasNextTenantsPage}
         isFetchingNextPage={isFetchingNextTenantsPage}
         tenantSearch={tenantSearch}
         onTenantSearchChange={setTenantSearch}
+        popoverOpen={schoolPopoverOpen}
+        onPopoverOpenChange={setSchoolPopoverOpen}
       />
 
-      <SubscriptionFilters 
-        search={search}
-        onSearchChange={(v) => setSearch(v)}
-        statusFilter={statusFilter}
-        onStatusFilterChange={(v) => dispatch({ type: 'SET_STATUS_FILTER', payload: v })}
-      />
+      {!selectedTenant ? (
+        <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-card shadow-2xs flex flex-col items-center justify-center text-center py-16 sm:py-20 px-6">
+          <div className="size-16 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-8 ring-brand/5 dark:ring-brand/10 flex items-center justify-center mb-5">
+            <Building2 className="size-7 stroke-[1.75]" />
+          </div>
+          <h3 className="text-base sm:text-lg font-bold text-foreground">
+            No Active School Selected
+          </h3>
+          <p className="text-xs sm:text-sm text-muted-foreground max-w-md mt-1.5 leading-relaxed">
+            Select a school from the dropdown above to view parent subscriptions, revenue stats, and manage plans.
+          </p>
+          <Button
+            type="button"
+            onClick={() => setSchoolPopoverOpen(true)}
+            className="mt-5 h-10 px-5 rounded-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold gap-2 cursor-pointer"
+          >
+            <Search className="size-3.5" />
+            <span>Select School Now</span>
+          </Button>
+        </div>
+      ) : (
+        <>
+          <SubscriptionFilters 
+            search={search}
+            onSearchChange={(v) => setSearch(v)}
+            statusFilter={statusFilter}
+            onStatusFilterChange={(v) => dispatch({ type: 'SET_STATUS_FILTER', payload: v })}
+          />
 
-      <SubscriptionTable 
-        unifiedData={unifiedData}
-        loading={loading}
-        selectedTenant={selectedTenant}
-        page={page}
-        limit={limit}
-        totalPages={totalPages}
-        totalEntries={totalEntries}
-        onPageChange={(v) => dispatch({ type: 'SET_PAGE', payload: v })}
-        onLimitChange={(v) => dispatch({ type: 'SET_LIMIT', payload: v })}
-        onEdit={(sub) => dispatch({ type: 'OPEN_EDIT_DIALOG', payload: sub })}
-        onExtend={(v) => dispatch({ type: 'SET_EXTEND_DIALOG_OPEN', payload: v })}
-        onDelete={(v) => dispatch({ type: 'SET_DELETE_DIALOG', payload: v })}
-        onAssign={(item) => dispatch({ type: 'PREPARE_ASSIGN', payload: item.id })}
-      />
+          <SubscriptionTable 
+            unifiedData={unifiedData}
+            loading={loading}
+            selectedTenant={selectedTenant}
+            page={page}
+            limit={limit}
+            totalPages={totalPages}
+            totalEntries={totalEntries}
+            onPageChange={(v) => dispatch({ type: 'SET_PAGE', payload: v })}
+            onLimitChange={(v) => dispatch({ type: 'SET_LIMIT', payload: v })}
+            onEdit={(sub) => dispatch({ type: 'OPEN_EDIT_DIALOG', payload: sub })}
+            onExtend={(v) => dispatch({ type: 'SET_EXTEND_DIALOG_OPEN', payload: v })}
+            onAssign={(item) => dispatch({ type: 'PREPARE_ASSIGN', payload: item.id })}
+          />
+        </>
+      )}
 
       <SubscriptionDialogs 
         createOpen={createDialogOpen}

@@ -139,7 +139,7 @@ export default function PrivacyPage() {
   }, [scrollToSection]);
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-40 overflow-x-clip selection:bg-emerald-500/20">
+    <div className="min-h-screen bg-background text-foreground pb-40 overflow-x-clip selection:bg-brand/20">
       
       {/* ── TOP HERO BANNER (Standard Theme Color, No Gradients) ── */}
       <div className="max-w-7xl mx-auto pt-4 sm:pt-8 px-4 sm:px-6">
@@ -149,7 +149,7 @@ export default function PrivacyPage() {
           </p>
 
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-foreground">
-            Privacy <span className="text-emerald-600 dark:text-emerald-400">policy.</span>
+            Privacy <span className="text-brand dark:text-blue-400">policy.</span>
           </h1>
 
           <p className="text-xs sm:text-base text-muted-foreground max-w-2xl mx-auto mt-3 sm:mt-4 font-normal leading-relaxed px-2">
@@ -172,7 +172,7 @@ export default function PrivacyPage() {
                   href={tab.href}
                   className={`px-3.5 sm:px-5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${
                     tab.active
-                      ? "bg-foreground text-background shadow-xs font-semibold"
+                      ? "bg-brand text-white shadow-xs font-semibold"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
                   }`}
                 >
@@ -193,7 +193,7 @@ export default function PrivacyPage() {
             className="w-full flex items-center justify-between p-3.5 text-xs font-semibold text-foreground"
           >
             <span className="flex items-center gap-2">
-              <Menu className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <Menu className="w-4 h-4 text-brand dark:text-blue-400" />
               <span>Section: {SECTIONS.find((s) => s.id === activeSection)?.label}</span>
             </span>
             <ChevronDown className={`w-4 h-4 transition-transform ${mobileMenuOpen ? "rotate-180" : ""}`} />
@@ -208,7 +208,7 @@ export default function PrivacyPage() {
                   onClick={(e) => scrollToSection(sec.id, e)}
                   className={`text-left px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
                     activeSection === sec.id
-                      ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold"
+                      ? "bg-brand/15 text-brand dark:text-blue-300 font-semibold"
                       : "text-muted-foreground hover:bg-muted/60"
                   }`}
                 >
@@ -255,7 +255,7 @@ export default function PrivacyPage() {
                   <div
                     ref={tocActivePillRef}
                     aria-hidden="true"
-                    className="pointer-events-none absolute left-0 top-0 z-0 rounded-xl bg-emerald-500/10 border border-emerald-500/25 dark:bg-emerald-500/15 shadow-2xs opacity-0 will-change-transform"
+                    className="pointer-events-none absolute left-0 top-0 z-0 rounded-xl bg-brand/10 border border-brand/25 dark:bg-brand/15 shadow-2xs opacity-0 will-change-transform"
                   />
 
                   {SECTIONS.map((sec) => {
@@ -269,13 +269,13 @@ export default function PrivacyPage() {
                         onClick={(e) => scrollToSection(sec.id, e)}
                         className={`relative z-10 w-full text-left group flex items-center justify-between px-2.5 py-2 rounded-xl text-xs sm:text-[13px] font-medium transition-all duration-300 ease-spring active:scale-[0.98] cursor-pointer ${
                           isActive
-                            ? "text-emerald-700 dark:text-emerald-300 font-semibold"
+                            ? "text-brand dark:text-blue-300 font-semibold"
                             : "text-muted-foreground hover:text-foreground"
                         }`}
                       >
                         <span className="text-left leading-snug flex-1">{sec.label}</span>
                         {isActive && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0 ml-2 animate-pulse" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-brand shrink-0 ml-2 animate-pulse" />
                         )}
                       </button>
                     );
@@ -286,7 +286,7 @@ export default function PrivacyPage() {
               {/* Direct Support Card with fixed scrolling */}
               <div className="bg-muted/40 border border-border/60 rounded-2xl p-3.5 sm:p-4 text-xs space-y-1.5">
                 <div className="flex items-center gap-2 font-semibold text-foreground">
-                  <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <ShieldCheck className="w-4 h-4 text-brand dark:text-blue-400" />
                   <span>Privacy Inquiries</span>
                 </div>
                 <p className="text-muted-foreground leading-relaxed text-[11px] sm:text-xs">
@@ -295,7 +295,7 @@ export default function PrivacyPage() {
                 <button
                   type="button"
                   onClick={(e) => scrollToSection("retention-deletion", e)}
-                  className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-semibold hover:underline pt-0.5 text-xs cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-brand dark:text-blue-400 font-semibold hover:underline pt-0.5 text-xs cursor-pointer"
                 >
                   <span>Request Account Deletion</span>
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -310,7 +310,7 @@ export default function PrivacyPage() {
             {/* Overview & About App */}
             <section id="overview" className="scroll-mt-28 space-y-4">
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
-                <FileText className="w-5 sm:w-6 h-5 sm:h-6 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <FileText className="w-5 sm:w-6 h-5 sm:h-6 text-brand dark:text-blue-400 shrink-0" />
                 <span>Introduction & Services Covered</span>
               </h2>
               <p className="text-muted-foreground text-xs sm:text-sm md:text-base leading-relaxed">
@@ -319,7 +319,7 @@ export default function PrivacyPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
                 <div className="p-4 rounded-2xl bg-card border border-border/80 shadow-xs space-y-2">
                   <span className="text-xs font-bold text-foreground flex items-center gap-2">
-                    <Server className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                    <Server className="w-4 h-4 text-brand dark:text-blue-400" />
                     [Platform Website] ([your-domain.com])
                   </span>
                   <p className="text-xs text-muted-foreground leading-relaxed">
@@ -328,7 +328,7 @@ export default function PrivacyPage() {
                 </div>
                 <div className="p-4 rounded-2xl bg-card border border-border/80 shadow-xs space-y-2">
                   <span className="text-xs font-bold text-foreground flex items-center gap-2">
-                    <Smartphone className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                    <Smartphone className="w-4 h-4 text-brand dark:text-blue-400" />
                     [Mobile App Name]
                   </span>
                   <p className="text-xs text-muted-foreground leading-relaxed">
@@ -361,7 +361,7 @@ export default function PrivacyPage() {
                 {/* Personal information */}
                 <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border/80 shadow-xs space-y-2">
                   <h3 className="font-semibold text-foreground text-sm flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-brand dark:text-blue-400 shrink-0" />
                     Personal Information
                   </h3>
                   <ul className="list-disc list-inside space-y-1 text-xs text-muted-foreground ml-2">
@@ -376,7 +376,7 @@ export default function PrivacyPage() {
                 {/* Automatically collected */}
                 <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border/80 shadow-xs space-y-2">
                   <h3 className="font-semibold text-foreground text-sm flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-brand dark:text-blue-400 shrink-0" />
                     Automatically Collected Information
                   </h3>
                   <ul className="list-disc list-inside space-y-1 text-xs text-muted-foreground ml-2">
@@ -390,7 +390,7 @@ export default function PrivacyPage() {
                 {/* Academic & administrative */}
                 <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border/80 shadow-xs space-y-2">
                   <h3 className="font-semibold text-foreground text-sm flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-brand dark:text-blue-400 shrink-0" />
                     Academic & Administrative Data
                   </h3>
                   <ul className="list-disc list-inside space-y-1 text-xs text-muted-foreground ml-2">
@@ -425,7 +425,7 @@ export default function PrivacyPage() {
                   "Comply with legal and statutory educational obligations"
                 ].map((item, idx) => (
                   <div key={idx} className="p-3 bg-muted/40 rounded-xl text-xs text-muted-foreground flex items-start gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-brand dark:text-blue-400 shrink-0 mt-0.5" />
                     <span>{item}</span>
                   </div>
                 ))}
@@ -457,7 +457,7 @@ export default function PrivacyPage() {
             {/* 4. Data Security */}
             <section id="data-security" className="scroll-mt-28 space-y-4 border-t border-border/60 pt-8 sm:pt-10">
               <div className="flex items-center gap-3">
-                <div className="p-2 sm:p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">
+                <div className="p-2 sm:p-2.5 rounded-xl bg-brand/10 text-brand dark:text-blue-400 shrink-0">
                   <Lock className="w-5 h-5" />
                 </div>
                 <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -551,7 +551,7 @@ export default function PrivacyPage() {
             {/* 7. AI Assistants */}
             <section id="ai-assistants" className="scroll-mt-28 space-y-4 border-t border-border/60 pt-8 sm:pt-10">
               <div className="flex items-center gap-3">
-                <div className="p-2 sm:p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">
+                <div className="p-2 sm:p-2.5 rounded-xl bg-brand/10 text-brand dark:text-blue-400 shrink-0">
                   <Bot className="w-5 h-5" />
                 </div>
                 <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -571,7 +571,7 @@ export default function PrivacyPage() {
             {/* 8. Mobile Permissions */}
             <section id="mobile-permissions" className="scroll-mt-28 space-y-4 border-t border-border/60 pt-8 sm:pt-10">
               <div className="flex items-center gap-3">
-                <div className="p-2 sm:p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">
+                <div className="p-2 sm:p-2.5 rounded-xl bg-brand/10 text-brand dark:text-blue-400 shrink-0">
                   <Smartphone className="w-5 h-5" />
                 </div>
                 <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
@@ -688,8 +688,8 @@ export default function PrivacyPage() {
 
             {/* 11. Children's Privacy */}
             <section id="children-privacy" className="scroll-mt-28 space-y-4 border-t border-border/60 pt-8 sm:pt-10">
-              <div className="bg-emerald-500/5 dark:bg-emerald-950/20 border border-emerald-500/20 rounded-2xl p-5 sm:p-6 space-y-2.5">
-                <h2 className="text-lg sm:text-xl font-bold text-emerald-700 dark:text-emerald-300">
+              <div className="bg-brand/5 dark:bg-brand/10 border border-brand/20 rounded-2xl p-5 sm:p-6 space-y-2.5">
+                <h2 className="text-lg sm:text-xl font-bold text-brand dark:text-blue-300">
                   11. Children’s Privacy
                 </h2>
                 <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
@@ -702,7 +702,7 @@ export default function PrivacyPage() {
             <section id="contact" className="scroll-mt-28 space-y-4 border-t border-border/60 pt-8 sm:pt-10">
               <div className="bg-card border border-border/80 rounded-2xl p-5 sm:p-7 space-y-4">
                 <h2 className="text-lg sm:text-xl font-bold text-foreground flex items-center gap-2">
-                  <Mail className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <Mail className="w-5 h-5 text-brand dark:text-blue-400 shrink-0" />
                   <span>12. Questions? We’re Here.</span>
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm text-muted-foreground">

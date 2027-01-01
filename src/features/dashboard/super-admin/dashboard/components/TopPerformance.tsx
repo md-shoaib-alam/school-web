@@ -5,7 +5,6 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  CardDescription,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -89,47 +88,42 @@ export function TopPerformance({ loading, data, onNavigate }: TopPerformanceProp
     : defaultSchools;
 
   return (
-    <Card className="border  bg-card rounded-2xl shadow-sm py-4 px-5 gap-3 h-full">
-      <CardHeader className="p-0 pb-1 flex flex-row items-center justify-between space-y-0">
-        <div>
-          <CardTitle className="text-base font-bold flex items-center gap-2 text-foreground">
-            <div className="size-6 rounded-lg bg-blue-50 dark:bg-blue-950/50 flex items-center justify-center text-blue-600 dark:text-blue-400">
-              <Building2 className="size-3.5" />
-            </div>
-            Recent Schools
-          </CardTitle>
-          <CardDescription className="text-xs text-muted-foreground mt-0.5">
-            Recently registered schools on the platform
-          </CardDescription>
-        </div>
+    <Card className="border border-slate-200/90 dark:border-zinc-800 bg-card rounded-2xl shadow-2xs p-4 sm:p-5 gap-3 h-full">
+      <CardHeader className="p-0 flex flex-row items-center justify-between space-y-0 gap-2">
+        <CardTitle className="text-[15px] font-bold flex items-center gap-2 text-foreground min-w-0">
+          <div className="size-6 rounded-lg bg-brand/10 flex items-center justify-center text-brand dark:text-blue-400 shrink-0">
+            <Building2 className="size-3.5" />
+          </div>
+          <span className="truncate">Recent Schools</span>
+        </CardTitle>
         <Button
           variant="ghost"
           size="sm"
           onClick={() => onNavigate?.("tenants")}
-          className="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-950/50 h-7 px-2 flex items-center gap-1"
+          className="text-xs font-semibold text-brand hover:text-brand hover:bg-brand/10 dark:text-blue-400 dark:hover:bg-brand/15 h-7 px-2.5 rounded-full flex items-center gap-1 cursor-pointer shrink-0"
         >
           View All <ChevronRight className="size-3" />
         </Button>
       </CardHeader>
 
-      <CardContent className="p-0 pt-1 flex-1">
+      <CardContent className="p-0 flex-1">
         {loading ? (
-          <div className="rounded-xl border  overflow-hidden">
+          <div className="rounded-xl border border-slate-200/80 dark:border-zinc-800 overflow-x-auto">
             <Table>
               <TableHeader>
-                <TableRow className="bg-muted border-b ">
-                  <TableHead className="w-10 text-[11px] font-semibold text-muted-foreground text-center">#</TableHead>
-                  <TableHead className="text-[11px] font-semibold text-muted-foreground">School Name</TableHead>
-                  <TableHead className="text-[11px] font-semibold text-muted-foreground">Location</TableHead>
-                  <TableHead className="text-[11px] font-semibold text-muted-foreground">Registration Date</TableHead>
-                  <TableHead className="text-[11px] font-semibold text-muted-foreground text-center">Status</TableHead>
+                <TableRow className="bg-transparent border-b border-slate-200/80 dark:border-zinc-800">
+                  <TableHead className="w-10 h-11 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 text-center">#</TableHead>
+                  <TableHead className="h-11 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">School Name</TableHead>
+                  <TableHead className="h-11 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">Location</TableHead>
+                  <TableHead className="h-11 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 whitespace-nowrap">Registered</TableHead>
+                  <TableHead className="h-11 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 text-center">Status</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {[...Array(5)].map((_, i) => (
                   <TableRow
                     key={i}
-                    className="border-b  last:border-none"
+                    className="border-b border-slate-100 dark:border-zinc-800/80 last:border-none"
                   >
                     <TableCell className="text-center py-3.5">
                       <Skeleton className="h-4 w-4 mx-auto rounded-md" />
@@ -152,15 +146,15 @@ export function TopPerformance({ loading, data, onNavigate }: TopPerformanceProp
             </Table>
           </div>
         ) : (
-          <div className="rounded-xl border  overflow-hidden">
+          <div className="rounded-xl border border-slate-200/80 dark:border-zinc-800 overflow-x-auto">
             <Table>
               <TableHeader>
-                <TableRow className="bg-muted border-b  hover:bg-transparent">
-                  <TableHead className="w-10 text-[11px] font-semibold text-muted-foreground text-center">#</TableHead>
-                  <TableHead className="text-[11px] font-semibold text-muted-foreground">School Name</TableHead>
-                  <TableHead className="text-[11px] font-semibold text-muted-foreground">Location</TableHead>
-                  <TableHead className="text-[11px] font-semibold text-muted-foreground">Registration Date</TableHead>
-                  <TableHead className="text-[11px] font-semibold text-muted-foreground text-center">Status</TableHead>
+                <TableRow className="bg-transparent border-b border-slate-200/80 dark:border-zinc-800 hover:bg-transparent">
+                  <TableHead className="w-10 h-11 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 text-center">#</TableHead>
+                  <TableHead className="h-11 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">School Name</TableHead>
+                  <TableHead className="h-11 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">Location</TableHead>
+                  <TableHead className="h-11 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 whitespace-nowrap">Registered</TableHead>
+                  <TableHead className="h-11 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 text-center">Status</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -168,30 +162,30 @@ export function TopPerformance({ loading, data, onNavigate }: TopPerformanceProp
                   <TableRow
                     key={school.id}
                     onClick={() => onNavigate?.("tenants")}
-                    className="hover:bg-muted dark:hover:bg-slate-900/40 cursor-pointer border-b  last:border-none transition-colors"
+                    className="hover:bg-slate-50/70 dark:hover:bg-zinc-800/40 cursor-pointer border-b border-slate-100 dark:border-zinc-800/80 last:border-none transition-colors"
                   >
-                    <TableCell className="text-center font-semibold text-muted-foreground text-xs py-3">
+                    <TableCell className="text-center font-medium text-muted-foreground text-xs py-3 tabular-nums">
                       {index + 1}
                     </TableCell>
-                    <TableCell className="font-semibold text-xs text-foreground py-3">
+                    <TableCell className="font-semibold text-[13px] text-foreground py-3 whitespace-nowrap">
                       {school.name}
                     </TableCell>
-                    <TableCell className="text-xs text-muted-foreground font-medium py-3">
+                    <TableCell className="text-xs text-muted-foreground font-medium py-3 whitespace-nowrap">
                       {school.location}
                     </TableCell>
-                    <TableCell className="text-xs text-muted-foreground font-medium py-3">
+                    <TableCell className="text-xs text-muted-foreground font-medium py-3 tabular-nums whitespace-nowrap">
                       {school.date}
                     </TableCell>
                     <TableCell className="text-center py-3">
                       <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold capitalize ${
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold capitalize whitespace-nowrap ${
                           school.status === "active"
                             ? "bg-emerald-50 text-emerald-600 border border-emerald-200/70 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/40"
                             : school.status === "trial"
-                            ? "bg-purple-50 text-purple-600 border border-purple-200/70 dark:bg-purple-950/40 dark:text-purple-400 dark:border-purple-800/40"
+                            ? "bg-brand/10 text-brand border border-brand/25 dark:text-blue-300"
                             : (school.status === "deleted" || school.status === "suspended")
                             ? "bg-rose-50 text-rose-600 border border-rose-200/70 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800/40"
-                            : "bg-muted text-foreground border "
+                            : "bg-muted text-foreground border border-border/70"
                         }`}
                       >
                         <span
@@ -199,7 +193,7 @@ export function TopPerformance({ loading, data, onNavigate }: TopPerformanceProp
                             school.status === "active"
                               ? "bg-emerald-500"
                               : school.status === "trial"
-                              ? "bg-purple-500"
+                              ? "bg-brand"
                               : "bg-rose-500"
                           }`}
                         />

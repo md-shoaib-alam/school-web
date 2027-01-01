@@ -212,9 +212,10 @@ export function DailyMarkingView() {
   // Fetch day summary for selectedDate
   const { data: daySummary, error: summaryError, refetch: retrySummary } = useQuery({
     queryKey: ["attendance-day-summary", currentTenantId, dateStr, periodMode],
-    enabled: Boolean(currentTenantId),
-    queryFn: async () => {
-      const res = await apiFetch(`/api/attendance/day-summary?date=${encodeURIComponent(dateStr)}`);
+    enabled: Boolean(currentTenantId && settings.data),
+    staleTime: 0,
+    queryFn: async ({ signal }) => {
+      const res = await apiFetch(`/api/attendance/day-summary?date=${encodeURIComponent(dateStr)}`, { cache: "no-store", signal });
       if (!res.ok) throw new Error("Could not load attendance progress.");
       return res.json();
     },

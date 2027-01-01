@@ -5,7 +5,6 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  CardDescription,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -66,145 +65,188 @@ export function StatusCards({ loading, data, onNavigate }: StatusCardsProps) {
       ]
     : [];
 
-  const totalTenants = data?.tenants.total || 1;
-  const activePct = Math.round(((data?.tenants.active ?? 0) / totalTenants) * 100);
-  const trialPct = Math.round(((data?.tenants.trial ?? 0) / totalTenants) * 100);
-  const suspendedPct = Math.round(((data?.tenants.suspended ?? 0) / totalTenants) * 100);
+  const totalTenantsRaw = data?.tenants.total ?? 0;
+  const totalTenants = totalTenantsRaw || 1;
+  const activeCount = data?.tenants.active ?? 0;
+  const trialCount = data?.tenants.trial ?? 0;
+  const suspendedCount = data?.tenants.suspended ?? 0;
+  const activePct = Math.round((activeCount / totalTenants) * 100);
+  const trialPct = Math.round((trialCount / totalTenants) * 100);
+  const suspendedPct = Math.round((suspendedCount / totalTenants) * 100);
+
+  const tenantStatusData = [
+    { name: "Active", value: activeCount, fill: "#10B981" },
+    { name: "Trial", value: trialCount, fill: "#0A61EE" },
+    { name: "Suspended", value: suspendedCount, fill: "#F43F5E" },
+  ].filter((d) => d.value > 0);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-      {/* 1. Tenant Status (3.5 cols on desktop) */}
-      <Card className="lg:col-span-4 border  bg-card rounded-2xl shadow-sm py-4 px-5 h-full flex flex-col justify-between">
-        <CardHeader className="p-0 pb-1 flex flex-row items-center justify-between space-y-0">
-          <div>
-            <CardTitle className="text-base font-bold flex items-center gap-2 text-foreground">
-              <div className="size-6 rounded-lg bg-blue-50 dark:bg-blue-950/50 flex items-center justify-center text-blue-600 dark:text-blue-400">
-                <Building2 className="size-3.5" />
-              </div>
-              Tenant Status
-            </CardTitle>
-            <CardDescription className="text-xs text-muted-foreground mt-0.5">
-              Active, trial, and suspended schools
-            </CardDescription>
-          </div>
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-4 items-stretch">
+      {/* 1. Tenant Status */}
+      <Card className="md:col-span-1 xl:col-span-3 border border-slate-200/90 dark:border-zinc-800 bg-card rounded-2xl shadow-2xs p-4 sm:p-5 h-full flex flex-col gap-3">
+        <CardHeader className="p-0 flex flex-row items-center justify-between space-y-0 gap-2">
+          <CardTitle className="text-[15px] font-bold flex items-center gap-2 text-foreground min-w-0">
+            <div className="size-6 rounded-lg bg-brand/10 flex items-center justify-center text-brand dark:text-blue-400 shrink-0">
+              <Building2 className="size-3.5" />
+            </div>
+            <span className="truncate">Tenant Status</span>
+          </CardTitle>
           <Button
             variant="ghost"
             size="sm"
             onClick={() => onNavigate("tenants")}
-            className="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-950/50 h-7 px-2"
+            className="text-xs font-semibold text-brand hover:text-brand hover:bg-brand/10 dark:text-blue-400 dark:hover:bg-brand/15 h-7 px-2.5 rounded-full cursor-pointer shrink-0"
           >
             View All
           </Button>
         </CardHeader>
-        <CardContent className="p-0 flex flex-col justify-between flex-1 gap-2.5 pt-2">
-          {loading ? (
-            <div className="space-y-2.5">
-              {[...Array(3)].map((_, i) => (
-                <div
-                  key={i}
-                  className="flex items-center justify-between p-3.5 rounded-2xl border  bg-muted"
-                >
-                  <div className="flex items-center gap-3">
-                    <Skeleton className="size-9 rounded-xl shrink-0" />
-                    <div className="space-y-1.5">
-                      <Skeleton className="h-4 w-20 rounded-md" />
-                      <Skeleton className="h-3 w-16 rounded-md" />
-                    </div>
-                  </div>
-                  <div className="flex flex-col items-end gap-1.5">
-                    <Skeleton className="h-6 w-8 rounded-md" />
-                    <Skeleton className="h-3 w-7 rounded-md" />
-                  </div>
+        <CardContent className="p-0 flex flex-col flex-1 justify-between gap-3">
+          {loading || !recharts ? (
+            <div className="flex flex-col items-center gap-4 flex-1 justify-center">
+              <div className="size-[144px] rounded-full border-[18px] border-muted animate-pulse flex items-center justify-center">
+                <div className="flex flex-col items-center gap-1">
+                  <Skeleton className="h-5 w-8 rounded-md" />
+                  <Skeleton className="h-2.5 w-12 rounded-md" />
                 </div>
-              ))}
+              </div>
+              <div className="w-full space-y-2">
+                {[...Array(3)].map((_, i) => (
+                  <Skeleton key={i} className="h-9 w-full rounded-xl" />
+                ))}
+              </div>
             </div>
           ) : (
             <>
-              {/* Active */}
-              <div className="flex items-center justify-between p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/40">
-                <div className="flex items-center gap-3">
-                  <div className="size-9 rounded-xl bg-white dark:bg-emerald-900/50 shadow-xs flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-                    <CheckCircle2 className="size-5" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold text-foreground">Active</p>
-                    <p className="text-xs text-muted-foreground font-medium">Operational</p>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <span className="text-xl font-extrabold text-foreground">
-                    {data?.tenants.active ?? 0}
+              {/* Compact Tenant Status Donut */}
+              <div className="relative mx-auto w-[148px] h-[148px] flex items-center justify-center">
+                <ChartContainer
+                  config={{
+                    Active: { label: "Active", color: "#10B981" },
+                    Trial: { label: "Trial", color: "#0A61EE" },
+                    Suspended: { label: "Suspended", color: "#F43F5E" },
+                  }}
+                  className="relative z-10 h-[148px] w-[148px]"
+                >
+                  {(() => {
+                    const { PieChart, Pie, Cell } = recharts;
+                    const chartData =
+                      tenantStatusData.length > 0
+                        ? tenantStatusData
+                        : [{ name: "None", value: 1, fill: "var(--muted)" }];
+                    return (
+                      <PieChart>
+                        <Pie
+                          data={chartData}
+                          cx="50%"
+                          cy="50%"
+                          innerRadius={46}
+                          outerRadius={66}
+                          paddingAngle={tenantStatusData.length > 1 ? 3 : 0}
+                          dataKey="value"
+                          nameKey="name"
+                          stroke="none"
+                        >
+                          {chartData.map((item) => (
+                            <Cell key={item.name} fill={item.fill} />
+                          ))}
+                        </Pie>
+                        {tenantStatusData.length > 0 && (
+                          <ChartTooltip
+                          wrapperStyle={{ zIndex: 30 }}
+                          content={<ChartTooltipContent />}
+                        />
+                        )}
+                      </PieChart>
+                    );
+                  })()}
+                </ChartContainer>
+
+                <div className="absolute inset-0 z-0 flex flex-col items-center justify-center pointer-events-none">
+                  <span className="text-2xl font-extrabold text-foreground tabular-nums leading-none">
+                    {totalTenantsRaw}
                   </span>
-                  <p className="text-[11px] text-muted-foreground font-medium">{activePct}%</p>
+                  <span className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground mt-1">
+                    Schools
+                  </span>
                 </div>
               </div>
 
-              {/* Trial */}
-              <div className="flex items-center justify-between p-3.5 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-100 dark:border-purple-900/40">
-                <div className="flex items-center gap-3">
-                  <div className="size-9 rounded-xl bg-white dark:bg-purple-900/50 shadow-xs flex items-center justify-center text-purple-600 dark:text-purple-400">
-                    <Clock className="size-5" />
+              {/* Compact Status Rows */}
+              <div className="space-y-2 w-full">
+                {[
+                  {
+                    label: "Active",
+                    count: activeCount,
+                    pct: activePct,
+                    icon: <CheckCircle2 className="size-3.5" />,
+                    row: "bg-emerald-500/[0.06] border-emerald-500/20",
+                    iconBg: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+                    badge: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300",
+                  },
+                  {
+                    label: "Trial",
+                    count: trialCount,
+                    pct: trialPct,
+                    icon: <Clock className="size-3.5" />,
+                    row: "bg-brand/[0.06] border-brand/20",
+                    iconBg: "bg-brand/15 text-brand dark:text-blue-400",
+                    badge: "bg-brand/15 text-brand dark:text-blue-300",
+                  },
+                  {
+                    label: "Suspended",
+                    count: suspendedCount,
+                    pct: suspendedPct,
+                    icon: <AlertTriangle className="size-3.5" />,
+                    row: "bg-rose-500/[0.06] border-rose-500/20",
+                    iconBg: "bg-rose-500/15 text-rose-600 dark:text-rose-400",
+                    badge: "bg-rose-500/15 text-rose-600 dark:text-rose-300",
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.label}
+                    className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border ${item.row}`}
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className={`size-6 rounded-lg flex items-center justify-center shrink-0 ${item.iconBg}`}>
+                        {item.icon}
+                      </span>
+                      <span className="text-xs font-semibold text-foreground whitespace-nowrap">
+                        {item.label}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0 tabular-nums">
+                      <span className="text-sm font-bold text-foreground">{item.count}</span>
+                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[34px] text-center ${item.badge}`}>
+                        {item.pct}%
+                      </span>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm font-bold text-foreground">Trial</p>
-                    <p className="text-xs text-muted-foreground font-medium">Evaluation</p>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <span className="text-xl font-extrabold text-foreground">
-                    {data?.tenants.trial ?? 0}
-                  </span>
-                  <p className="text-[11px] text-muted-foreground font-medium">{trialPct}%</p>
-                </div>
-              </div>
-
-              {/* Suspended */}
-              <div className="flex items-center justify-between p-3.5 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-100 dark:border-rose-900/40">
-                <div className="flex items-center gap-3">
-                  <div className="size-9 rounded-xl bg-white dark:bg-rose-900/50 shadow-xs flex items-center justify-center text-rose-600 dark:text-rose-400">
-                    <AlertTriangle className="size-5" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold text-foreground">Suspended</p>
-                    <p className="text-xs text-muted-foreground font-medium">Attention Required</p>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <span className="text-xl font-extrabold text-foreground">
-                    {data?.tenants.suspended ?? 0}
-                  </span>
-                  <p className="text-[11px] text-muted-foreground font-medium">{suspendedPct}%</p>
-                </div>
+                ))}
               </div>
             </>
           )}
         </CardContent>
       </Card>
 
-      {/* 2. User Distribution (5 cols on desktop) */}
-      <Card className="lg:col-span-5 border  bg-card rounded-2xl shadow-sm py-4 px-5 h-full flex flex-col justify-between">
-        <CardHeader className="p-0 pb-1 flex flex-row items-center justify-between space-y-0">
-          <div>
-            <CardTitle className="text-base font-bold flex items-center gap-2 text-foreground">
-              <div className="size-6 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-                <Users className="size-3.5" />
-              </div>
-              User Distribution
-            </CardTitle>
-            <CardDescription className="text-xs text-muted-foreground mt-0.5">
-              Breakdown by role across all schools
-            </CardDescription>
-          </div>
-          <div className="flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg border  bg-muted text-foreground">
+      {/* 2. User Distribution */}
+      <Card className="md:col-span-2 xl:col-span-6 order-first xl:order-none border border-slate-200/90 dark:border-zinc-800 bg-card rounded-2xl shadow-2xs p-4 sm:p-5 h-full flex flex-col gap-3">
+        <CardHeader className="p-0 flex flex-row items-center justify-between space-y-0 gap-2">
+          <CardTitle className="text-[15px] font-bold flex items-center gap-2 text-foreground min-w-0">
+            <div className="size-6 rounded-lg bg-brand/10 flex items-center justify-center text-brand dark:text-blue-400 shrink-0">
+              <Users className="size-3.5" />
+            </div>
+            <span className="truncate">User Distribution</span>
+          </CardTitle>
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border border-border/80 bg-muted/40 text-foreground whitespace-nowrap shrink-0">
             All Schools <ChevronDown className="size-3 text-muted-foreground" />
           </div>
         </CardHeader>
-        <CardContent className="p-0 pt-1 flex flex-col justify-between flex-1">
+        <CardContent className="p-0 flex flex-col justify-between flex-1 gap-3">
           {loading || !recharts ? (
-            <div className="grid grid-cols-1 sm:grid-cols-12 items-center gap-4 py-2">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-5 sm:gap-7 py-2">
               {/* Left Donut Placeholder */}
-              <div className="sm:col-span-6 flex items-center justify-center">
-                <div className="relative size-[180px] rounded-full border-[18px]  flex items-center justify-center animate-pulse">
+              <div className="w-[216px] shrink-0 flex items-center justify-center">
+                <div className="relative size-[200px] rounded-full border-[22px] border-muted flex items-center justify-center animate-pulse">
                   <div className="flex flex-col items-center gap-1">
                     <Skeleton className="h-6 w-14 rounded-md" />
                     <Skeleton className="h-2.5 w-16 rounded-md" />
@@ -213,29 +255,29 @@ export function StatusCards({ loading, data, onNavigate }: StatusCardsProps) {
               </div>
 
               {/* Right Role List Breakdown Skeleton */}
-              <div className="sm:col-span-6 space-y-2">
+              <div className="w-full sm:w-[248px] shrink-0 space-y-2.5">
                 {[...Array(4)].map((_, i) => (
                   <div
                     key={i}
-                    className="flex items-center justify-between px-3 py-2 rounded-2xl border  bg-muted"
+                    className="flex items-center justify-between px-3 py-2 rounded-2xl border border-border/70 bg-muted"
                   >
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-2">
                       <Skeleton className="size-7 rounded-xl shrink-0" />
                       <Skeleton className="h-3.5 w-16 rounded-md" />
                     </div>
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-2">
                       <Skeleton className="h-4 w-8 rounded-md" />
-                      <Skeleton className="h-4 w-7 rounded-lg" />
+                      <Skeleton className="h-4 w-8 rounded-full" />
                     </div>
                   </div>
                 ))}
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-12 items-center gap-4">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-5 sm:gap-7 py-1">
               {/* Left Donut with center total */}
-              <div className="sm:col-span-6 relative flex items-center justify-center">
-                <ChartContainer config={userChartConfig} className="h-[190px] w-[190px]">
+              <div className="relative w-[216px] shrink-0 flex items-center justify-center">
+                <ChartContainer config={userChartConfig} className="relative z-10 h-[216px] w-[216px]">
                   {(() => {
                     const { PieChart, Pie, Cell } = recharts;
                     return (
@@ -244,8 +286,8 @@ export function StatusCards({ loading, data, onNavigate }: StatusCardsProps) {
                           data={userDistributionData}
                           cx="50%"
                           cy="50%"
-                          innerRadius={55}
-                          outerRadius={80}
+                          innerRadius={66}
+                          outerRadius={96}
                           paddingAngle={3}
                           dataKey="value"
                           nameKey="name"
@@ -255,24 +297,27 @@ export function StatusCards({ loading, data, onNavigate }: StatusCardsProps) {
                             <Cell key={item.name} fill={item.fill} />
                           ))}
                         </Pie>
-                        <ChartTooltip content={<ChartTooltipContent />} />
+                        <ChartTooltip
+                          wrapperStyle={{ zIndex: 30 }}
+                          content={<ChartTooltipContent />}
+                        />
                       </PieChart>
                     );
                   })()}
                 </ChartContainer>
 
-                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                  <span className="text-2xl font-extrabold text-foreground">
+                <div className="absolute inset-0 z-0 flex flex-col items-center justify-center pointer-events-none">
+                  <span className="text-3xl font-extrabold text-foreground tabular-nums tracking-tight">
                     {totalUsers.toLocaleString()}
                   </span>
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mt-0.5">
                     Total Users
                   </span>
                 </div>
               </div>
 
-              {/* Right Role List Breakdown - Styled with soft colored pill containers matching reference */}
-              <div className="sm:col-span-6 space-y-2">
+              {/* Right Role List Breakdown */}
+              <div className="w-full sm:w-[248px] shrink-0 space-y-2.5">
                 {[
                   {
                     name: "Students",
@@ -311,10 +356,10 @@ export function StatusCards({ loading, data, onNavigate }: StatusCardsProps) {
                   return (
                     <div
                       key={role.name}
-                      className={`flex items-center justify-between px-3 py-2 rounded-2xl border ${role.bg} transition-all`}
+                      className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-2xl border ${role.bg} transition-all`}
                     >
-                      <div className="flex items-center gap-2.5">
-                        <div className={`size-7 rounded-xl flex items-center justify-center ${role.iconBg}`}>
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className={`size-7 rounded-xl flex items-center justify-center shrink-0 ${role.iconBg}`}>
                           {role.icon === "student" && (
                             <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                               <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
@@ -342,16 +387,16 @@ export function StatusCards({ loading, data, onNavigate }: StatusCardsProps) {
                             </svg>
                           )}
                         </div>
-                        <span className="font-semibold text-xs text-foreground">
+                        <span className="font-semibold text-xs text-foreground whitespace-nowrap">
                           {role.name}
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-2.5">
-                        <span className="font-black text-sm text-foreground">
+                      <div className="flex items-center gap-1.5 shrink-0 tabular-nums">
+                        <span className="font-bold text-sm text-foreground">
                           {role.count.toLocaleString()}
                         </span>
-                        <span className={`text-[11px] font-bold px-2 py-0.5 rounded-lg ${role.badgeBg}`}>
+                        <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full min-w-[36px] text-center ${role.badgeBg}`}>
                           {pct}%
                         </span>
                       </div>
@@ -362,14 +407,14 @@ export function StatusCards({ loading, data, onNavigate }: StatusCardsProps) {
             </div>
           )}
 
-          {/* Bottom Summary Bar matching reference image */}
-          <div className="mt-4 pt-3 border-t  flex flex-col sm:flex-row items-center justify-between gap-2.5">
+          {/* Bottom Summary Bar */}
+          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between gap-2.5">
             <div className="flex items-center gap-2.5">
-              <div className="size-8 rounded-xl bg-blue-50 dark:bg-blue-950/60 flex items-center justify-center text-blue-600 dark:text-blue-400">
+              <div className="size-8 rounded-xl bg-brand/10 flex items-center justify-center text-brand dark:text-blue-400">
                 <TrendingUp className="size-4" />
               </div>
               <p className="text-xs text-foreground">
-                Total <span className="font-bold text-blue-600 dark:text-blue-400">{totalUsers.toLocaleString()}</span> users across all schools
+                Total <span className="font-bold text-brand dark:text-blue-400 tabular-nums">{totalUsers.toLocaleString()}</span> users across all schools
               </p>
             </div>
 
@@ -377,7 +422,7 @@ export function StatusCards({ loading, data, onNavigate }: StatusCardsProps) {
               variant="outline"
               size="sm"
               onClick={() => onNavigate("users")}
-              className="h-8 px-3 rounded-xl border-blue-200/80 dark:border-blue-900/60 bg-blue-50/60 hover:bg-blue-100 dark:bg-blue-950/40 dark:hover:bg-blue-900/60 text-blue-600 dark:text-blue-400 text-xs font-semibold flex items-center gap-1.5 shadow-2xs hover:shadow-xs transition-all"
+              className="h-8 px-3.5 rounded-full border-brand/25 bg-brand/10 hover:bg-brand/15 text-brand dark:text-blue-300 text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
             >
               <BarChart2 className="size-3.5" />
               View Details
@@ -387,50 +432,47 @@ export function StatusCards({ loading, data, onNavigate }: StatusCardsProps) {
         </CardContent>
       </Card>
 
-      {/* 3. Quick Actions (3 cols on desktop) */}
-      <Card className="lg:col-span-3 border border-border/70 bg-card rounded-2xl shadow-2xs py-4 px-5 h-full flex flex-col justify-between">
-        <CardHeader className="p-0 pb-1">
-          <CardTitle className="text-base font-bold flex items-center gap-2 text-foreground">
-            <Zap className="size-4 text-[#0D9488]" /> Quick Actions
+      {/* 3. Quick Actions */}
+      <Card className="md:col-span-1 xl:col-span-3 border border-slate-200/90 dark:border-zinc-800 bg-card rounded-2xl shadow-2xs p-4 sm:p-5 h-full flex flex-col gap-3">
+        <CardHeader className="p-0">
+          <CardTitle className="text-[15px] font-bold flex items-center gap-2 text-foreground">
+            <Zap className="size-4 text-brand dark:text-blue-400 shrink-0" /> Quick Actions
           </CardTitle>
-          <CardDescription className="text-xs text-muted-foreground mt-0.5">
-            Frequent administrative operations
-          </CardDescription>
         </CardHeader>
-        <CardContent className="p-0 flex flex-col justify-between flex-1 gap-2 pt-2">
+        <CardContent className="p-0 flex flex-col flex-1 justify-center gap-2">
           <ActionButton
             icon={<Plus className="size-4" />}
             label="Add New School"
             sub="Register a new tenant"
-            iconClass="bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
+            iconClass="bg-brand/10 text-brand dark:text-blue-400"
             onClick={() => onNavigate("tenants")}
           />
           <ActionButton
             icon={<IndianRupee className="size-4" />}
             label="View Billing"
             sub="Revenue & invoices"
-            iconClass="bg-[#f0ecff] text-[#6d28d9] dark:bg-violet-950/60 dark:text-violet-300"
+            iconClass="bg-brand/10 text-brand dark:text-blue-400"
             onClick={() => onNavigate("billing")}
           />
           <ActionButton
             icon={<FileDown className="size-4" />}
             label="Export Report"
             sub="Download analytics"
-            iconClass="bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
+            iconClass="bg-brand/10 text-brand dark:text-blue-400"
             onClick={() => onNavigate("platform-analytics")}
           />
           <ActionButton
             icon={<UserCog className="size-4" />}
             label="Manage Users"
             sub="Platform staff"
-            iconClass="bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300"
+            iconClass="bg-brand/10 text-brand dark:text-blue-400"
             onClick={() => onNavigate("users")}
           />
           <ActionButton
             icon={<ClipboardList className="size-4" />}
             label="Audit Logs"
             sub="Security & activity"
-            iconClass="bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+            iconClass="bg-brand/10 text-brand dark:text-blue-400"
             onClick={() => onNavigate("audit-logs")}
           />
         </CardContent>

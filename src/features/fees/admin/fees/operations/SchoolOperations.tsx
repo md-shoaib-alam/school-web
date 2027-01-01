@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
+import { format, parseISO } from "date-fns";
 import { api } from "@/lib/api";
 import { useAppStore } from "@/store/use-app-store";
 import { toast } from "sonner";
@@ -58,14 +59,12 @@ export default function SchoolOperations({ view, children }: { view: keyof typeo
               {title}
             </h1>
           </div>
-          <Input
-            aria-label="Register date"
-            type="date"
-            required
-            max={today()}
-            value={date}
-            className="h-9 w-36 sm:w-40 rounded-full bg-card text-xs shadow-2xs"
-            onChange={(e) => setDate(e.target.value)}
+          <DatePicker
+            date={date ? parseISO(date) : undefined}
+            onChange={(d) => {
+              if (d) setDate(format(d, "yyyy-MM-dd"));
+            }}
+            className="h-9 w-auto min-w-[148px] justify-center rounded-full border-slate-200/90 dark:border-zinc-800 bg-card px-3.5 text-xs font-semibold text-foreground shadow-2xs tabular-nums [&_svg]:size-3.5 [&_svg]:text-brand dark:[&_svg]:text-blue-400"
           />
         </div>
       )}
@@ -86,7 +85,7 @@ export default function SchoolOperations({ view, children }: { view: keyof typeo
         ) : view === "transport" || view === "rides" ? (
           <TransportOperations ridesOnly={view === "rides"} data={query.data} send={action.mutate} />
         ) : (
-          <div className="mx-auto max-w-3xl space-y-6">
+          <div className="w-full space-y-6">
           <CollectionSettings
             key={JSON.stringify({...query.data.settings, receiptRule:undefined})}
             data={query.data}

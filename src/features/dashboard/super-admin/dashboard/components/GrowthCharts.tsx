@@ -6,7 +6,6 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  CardDescription,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -40,25 +39,20 @@ export function GrowthCharts({ loading, data }: GrowthChartsProps) {
   ];
 
   return (
-    <Card className="border  bg-card rounded-2xl shadow-sm h-full flex flex-col justify-between">
-      <CardHeader className="pb-3 flex flex-row items-center justify-between space-y-0">
-        <div>
-          <CardTitle className="text-base font-bold flex items-center gap-2 text-foreground">
-            <div className="size-6 rounded-lg bg-blue-50 dark:bg-blue-950/50 flex items-center justify-center text-blue-600 dark:text-blue-400">
-              <BarChart3 className="size-3.5" />
-            </div>
-            Platform Insights
-          </CardTitle>
-          <CardDescription className="text-xs text-muted-foreground mt-0.5">
-            Growth over the last 6 months
-          </CardDescription>
-        </div>
-        <div className="flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg border  bg-muted text-foreground">
+    <Card className="border border-slate-200/90 dark:border-zinc-800 bg-card rounded-2xl shadow-2xs p-4 sm:p-5 h-full flex flex-col gap-3">
+      <CardHeader className="p-0 flex flex-row items-center justify-between space-y-0 gap-2">
+        <CardTitle className="text-[15px] font-bold flex items-center gap-2 text-foreground min-w-0">
+          <div className="size-6 rounded-lg bg-brand/10 flex items-center justify-center text-brand dark:text-blue-400 shrink-0">
+            <BarChart3 className="size-3.5" />
+          </div>
+          <span className="truncate">Platform Insights</span>
+        </CardTitle>
+        <div className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border border-border/80 bg-muted/40 text-foreground whitespace-nowrap shrink-0">
           Last 6 Months <ChevronDown className="size-3 text-muted-foreground" />
         </div>
       </CardHeader>
 
-      <CardContent className="pt-2 flex-1 flex flex-col justify-between">
+      <CardContent className="p-0 pt-1 flex-1 flex flex-col justify-between">
         {loading || !recharts ? (
           <div className="space-y-4">
             <div className="h-[210px] w-full flex items-end justify-between px-4 pb-4 pt-6 gap-3 border-b ">
@@ -105,26 +99,26 @@ export function GrowthCharts({ loading, data }: GrowthChartsProps) {
                     margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
                     barGap={4}
                   >
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" opacity={0.6} />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" opacity={0.65} />
                     <XAxis
                       dataKey="month"
                       tickLine={false}
                       axisLine={false}
                       fontSize={11}
                       tickMargin={8}
-                      tick={{ fill: "#64748B" }}
+                      tick={{ fill: "var(--muted-foreground)" }}
                     />
                     <YAxis
                       tickLine={false}
                       axisLine={false}
                       fontSize={11}
                       tickMargin={8}
-                      tick={{ fill: "#64748B" }}
+                      tick={{ fill: "var(--muted-foreground)" }}
                     />
                     <ChartTooltip
                       content={
                         <ChartTooltipContent
-                          className="rounded-xl border-none shadow-xl"
+                          className="rounded-xl border border-border/80 shadow-xl"
                           formatter={(value, name) => {
                             return [value, name === 'newTenants' ? 'New Schools' : 'New Users'];
                           }}
@@ -134,14 +128,14 @@ export function GrowthCharts({ loading, data }: GrowthChartsProps) {
                     <Bar
                       dataKey="newTenants"
                       name="newTenants"
-                      fill="#60A5FA" // Light blue
+                      fill="#60A5FA"
                       radius={[4, 4, 0, 0]}
                       maxBarSize={18}
                     />
                     <Bar
                       dataKey="newUsers"
                       name="newUsers"
-                      fill="#2563EB" // Deep primary blue
+                      fill="#0A61EE"
                       radius={[4, 4, 0, 0]}
                       maxBarSize={18}
                     />
@@ -150,14 +144,14 @@ export function GrowthCharts({ loading, data }: GrowthChartsProps) {
               })()}
             </ChartContainer>
 
-            {/* Custom Legend matching reference image */}
+            {/* Custom Legend */}
             <div className="flex items-center justify-center gap-6 pt-1 text-xs">
               <div className="flex items-center gap-2">
                 <div className="size-2.5 rounded-full bg-[#60A5FA]" />
                 <span className="font-medium text-foreground">New Schools</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="size-2.5 rounded-full bg-[#2563EB]" />
+                <div className="size-2.5 rounded-full bg-[#0A61EE]" />
                 <span className="font-medium text-foreground">New Users</span>
               </div>
             </div>

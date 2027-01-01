@@ -158,7 +158,7 @@ export interface TenantsResponse {
   total: number
   page: number
   totalPages: number
-  stats?: { total: number; active: number; trial: number; suspended: number; expiring?: number }
+  stats?: { total: number; active: number; trial: number; suspended: number; expiring?: number; students?: number }
 }
 
 export interface SubjectsResponse {

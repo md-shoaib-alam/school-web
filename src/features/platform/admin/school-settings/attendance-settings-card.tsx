@@ -25,7 +25,7 @@ export function AttendanceSettingsCard() {
     onSuccess: async (settings) => {
       await queryClient.cancelQueries({ queryKey: ["attendance-settings", tenantId] });
       queryClient.setQueryData(["attendance-settings", tenantId], settings);
-      for (const key of ["attendance-slots", "attendance-status", "attendance-classes", "teacher-attendance"]) {
+      for (const key of ["attendance-slots", "attendance-status", "attendance-classes", "teacher-attendance", "attendance-day-summary"]) {
         void queryClient.invalidateQueries({ queryKey: [key, tenantId] });
       }
       void queryClient.invalidateQueries({ queryKey: ["attendance-register-bundle"] });

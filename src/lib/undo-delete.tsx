@@ -54,10 +54,10 @@ export function UndoActionButton({
     <button
       type="button"
       onClick={onUndo}
-      className="relative inline-flex items-center justify-center rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-[11px] font-bold px-3 h-[26px] ml-1.5 shrink-0 cursor-pointer transition-colors"
+      className="relative inline-flex items-center justify-center rounded-full bg-brand hover:bg-brand/90 text-white text-[11px] font-bold px-3 h-[26px] ml-1.5 shrink-0 cursor-pointer transition-colors"
     >
       <svg
-        className="copy-ring text-[#0D9488] dark:text-[#2DD4BF]"
+        className="copy-ring text-brand dark:text-blue-400"
         aria-hidden="true"
         style={{ "--copy-ring-ms": `${duration}ms` } as CSSProperties}
       >

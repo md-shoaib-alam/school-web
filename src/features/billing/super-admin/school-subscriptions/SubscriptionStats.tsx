@@ -1,5 +1,5 @@
 ﻿import React from "react";
-import { Building2, Award, Clock, Users, ArrowUpRight, ArrowDownRight, BarChart3, ChevronUp, ChevronDown } from "lucide-react";
+import { Building2, Award, Clock, Users, BarChart3, ChevronUp, ChevronDown } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface SubscriptionStatsProps {
@@ -79,12 +79,8 @@ export function SubscriptionStats({
                   <span className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">
                     {totalSchools}
                   </span>
-                  <span className="inline-flex items-center text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200/60 dark:bg-emerald-950/40 dark:text-emerald-400">
-                    <ArrowUpRight className="size-2.5 mr-0.5" /> 20%
-                  </span>
                 </div>
               </div>
-              <p className="text-[11px] text-muted-foreground mt-2 font-medium">+2 this month</p>
             </div>
 
             {/* Active Licenses */}
@@ -100,12 +96,8 @@ export function SubscriptionStats({
                   <span className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">
                     {activeLicenses}
                   </span>
-                  <span className="inline-flex items-center text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200/60 dark:bg-emerald-950/40 dark:text-emerald-400">
-                    <ArrowUpRight className="size-2.5 mr-0.5" /> 25%
-                  </span>
                 </div>
               </div>
-              <p className="text-[11px] text-muted-foreground mt-2 font-medium">+2 this month</p>
             </div>
 
             {/* Expiring Soon */}
@@ -115,18 +107,14 @@ export function SubscriptionStats({
                   <div className="size-8 sm:size-9 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-100 dark:border-amber-900/40 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
                     <Clock className="size-4" />
                   </div>
-                  <p className="text-xs font-medium text-muted-foreground">Expiring Soon</p>
+                  <p className="text-xs font-medium text-muted-foreground">Expires within 30 days</p>
                 </div>
                 <div className="flex items-baseline gap-2 mt-1">
                   <span className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">
                     {expiringSoon}
                   </span>
-                  <span className="inline-flex items-center text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-rose-50 text-rose-600 border border-rose-200/60 dark:bg-rose-950/40 dark:text-rose-400">
-                    <ArrowDownRight className="size-2.5 mr-0.5" /> 33%
-                  </span>
                 </div>
               </div>
-              <p className="text-[11px] text-muted-foreground mt-2 font-medium">-1 this month</p>
             </div>
 
             {/* Total Students */}
@@ -142,12 +130,8 @@ export function SubscriptionStats({
                   <span className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">
                     {totalStudents.toLocaleString()}
                   </span>
-                  <span className="inline-flex items-center text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200/60 dark:bg-emerald-950/40 dark:text-emerald-400">
-                    <ArrowUpRight className="size-2.5 mr-0.5" /> 18%
-                  </span>
                 </div>
               </div>
-              <p className="text-[11px] text-muted-foreground mt-2 font-medium">+750 this month</p>
             </div>
           </>
         )}

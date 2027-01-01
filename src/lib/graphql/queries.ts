@@ -17,7 +17,7 @@ export const TENANTS = `
     tenants(status: $status, plan: $plan, search: $search, page: $page, limit: $limit) {
       tenants { id name slug logo email phone address website plan status maxStudents maxTeachers maxParents maxClasses startDate endDate createdAt deletedAt studentCount teacherCount parentCount adminCount activeSubscriptions totalRevenue _count { users classes subscriptions notices events } }
       total page totalPages
-      stats { total active trial suspended expiring }
+      stats { total active trial suspended expiring students }
     }
   }
 `
@@ -181,8 +181,8 @@ export const STUDENTS = `
 `
 
 export const PARENTS = `
-  query Parents($tenantId: String, $search: String, $page: Int, $limit: Int) {
-    parents(tenantId: $tenantId, search: $search, page: $page, limit: $limit) {
+  query Parents($withoutSubscription: Boolean, $tenantId: String, $search: String, $page: Int, $limit: Int) {
+    parents(withoutSubscription: $withoutSubscription, tenantId: $tenantId, search: $search, page: $page, limit: $limit) {
       parents { 
         id userId name email username phone occupation status 
         children { id name email rollNumber className gender classId } 

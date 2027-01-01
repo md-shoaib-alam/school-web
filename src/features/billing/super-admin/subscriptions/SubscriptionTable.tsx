@@ -14,11 +14,9 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import {
   Pencil,
-  Trash2,
   CalendarClock,
   Plus,
   Crown,
@@ -43,7 +41,6 @@ interface SubscriptionTableProps {
   onLimitChange: (limit: number) => void;
   onEdit: (sub: any) => void;
   onExtend: (sub: any) => void;
-  onDelete: (sub: any) => void;
   onAssign: (item: any) => void;
 }
 
@@ -85,7 +82,6 @@ export function SubscriptionTable({
   onLimitChange,
   onEdit,
   onExtend,
-  onDelete,
   onAssign,
 }: SubscriptionTableProps) {
   const startEntry = (page - 1) * limit + 1;
@@ -282,14 +278,6 @@ export function SubscriptionTable({
                             >
                               <CalendarClock className="size-4 text-brand dark:text-blue-400" />
                               Extend Validity
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator className="my-1" />
-                            <DropdownMenuItem
-                              className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium text-rose-600 focus:text-rose-600 focus:bg-rose-50 dark:text-rose-400 dark:focus:text-rose-400 dark:focus:bg-rose-950/40 cursor-pointer"
-                              onClick={() => onDelete(sub)}
-                            >
-                              <Trash2 className="size-4" />
-                              Delete Record
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>

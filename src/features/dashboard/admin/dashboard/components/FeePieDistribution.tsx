@@ -60,8 +60,21 @@ export function FeePieDistribution({ isLoading, data, recharts }: FeePieDistribu
         {isLoading || !recharts ? (
           <Skeleton className="h-70 w-full" />
         ) : pieData.length === 0 ? (
-          <div className="h-70 flex items-center justify-center text-sm text-muted-foreground">
-            No fee collection data available
+          <div className="h-70 flex flex-col items-center justify-center text-center px-4 gap-3.5">
+            <div className="size-14 rounded-full bg-emerald-500/10 ring-8 ring-emerald-500/5 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+              <IndianRupee className="size-6 stroke-[1.75]" />
+            </div>
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-foreground">
+                No collections yet
+              </p>
+              <p className="text-xs text-muted-foreground max-w-[220px] leading-relaxed">
+                Fee receipts collected in {currentMonthName} will appear here.
+              </p>
+            </div>
+            <span className="inline-flex items-center rounded-full border border-border/80 bg-muted/40 px-3 py-1 text-[11px] font-semibold text-muted-foreground tabular-nums">
+              ₹0 collected
+            </span>
           </div>
         ) : (
           (() => {

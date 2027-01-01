@@ -1,4 +1,5 @@
-﻿import React from "react";
+import { studentUsage } from "../../lib/school-subscription";
+import React from "react";
 import Image from "next/image";
 import { ExternalLink, Settings2, Users, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,8 +13,7 @@ interface SchoolCardProps {
 }
 
 export function SchoolCard({ tenant, onEdit }: SchoolCardProps) {
-  const usedCount = Math.round((tenant.maxStudents || 100) * 0.7);
-  const usedPct = Math.min(100, Math.round((usedCount / (tenant.maxStudents || 100)) * 100));
+  const usage = studentUsage(tenant);
 
   return (
     <div className="bg-white dark:bg-zinc-900 text-foreground rounded-2xl p-4 sm:p-5 border border-slate-200/90 dark:border-zinc-800 shadow-2xs transition-colors flex flex-col justify-between">
@@ -46,10 +46,10 @@ export function SchoolCard({ tenant, onEdit }: SchoolCardProps) {
                 </span>
                 {tenant.slug && (
                   <a
-                    href={`https://schoolconnect.in/${tenant.slug}`}
+                    href={`/${tenant.slug}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    title={`https://schoolconnect.in/${tenant.slug}`}
+                    title={`/${tenant.slug}`}
                     className="text-muted-foreground/60 hover:text-blue-600 dark:hover:text-blue-400 transition-colors shrink-0"
                   >
                     <ExternalLink className="size-3" />
@@ -87,18 +87,18 @@ export function SchoolCard({ tenant, onEdit }: SchoolCardProps) {
                 <Users className="size-3.5 text-muted-foreground shrink-0" />
                 <span className="text-[10px] text-muted-foreground font-medium truncate">Students</span>
               </div>
-              <span className="text-[10px] font-semibold text-muted-foreground tabular-nums">{usedPct}%</span>
+              <span className="text-[10px] font-semibold text-muted-foreground tabular-nums">{usage.percent}</span>
             </div>
             <p className="text-xs font-bold text-foreground leading-tight mt-1 truncate tabular-nums">
-              {tenant.maxStudents?.toLocaleString() || 100}
+              {usage.label}
             </p>
             <div className="w-full h-1.5 bg-slate-200/80 dark:bg-zinc-700/70 rounded-full overflow-hidden mt-1.5">
               <div
                 className={cn(
                   "h-full rounded-full transition-all",
-                  usedPct > 90 ? "bg-rose-500" : "bg-brand"
+                  usage.width > 90 ? "bg-rose-500" : "bg-brand"
                 )}
-                style={{ width: `${usedPct}%` }}
+                style={{ width: `${usage.width}%` }}
               />
             </div>
           </div>
@@ -113,7 +113,7 @@ export function SchoolCard({ tenant, onEdit }: SchoolCardProps) {
               {tenant.endDate ? format(new Date(tenant.endDate), "PP") : "No Expiry"}
             </p>
             <p className="text-[10px] text-muted-foreground truncate mt-1 tabular-nums">
-              {tenant.startDate ? `Since ${format(new Date(tenant.startDate), "MMM yyyy")}` : "Active"}
+              {tenant.startDate ? `Since ${format(new Date(tenant.startDate), "MMM yyyy")}` : "Start date unavailable"}
             </p>
           </div>
         </div>

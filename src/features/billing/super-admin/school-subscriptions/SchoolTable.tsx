@@ -1,4 +1,5 @@
-﻿import React from "react";
+import { studentUsage } from "../../lib/school-subscription";
+import React from "react";
 import Image from "next/image";
 import { ExternalLink, Settings2, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -35,15 +36,12 @@ export function SchoolTable({
       <Table className="w-full">
         <TableHeader className="bg-transparent">
           <TableRow className="hover:bg-transparent border-b border-slate-100 dark:border-zinc-800">
-            <TableHead className="h-12 w-12 pl-5">
-              <input type="checkbox" className="rounded accent-brand size-3.5" />
-            </TableHead>
             <TableHead className="h-12 w-10 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 whitespace-nowrap">#</TableHead>
             <TableHead className="h-12 min-w-[200px] text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 whitespace-nowrap">School Name</TableHead>
             <TableHead className="h-12 w-28 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 whitespace-nowrap">Current Plan</TableHead>
             <TableHead className="h-12 w-28 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 whitespace-nowrap">Status</TableHead>
             <TableHead className="h-12 w-36 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 whitespace-nowrap">Expiry Date</TableHead>
-            <TableHead className="h-12 w-48 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 whitespace-nowrap">Student Limit</TableHead>
+            <TableHead className="h-12 w-48 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 whitespace-nowrap">Student Usage</TableHead>
             <TableHead className="h-12 w-28 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 text-right pr-5 whitespace-nowrap">Actions</TableHead>
           </TableRow>
         </TableHeader>
@@ -51,9 +49,6 @@ export function SchoolTable({
           {isLoading ? (
             [...Array(6)].map((_, i) => (
               <TableRow key={i} className="border-b border-border/80 last:border-none">
-                <TableCell className="pl-6 py-3.5">
-                  <Skeleton className="size-3.5 rounded-sm" />
-                </TableCell>
                 <TableCell className="py-3.5">
                   <Skeleton className="h-4 w-4 rounded-sm" />
                 </TableCell>
@@ -88,20 +83,16 @@ export function SchoolTable({
             ))
           ) : tenants.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={8} className="text-center py-12 text-muted-foreground text-xs">
+              <TableCell colSpan={7} className="text-center py-12 text-muted-foreground text-xs">
                 No schools found.
               </TableCell>
             </TableRow>
           ) : (
             tenants.map((tenant, idx) => {
-              const usedCount = Math.round((tenant.maxStudents || 100) * 0.7);
-              const usedPct = Math.min(100, Math.round((usedCount / (tenant.maxStudents || 100)) * 100));
+              const usage = studentUsage(tenant);
 
               return (
                 <TableRow key={tenant.id} className="hover:bg-muted/30 transition-colors border-b border-border/70 last:border-none">
-                  <TableCell className="pl-6 py-3.5">
-                    <input type="checkbox" className="rounded  text-blue-600 size-3.5" />
-                  </TableCell>
                   <TableCell className="text-xs text-muted-foreground font-mono">
                     {(currentPage - 1) * itemsPerPage + idx + 1}
                   </TableCell>
@@ -130,10 +121,10 @@ export function SchoolTable({
                           </span>
                           {tenant.slug && (
                             <a
-                              href={`https://schoolconnect.in/${tenant.slug}`}
+                              href={`/${tenant.slug}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              title={`https://schoolconnect.in/${tenant.slug}`}
+                              title={`/${tenant.slug}`}
                               className="text-muted-foreground/60 hover:text-blue-600 dark:hover:text-blue-400 transition-colors shrink-0"
                             >
                               <ExternalLink className="size-2.5" />
@@ -156,16 +147,16 @@ export function SchoolTable({
                   <TableCell className="py-3.5">
                     <div className="w-36 space-y-1.5">
                       <div className="flex items-center justify-between text-[11px] leading-tight">
-                        <span className="font-bold text-foreground">{tenant.maxStudents?.toLocaleString() || 100}</span>
-                        <span className="text-muted-foreground font-semibold text-[10px]">{usedPct}%</span>
+                        <span className="font-bold text-foreground">{usage.label}</span>
+                        <span className="text-muted-foreground font-semibold text-[10px]">{usage.percent}</span>
                       </div>
                       <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
                         <div
                           className={cn(
                             "h-full rounded-full transition-all",
-                            usedPct > 90 ? "bg-rose-500" : "bg-brand"
+                            usage.width > 90 ? "bg-rose-500" : "bg-brand"
                           )}
-                          style={{ width: `${usedPct}%` }}
+                          style={{ width: `${usage.width}%` }}
                         />
                       </div>
                     </div>

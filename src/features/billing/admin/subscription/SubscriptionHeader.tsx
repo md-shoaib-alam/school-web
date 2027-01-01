@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 
-export type SubscriptionStatus = "active" | "paused" | "expired" | "cancelled";
+export type SubscriptionStatus = "active" | "trial" | "paused" | "expired" | "cancelled";
 
 interface SubscriptionHeaderProps {
   schoolName: string;
@@ -17,6 +17,7 @@ const fmt = (d: Date) =>
   d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
 const statusDot: Record<SubscriptionStatus, string> = {
+  trial: "bg-amber-500",
   active: "bg-emerald-500",
   paused: "bg-rose-500",
   expired: "bg-amber-500",
@@ -24,6 +25,7 @@ const statusDot: Record<SubscriptionStatus, string> = {
 };
 
 const statusBadge: Record<SubscriptionStatus, string> = {
+  trial: "bg-amber-500/10 text-amber-600 border-amber-500/20",
   active: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
   paused: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20",
   expired: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
@@ -31,10 +33,11 @@ const statusBadge: Record<SubscriptionStatus, string> = {
 };
 
 const statusLabel: Record<SubscriptionStatus, string> = {
+  trial: "Trial",
   active: "Active",
-  paused: "Paused",
+  paused: "Suspended",
   expired: "Expired",
-  cancelled: "Cancelling",
+  cancelled: "Cancelled",
 };
 
 export default function SubscriptionHeader({
@@ -71,7 +74,7 @@ export default function SubscriptionHeader({
             </span>
             {renewal && (
               <span className="text-muted-foreground tabular-nums whitespace-nowrap" suppressHydrationWarning>
-                {status === "cancelled" ? "Ends" : "Renews"} {fmt(renewal)}
+                {status === "expired" ? "Expired" : "Expires"} {fmt(renewal)}
               </span>
             )}
           </div>

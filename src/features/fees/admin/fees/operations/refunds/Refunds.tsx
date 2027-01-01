@@ -31,14 +31,14 @@ export function Refunds({ requests, send, userId }: { requests: Refund[]; send: 
   const pending = requests.filter((item) => item.request.status === "pending").length;
   return (
     <>
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
         {/* Right column on desktop: Request a refund */}
-        <section className="lg:col-span-5 lg:order-2 min-w-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-card p-4 sm:p-5 shadow-2xs space-y-4">
+        <section className="lg:col-span-5 lg:order-2 min-w-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-card p-4 sm:p-5 shadow-2xs flex flex-col gap-4">
           <div className="flex items-center gap-2.5">
             <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300">
               <RotateCcw className="size-4" aria-hidden="true" />
             </span>
-            <h2 className="text-sm sm:text-base font-semibold tracking-tight text-foreground">
+            <h2 className="text-sm sm:text-base font-bold tracking-tight text-foreground">
               Request a refund
             </h2>
           </div>
@@ -47,7 +47,7 @@ export function Refunds({ requests, send, userId }: { requests: Refund[]; send: 
             the original payment method.
           </p>
           <form
-            className="space-y-3"
+            className="space-y-3 mt-auto"
             onSubmit={(e) => {
               const f = fields(e);
               send({ kind: "request", number: f.get("number"), reason: f.get("reason") });
@@ -58,7 +58,7 @@ export function Refunds({ requests, send, userId }: { requests: Refund[]; send: 
               <Input
                 name="number" required maxLength={200} placeholder="RCPT-2026-0001"
                 autoCapitalize="characters" spellCheck={false} autoCorrect="off"
-                className="h-10 sm:h-9 rounded-full bg-background px-3.5 text-sm text-foreground font-mono"
+                className="h-10 rounded-full bg-muted/40 border-border/80 px-4 text-sm text-foreground font-mono focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0"
                 onChange={(event) => {
                   const input = event.currentTarget;
                   const raw = input.value;
@@ -79,47 +79,49 @@ export function Refunds({ requests, send, userId }: { requests: Refund[]; send: 
                 required
                 maxLength={200}
                 placeholder="Why is a refund needed?"
-                className="h-10 sm:h-9 rounded-full bg-background px-3.5 text-sm text-foreground"
+                className="h-10 rounded-full bg-muted/40 border-border/80 px-4 text-sm text-foreground focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0"
               />
             </label>
-            <Button className="h-10 sm:h-9 w-full rounded-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold cursor-pointer">
+            <Button className="h-10 w-full rounded-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold cursor-pointer">
               Request full refund
             </Button>
           </form>
         </section>
 
         {/* Left column on desktop: Refund requests */}
-        <section className="lg:col-span-7 lg:order-1 min-w-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-card shadow-2xs overflow-hidden">
-          <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between gap-2">
+        <section className="lg:col-span-7 lg:order-1 min-w-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-card shadow-2xs overflow-hidden flex flex-col">
+          <div className="p-4 sm:px-5 sm:py-4 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
               <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300">
                 <Receipt className="size-4" aria-hidden="true" />
               </span>
-              <h2 className="text-sm sm:text-base font-semibold tracking-tight text-foreground truncate">
+              <h2 className="text-sm sm:text-base font-bold tracking-tight text-foreground truncate">
                 Refund requests
               </h2>
             </div>
-            <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground tabular-nums shrink-0">
+            <span className="rounded-full bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400 tabular-nums shrink-0">
               {pending} pending
             </span>
           </div>
 
           {!requests.length ? (
-            <div className="py-12 px-4 text-center space-y-2">
-              <div className="mx-auto grid size-10 place-items-center rounded-full bg-muted text-muted-foreground">
-                <Receipt className="size-5" aria-hidden="true" />
+            <div className="flex-1 flex flex-col items-center justify-center py-12 px-4 text-center gap-3">
+              <div className="size-14 rounded-full bg-brand/10 ring-8 ring-brand/5 text-brand dark:text-blue-300 flex items-center justify-center">
+                <Receipt className="size-6 stroke-[1.75]" aria-hidden="true" />
               </div>
-              <p className="text-sm font-medium text-foreground">No refund requests yet.</p>
-              <p className="text-xs text-muted-foreground">
-                Submitted refund requests will appear here for review.
-              </p>
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-foreground">No refund requests yet</p>
+                <p className="text-xs text-muted-foreground max-w-xs">
+                  Submitted refund requests will appear here for review.
+                </p>
+              </div>
             </div>
           ) : (
-            <div className="p-3 sm:p-4 bg-slate-50/40 dark:bg-zinc-950/30 space-y-2.5">
+            <div className="flex-1 p-4 sm:p-5 space-y-3">
               {requests.map(({ request: r, number, amount, method }) => (
                 <article
                   key={r.id}
-                  className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5 sm:p-4 shadow-2xs space-y-2.5"
+                  className="rounded-2xl border border-border/80 bg-muted/30 p-3.5 sm:p-4 space-y-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <strong className="font-mono text-sm font-bold text-brand dark:text-blue-300 break-all">
@@ -242,7 +244,11 @@ export function Refunds({ requests, send, userId }: { requests: Refund[]; send: 
           <AlertDialogFooter>
             <AlertDialogCancel className="rounded-full">Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="rounded-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold"
+              className={
+                review?.approve
+                  ? "bg-brand hover:bg-brand/90 text-white border-none"
+                  : "bg-rose-600 hover:bg-rose-700 text-white border-none"
+              }
               onClick={() => {
                 if (review)
                   send({

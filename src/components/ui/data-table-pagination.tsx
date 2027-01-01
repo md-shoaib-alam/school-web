@@ -47,17 +47,17 @@ export function DataTablePagination({
         className,
       )}
     >
-      {summary && <p className="text-xs text-muted-foreground">{summary}</p>}
-      <nav className="flex items-center gap-1" aria-label="Pagination">
+      {summary && <p className="text-xs text-muted-foreground tabular-nums">{summary}</p>}
+      <nav className="flex items-center gap-1.5" aria-label="Pagination">
         <Button
           variant="outline"
           size="icon"
-          className="size-8"
+          className="size-8 rounded-full border-slate-200/90 dark:border-zinc-800 cursor-pointer"
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
           aria-label="Previous page"
         >
-          <ChevronLeft />
+          <ChevronLeft className="size-4" />
         </Button>
         {getPageNumbers(page, totalPages).map((p, i) =>
           p === "ellipsis" ? (
@@ -69,7 +69,12 @@ export function DataTablePagination({
               key={p}
               variant={p === page ? "default" : "outline"}
               size="icon"
-              className="size-8 text-xs"
+              className={cn(
+                "size-8 rounded-full text-xs font-semibold tabular-nums cursor-pointer",
+                p === page
+                  ? "bg-brand hover:bg-brand/90 text-white border-brand shadow-2xs"
+                  : "border-slate-200/90 dark:border-zinc-800"
+              )}
               onClick={() => onPageChange(p)}
               aria-current={p === page ? "page" : undefined}
             >
@@ -80,12 +85,12 @@ export function DataTablePagination({
         <Button
           variant="outline"
           size="icon"
-          className="size-8"
+          className="size-8 rounded-full border-slate-200/90 dark:border-zinc-800 cursor-pointer"
           onClick={() => onPageChange(page + 1)}
           disabled={page >= totalPages}
           aria-label="Next page"
         >
-          <ChevronRight />
+          <ChevronRight className="size-4" />
         </Button>
       </nav>
     </div>

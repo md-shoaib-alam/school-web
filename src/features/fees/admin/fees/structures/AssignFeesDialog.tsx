@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
-import { Search, Bus } from "lucide-react";
+import { Search, Bus, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { FeeStructure } from "../types";
 
@@ -44,45 +44,63 @@ export function AssignFeesDialog({
 }: AssignFeesDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl max-h-[85vh]">
-        <DialogHeader>
-          <DialogTitle>Assign <span className="text-emerald-600">{struct?.feeCategoryName}</span> to Students</DialogTitle>
-          <DialogDescription>
-            {struct?.className}, {struct?.academicYear} · ₹{struct?.amount?.toLocaleString()}/student
-          </DialogDescription>
+      <DialogContent className="sm:max-w-2xl max-h-[85vh] rounded-3xl bg-card border-slate-200/90 dark:border-zinc-800 p-5 sm:p-6 gap-5">
+        <DialogHeader className="flex flex-row items-center gap-3 text-left space-y-0">
+          <div className="size-10 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
+            <Users className="size-4.5" />
+          </div>
+          <div className="min-w-0 space-y-0.5">
+            <DialogTitle className="text-base font-bold tracking-tight">
+              Assign <span className="text-brand dark:text-blue-400">{struct?.feeCategoryName}</span> to Students
+            </DialogTitle>
+            <DialogDescription className="text-xs tabular-nums">
+              {struct?.className}, {struct?.academicYear} · ₹{struct?.amount?.toLocaleString()}/student
+            </DialogDescription>
+          </div>
         </DialogHeader>
         {loading ? (
-          <div className="py-8 flex justify-center"><div className="animate-spin size-6 border-2 border-emerald-500 border-t-transparent rounded-full" /></div>
+          <div className="py-10 flex justify-center">
+            <div className="animate-spin size-6 border-2 border-brand border-t-transparent rounded-full" />
+          </div>
         ) : data && (
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="text-muted-foreground">{data.totalStudents} students</span>
-              <span className="text-emerald-600 font-medium">{selectedIds.size} selected</span>
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="text-muted-foreground tabular-nums">{data.totalStudents} students</span>
+              <span className="text-muted-foreground/40">·</span>
+              <span className="text-brand dark:text-blue-400 font-semibold tabular-nums">{selectedIds.size} selected</span>
               <div className="ml-auto flex gap-2">
-                <Button variant="outline" size="sm" className="h-7 text-xs gap-1" onClick={onSelectAll}>
+                <Button variant="outline" size="sm" className="h-8 px-3.5 rounded-full text-xs font-medium cursor-pointer" onClick={onSelectAll}>
                   {data.students.every((s: any) => s.isPaid || selectedIds.has(s.id)) ? 'Deselect All' : 'Select All'}
                 </Button>
                 {(struct?.feeCategoryCode === 'TRAN' || struct?.feeCategoryName?.toLowerCase().includes('transport')) && (
-                  <Button variant="outline" size="sm" className="h-7 text-xs gap-1" onClick={onSelectTransport}>
-                    <Bus className="size-3" /> Transport Only
+                  <Button variant="outline" size="sm" className="h-8 px-3.5 rounded-full text-xs font-medium gap-1 cursor-pointer" onClick={onSelectTransport}>
+                    <Bus className="size-3.5" /> Transport Only
                   </Button>
                 )}
               </div>
             </div>
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <Input placeholder="Search students..." className="pl-9 h-9" value={search} onChange={e => setSearch(e.target.value)} />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+              <Input
+                placeholder="Search students..."
+                className="pl-10 h-10 rounded-full border-slate-200/90 dark:border-zinc-800 bg-background text-sm focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0"
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+              />
             </div>
-            <div className="border rounded-lg max-h-72 overflow-y-auto">
+            <div className="border border-slate-200/80 dark:border-zinc-800 rounded-2xl max-h-72 overflow-y-auto no-scrollbar divide-y divide-slate-100 dark:divide-zinc-800/80">
               {data.students.filter((s: any) => !debouncedSearch || s.name.toLowerCase().includes(debouncedSearch.toLowerCase()) || s.rollNumber.toLowerCase().includes(debouncedSearch.toLowerCase())).length === 0 ? (
-                <div className="py-8 text-center text-muted-foreground text-sm">No students found</div>
+                <div className="py-10 text-center text-muted-foreground text-sm">No students found</div>
               ) : (
                 data.students
                   .filter((s: any) => !debouncedSearch || s.name.toLowerCase().includes(debouncedSearch.toLowerCase()) || s.rollNumber.toLowerCase().includes(debouncedSearch.toLowerCase()))
                   .map((student: any) => (
                   <div
                     key={student.id}
-                    className={cn('w-full flex items-center gap-3 px-3 py-2.5 border-b last:border-b-0 cursor-pointer transition-colors hover:bg-accent/50 dark:hover:bg-accent text-left bg-transparent', selectedIds.has(student.id) && 'bg-emerald-50 dark:bg-emerald-900/20')}
+                    className={cn(
+                      'w-full flex items-center gap-3 px-3.5 py-2.5 cursor-pointer transition-colors hover:bg-slate-50 dark:hover:bg-zinc-800/40 text-left',
+                      selectedIds.has(student.id) && 'bg-brand/5 dark:bg-brand/15'
+                    )}
                     onClick={() => { if (!student.isPaid) onToggle(student.id); }}
                     tabIndex={0}
                     role="button"
@@ -93,24 +111,38 @@ export function AssignFeesDialog({
                       }
                     }}
                   >
-                    <Checkbox checked={selectedIds.has(student.id)} disabled={student.isPaid} className={selectedIds.has(student.id) ? 'data-[state=checked]:bg-emerald-600 data-[state=checked]:border-emerald-600' : ''} />
+                    <Checkbox
+                      checked={selectedIds.has(student.id)}
+                      disabled={student.isPaid}
+                      className={selectedIds.has(student.id) ? 'data-[state=checked]:bg-brand data-[state=checked]:border-brand' : ''}
+                    />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-medium truncate">{student.name}</span>
-                        <span className="text-xs text-muted-foreground">#{student.rollNumber}</span>
-                        {student.hasTransport && <Badge variant="secondary" className="text-[10px] h-4 px-1 bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 border-0"><Bus className="size-2.5 mr-0.5" />Transport</Badge>}
+                        <span className="text-xs text-muted-foreground tabular-nums">#{student.rollNumber}</span>
+                        {student.hasTransport && (
+                          <Badge variant="secondary" className="text-[10px] h-5 px-2 rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300 border-0">
+                            <Bus className="size-2.5 mr-1" />Transport
+                          </Badge>
+                        )}
                       </div>
                     </div>
-                    {student.isPaid && <Badge variant="secondary" className="text-[10px] bg-emerald-100 text-emerald-700 border-0 shrink-0">Payment recorded</Badge>}
+                    {student.isPaid && (
+                      <Badge variant="secondary" className="text-[10px] rounded-full px-2.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-0 shrink-0">
+                        Payment recorded
+                      </Badge>
+                    )}
                   </div>
                 ))
               )}
             </div>
           </div>
         )}
-        <DialogFooter className="gap-2 sm:gap-0">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button className="bg-emerald-600 hover:bg-emerald-700 text-white" onClick={onSave} disabled={saving || loading}>
+        <DialogFooter className="grid grid-cols-2 sm:flex sm:justify-end gap-2 pt-4 border-t border-slate-100 dark:border-zinc-800">
+          <Button variant="outline" className="h-10 px-5 rounded-full text-xs font-semibold cursor-pointer" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button className="h-10 px-5 rounded-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold cursor-pointer" onClick={onSave} disabled={saving || loading}>
             {saving ? 'Saving...' : `Save (${selectedIds.size} students)`}
           </Button>
         </DialogFooter>
