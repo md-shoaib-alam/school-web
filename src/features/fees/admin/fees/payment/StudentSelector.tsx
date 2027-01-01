@@ -396,12 +396,12 @@ export function StudentSelector({ classes, canCreate, onSelectStudent, visible }
       </Card>
 
       <Dialog open={!!receipt} onOpenChange={open => { if (!open) setReceipt(null); }}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-3xl p-5 sm:p-6 gap-4">
-          <DialogTitle className="text-base font-bold">{receipt?.name} · Receipts</DialogTitle>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto no-scrollbar rounded-3xl bg-card border-slate-200/90 dark:border-zinc-800 p-5 sm:p-6 gap-4">
+          <DialogTitle className="text-base font-bold tracking-tight">{receipt?.name} · Receipts</DialogTitle>
           {receipt && <StudentFeeHistory studentId={receipt.id} expanded />}
           <Button
             variant="outline"
-            className="h-10 rounded-full border-[#0D9488]/30 text-[#0D9488] hover:bg-[#E6F4F1]/60 dark:text-teal-300 dark:hover:bg-teal-950/40 text-xs font-semibold cursor-pointer"
+            className="h-10 rounded-full border-brand/30 text-brand hover:bg-brand/10 dark:text-blue-300 dark:hover:bg-brand/20 text-xs font-semibold cursor-pointer"
             onClick={() => { if (receipt) onSelectStudent(receipt); setReceipt(null); }}
           >
             View Account
