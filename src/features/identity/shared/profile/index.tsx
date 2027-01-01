@@ -8,7 +8,6 @@ import {
   User,
   Palette,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
 
@@ -19,7 +18,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ProfileHero } from "./ProfileHero";
 import { ProfileDetails } from "./ProfileDetails";
 import { SecuritySettings } from "./SecuritySettings";
-import { QuickActions } from "./QuickActions";
 import { EditProfileDialog } from "./EditProfileDialog";
 import { TeacherProfile } from "./TeacherProfile";
 import { StaffProfile } from "./StaffProfile";
@@ -28,9 +26,8 @@ import { TeacherProfileSkeleton } from "./TeacherProfileSkeleton";
 
 export function UserProfileScreen() {
   const [section, selectSection] = useUrlTab("overview", ["overview", "settings"]);
-  const { push, replace } = useRouter();
   const { theme, setTheme } = useTheme();
-  const { currentUser, currentTenantName, currentTenantSlug, logout } = useAppStore();
+  const { currentUser, currentTenantName, currentTenantSlug } = useAppStore();
 
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [editName, setEditName] = useState("");
@@ -62,12 +59,6 @@ export function UserProfileScreen() {
     if (typeof window === "undefined" || !currentUser) return "";
     const slug = currentTenantSlug || currentUser.tenantSlug || "";
     return `${window.location.origin}/${slug}`;
-  };
-
-  const handleLogout = () => {
-    const handover = logout();
-    replace(handover ?? "/");
-    toast.success(handover ? "Signed out of this account" : "Successfully logged out");
   };
 
   const handlePasswordChange = () => {
@@ -254,7 +245,7 @@ export function UserProfileScreen() {
   }
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
+    <div className="space-y-4 sm:space-y-6 animate-in fade-in duration-300">
       <ProfileHero 
         user={currentUser}
         initials={initials}
@@ -262,57 +253,44 @@ export function UserProfileScreen() {
         tenantName={currentTenantName}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-6">
-          <Tabs value={section} onValueChange={selectSection} className="w-full">
-            <TabsList
-              pillClassName="rounded-xl bg-white dark:bg-zinc-950 shadow-md"
-              className="grid w-full grid-cols-2 bg-muted p-1.5 rounded-2xl border  backdrop-blur-md h-12 shadow-sm"
-            >
-              <TabsTrigger 
-                value="overview" 
-                className="rounded-xl font-bold text-xs sm:text-sm gap-2 transition-all duration-200 hover:text-emerald-600 dark:hover:text-emerald-400 data-[state=active]:text-emerald-600 dark:data-[state=active]:text-emerald-400 hover:scale-[1.01] active:scale-[0.99]"
-              >
-                <User className="size-4" />
-                Overview
-              </TabsTrigger>
-              <TabsTrigger 
-                value="settings" 
-                className="rounded-xl font-bold text-xs sm:text-sm gap-2 transition-all duration-200 hover:text-emerald-600 dark:hover:text-emerald-400 data-[state=active]:text-emerald-600 dark:data-[state=active]:text-emerald-400 hover:scale-[1.01] active:scale-[0.99]"
-              >
-                <Palette className="size-4" />
-                Security & Themes
-              </TabsTrigger>
-            </TabsList>
+      <Tabs value={section} onValueChange={selectSection} className="w-full space-y-4">
+        <TabsList
+          pillClassName="rounded-full bg-brand dark:bg-brand shadow-xs"
+          className="grid w-full sm:inline-flex sm:w-fit grid-cols-2 bg-card dark:bg-zinc-900 p-1 rounded-full border border-slate-200/90 dark:border-zinc-800 shadow-2xs h-11"
+        >
+          <TabsTrigger
+            value="overview"
+            className="rounded-full px-3 sm:px-5 font-semibold text-xs sm:text-sm gap-1.5 sm:gap-2 transition-colors text-muted-foreground hover:text-foreground data-[state=active]:text-white dark:data-[state=active]:text-white cursor-pointer"
+          >
+            <User className="size-3.5 sm:size-4" />
+            Overview
+          </TabsTrigger>
+          <TabsTrigger
+            value="settings"
+            className="rounded-full px-3 sm:px-5 font-semibold text-xs sm:text-sm gap-1.5 sm:gap-2 transition-colors text-muted-foreground hover:text-foreground data-[state=active]:text-white dark:data-[state=active]:text-white cursor-pointer"
+          >
+            <Palette className="size-3.5 sm:size-4" />
+            <span className="sm:hidden">Security</span>
+            <span className="hidden sm:inline">Security & Themes</span>
+          </TabsTrigger>
+        </TabsList>
 
-            <TabsContent value="overview" className="mt-4 focus-visible:outline-none">
-              <ProfileDetails
-                user={currentUser}
-                onEditClick={handleOpenEdit}
-                getSchoolUrl={getSchoolUrl}
-              />
-            </TabsContent>
-
-            <TabsContent value="settings" className="mt-4 focus-visible:outline-none">
-              <SecuritySettings 
-                theme={theme}
-                setTheme={setTheme}
-                onPasswordChange={handlePasswordChange}
-                userRole={currentUser.role}
-              />
-            </TabsContent>
-          </Tabs>
-        </div>
-
-        <div className="space-y-6 lg:mt-[52px]">
-          <QuickActions 
-            role={currentUser.role}
-            onPasswordChange={handlePasswordChange}
-            onLogout={handleLogout}
-            onSubscriptionClick={() => push(currentUser.role === "admin" ? "school-subscription" : "subscription")}
+        <TabsContent value="overview" className="mt-0 focus-visible:outline-none">
+          <ProfileDetails
+            user={currentUser}
+            getSchoolUrl={getSchoolUrl}
           />
-        </div>
-      </div>
+        </TabsContent>
+
+        <TabsContent value="settings" className="mt-0 focus-visible:outline-none">
+          <SecuritySettings
+            theme={theme}
+            setTheme={setTheme}
+            onPasswordChange={handlePasswordChange}
+            userRole={currentUser.role}
+          />
+        </TabsContent>
+      </Tabs>
 
       <EditProfileDialog 
         open={isEditOpen}

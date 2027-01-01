@@ -672,8 +672,8 @@ export const navItems: Record<UserRole, NavItem[]> = {
 };
 
 export const roleColors: Record<UserRole, string> = {
-  super_admin: "bg-teal-500",
-  admin: "bg-emerald-500",
+  super_admin: "bg-brand",
+  admin: "bg-brand",
   teacher: "bg-blue-500",
   student: "bg-violet-500",
   parent: "bg-amber-500",
