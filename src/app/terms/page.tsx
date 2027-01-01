@@ -31,7 +31,7 @@ export default function TermsPage() {
   }, [scrollToRefunds]);
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-40 overflow-x-clip selection:bg-emerald-500/20">
+    <div className="min-h-screen bg-background text-foreground pb-40 overflow-x-clip selection:bg-brand/20">
       {/* ── TOP HERO BANNER (Standard Theme Color, No Gradients) ── */}
       <div className="max-w-7xl mx-auto pt-4 sm:pt-8 px-4 sm:px-6">
         <div className="relative overflow-hidden rounded-3xl md:rounded-[2.5rem] border border-border bg-card shadow-xs py-8 sm:py-12 md:py-14 px-4 sm:px-8 md:px-12 text-center">
@@ -40,7 +40,7 @@ export default function TermsPage() {
           </p>
 
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-foreground">
-            Terms of <span className="text-emerald-600 dark:text-emerald-400">service.</span>
+            Terms of <span className="text-brand dark:text-blue-400">service.</span>
           </h1>
 
           <p className="text-xs sm:text-base text-muted-foreground max-w-xl mx-auto mt-3 sm:mt-4 font-normal leading-relaxed px-2">
@@ -63,7 +63,7 @@ export default function TermsPage() {
                   href={tab.href}
                   className={`px-3.5 sm:px-5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${
                     tab.active
-                      ? "bg-foreground text-background shadow-xs font-semibold"
+                      ? "bg-brand text-white shadow-xs font-semibold"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
                   }`}
                 >
@@ -79,7 +79,7 @@ export default function TermsPage() {
       <div className="max-w-4xl mx-auto mt-10 sm:mt-16 px-4 sm:px-6 space-y-8 sm:space-y-12 text-xs sm:text-sm md:text-base leading-relaxed">
         <section className="space-y-3">
           <h2 className="text-lg sm:text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <Scale className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <Scale className="w-5 h-5 text-brand dark:text-blue-400 shrink-0" />
             <span>1. Agreement to Terms</span>
           </h2>
           <p className="text-muted-foreground">
@@ -89,7 +89,7 @@ export default function TermsPage() {
 
         <section className="space-y-3 border-t border-border/60 pt-8">
           <h2 className="text-lg sm:text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <RefreshCw className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <RefreshCw className="w-5 h-5 text-brand dark:text-blue-400 shrink-0" />
             <span>2. Cancellation Policy & Easy Management</span>
           </h2>
           <p className="text-muted-foreground">
@@ -109,7 +109,7 @@ export default function TermsPage() {
         <section id="refunds" className="scroll-mt-28 space-y-3 border-t border-border/60 pt-8">
           <div className="p-5 sm:p-7 rounded-3xl bg-card border border-border/80 shadow-xs space-y-3">
             <h2 className="text-lg sm:text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-              <CreditCard className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <CreditCard className="w-5 h-5 text-brand dark:text-blue-400 shrink-0" />
               <span>3. Refund & Cancellation Policy</span>
             </h2>
             <p className="text-muted-foreground text-xs sm:text-sm">
@@ -124,7 +124,7 @@ export default function TermsPage() {
 
         <section className="space-y-3 border-t border-border/60 pt-8">
           <h2 className="text-lg sm:text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <ShieldAlert className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <ShieldAlert className="w-5 h-5 text-brand dark:text-blue-400 shrink-0" />
             <span>4. Limitation of Liability</span>
           </h2>
           <p className="text-muted-foreground text-xs sm:text-sm">
@@ -134,7 +134,7 @@ export default function TermsPage() {
 
         <section className="space-y-3 border-t border-border/60 pt-8">
           <h2 className="text-lg sm:text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <HelpCircle className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <HelpCircle className="w-5 h-5 text-brand dark:text-blue-400 shrink-0" />
             <span>5. Inquiries & Support</span>
           </h2>
           <p className="text-muted-foreground text-xs sm:text-sm">

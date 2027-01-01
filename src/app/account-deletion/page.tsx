@@ -84,7 +84,7 @@ export default function AccountDeletionPage() {
                   href={tab.href}
                   className={`px-3.5 sm:px-5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all ${
                     tab.active
-                      ? "bg-foreground text-background shadow-xs font-semibold"
+                      ? "bg-brand text-white shadow-xs font-semibold"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
                   }`}
                 >
@@ -215,7 +215,7 @@ export default function AccountDeletionPage() {
 
               <div className="relative z-10 border-b border-border/60 pb-5">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-muted/60 text-muted-foreground text-[11px] font-semibold tracking-wide uppercase mb-2">
-                  <FileText className="w-3.5 h-3.5 text-primary" />
+                  <FileText className="w-3.5 h-3.5 text-brand dark:text-blue-400" />
                   <span>Online Request Form</span>
                 </div>
                 <h3 className="text-lg sm:text-2xl font-black tracking-tight text-foreground">
@@ -234,10 +234,10 @@ export default function AccountDeletionPage() {
                   <div className="space-y-2">
                     <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center justify-between" htmlFor="name">
                       <span className="flex items-center gap-1.5">
-                        <User className="w-3.5 h-3.5 text-primary" />
+                        <User className="w-3.5 h-3.5 text-brand dark:text-blue-400" />
                         Full Name
                       </span>
-                      <span className="text-red-500 font-semibold text-[11px]">Required</span>
+                      <span className="text-rose-500 font-semibold text-[11px]">Required</span>
                     </label>
                     <Input
                       id="name"
@@ -246,17 +246,17 @@ export default function AccountDeletionPage() {
                       placeholder="e.g. Sarah Jenkins"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="h-12 rounded-2xl border-input bg-background/60 dark:bg-zinc-800/50 hover:bg-background/80 dark:hover:bg-zinc-800/80 focus:bg-background dark:focus:bg-zinc-900 text-foreground text-xs sm:text-sm font-medium transition-all focus-visible:ring-2 focus-visible:ring-red-500/25 focus-visible:border-red-500 placeholder:text-muted-foreground/50 shadow-2xs"
+                      className="h-11 rounded-full border-slate-200/90 dark:border-zinc-800 bg-background/60 dark:bg-zinc-900/60 px-4 text-foreground text-xs sm:text-sm font-medium transition-colors focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0 placeholder:text-muted-foreground/50"
                     />
                   </div>
 
                   <div className="space-y-2">
                     <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center justify-between" htmlFor="email">
                       <span className="flex items-center gap-1.5">
-                        <Mail className="w-3.5 h-3.5 text-primary" />
+                        <Mail className="w-3.5 h-3.5 text-brand dark:text-blue-400" />
                         Registered Email Address
                       </span>
-                      <span className="text-red-500 font-semibold text-[11px]">Required</span>
+                      <span className="text-rose-500 font-semibold text-[11px]">Required</span>
                     </label>
                     <Input
                       id="email"
@@ -265,7 +265,7 @@ export default function AccountDeletionPage() {
                       placeholder="e.g. parent@example.com"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="h-12 rounded-2xl border-input bg-background/60 dark:bg-zinc-800/50 hover:bg-background/80 dark:hover:bg-zinc-800/80 focus:bg-background dark:focus:bg-zinc-900 text-foreground text-xs sm:text-sm font-medium transition-all focus-visible:ring-2 focus-visible:ring-red-500/25 focus-visible:border-red-500 placeholder:text-muted-foreground/50 shadow-2xs"
+                      className="h-11 rounded-full border-slate-200/90 dark:border-zinc-800 bg-background/60 dark:bg-zinc-900/60 px-4 text-foreground text-xs sm:text-sm font-medium transition-colors focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0 placeholder:text-muted-foreground/50"
                     />
                   </div>
 
@@ -277,10 +277,10 @@ export default function AccountDeletionPage() {
                   <div className="space-y-2">
                     <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center justify-between" htmlFor="schoolName">
                       <span className="flex items-center gap-1.5">
-                        <Building2 className="w-3.5 h-3.5 text-primary" />
+                        <Building2 className="w-3.5 h-3.5 text-brand dark:text-blue-400" />
                         School / Institution Name
                       </span>
-                      <span className="text-red-500 font-semibold text-[11px]">Required</span>
+                      <span className="text-rose-500 font-semibold text-[11px]">Required</span>
                     </label>
                     <Input
                       id="schoolName"
@@ -289,17 +289,17 @@ export default function AccountDeletionPage() {
                       placeholder="e.g. St. Jude Academy"
                       value={formData.schoolName}
                       onChange={(e) => setFormData({ ...formData, schoolName: e.target.value })}
-                      className="h-12 rounded-2xl border-input bg-background/60 dark:bg-zinc-800/50 hover:bg-background/80 dark:hover:bg-zinc-800/80 focus:bg-background dark:focus:bg-zinc-900 text-foreground text-xs sm:text-sm font-medium transition-all focus-visible:ring-2 focus-visible:ring-red-500/25 focus-visible:border-red-500 placeholder:text-muted-foreground/50 shadow-2xs"
+                      className="h-11 rounded-full border-slate-200/90 dark:border-zinc-800 bg-background/60 dark:bg-zinc-900/60 px-4 text-foreground text-xs sm:text-sm font-medium transition-colors focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0 placeholder:text-muted-foreground/50"
                     />
                   </div>
 
                   <div className="space-y-2">
                     <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center justify-between" htmlFor="role">
                       <span className="flex items-center gap-1.5">
-                        <UserCheck className="w-3.5 h-3.5 text-primary" />
+                        <UserCheck className="w-3.5 h-3.5 text-brand dark:text-blue-400" />
                         Account Role
                       </span>
-                      <span className="text-red-500 font-semibold text-[11px]">Required</span>
+                      <span className="text-rose-500 font-semibold text-[11px]">Required</span>
                     </label>
                     <Select
                       value={formData.role}
@@ -307,11 +307,11 @@ export default function AccountDeletionPage() {
                     >
                       <SelectTrigger 
                         id="role"
-                        className="w-full h-12 rounded-2xl border-input bg-background/60 dark:bg-zinc-800/50 hover:bg-background/80 dark:hover:bg-zinc-800/80 focus:bg-background dark:focus:bg-zinc-900 text-foreground text-xs sm:text-sm font-medium transition-all focus-visible:ring-2 focus-visible:ring-red-500/25 focus-visible:border-red-500 shadow-2xs"
+                        className="w-full h-11 data-[size=default]:h-11 rounded-full border-slate-200/90 dark:border-zinc-800 bg-background/60 dark:bg-zinc-900/60 px-4 text-foreground text-xs sm:text-sm font-medium transition-colors focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0"
                       >
                         <SelectValue placeholder="Select Account Role" />
                       </SelectTrigger>
-                      <SelectContent className="rounded-2xl border-border/80 bg-popover/95 dark:bg-zinc-900/95 backdrop-blur-xl shadow-2xl">
+                      <SelectContent className="rounded-2xl border-slate-200/90 dark:border-zinc-800 bg-popover shadow-2xl">
                         <SelectItem value="parent">Parent / Guardian</SelectItem>
                         <SelectItem value="student">Student</SelectItem>
                         <SelectItem value="teacher">Teacher / Faculty</SelectItem>
@@ -327,7 +327,7 @@ export default function AccountDeletionPage() {
                 <div className="space-y-2">
                   <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center justify-between" htmlFor="reason">
                     <span className="flex items-center gap-1.5">
-                      <FileText className="w-3.5 h-3.5 text-primary" />
+                      <FileText className="w-3.5 h-3.5 text-brand dark:text-blue-400" />
                       Reason for Deletion
                     </span>
                     <span className="text-muted-foreground font-normal text-[11px]">(Optional)</span>
@@ -338,39 +338,44 @@ export default function AccountDeletionPage() {
                     placeholder="Optional details to help us process your request faster (e.g. graduated, school transfer, or privacy preference)..."
                     value={formData.reason}
                     onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
-                    className="min-h-24 rounded-2xl border-input bg-background/60 dark:bg-zinc-800/50 hover:bg-background/80 dark:hover:bg-zinc-800/80 focus:bg-background dark:focus:bg-zinc-900 text-foreground text-xs sm:text-sm font-medium transition-all focus-visible:ring-2 focus-visible:ring-red-500/25 focus-visible:border-red-500 placeholder:text-muted-foreground/50 resize-none shadow-2xs"
+                    className="min-h-24 rounded-2xl border-slate-200/90 dark:border-zinc-800 bg-background/60 dark:bg-zinc-900/60 px-4 py-3 text-foreground text-xs sm:text-sm font-medium transition-colors focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0 placeholder:text-muted-foreground/50 resize-none"
                   />
                 </div>
 
                 {/* Irreversible Confirmation Checkbox Card */}
                 <div 
-                  onClick={() => setConfirmed(!confirmed)}
+                  onClick={() => setConfirmed((prev) => !prev)}
                   className={`p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer select-none flex items-start gap-3.5 ${
                     confirmed
-                      ? "bg-red-500/10 border-red-500/40 shadow-xs"
-                      : "bg-muted/30 dark:bg-zinc-800/30 border-border/70 hover:bg-muted/50 hover:border-border"
+                      ? "bg-rose-500/10 border-rose-500/40"
+                      : "bg-muted/30 border-border/70 hover:bg-muted/50 hover:border-border"
                   }`}
                 >
                   <Checkbox
                     id="confirm-deletion"
                     checked={confirmed}
                     onCheckedChange={(checked) => setConfirmed(checked === true)}
-                    className="mt-0.5 data-[state=checked]:bg-red-600 data-[state=checked]:border-red-600 focus-visible:ring-red-500/30"
+                    onClick={(e) => e.stopPropagation()}
+                    className="mt-0.5 data-[state=checked]:bg-rose-600 data-[state=checked]:border-rose-600"
                   />
-                  <label htmlFor="confirm-deletion" className="text-xs text-muted-foreground leading-relaxed cursor-pointer select-none">
+                  <label
+                    htmlFor="confirm-deletion"
+                    onClick={(e) => e.stopPropagation()}
+                    className="text-xs text-muted-foreground leading-relaxed cursor-pointer select-none"
+                  >
                     <strong className="text-foreground font-semibold">I confirm that I wish to permanently delete my account and data.</strong> I understand that this action is irreversible and will permanently delete login credentials, personal profile information, communication histories, and associated push notifications within 30 days.
                   </label>
                 </div>
 
                 {/* Action Buttons */}
-                <div className="pt-2 flex flex-col sm:flex-row items-center gap-3.5">
+                <div className="pt-2 flex flex-col sm:flex-row items-center gap-3">
                   <Button
                     type="submit"
                     disabled={!confirmed}
                     variant="destructive"
-                    className={`w-full sm:w-auto px-8 h-12 rounded-2xl font-bold text-xs sm:text-sm transition-all duration-300 ease-spring active:scale-[0.97] flex items-center justify-center gap-2.5 shadow-sm ${
+                    className={`w-full sm:w-auto px-7 h-10 rounded-full font-semibold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 ${
                       confirmed
-                        ? "bg-red-600 hover:bg-red-700 text-white cursor-pointer hover:shadow-lg hover:shadow-red-600/25"
+                        ? "bg-rose-600 hover:bg-rose-700 text-white cursor-pointer"
                         : "bg-muted text-muted-foreground cursor-not-allowed opacity-60"
                     }`}
                   >
@@ -381,7 +386,7 @@ export default function AccountDeletionPage() {
                   <Button
                     asChild
                     variant="outline"
-                    className="w-full sm:w-auto px-6 h-12 rounded-2xl border-border/80 text-muted-foreground hover:text-foreground font-semibold text-xs sm:text-sm transition-all"
+                    className="w-full sm:w-auto px-6 h-10 rounded-full border-slate-200/90 dark:border-zinc-700 text-muted-foreground hover:text-foreground font-semibold text-xs sm:text-sm transition-all"
                   >
                     <Link href="/privacy">
                       Cancel & Return to Policy
@@ -399,11 +404,11 @@ export default function AccountDeletionPage() {
               </p>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Direct Inquiries:{" "}
-                <a href="mailto:contact@kaleidonex.org" className="text-primary hover:underline font-semibold">
+                <a href="mailto:contact@kaleidonex.org" className="text-brand dark:text-blue-400 hover:underline font-semibold">
                   contact@kaleidonex.org
                 </a>{" "}
                 • Phone / WhatsApp:{" "}
-                <a href="tel:+919798243828" className="text-primary hover:underline font-semibold">
+                <a href="tel:+919798243828" className="text-brand dark:text-blue-400 hover:underline font-semibold">
                   +91 97982 43828
                 </a>
               </p>

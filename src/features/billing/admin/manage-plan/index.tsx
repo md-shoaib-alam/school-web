@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Script from "next/script";
+import Link from "next/link";
 import { useRouter, useParams } from "next/navigation";
 import { ArrowLeft, BadgeCheck, Building2, Check, CreditCard, Star, TriangleAlert } from "lucide-react";
 import { useAppStore } from "@/store/use-app-store";
@@ -384,6 +385,28 @@ export function ManagePlanScreen() {
           </AlertDialog>
         )}
       </section>
+
+      {/* Policy Links */}
+      <footer className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 pt-2 text-xs text-muted-foreground">
+        <span>By subscribing, you agree to our</span>
+        <Link
+          href="/terms"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-brand dark:text-blue-400 hover:underline underline-offset-4"
+        >
+          Terms of Service
+        </Link>
+        <span aria-hidden>·</span>
+        <Link
+          href="/privacy"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-brand dark:text-blue-400 hover:underline underline-offset-4"
+        >
+          Privacy Policy
+        </Link>
+      </footer>
     </div>
   );
 }

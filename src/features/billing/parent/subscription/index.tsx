@@ -4,6 +4,7 @@ import { scheduleLoad } from "@/lib/schedule-load";
 import { useState, useEffect, useLayoutEffect, useCallback, useRef } from "react";
 import { useParams } from "next/navigation";
 import Script from "next/script";
+import Link from "next/link";
 import { apiFetch } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -551,6 +552,28 @@ export function ParentSubscription() {
           )}
         </section>
       )}
+
+      {/* Policy Links */}
+      <footer className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 pt-2 text-xs text-muted-foreground">
+        <span>By subscribing, you agree to our</span>
+        <Link
+          href="/terms"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-brand dark:text-blue-400 hover:underline underline-offset-4"
+        >
+          Terms of Service
+        </Link>
+        <span aria-hidden>·</span>
+        <Link
+          href="/privacy"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-brand dark:text-blue-400 hover:underline underline-offset-4"
+        >
+          Privacy Policy
+        </Link>
+      </footer>
 
       {/* Purchase Confirmation Dialog */}
       <PurchaseDialog

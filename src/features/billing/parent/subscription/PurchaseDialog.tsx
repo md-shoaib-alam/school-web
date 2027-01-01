@@ -8,6 +8,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
 import { Loader2, Check, ShieldCheck, Lock } from "lucide-react";
 import { Plan } from "./types";
 
@@ -118,10 +119,33 @@ export function PurchaseDialog({
               )}
             </div>
 
-            {/* Security Notice */}
-            <div className="flex items-center gap-2 text-xs text-muted-foreground px-0.5">
-              <ShieldCheck className="size-4 shrink-0 text-emerald-500" aria-hidden />
-              <span>Encrypted payment via Razorpay. Cancel anytime.</span>
+            {/* Security Notice & Policy Links */}
+            <div className="space-y-1.5 px-0.5">
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <ShieldCheck className="size-4 shrink-0 text-emerald-500" aria-hidden />
+                <span>Encrypted payment via Razorpay. Cancel anytime.</span>
+              </div>
+              <p className="text-[11px] text-muted-foreground pl-6 leading-relaxed">
+                By proceeding, you agree to our{" "}
+                <Link
+                  href="/terms"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-brand dark:text-blue-400 hover:underline underline-offset-2"
+                >
+                  Terms of Service
+                </Link>{" "}
+                and{" "}
+                <Link
+                  href="/privacy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-brand dark:text-blue-400 hover:underline underline-offset-2"
+                >
+                  Privacy Policy
+                </Link>
+                .
+              </p>
             </div>
 
             {/* Action Buttons with Proper Spacing */}
