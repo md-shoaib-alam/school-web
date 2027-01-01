@@ -158,23 +158,15 @@ export function SuperAdminBilling() {
 
   return (
     <div className="space-y-5 pb-10">
-      <BillingHeader 
-        onRefresh={fetchBilling}
-        loading={loading}
-      />
-
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-4 sm:space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <TabsList
-            pillClassName="rounded-lg bg-card shadow-2xs"
-            className="grid w-full sm:w-auto sm:inline-grid grid-cols-2 h-10 p-1 rounded-xl bg-muted/70 border border-border"
-          >
-            <TabsTrigger value="school" className="rounded-lg text-xs font-semibold px-4 cursor-pointer data-[state=active]:text-foreground">School Revenue</TabsTrigger>
-            <TabsTrigger value="parent" className="rounded-lg text-xs font-semibold px-4 cursor-pointer data-[state=active]:text-foreground">Parent Revenue</TabsTrigger>
-          </TabsList>
-        </div>
+        <BillingHeader 
+          onRefresh={fetchBilling}
+          loading={loading}
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+        />
 
-        <TabsContent value="school" className="space-y-5">
+        <TabsContent value="school" className="space-y-5 mt-0">
           <MetricCards 
             loading={loading}
             totalActiveRevenue={schoolMetrics.totalRev}

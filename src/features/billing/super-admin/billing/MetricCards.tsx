@@ -91,92 +91,48 @@ export function MetricCards({
 
       {/* Metric Cards Grid: Collapsible on Mobile, always visible on Desktop */}
       <div className={`${showStatsOnMobile ? "grid" : "hidden"} sm:grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4`}>
-      {/* Total Active Revenue */}
-      <div className="border border-border rounded-2xl bg-card p-3 sm:p-4.5 shadow-2xs flex flex-col justify-between">
-        <div>
-          <div className="flex items-center justify-between gap-1.5 mb-2 sm:mb-2.5">
-            <div className="size-8 sm:size-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-              <IndianRupee className="size-4 sm:size-4.5" />
-            </div>
-            <Badge variant="outline" className="text-emerald-700 dark:text-emerald-400 border-emerald-200/70 dark:border-emerald-800/50 bg-emerald-50 dark:bg-emerald-950/30 text-[10px] sm:text-xs font-semibold px-1.5 py-0.5">
-              <ArrowUpRight className="size-2.5 sm:size-3 mr-0.5" /> Active
-            </Badge>
+        {[
+          {
+            label: "Active Revenue",
+            value: `₹${totalActiveRevenue.toLocaleString()}`,
+            sub: `From ${activeCount} active subs`,
+            tone: "text-foreground",
+          },
+          {
+            label: "Subscriptions",
+            value: String(totalSubscriptions),
+            sub: `${activeCount} active · ${churnedSubscriptions} churned`,
+            tone: "text-foreground",
+          },
+          {
+            label: "ARPT",
+            value: `₹${avgRevenuePerTenant.toLocaleString()}`,
+            sub: `${tenantCount} tenants average`,
+            tone: "text-foreground",
+          },
+          {
+            label: "Churn",
+            value: `${churnRate}%`,
+            sub: `${expiredCount} expired · ${cancelledCount} cancelled`,
+            tone: churnRate > 0 ? "text-rose-600 dark:text-rose-400" : "text-foreground",
+          },
+        ].map((card) => (
+          <div
+            key={card.label}
+            className="border border-slate-200/90 dark:border-zinc-800 rounded-2xl bg-card px-4 py-3.5 shadow-2xs flex flex-col justify-between gap-1"
+          >
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground truncate">
+              {card.label}
+            </p>
+            <p className={`text-xl sm:text-2xl font-bold tracking-tight tabular-nums leading-tight ${card.tone}`}>
+              {card.value}
+            </p>
+            <p className="text-[11px] text-muted-foreground truncate">
+              {card.sub}
+            </p>
           </div>
-          <p className="text-[11px] sm:text-xs font-medium text-muted-foreground truncate">Active Revenue</p>
-          <p className="text-lg sm:text-2xl font-bold tracking-tight text-foreground mt-0.5 flex items-center">
-            <IndianRupee className="size-3.5 sm:size-4.5" />
-            {totalActiveRevenue.toLocaleString()}
-          </p>
-        </div>
-        <p className="text-[10px] sm:text-xs text-muted-foreground mt-1.5 font-medium truncate">
-          From {activeCount} active subs
-        </p>
+        ))}
       </div>
-
-      {/* Total Subscriptions */}
-      <div className="border border-border rounded-2xl bg-card p-3 sm:p-4.5 shadow-2xs flex flex-col justify-between">
-        <div>
-          <div className="flex items-center justify-between gap-1.5 mb-2 sm:mb-2.5">
-            <div className="size-8 sm:size-9 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-              <Receipt className="size-4 sm:size-4.5" />
-            </div>
-            <Badge variant="outline" className="text-muted-foreground border-border bg-muted/60 text-[10px] sm:text-xs font-semibold px-1.5 py-0.5">
-              <BarChart3 className="size-2.5 sm:size-3 mr-0.5" /> Total
-            </Badge>
-          </div>
-          <p className="text-[11px] sm:text-xs font-medium text-muted-foreground truncate">Subscriptions</p>
-          <p className="text-lg sm:text-2xl font-bold tracking-tight text-foreground mt-0.5">
-            {totalSubscriptions}
-          </p>
-        </div>
-        <p className="text-[10px] sm:text-xs text-muted-foreground mt-1.5 font-medium truncate">
-          {activeCount} active, {churnedSubscriptions} churned
-        </p>
-      </div>
-
-      {/* Avg Revenue Per Tenant */}
-      <div className="border border-border rounded-2xl bg-card p-3 sm:p-4.5 shadow-2xs flex flex-col justify-between">
-        <div>
-          <div className="flex items-center justify-between gap-1.5 mb-2 sm:mb-2.5">
-            <div className="size-8 sm:size-9 rounded-xl bg-violet-50 dark:bg-violet-950/50 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0">
-              <Building2 className="size-4 sm:size-4.5" />
-            </div>
-            <Badge variant="outline" className="text-violet-700 dark:text-violet-400 border-violet-200/70 dark:border-violet-800/50 bg-violet-50 dark:bg-violet-950/30 text-[10px] sm:text-xs font-semibold px-1.5 py-0.5">
-              <Users className="size-2.5 sm:size-3 mr-0.5" /> {tenantCount}
-            </Badge>
-          </div>
-          <p className="text-[11px] sm:text-xs font-medium text-muted-foreground truncate">ARPT</p>
-          <p className="text-lg sm:text-2xl font-bold tracking-tight text-foreground mt-0.5 flex items-center">
-            <IndianRupee className="size-3.5 sm:size-4.5" />
-            {avgRevenuePerTenant.toLocaleString()}
-          </p>
-        </div>
-        <p className="text-[10px] sm:text-xs text-muted-foreground mt-1.5 font-medium truncate">
-          Average per tenant
-        </p>
-      </div>
-
-      {/* Churn Analytics */}
-      <div className="border border-border rounded-2xl bg-card p-3 sm:p-4.5 shadow-2xs flex flex-col justify-between">
-        <div>
-          <div className="flex items-center justify-between gap-1.5 mb-2 sm:mb-2.5">
-            <div className="size-8 sm:size-9 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
-              <ArrowDownRight className="size-4 sm:size-4.5" />
-            </div>
-            <Badge variant="outline" className="text-rose-700 dark:text-rose-400 border-rose-200/70 dark:border-rose-800/50 bg-rose-50 dark:bg-rose-950/30 text-[10px] sm:text-xs font-semibold px-1.5 py-0.5">
-              {churnRate}% rate
-            </Badge>
-          </div>
-          <p className="text-[11px] sm:text-xs font-medium text-muted-foreground truncate">Churn Analytics</p>
-          <p className="text-lg sm:text-2xl font-bold tracking-tight text-foreground mt-0.5">
-            {churnedSubscriptions}
-          </p>
-        </div>
-        <p className="text-[10px] sm:text-xs text-muted-foreground mt-1.5 font-medium truncate">
-          {expiredCount} expired, {cancelledCount} churn
-        </p>
-      </div>
-    </div>
     </div>
   );
 }

@@ -160,13 +160,13 @@ export function SuperAdminDeletedTenants() {
       {/* Compact Pill Header & Search */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs self-start">
-          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+          <span className="grid size-4 place-items-center text-brand dark:text-blue-400 shrink-0">
             <Trash2 className="size-3.5" />
           </span>
           <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
             Deleted Schools
           </h1>
-          <span className="inline-flex items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] px-2 py-0.5 text-[10.5px] font-semibold tabular-nums leading-none">
+          <span className="inline-flex items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 px-2 py-0.5 text-[10.5px] font-semibold tabular-nums leading-none">
             {tenants.length}
           </span>
         </div>
@@ -175,7 +175,7 @@ export function SuperAdminDeletedTenants() {
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
           <Input
             placeholder="Search deleted schools..."
-            className="pl-9 pr-8 h-9 bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 rounded-full shadow-2xs text-xs placeholder:text-muted-foreground w-full"
+            className="pl-9 pr-8 h-9 bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 rounded-full shadow-2xs text-xs placeholder:text-muted-foreground w-full focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -195,8 +195,8 @@ export function SuperAdminDeletedTenants() {
       {/* Main Content Card: Deletion Queue */}
       <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
         {/* Card Header */}
-        <div className="px-4 py-3.5 sm:px-5 flex items-center gap-3 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
-          <div className="size-9 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+        <div className="px-4 py-3.5 sm:px-5 flex items-center gap-3 border-b border-slate-100 dark:border-zinc-800">
+          <div className="size-9 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
             <Trash2 className="size-4" />
           </div>
           <div>
@@ -230,12 +230,12 @@ export function SuperAdminDeletedTenants() {
               </div>
             ))
           ) : tenants.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-2 py-14">
-              <div className="size-12 rounded-2xl bg-muted flex items-center justify-center text-muted-foreground">
-                <Building2 className="size-6 opacity-40" />
+            <div className="flex flex-col items-center justify-center py-14 px-6 text-center">
+              <div className="size-14 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-8 ring-brand/5 dark:ring-brand/10 flex items-center justify-center mb-5">
+                <Building2 className="size-6" />
               </div>
-              <p className="font-medium text-foreground text-sm">Bin is empty</p>
-              <p className="text-xs text-muted-foreground">No schools are currently slated for disposal.</p>
+              <p className="font-semibold text-foreground text-sm">Bin is empty</p>
+              <p className="text-xs text-muted-foreground mt-1">No deleted schools right now.</p>
             </div>
           ) : (
             tenants.map((tenant: any) => {
@@ -310,21 +310,21 @@ export function SuperAdminDeletedTenants() {
         {/* ── Desktop table (sm+) ── */}
         <div className="hidden sm:block overflow-x-auto">
           <Table>
-            <TableHeader>
-              <TableRow className="bg-[#E6F4F1]/60 dark:bg-[#0D9488]/10 hover:bg-[#E6F4F1]/60 dark:hover:bg-[#0D9488]/10 border-b border-slate-200/70 dark:border-zinc-800">
-                <TableHead className="w-12 py-3 pl-5 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
+            <TableHeader className="bg-transparent">
+              <TableRow className="hover:bg-transparent border-b border-slate-100 dark:border-zinc-800">
+                <TableHead className="h-12 w-12 pl-5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                   #
                 </TableHead>
-                <TableHead className="py-3 px-4 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
+                <TableHead className="h-12 px-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                   School
                 </TableHead>
-                <TableHead className="py-3 px-4 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
+                <TableHead className="h-12 px-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                   Deleted On
                 </TableHead>
-                <TableHead className="py-3 px-4 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
+                <TableHead className="h-12 px-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                   Retention
                 </TableHead>
-                <TableHead className="py-3 px-4 text-right pr-5 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
+                <TableHead className="h-12 px-4 text-right pr-5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                   Actions
                 </TableHead>
               </TableRow>
@@ -361,13 +361,13 @@ export function SuperAdminDeletedTenants() {
                 ))
               ) : tenants.length === 0 ? (
                 <TableRow className="hover:bg-transparent">
-                  <TableCell colSpan={5} className="h-44 text-center text-muted-foreground">
-                    <div className="flex flex-col items-center justify-center gap-2">
-                      <div className="size-11 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center">
-                        <Building2 className="size-5" />
+                  <TableCell colSpan={5} className="py-16 text-center text-muted-foreground">
+                    <div className="flex flex-col items-center justify-center">
+                      <div className="size-14 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-8 ring-brand/5 dark:ring-brand/10 flex items-center justify-center mb-5">
+                        <Building2 className="size-6" />
                       </div>
-                      <p className="font-bold text-foreground text-sm">Bin is empty</p>
-                      <p className="text-xs text-muted-foreground">No deleted schools right now.</p>
+                      <p className="font-semibold text-foreground text-sm">Bin is empty</p>
+                      <p className="text-xs text-muted-foreground mt-1">No deleted schools right now.</p>
                     </div>
                   </TableCell>
                 </TableRow>
@@ -391,7 +391,7 @@ export function SuperAdminDeletedTenants() {
                       {/* School Details */}
                       <TableCell className="px-4 py-3">
                         <div className="flex items-center gap-2.5">
-                          <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+                          <div className="size-8 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 flex items-center justify-center shrink-0">
                             <Building2 className="size-4" />
                           </div>
                           <div>
@@ -440,9 +440,9 @@ export function SuperAdminDeletedTenants() {
                       <TableCell className="px-4 py-3 text-right pr-5">
                         <div className="flex items-center justify-end gap-2">
                           <Button
-                            variant="outline"
+                            variant="ghost"
                             size="sm"
-                            className="h-8 px-3 gap-1.5 border-[#0D9488]/30 bg-[#E6F4F1]/60 hover:bg-[#0D9488] hover:text-white text-[#0F766E] dark:text-[#2DD4BF] text-xs font-semibold rounded-full transition-colors cursor-pointer"
+                            className="h-8 px-3.5 gap-1.5 border border-brand/25 bg-brand/10 hover:bg-brand/15 hover:text-brand dark:hover:text-blue-200 text-brand dark:text-blue-300 text-xs font-semibold rounded-full transition-colors cursor-pointer"
                             onClick={() => {
                               dispatch({ type: "SET_SELECTED_TENANT", payload: tenant });
                               dispatch({ type: "SET_RESTORE_DIALOG_OPEN", payload: true });
@@ -452,9 +452,9 @@ export function SuperAdminDeletedTenants() {
                             Restore
                           </Button>
                           <Button
-                            variant="outline"
+                            variant="ghost"
                             size="sm"
-                            className="h-7.5 px-2.5 gap-1.5 border-rose-200 hover:border-rose-300 dark:border-rose-900/60 bg-rose-50/60 hover:bg-rose-100/80 text-rose-600 dark:text-rose-400 dark:bg-rose-950/30 text-xs font-medium rounded-lg shadow-2xs transition-colors"
+                            className="h-8 px-3.5 gap-1.5 border border-rose-500/25 bg-rose-500/10 hover:bg-rose-500/15 hover:text-rose-600 dark:hover:text-rose-300 text-rose-600 dark:text-rose-400 text-xs font-semibold rounded-full transition-colors cursor-pointer"
                             onClick={() => {
                               dispatch({ type: "SET_SELECTED_TENANT", payload: tenant });
                               dispatch({ type: "SET_PURGE_DIALOG_OPEN", payload: true });

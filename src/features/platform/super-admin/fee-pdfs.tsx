@@ -58,12 +58,12 @@ export default function FeePdfSettings() {
   const totalCount = schools.data?.length ?? 0;
 
   return (
-    <section className="mx-auto max-w-4xl space-y-4 sm:space-y-5">
+    <section className="w-full space-y-4 sm:space-y-5">
       {/* Header Card */}
       <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-6 shadow-2xs">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4">
           <div className="flex items-start gap-3 sm:gap-4 min-w-0">
-            <div className="size-10 sm:size-11 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center shrink-0">
+            <div className="size-10 sm:size-11 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
               <FileText className="size-5" />
             </div>
             <div className="min-w-0">
@@ -81,7 +81,7 @@ export default function FeePdfSettings() {
           {schools.data && (
             <Badge
               variant="outline"
-              className="self-start shrink-0 rounded-full border-[#0D9488]/25 bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 px-3 py-1 text-xs font-semibold tabular-nums"
+              className="self-start shrink-0 rounded-full border-brand/25 bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 px-3 py-1 text-xs font-semibold tabular-nums"
             >
               {enabledCount} of {totalCount} automatic
             </Badge>
@@ -92,11 +92,11 @@ export default function FeePdfSettings() {
       {/* Schools List Card */}
       <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
         {/* Toolbar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-4 py-3.5 sm:px-5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-4 py-3.5 sm:px-5 border-b border-slate-100 dark:border-zinc-800">
           <div className="relative w-full sm:max-w-xs">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
             <Input
-              className="h-9 pl-9.5 pr-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs shadow-2xs"
+              className="h-9 pl-9.5 pr-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-xs shadow-2xs focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0"
               aria-label="Search schools"
               placeholder="Search by school or slug..."
               value={search}
@@ -192,7 +192,7 @@ export default function FeePdfSettings() {
                       variant="outline"
                       className={`rounded-full border-0 text-[11px] font-semibold px-2.5 py-0.5 ${
                         s.enabled
-                          ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
+                          ? "bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300"
                           : "bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-400"
                       }`}
                     >

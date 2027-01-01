@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Script from "next/script";
 import { useRouter, useParams } from "next/navigation";
-import { ArrowLeft, BadgeCheck, Check, Star, TriangleAlert } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Building2, Check, CreditCard, Star, TriangleAlert } from "lucide-react";
 import { useAppStore } from "@/store/use-app-store";
 import { useTenantMetadata } from "@/lib/graphql/hooks/platform.hooks";
 import { SCHOOL_PLANS, SchoolPlan } from "@/features/billing/lib/billing-constants";
@@ -146,28 +146,42 @@ export function ManagePlanScreen() {
     }
   };
   return (
-    <div className="mx-auto max-w-5xl space-y-8 pb-12">
+    <div className="w-full space-y-5 pb-12">
       <Script
         id="razorpay-checkout"
         src="https://checkout.razorpay.com/v1/checkout.js"
         strategy="lazyOnload"
       />
 
-      <button
-        type="button"
-        onClick={() => push(`/${slug}/school-subscription`)}
-        className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
-      >
-        <ArrowLeft className="size-3.5" />
-        Back to subscription
-      </button>
+      {/* Compact Pill Header with Back Button */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <button
+            type="button"
+            onClick={() => push(`/${slug}/school-subscription`)}
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-card px-3.5 text-xs font-semibold text-foreground hover:bg-slate-50 dark:hover:bg-zinc-800/70 transition-colors cursor-pointer shadow-2xs"
+          >
+            <ArrowLeft className="size-3.5 text-brand dark:text-blue-400" />
+            <span>Back</span>
+          </button>
 
-      <div className="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-border">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Manage plan</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Change your plan and billing for {tenant.name}.
-          </p>
+          <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-card px-3.5 shadow-2xs">
+            <span className="grid size-4 place-items-center text-brand dark:text-blue-400 shrink-0">
+              <CreditCard className="size-3.5" />
+            </span>
+            <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-foreground whitespace-nowrap">
+              Manage Plan
+            </h1>
+          </div>
+        </div>
+
+        <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-card px-3.5 shadow-2xs max-w-full">
+          <span className="grid size-4 place-items-center text-brand dark:text-blue-400 shrink-0">
+            <Building2 className="size-3.5" />
+          </span>
+          <span className="text-xs font-semibold text-foreground truncate">
+            {tenant.name}
+          </span>
         </div>
       </div>
 
@@ -184,34 +198,36 @@ export function ManagePlanScreen() {
             <div
               key={p.id}
               className={cn(
-                "relative bg-card border rounded-2xl p-5 pt-10 flex flex-col gap-4",
-                p.popular ? "border-2 border-foreground" : "border-border",
-                highlight?.toLowerCase() === p.id && "ring-1 ring-primary"
+                "relative bg-card border rounded-2xl p-5 pt-11 flex flex-col gap-4 shadow-2xs overflow-hidden",
+                p.popular
+                  ? "border-brand/60 ring-1 ring-brand/20"
+                  : "border-slate-200/90 dark:border-zinc-800",
+                highlight?.toLowerCase() === p.id && "ring-2 ring-brand/40"
               )}
             >
               {p.popular && (
-                <span className="absolute top-0 right-0 flex items-center gap-1 rounded-bl-lg rounded-tr-2xl bg-foreground text-background px-3 py-1.5 text-xs font-semibold">
+                <span className="absolute top-0 right-0 flex items-center gap-1 rounded-bl-xl bg-brand text-white px-3 py-1 text-[11px] font-semibold">
                   <Star className="size-3 fill-current" aria-hidden />
                   Recommended
                 </span>
               )}
               {isCurrent && (
-                <span className="absolute top-0 left-0 flex items-center gap-1 rounded-br-lg rounded-tl-2xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white">
+                <span className="absolute top-0 left-0 flex items-center gap-1 rounded-br-xl bg-emerald-600 px-3 py-1 text-[11px] font-semibold text-white">
                   <BadgeCheck className="size-3.5" aria-hidden />
                   Current plan
                 </span>
               )}
-              <h3 className="text-base font-semibold">{p.name}</h3>
-              <span className="text-2xl font-semibold tracking-tight tabular-nums">
+              <h3 className="text-base font-bold">{p.name}</h3>
+              <span className="text-2xl font-bold tracking-tight tabular-nums">
                 ₹{p.price.toLocaleString("en-IN")}{" "}
-                <span className="text-sm font-normal text-muted-foreground">/ month</span>
+                <span className="text-xs font-normal text-muted-foreground">/ month</span>
               </span>
               <ul className="grid gap-2 text-sm text-muted-foreground">
                 {limits.map(([label, value]) => (
                   <li key={label} className="flex items-center gap-2">
-                    <Check className="size-3.5 shrink-0" aria-hidden />
+                    <Check className="size-3.5 shrink-0 text-brand dark:text-blue-400" aria-hidden />
                     <span>
-                      <b className="text-foreground font-medium tabular-nums">
+                      <b className="text-foreground font-semibold tabular-nums">
                         {value.toLocaleString("en-IN")}
                       </b>{" "}
                       {label}
@@ -219,19 +235,22 @@ export function ManagePlanScreen() {
                   </li>
                 ))}
               </ul>
-              <ul className="grid gap-2 text-sm text-muted-foreground border-t border-border pt-4">
+              <ul className="grid gap-2 text-sm text-muted-foreground border-t border-slate-100 dark:border-zinc-800/80 pt-4">
                 {p.features.map((f) => {
                   const text = typeof f === "string" ? f : f.text;
                   return (
                     <li key={text} className="flex items-center gap-2">
-                      <Check className="size-3.5 shrink-0" aria-hidden />
+                      <Check className="size-3.5 shrink-0 text-brand dark:text-blue-400" aria-hidden />
                       {text}
                     </li>
                   );
                 })}
               </ul>
               <Button
-                className="mt-auto"
+                className={cn(
+                  "mt-auto h-10 rounded-full text-xs font-semibold cursor-pointer",
+                  !(isCurrent && !isExpired) && "bg-brand hover:bg-brand/90 text-white"
+                )}
                 variant={isCurrent && !isExpired ? "outline" : "default"}
                 disabled={(isCurrent && !isExpired) || isUpdating}
                 onClick={() => handleUpgrade(p)}
@@ -243,8 +262,8 @@ export function ManagePlanScreen() {
         })}
       </div>
 
-      <section className="border border-border rounded-2xl p-6 bg-card">
-        <h2 className="text-base font-semibold mb-4">Invoices</h2>
+      <section className="border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 bg-card shadow-2xs">
+        <h2 className="text-base font-bold mb-4">Invoices</h2>
         {invoices.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             No invoices yet. They appear here after each payment.
@@ -254,27 +273,32 @@ export function ManagePlanScreen() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-muted-foreground">
-                    <th className="py-2 pr-4 font-medium">Date</th>
-                    <th className="py-2 pr-4 font-medium">Plan</th>
-                    <th className="py-2 pr-4 font-medium">Amount</th>
-                    <th className="py-2 pr-4 font-medium">Status</th>
-                    <th className="py-2 font-medium text-right"></th>
+                  <tr className="text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 border-b border-slate-200/80 dark:border-zinc-800">
+                    <th className="py-2.5 pr-4">Date</th>
+                    <th className="py-2.5 pr-4">Plan</th>
+                    <th className="py-2.5 pr-4">Amount</th>
+                    <th className="py-2.5 pr-4">Status</th>
+                    <th className="py-2.5 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody>
                   {visibleInvoices.map((inv) => (
-                    <tr key={inv.id} className="border-t border-border">
+                    <tr key={inv.id} className="border-b border-slate-100 dark:border-zinc-800/80 last:border-none">
                       <td className="py-3 pr-4 tabular-nums" suppressHydrationWarning>
                         {fmtDate(inv.createdAt)}
                       </td>
-                      <td className="py-3 pr-4">{inv.planName}</td>
-                      <td className="py-3 pr-4 tabular-nums">
+                      <td className="py-3 pr-4 font-medium">{inv.planName}</td>
+                      <td className="py-3 pr-4 tabular-nums font-semibold">
                         ₹{Number(inv.amount).toLocaleString("en-IN")}
                       </td>
                       <td className="py-3 pr-4 capitalize text-muted-foreground">{inv.status}</td>
                       <td className="py-3 text-right">
-                        <Button asChild variant="outline" size="sm" className="h-7 px-2.5">
+                        <Button
+                          asChild
+                          variant="outline"
+                          size="sm"
+                          className="h-8 px-3 rounded-full text-xs font-medium border border-brand/25 bg-brand/10 text-brand hover:bg-brand/15 hover:text-brand dark:text-blue-300"
+                        >
                           <a
                             href={`/invoice/${slug}/${inv.number ?? inv.id}`}
                             target="_blank"
@@ -293,7 +317,7 @@ export function ManagePlanScreen() {
               <Button
                 variant="outline"
                 size="sm"
-                className="mt-4"
+                className="mt-4 h-8 px-4 rounded-full text-xs font-semibold cursor-pointer"
                 onClick={() => setShowAllInvoices((v) => !v)}
               >
                 {showAllInvoices ? "Show less" : "See more"}
@@ -303,17 +327,17 @@ export function ManagePlanScreen() {
         )}
       </section>
 
-      <section className="border border-border rounded-2xl p-6 bg-card flex flex-wrap items-center justify-between gap-4">
+      <section className="border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 bg-card shadow-2xs flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="font-medium">Cancel subscription</p>
-          <p className="text-sm text-muted-foreground mt-0.5" suppressHydrationWarning>
+          <p className="font-semibold text-sm">Cancel subscription</p>
+          <p className="text-xs text-muted-foreground mt-0.5" suppressHydrationWarning>
             {renewal
               ? `Your school keeps access until ${fmtDate(renewal.toISOString())}.`
               : "Your school keeps access for the current period."}
           </p>
         </div>
         {isCancelled ? (
-          <Badge variant="secondary" className="font-medium">
+          <Badge variant="secondary" className="rounded-full font-medium">
             Cancelling — access until {renewal ? fmtDate(renewal.toISOString()) : "period end"}
           </Badge>
         ) : (
@@ -321,32 +345,36 @@ export function ManagePlanScreen() {
             <AlertDialogTrigger asChild>
               <Button
                 variant="outline"
-                className="border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive"
+                className="h-9 px-4 rounded-full text-xs font-semibold border-rose-200/90 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:text-rose-600 cursor-pointer"
               >
                 Cancel plan
               </Button>
             </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <div className="flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive dark:bg-destructive/20">
-                  <TriangleAlert className="size-6" />
+            <AlertDialogContent className="sm:max-w-[420px] rounded-3xl border border-slate-200/90 dark:border-zinc-800 bg-card p-5 sm:p-6 gap-5">
+              <AlertDialogHeader className="space-y-2 text-left">
+                <div className="flex items-center gap-3">
+                  <div className="flex size-10 items-center justify-center rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 shrink-0">
+                    <TriangleAlert className="size-5" />
+                  </div>
+                  <AlertDialogTitle className="text-base font-bold">Cancel subscription?</AlertDialogTitle>
                 </div>
-                <AlertDialogTitle>Cancel subscription?</AlertDialogTitle>
-                <Badge variant="destructive" className="font-normal">
+                <Badge variant="destructive" className="rounded-full font-normal w-fit">
                   {renewal
                     ? `Access until ${fmtDate(renewal.toISOString())}`
                     : "Ends this period"}
                 </Badge>
-                <AlertDialogDescription>
+                <AlertDialogDescription className="text-xs leading-relaxed">
                   {renewal
                     ? `You keep full access until ${fmtDate(renewal.toISOString())}. After that, logins pause until you renew — nothing is deleted.`
                     : "Logins pause at the end of the current period. Nothing is deleted."}
                 </AlertDialogDescription>
               </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Keep my plan</AlertDialogCancel>
+              <AlertDialogFooter className="flex-row justify-end gap-2.5 pt-2 border-t border-slate-100 dark:border-zinc-800/80">
+                <AlertDialogCancel className="h-9 px-4 rounded-full text-xs font-semibold mt-0 cursor-pointer">
+                  Keep my plan
+                </AlertDialogCancel>
                 <AlertDialogAction
-                  className="bg-destructive text-white hover:bg-destructive/90"
+                  className="h-9 px-4 rounded-full text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 border-none cursor-pointer"
                   onClick={handleCancel}
                 >
                   Cancel my plan
@@ -375,15 +403,14 @@ interface InvoiceRow {
 
 function ManagePlanSkeleton() {
   return (
-    <div className="mx-auto max-w-5xl space-y-8 pb-12">
-      <Skeleton className="h-4 w-32" />
-      <div className="space-y-2 pb-6 border-b border-border">
-        <Skeleton className="h-7 w-40" />
-        <Skeleton className="h-4 w-72" />
+    <div className="w-full space-y-5 pb-12">
+      <div className="flex items-center gap-2.5">
+        <Skeleton className="h-9 w-20 rounded-full" />
+        <Skeleton className="h-9 w-36 rounded-full" />
       </div>
       <div className="grid gap-4 md:grid-cols-3">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="border border-border rounded-2xl p-5 pt-10 flex flex-col gap-4">
+          <div key={i} className="border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-5 pt-11 flex flex-col gap-4">
             <Skeleton className="h-5 w-28" />
             <Skeleton className="h-7 w-24" />
             <div className="grid gap-2">
@@ -391,26 +418,26 @@ function ManagePlanSkeleton() {
                 <Skeleton key={j} className="h-4 w-full" />
               ))}
             </div>
-            <div className="border-t border-border pt-4 grid gap-2">
+            <div className="border-t border-slate-100 dark:border-zinc-800/80 pt-4 grid gap-2">
               {[0, 1, 2, 3, 4].map((j) => (
                 <Skeleton key={j} className="h-4 w-full" />
               ))}
             </div>
-            <Skeleton className="h-9 w-full rounded-md" />
+            <Skeleton className="h-10 w-full rounded-full" />
           </div>
         ))}
       </div>
-      <div className="border border-border rounded-2xl p-6 space-y-4">
+      <div className="border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-4">
         <Skeleton className="h-4 w-20" />
         <Skeleton className="h-4 w-full" />
         <Skeleton className="h-4 w-full" />
       </div>
-      <div className="border border-border rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-2">
           <Skeleton className="h-4 w-36" />
           <Skeleton className="h-3 w-56" />
         </div>
-        <Skeleton className="h-9 w-28 rounded-md" />
+        <Skeleton className="h-9 w-28 rounded-full" />
       </div>
     </div>
   );

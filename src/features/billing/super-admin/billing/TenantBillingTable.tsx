@@ -62,10 +62,10 @@ export function TenantBillingTable({
 
   return (
     <div className="border border-border rounded-2xl bg-card shadow-2xs overflow-hidden">
-      <div className="p-4 sm:p-5 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h3 className="text-sm sm:text-base font-bold text-foreground flex items-center gap-2">
-            <Building2 className="size-4 text-emerald-600 dark:text-emerald-400" /> {isSchoolMode ? "School Revenue" : "Revenue by Tenant"}
+            <Building2 className="size-4 text-brand dark:text-blue-400" /> {isSchoolMode ? "School Revenue" : "Revenue by Tenant"}
           </h3>
           <p className="hidden sm:block text-xs text-muted-foreground mt-0.5">
             {isSchoolMode
@@ -220,51 +220,51 @@ export function TenantBillingTable({
         </div>
 
         {/* Desktop View: Table */}
-        <div className="hidden sm:block rounded-xl border border-border overflow-hidden">
+        <div className="hidden sm:block rounded-xl border border-slate-200/70 dark:border-zinc-800 overflow-hidden">
           <Table>
-            <TableHeader>
-              <TableRow className="bg-muted/50 hover:bg-muted/50">
-                <TableHead aria-sort={getAriaSort("name")}>
-                  <button type="button" className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors" onClick={() => onSort("name")}>
+            <TableHeader className="bg-transparent">
+              <TableRow className="hover:bg-transparent border-b border-slate-100 dark:border-zinc-800">
+                <TableHead className="h-12" aria-sort={getAriaSort("name")}>
+                  <button type="button" className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 hover:text-foreground transition-colors" onClick={() => onSort("name")}>
                     School {sortKey === "name" && <ArrowUpDown className="size-3" />}
                   </button>
                 </TableHead>
-                <TableHead className={isSchoolMode ? "w-[15%]" : "w-[12%]"}>
-                  <span className="text-xs font-medium text-muted-foreground">Status</span>
+                <TableHead className={isSchoolMode ? "h-12 w-[15%]" : "h-12 w-[12%]"}>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">Status</span>
                 </TableHead>
                 <TableHead
-                  className={`${isSchoolMode ? "w-[15%] text-center" : "w-[12%] text-center"}`}
+                  className={`${isSchoolMode ? "h-12 w-[15%] text-center" : "h-12 w-[12%] text-center"}`}
                   aria-sort={getAriaSort("plan")}
                 >
-                  <button type="button" className="inline-flex items-center justify-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors w-full" onClick={() => onSort("plan")}>
+                  <button type="button" className="inline-flex items-center justify-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 hover:text-foreground transition-colors w-full" onClick={() => onSort("plan")}>
                     Active Plan {sortKey === "plan" && <ArrowUpDown className="size-3" />}
                   </button>
                 </TableHead>
 
                 {isSchoolMode ? (
                   <TableHead
-                    className="w-[15%] text-right"
+                    className="h-12 w-[15%] text-right"
                     aria-sort={getAriaSort("plan")}
                   >
-                    <button type="button" className="inline-flex items-center justify-end gap-1 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors w-full" onClick={() => onSort("plan")}>
+                    <button type="button" className="inline-flex items-center justify-end gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 hover:text-foreground transition-colors w-full" onClick={() => onSort("plan")}>
                       Plan Price {sortKey === "plan" && <ArrowUpDown className="size-3" />}
                     </button>
                   </TableHead>
                 ) : (
                   <>
                     <TableHead
-                      className="w-[12%] text-right"
+                      className="h-12 w-[12%] text-right"
                       aria-sort={getAriaSort("activeRevenue")}
                     >
-                      <button type="button" className="inline-flex items-center justify-end gap-1 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors w-full" onClick={() => onSort("activeRevenue")}>
+                      <button type="button" className="inline-flex items-center justify-end gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 hover:text-foreground transition-colors w-full" onClick={() => onSort("activeRevenue")}>
                         Active Rev {sortKey === "activeRevenue" && <ArrowUpDown className="size-3" />}
                       </button>
                     </TableHead>
                     <TableHead
-                      className="w-[12%] text-right"
+                      className="h-12 w-[12%] text-right"
                       aria-sort={getAriaSort("totalRevenue")}
                     >
-                      <button type="button" className="inline-flex items-center justify-end gap-1 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors w-full" onClick={() => onSort("totalRevenue")}>
+                      <button type="button" className="inline-flex items-center justify-end gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 hover:text-foreground transition-colors w-full" onClick={() => onSort("totalRevenue")}>
                         Total Rev {sortKey === "totalRevenue" && <ArrowUpDown className="size-3" />}
                       </button>
                     </TableHead>
@@ -273,16 +273,16 @@ export function TenantBillingTable({
 
                 {!isSchoolMode && (
                   <TableHead
-                    className="w-[12%] text-center"
+                    className="h-12 w-[12%] text-center"
                     aria-sort={getAriaSort("activeSubscriptions")}
                   >
-                    <button type="button" className="inline-flex items-center justify-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors w-full" onClick={() => onSort("activeSubscriptions")}>
+                    <button type="button" className="inline-flex items-center justify-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 hover:text-foreground transition-colors w-full" onClick={() => onSort("activeSubscriptions")}>
                       Active Subs {sortKey === "activeSubscriptions" && <ArrowUpDown className="size-3" />}
                     </button>
                   </TableHead>
                 )}
-                <TableHead className={isSchoolMode ? "w-[15%] text-center" : "w-[12%] text-center"}>
-                  <span className="text-xs font-medium text-muted-foreground">Total Users</span>
+                <TableHead className={isSchoolMode ? "h-12 w-[15%] text-center" : "h-12 w-[12%] text-center"}>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">Total Users</span>
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -354,18 +354,18 @@ export function TenantBillingTable({
                         </TableCell>
 
                         {isSchoolMode ? (
-                          <TableCell className="text-right font-semibold text-emerald-600 dark:text-emerald-400">
+                          <TableCell className="text-right font-semibold text-foreground tabular-nums">
                             <div className="flex items-center justify-end">
-                              <IndianRupee className="size-3 mr-0.5" />
+                              <IndianRupee className="size-3 mr-0.5 text-muted-foreground" />
                               {schoolPrice.toLocaleString()}
                               <span className="text-xs text-muted-foreground ml-1 font-normal">/mo</span>
                             </div>
                           </TableCell>
                         ) : (
                           <>
-                            <TableCell className="text-right font-semibold text-emerald-600 dark:text-emerald-400">
+                            <TableCell className="text-right font-semibold text-foreground tabular-nums">
                               <div className="flex items-center justify-end">
-                                <IndianRupee className="size-3 mr-0.5" />
+                                <IndianRupee className="size-3 mr-0.5 text-muted-foreground" />
                                 {tenant.activeRevenue.toLocaleString()}
                               </div>
                             </TableCell>
