@@ -1,8 +1,7 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Crown, KeyRound, LogOut } from "lucide-react";
+import { Crown, KeyRound, LogOut, ChevronRight } from "lucide-react";
 import type { UserRole } from "@/store/use-app-store";
 
 interface QuickActionsProps {
@@ -14,39 +13,42 @@ interface QuickActionsProps {
 
 export function QuickActions({ role, onPasswordChange, onLogout, onSubscriptionClick }: QuickActionsProps) {
   return (
-    <Card className="border  shadow-sm rounded-2xl">
-      <CardHeader>
-        <CardTitle className="text-base font-bold">Quick Actions</CardTitle>
+    <Card className="rounded-2xl border-slate-200/90 dark:border-zinc-800 bg-card shadow-2xs overflow-hidden py-0 gap-0">
+      <CardHeader className="px-4 py-3.5 sm:px-5 border-b border-slate-100 dark:border-zinc-800/80 space-y-0">
+        <CardTitle className="text-sm sm:text-base font-bold tracking-tight">Quick Actions</CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-col gap-2">
+      <CardContent className="p-1.5 divide-y divide-slate-100 dark:divide-zinc-800/80">
         {(role === "admin" || role === "parent") && (
-          <Button
-            variant="outline"
+          <button
+            type="button"
             onClick={onSubscriptionClick}
-            className="w-full h-11 justify-start gap-3 rounded-xl border-amber-200/80 hover:bg-amber-500/5 hover:text-amber-600 font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm active:translate-y-0 active:scale-[0.98]"
+            className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-muted/60 transition-colors text-left cursor-pointer group"
           >
-            <Crown className="size-4 text-amber-500" />
-            My Subscription
-          </Button>
+            <Crown className="size-4 text-amber-500 shrink-0" />
+            <span className="flex-1 text-sm font-medium text-foreground">My Subscription</span>
+            <ChevronRight className="size-4 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
+          </button>
         )}
 
-        <Button
-          variant="outline"
+        <button
+          type="button"
           onClick={onPasswordChange}
-          className="w-full h-11 justify-start gap-3 rounded-xl hover:bg-orange-500/5 hover:text-orange-600 font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm active:translate-y-0 active:scale-[0.98]"
+          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-muted/60 transition-colors text-left cursor-pointer group"
         >
-          <KeyRound className="size-4 text-orange-500" />
-          Change Password
-        </Button>
+          <KeyRound className="size-4 text-brand dark:text-blue-400 shrink-0" />
+          <span className="flex-1 text-sm font-medium text-foreground">Change Password</span>
+          <ChevronRight className="size-4 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
+        </button>
 
-        <Button
-          variant="destructive"
+        <button
+          type="button"
           onClick={onLogout}
-          className="w-full h-11 justify-start gap-3 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 dark:bg-red-950/20 dark:hover:bg-red-950/40 border-0 shadow-none font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm active:translate-y-0 active:scale-[0.98]"
+          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-rose-500/10 transition-colors text-left cursor-pointer group"
         >
-          <LogOut className="size-4" />
-          Log Out Account
-        </Button>
+          <LogOut className="size-4 text-rose-600 dark:text-rose-400 shrink-0" />
+          <span className="flex-1 text-sm font-medium text-rose-600 dark:text-rose-400">Log Out Account</span>
+          <ChevronRight className="size-4 text-rose-400 group-hover:translate-x-0.5 transition-transform shrink-0" />
+        </button>
       </CardContent>
     </Card>
   );
