@@ -755,7 +755,7 @@ export function SuperAdminBulkAttendance() {
       {/* Compact Pill Header with School Context Selector */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs self-start">
-          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+          <span className="grid size-4 place-items-center text-brand dark:text-blue-400 shrink-0">
             <ClipboardList className="size-3.5" />
           </span>
           <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
@@ -779,10 +779,10 @@ export function SuperAdminBulkAttendance() {
                 variant="outline" 
                 role="combobox" 
                 aria-expanded={schoolPopoverOpen}
-                className="w-full sm:w-[260px] h-11 sm:h-9 text-xs rounded-xl justify-between cursor-pointer capitalize bg-card border-border px-3 shadow-2xs hover:bg-muted/50 transition-all group"
+                className="w-full sm:w-[260px] h-10 sm:h-9 text-xs rounded-full justify-between cursor-pointer capitalize bg-card border-border pl-2 pr-3 shadow-2xs hover:bg-muted/50 transition-all group"
               >
                 <span className="flex items-center gap-2.5 truncate">
-                  <div className="size-7 sm:size-6 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/60 dark:border-emerald-800/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0 group-hover:scale-105 transition-transform">
+                  <div className="size-6 rounded-full bg-brand/10 dark:bg-brand/20 flex items-center justify-center text-brand dark:text-blue-300 shrink-0">
                     <Building2 className="size-3.5" />
                   </div>
                   <span className={`truncate ${selectedSchool ? 'font-semibold text-foreground' : 'font-medium text-muted-foreground'}`}>
@@ -791,7 +791,7 @@ export function SuperAdminBulkAttendance() {
                 </span>
                 <span className="flex items-center gap-1.5 shrink-0">
                   {!selectedSchool && (
-                    <span className="sm:hidden text-[10px] font-medium text-emerald-700 bg-emerald-100/70 dark:text-emerald-300 dark:bg-emerald-950/70 px-2 py-0.5 rounded-full border border-emerald-200/60 dark:border-emerald-800/50">
+                    <span className="sm:hidden text-[10px] font-medium text-brand bg-brand/10 dark:text-blue-300 dark:bg-brand/20 px-2 py-0.5 rounded-full border border-brand/20">
                       Choose
                     </span>
                   )}
@@ -799,20 +799,20 @@ export function SuperAdminBulkAttendance() {
                 </span>
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-[calc(100vw-2rem)] sm:w-[320px] max-w-sm p-0 border border-border bg-card shadow-xl rounded-xl" align="start" side="bottom" sideOffset={4}>
+            <PopoverContent className="w-[calc(100vw-2rem)] sm:w-[320px] max-w-sm p-0 border border-border bg-card shadow-xl rounded-2xl overflow-hidden" align="end" side="bottom" sideOffset={6}>
               <div className="flex items-center border-b px-3 border-border">
-                <Search className="mr-2 h-3.5 w-3.5 shrink-0 opacity-50" />
+                <Search className="mr-2 h-3.5 w-3.5 shrink-0 text-brand dark:text-blue-400" />
                 <Input 
                   placeholder="Search schools..." 
                   value={schoolSearchQuery}
                   onChange={(e) => setSchoolSearchQuery(e.target.value)}
-                  className="flex h-9 w-full bg-transparent py-2 text-xs outline-none border-none focus-visible:ring-0 focus-visible:ring-offset-0 placeholder:text-muted-foreground"
+                  className="flex h-10 w-full bg-transparent py-2 text-xs outline-none border-none focus-visible:ring-0 focus-visible:ring-offset-0 placeholder:text-muted-foreground"
                 />
               </div>
-              <ScrollArea className="h-56 p-1">
+              <div className="no-scrollbar max-h-56 overflow-y-auto p-1.5 space-y-0.5">
                 {loadingSchools ? (
                   <div className="flex items-center justify-center p-4 text-xs text-muted-foreground gap-2">
-                    <RefreshCw className="size-3.5 animate-spin text-emerald-600" /> Loading schools...
+                    <RefreshCw className="size-3.5 animate-spin text-brand dark:text-blue-400" /> Loading schools...
                   </div>
                 ) : filteredSchools.length === 0 ? (
                   <div className="p-4 text-xs text-muted-foreground text-center">No schools found matching search.</div>
@@ -834,19 +834,19 @@ export function SuperAdminBulkAttendance() {
                         setSchoolPopoverOpen(false);
                         setSchoolSearchQuery("");
                       }}
-                      className="flex items-center justify-between w-full text-left px-3 py-2 text-xs hover:bg-muted rounded-lg transition-colors cursor-pointer group"
+                      className="flex items-center justify-between w-full text-left px-3 py-2 text-xs hover:bg-brand/10 dark:hover:bg-brand/15 rounded-xl transition-colors cursor-pointer group"
                     >
                       <div className="flex flex-col truncate pr-2">
-                        <span className="font-medium text-foreground truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400">{school.name}</span>
-                        <span className="text-[10px] text-muted-foreground truncate">{school.slug}</span>
+                        <span className="font-medium text-foreground truncate group-hover:text-brand dark:group-hover:text-blue-300">{school.name}</span>
+                        <span className="text-[10px] font-mono text-muted-foreground truncate">{school.slug}</span>
                       </div>
                       {selectedSchool?.id === school.id && (
-                        <Check className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                        <Check className="h-3.5 w-3.5 text-brand dark:text-blue-400 shrink-0" />
                       )}
                     </button>
                   ))
                 )}
-              </ScrollArea>
+              </div>
             </PopoverContent>
           </Popover>
         </div>
@@ -912,18 +912,18 @@ export function SuperAdminBulkAttendance() {
       </AnimatePresence>
 
       {!selectedSchool ? (
-        <Card className="rounded-2xl border-dashed border-2 py-14 text-center shadow-none bg-card">
+        <Card className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 py-16 text-center shadow-2xs bg-card">
           <CardContent className="flex flex-col items-center justify-center gap-3">
-            <div className="size-12 rounded-full bg-teal-50 dark:bg-teal-950/40 flex items-center justify-center mx-auto text-teal-600 dark:text-teal-400">
+            <div className="size-14 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-8 ring-brand/5 dark:ring-brand/10 flex items-center justify-center mx-auto mb-2">
               <Building2 className="size-6" />
             </div>
-            <div className="space-y-0.5">
-              <h3 className="text-base font-semibold text-foreground">No Active School Selected</h3>
-              <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-                Before uploading spreadsheets or generating date ranges, you must associate a school context using the selector above.
+            <div className="space-y-1">
+              <h3 className="text-base font-semibold tracking-tight text-foreground">No Active School Selected</h3>
+              <p className="text-xs sm:text-sm text-muted-foreground max-w-sm mx-auto leading-relaxed">
+                Before uploading spreadsheets or generating date ranges, associate a school context using the selector above.
               </p>
             </div>
-            <Button onClick={() => setSchoolPopoverOpen(true)} className="h-9 px-4 rounded-xl bg-brand hover:bg-brand/90 text-brand-foreground text-xs font-semibold gap-1.5 cursor-pointer mt-1 shadow-xs">
+            <Button onClick={() => setSchoolPopoverOpen(true)} className="h-9 px-5 rounded-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold gap-1.5 cursor-pointer mt-2 shadow-xs">
               <Search className="size-3.5" /> Select School Now
             </Button>
           </CardContent>

@@ -87,7 +87,7 @@ export function SchoolSubscriptionScreen() {
     : null;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8 pb-12">
+    <div className="w-full space-y-5 pb-12">
       <SubscriptionHeader
         schoolName={tenant.name}
         logoUrl={tenant.logo}
@@ -97,37 +97,37 @@ export function SchoolSubscriptionScreen() {
         onManagePlan={() => push(`/${slug}/manage-plan`)}
       />
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_300px]">
-        <Card className="shadow-none">
+      <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
+        <Card className="rounded-2xl border-slate-200/90 dark:border-zinc-800 shadow-2xs">
           <CardHeader>
-            <CardTitle className="text-base">Usage</CardTitle>
+            <CardTitle className="text-base font-bold">Usage</CardTitle>
               <CardDescription>What you have used against your plan limits.</CardDescription>
             </CardHeader>
             <CardContent>
               <Table>
                 <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-28">Resource</TableHead>
-                    <TableHead>Used</TableHead>
-                    <TableHead className="w-32 text-right">Count</TableHead>
+                  <TableRow className="bg-transparent hover:bg-transparent border-b border-slate-200/80 dark:border-zinc-800">
+                    <TableHead className="w-28 h-10 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">Resource</TableHead>
+                    <TableHead className="h-10 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">Used</TableHead>
+                    <TableHead className="w-32 h-10 text-right text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">Count</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {usage.map((u) => {
                     const pct = u.limit > 0 ? Math.min(100, (u.used / u.limit) * 100) : 0;
                     return (
-                      <TableRow key={u.label}>
-                        <TableCell className="font-medium">{u.label}</TableCell>
-                        <TableCell>
+                      <TableRow key={u.label} className="hover:bg-transparent border-b border-slate-100 dark:border-zinc-800/80 last:border-none">
+                        <TableCell className="font-medium py-3.5">{u.label}</TableCell>
+                        <TableCell className="py-3.5">
                           <Progress
                             value={pct}
                             aria-label={`${u.label} usage`}
-                            indicatorClassName={pct >= 85 ? "bg-destructive" : "bg-violet-600"}
-                            className="h-1.5"
+                            indicatorClassName={pct >= 85 ? "bg-rose-500" : "bg-brand"}
+                            className="h-2 bg-slate-100 dark:bg-zinc-800"
                           />
                         </TableCell>
-                        <TableCell className="text-right tabular-nums text-muted-foreground">
-                          <span className="text-foreground">{u.used.toLocaleString()}</span>
+                        <TableCell className="text-right tabular-nums text-muted-foreground py-3.5">
+                          <span className="font-semibold text-foreground">{u.used.toLocaleString()}</span>
                           {" / "}
                           {u.limit.toLocaleString()}
                         </TableCell>
@@ -140,9 +140,9 @@ export function SchoolSubscriptionScreen() {
         </Card>
 
         <aside className="flex">
-          <Card className="shadow-none flex-1">
+          <Card className="rounded-2xl border-slate-200/90 dark:border-zinc-800 shadow-2xs flex-1">
             <CardHeader>
-              <CardTitle className="text-base">Billing</CardTitle>
+              <CardTitle className="text-base font-bold">Billing</CardTitle>
             </CardHeader>
             <CardContent className="space-y-5 text-sm">
               <dl className="space-y-3">
@@ -154,14 +154,14 @@ export function SchoolSubscriptionScreen() {
                 />
               </dl>
 
-              <Separator />
+              <Separator className="bg-slate-200/70 dark:bg-zinc-800" />
 
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <label htmlFor="auto-renew" className="font-medium">
                     Auto-renew
                   </label>
-                  <p className="mt-0.5 text-muted-foreground" suppressHydrationWarning>
+                  <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed" suppressHydrationWarning>
                     {status === "cancelled"
                       ? renewal
                         ? `Subscription ends on ${fmt(renewal)}. No further renewals.`
@@ -171,22 +171,27 @@ export function SchoolSubscriptionScreen() {
                         : "No renewal scheduled."}
                   </p>
                 </div>
-                <Switch id="auto-renew" checked={status !== "cancelled"} disabled />
+                <Switch
+                  id="auto-renew"
+                  checked={status !== "cancelled"}
+                  disabled
+                  className="data-[state=checked]:bg-brand"
+                />
               </div>
             </CardContent>
           </Card>
         </aside>
       </div>
 
-      <Card className="shadow-none">
+      <Card className="rounded-2xl border-slate-200/90 dark:border-zinc-800 shadow-2xs">
         <CardHeader>
-          <CardTitle className="text-base">Included features</CardTitle>
+          <CardTitle className="text-base font-bold">Included features</CardTitle>
         </CardHeader>
         <CardContent>
           <ul className="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
             {FEATURES.map((f) => (
               <li key={f} className="flex items-center gap-2.5">
-                <Check className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                <Check className="h-4 w-4 shrink-0 text-brand dark:text-blue-400" aria-hidden />
                 {f}
               </li>
             ))}
@@ -208,19 +213,19 @@ function Row({ label, value }: { label: string; value: string }) {
 
 function SubscriptionSkeleton() {
   return (
-    <div className="mx-auto max-w-5xl space-y-8 pb-12">
+    <div className="w-full space-y-5 pb-12">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <Skeleton className="size-10 rounded-lg" />
+          <Skeleton className="size-10 rounded-xl" />
           <div className="space-y-2">
             <Skeleton className="h-5 w-40" />
             <Skeleton className="h-4 w-60" />
           </div>
         </div>
-        <Skeleton className="h-9 w-32 rounded-md" />
+        <Skeleton className="h-9 w-32 rounded-full" />
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_300px]">
+      <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
         <Card className="shadow-none">
           <CardHeader>
             <Skeleton className="h-4 w-20" />

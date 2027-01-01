@@ -261,7 +261,9 @@ export function SuperAdminUsers() {
     <div className="space-y-5 pb-10">
       <UserHeader 
         totalCount={totalCount} 
-        roleCountsMap={roleCountsMap} 
+        roleCountsMap={roleCountsMap}
+        onExport={handleExport}
+        onAddUser={() => setAddUserOpen(true)}
       />
 
       <UserFilters 
@@ -282,8 +284,6 @@ export function SuperAdminUsers() {
         totalCount={totalCount}
         startItem={startItem}
         endItem={endItem}
-        onExport={handleExport}
-        onAddUser={() => setAddUserOpen(true)}
       />
 
       <UserTable 

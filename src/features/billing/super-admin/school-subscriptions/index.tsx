@@ -123,7 +123,10 @@ export function SuperAdminSchoolSubscriptions() {
   return (
     <div className="space-y-5 pb-10">
       {/* 1. Hero Banner */}
-      <SubscriptionHero />
+      <SubscriptionHero
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+      />
 
       {/* 2. Overview Stat Cards */}
       <SubscriptionStats
@@ -147,8 +150,6 @@ export function SuperAdminSchoolSubscriptions() {
         onStatusFilterChange={setStatusFilter}
         planFilter={planFilter}
         onPlanFilterChange={setPlanFilter}
-        viewMode={viewMode}
-        onViewModeChange={setViewMode}
       />
 
       {/* 4. Main Subscriptions Content */}

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Table,
   TableBody,
@@ -25,6 +26,7 @@ import {
 import {
   Building2,
   Eye,
+  MoreVertical,
   Power,
   Users
 } from "lucide-react";
@@ -50,15 +52,7 @@ interface UserTableProps {
   highlight?: string;
 }
 
-const AVATAR_COLORS = [
-  "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
-  "bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300",
-  "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300",
-  "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
-  "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
-  "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300",
-  "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300",
-];
+const AVATAR_BG = "bg-slate-100 text-slate-500 dark:bg-zinc-800 dark:text-zinc-400";
 
 export function UserTable({
   loading,
@@ -165,35 +159,33 @@ export function UserTable({
     <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
       <div className="overflow-x-auto">
         <Table>
-          <TableHeader>
-            <TableRow className="bg-[#E6F4F1]/60 dark:bg-[#0D9488]/10 hover:bg-[#E6F4F1]/60 dark:hover:bg-[#0D9488]/10 border-b border-slate-200/70 dark:border-zinc-800">
-              <TableHead className="w-10 py-3 pl-4">
-                <input
-                  type="checkbox"
+          <TableHeader className="bg-transparent">
+            <TableRow className="hover:bg-transparent border-b border-slate-100 dark:border-zinc-800">
+              <TableHead className="h-12 w-11 pl-4">
+                <Checkbox
                   checked={isAllSelected}
-                  onChange={(e) => handleSelectAll(e.target.checked)}
+                  onCheckedChange={(checked) => handleSelectAll(checked === true)}
                   aria-label="Select all"
-                  className="rounded accent-[#0D9488] size-3.5"
                 />
               </TableHead>
-              <TableHead className="w-12 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300 py-3">#</TableHead>
-              <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300 py-3">Name</TableHead>
-              <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300 py-3">Email</TableHead>
-              <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300 py-3">Role</TableHead>
-              <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300 py-3">School</TableHead>
-              <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300 py-3">Status</TableHead>
-              <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300 py-3">Joined</TableHead>
-              <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300 py-3 text-right pr-4">Actions</TableHead>
+              <TableHead className="h-12 w-12 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 whitespace-nowrap">#</TableHead>
+              <TableHead className="h-12 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 whitespace-nowrap">Name</TableHead>
+              <TableHead className="h-12 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 whitespace-nowrap">Email</TableHead>
+              <TableHead className="h-12 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 whitespace-nowrap">Role</TableHead>
+              <TableHead className="h-12 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 whitespace-nowrap">School</TableHead>
+              <TableHead className="h-12 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 whitespace-nowrap">Status</TableHead>
+              <TableHead className="h-12 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 whitespace-nowrap">Joined</TableHead>
+              <TableHead className="h-12 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 text-right pr-5 whitespace-nowrap">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {users.length === 0 ? (
               <TableRow className="hover:bg-transparent">
                 <TableCell colSpan={9} className="text-center py-16 text-muted-foreground">
-                  <div className="size-11 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center mx-auto mb-3">
-                    <Users className="size-5" />
+                  <div className="size-14 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-8 ring-brand/5 dark:ring-brand/10 flex items-center justify-center mx-auto mb-5">
+                    <Users className="size-6" />
                   </div>
-                  <p className="text-sm font-bold text-foreground">No users found</p>
+                  <p className="text-sm font-semibold text-foreground">No users found</p>
                   <p className="text-xs text-muted-foreground mt-1">Try adjusting your filters or search terms.</p>
                 </TableCell>
               </TableRow>
@@ -207,30 +199,27 @@ export function UserTable({
                   .slice(0, 2)
                   .toUpperCase();
                 const isSelected = selectedIds.has(user.id);
-                const avatarBg = AVATAR_COLORS[idx % AVATAR_COLORS.length];
                 const rowNum = (currentPage - 1) * pageSize + idx + 1;
 
                 return (
                   <TableRow
                     key={user.id}
-                    className={`border-b border-slate-100 dark:border-zinc-800/80 last:border-none hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 transition-colors cursor-pointer ${
-                      isSelected ? "bg-[#E6F4F1]/40 dark:bg-[#0D9488]/10" : ""
+                    className={`border-b border-slate-100 dark:border-zinc-800/80 last:border-none hover:bg-slate-50/70 dark:hover:bg-zinc-800/40 transition-colors cursor-pointer ${
+                      isSelected ? "bg-brand/5 dark:bg-brand/10" : ""
                     }`}
                     onClick={() => onUserClick(user)}
                   >
                     {/* Checkbox */}
-                    <TableCell className="w-10 py-3 pl-4" onClick={(e) => e.stopPropagation()}>
-                      <input
-                        type="checkbox"
+                    <TableCell className="w-11 py-3.5 pl-4" onClick={(e) => e.stopPropagation()}>
+                      <Checkbox
                         checked={isSelected}
-                        onChange={() => handleToggleRow(user.id)}
+                        onCheckedChange={() => handleToggleRow(user.id)}
                         aria-label={`Select ${user.name}`}
-                        className="rounded accent-[#0D9488] size-3.5"
                       />
                     </TableCell>
 
                     {/* Row # */}
-                    <TableCell className="w-12 py-3 text-xs font-semibold text-muted-foreground">
+                    <TableCell className="w-12 py-3.5 text-xs font-medium text-muted-foreground tabular-nums">
                       {rowNum}
                     </TableCell>
 
@@ -238,11 +227,11 @@ export function UserTable({
                     <TableCell className={cellClasses}>
                       <div className="flex items-center gap-2.5">
                         <div
-                          className={`size-7 rounded-full flex items-center justify-center font-bold text-[10px] shrink-0 ${avatarBg}`}
+                          className={`size-8 rounded-full flex items-center justify-center font-semibold text-[11px] shrink-0 ${AVATAR_BG}`}
                         >
                           {initials}
                         </div>
-                        <span className="font-semibold text-xs text-foreground truncate max-w-[160px]">
+                        <span className="font-medium text-sm text-foreground truncate max-w-[160px]">
                           <HighlightText text={user.name} query={highlight} />
                         </span>
                       </div>
@@ -298,22 +287,23 @@ export function UserTable({
                     </TableCell>
 
                     {/* Actions Menu */}
-                    <TableCell className="py-3 text-right pr-4" onClick={(e) => e.stopPropagation()}>
+                    <TableCell className="py-3.5 text-right pr-5" onClick={(e) => e.stopPropagation()}>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <button
                             type="button"
-                            className="text-muted-foreground hover:text-foreground dark:hover:text-muted-foreground font-bold px-1.5 py-0.5 rounded transition-colors cursor-pointer"
+                            aria-label="User actions"
+                            className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-0"
                           >
-                            •••
+                            <MoreVertical className="size-4" />
                           </button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-44 rounded-xl shadow-lg  text-xs">
+                        <DropdownMenuContent align="end" className="w-44 rounded-2xl p-1.5 shadow-lg">
                           <DropdownMenuItem
                             onClick={() => onUserClick(user)}
-                            className="text-xs font-medium gap-2 cursor-pointer"
+                            className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium cursor-pointer"
                           >
-                            <Eye className="size-3.5" />
+                            <Eye className="size-4 text-brand dark:text-blue-400" />
                             View Profile
                           </DropdownMenuItem>
                           <DropdownMenuItem
@@ -324,21 +314,23 @@ export function UserTable({
                                   : toast.error("Couldn't copy — select the text and copy it manually"),
                               );
                             }}
-                            className="text-xs font-medium gap-2 cursor-pointer"
+                            className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium cursor-pointer"
                           >
-                            <CopyGlyph className="size-3.5" />
+                            <CopyGlyph className="size-4 text-muted-foreground" />
                             Copy Email
                           </DropdownMenuItem>
                           {onToggleStatus && (
                             <>
-                              <DropdownMenuSeparator />
+                              <DropdownMenuSeparator className="my-1" />
                               <DropdownMenuItem
                                 onClick={() => onToggleStatus(user.id, user.isActive)}
-                                className={`text-xs font-medium gap-2 cursor-pointer ${
-                                  user.isActive ? "text-amber-600" : "text-emerald-600"
+                                className={`rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium cursor-pointer ${
+                                  user.isActive
+                                    ? "text-amber-600 dark:text-amber-400 focus:text-amber-600 dark:focus:text-amber-400"
+                                    : "text-emerald-600 dark:text-emerald-400 focus:text-emerald-600 dark:focus:text-emerald-400"
                                 }`}
                               >
-                                <Power className="size-3.5" />
+                                <Power className="size-4" />
                                 {user.isActive ? "Deactivate User" : "Activate User"}
                               </DropdownMenuItem>
                             </>

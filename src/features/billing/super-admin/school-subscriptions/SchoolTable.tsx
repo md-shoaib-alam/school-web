@@ -33,18 +33,18 @@ export function SchoolTable({
   return (
     <div className="overflow-x-auto">
       <Table className="w-full">
-        <TableHeader>
-          <TableRow className="bg-muted/40 hover:bg-muted/40 border-b border-border/80">
-            <TableHead className="w-12 pl-6 py-3.5">
-              <input type="checkbox" className="rounded  text-blue-600 size-3.5" />
+        <TableHeader className="bg-transparent">
+          <TableRow className="hover:bg-transparent border-b border-slate-100 dark:border-zinc-800">
+            <TableHead className="h-12 w-12 pl-5">
+              <input type="checkbox" className="rounded accent-brand size-3.5" />
             </TableHead>
-            <TableHead className="w-10 text-xs font-semibold text-muted-foreground">#</TableHead>
-            <TableHead className="min-w-[200px] text-xs font-semibold text-muted-foreground">School Name</TableHead>
-            <TableHead className="w-28 text-xs font-semibold text-muted-foreground">Current Plan</TableHead>
-            <TableHead className="w-28 text-xs font-semibold text-muted-foreground">Status</TableHead>
-            <TableHead className="w-36 text-xs font-semibold text-muted-foreground">Expiry Date</TableHead>
-            <TableHead className="w-48 text-xs font-semibold text-muted-foreground">Student Limit</TableHead>
-            <TableHead className="w-24 text-xs font-semibold text-muted-foreground text-right pr-6">Actions</TableHead>
+            <TableHead className="h-12 w-10 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 whitespace-nowrap">#</TableHead>
+            <TableHead className="h-12 min-w-[200px] text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 whitespace-nowrap">School Name</TableHead>
+            <TableHead className="h-12 w-28 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 whitespace-nowrap">Current Plan</TableHead>
+            <TableHead className="h-12 w-28 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 whitespace-nowrap">Status</TableHead>
+            <TableHead className="h-12 w-36 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 whitespace-nowrap">Expiry Date</TableHead>
+            <TableHead className="h-12 w-48 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 whitespace-nowrap">Student Limit</TableHead>
+            <TableHead className="h-12 w-28 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 text-right pr-5 whitespace-nowrap">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -107,7 +107,7 @@ export function SchoolTable({
                   </TableCell>
                   <TableCell className="py-3.5">
                     <div className="flex items-center gap-2.5">
-                      <div className="size-8 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-100 dark:border-blue-900/40 flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
+                      <div className="size-8 rounded-full bg-slate-100 dark:bg-zinc-800 flex items-center justify-center shrink-0 overflow-hidden">
                         {tenant.logo ? (
                           <Image
                             src={tenant.logo}
@@ -117,7 +117,7 @@ export function SchoolTable({
                             className="object-contain w-full h-full"
                           />
                         ) : (
-                          <span className="text-blue-600 dark:text-blue-400 font-bold text-xs">
+                          <span className="text-slate-500 dark:text-zinc-400 font-semibold text-[11px]">
                             {tenant.name?.slice(0, 2).toUpperCase() || "SC"}
                           </span>
                         )}
@@ -163,21 +163,21 @@ export function SchoolTable({
                         <div
                           className={cn(
                             "h-full rounded-full transition-all",
-                            usedPct > 90 ? "bg-rose-500" : usedPct > 70 ? "bg-blue-500" : "bg-emerald-500"
+                            usedPct > 90 ? "bg-rose-500" : "bg-brand"
                           )}
                           style={{ width: `${usedPct}%` }}
                         />
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="text-right pr-6 py-3.5">
+                  <TableCell className="text-right pr-5 py-3.5">
                     <Button
-                      variant="outline"
+                      variant="ghost"
                       size="sm"
                       onClick={() => onEdit(tenant)}
-                      className="h-8 px-3 rounded-xl gap-1.5 text-xs font-semibold border-border hover:bg-muted/60 cursor-pointer shadow-2xs"
+                      className="h-8 px-3.5 rounded-full gap-1.5 text-xs font-semibold border border-brand/25 bg-brand/10 hover:bg-brand/15 hover:text-brand dark:hover:text-blue-200 text-brand dark:text-blue-300 cursor-pointer"
                     >
-                      <Settings2 className="size-3.5 text-muted-foreground" />
+                      <Settings2 className="size-3.5" />
                       <span>Manage</span>
                     </Button>
                   </TableCell>

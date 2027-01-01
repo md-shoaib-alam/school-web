@@ -1,5 +1,6 @@
 "use client";
 
+import { periodProgress } from "./period-progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/shared/error-state";
 import { useAttendanceSettings } from "../../settings";
@@ -77,6 +78,7 @@ export interface ClassAttendanceRow {
   present?: number;
   absent?: number;
   unmarked?: number;
+  progress?: string;
   markedBy?: string;
   rate?: number;
 }
@@ -208,12 +210,12 @@ export function DailyMarkingView() {
   const selectedDayStatus = useMemo(() => isHolidayOrNonWorking(selectedDate), [isHolidayOrNonWorking, selectedDate]);
 
   // Fetch day summary for selectedDate
-  const { data: daySummary } = useQuery({
-    queryKey: ["attendance-day-summary", currentTenantId, dateStr],
+  const { data: daySummary, error: summaryError, refetch: retrySummary } = useQuery({
+    queryKey: ["attendance-day-summary", currentTenantId, dateStr, periodMode],
     enabled: Boolean(currentTenantId),
     queryFn: async () => {
       const res = await apiFetch(`/api/attendance/day-summary?date=${encodeURIComponent(dateStr)}`);
-      if (!res.ok) return { date: dateStr, classes: [] };
+      if (!res.ok) throw new Error("Could not load attendance progress.");
       return res.json();
     },
   });
@@ -253,8 +255,11 @@ export function DailyMarkingView() {
       let unmarked: number | undefined;
       let rate: number | undefined;
       let markedBy: string | undefined;
+      let progress: string | undefined;
 
-      if (selectedDayStatus.off) {
+      if (periodMode) {
+        ({ status, progress, rate, markedBy } = periodProgress(selectedDayStatus.off, sum));
+      } else if (selectedDayStatus.off) {
         status = "off-day";
       } else if (sum && sum.studentsMarked > 0) {
         status = totalStudents > 0 && sum.studentsMarked >= totalStudents ? "marked" : "partial";
@@ -273,6 +278,7 @@ export function DailyMarkingView() {
         totalStudents,
         status,
         isReal: true,
+        progress,
         present,
         absent,
         unmarked,
@@ -280,7 +286,7 @@ export function DailyMarkingView() {
         markedBy,
       };
     });
-  }, [serverClasses, summaryByClassId, selectedDayStatus.off]);
+  }, [serverClasses, summaryByClassId, selectedDayStatus.off, periodMode]);
 
   const activeClassRow = useMemo(() => {
     if (!activeClassSlug) return null;
@@ -440,7 +446,11 @@ export function DailyMarkingView() {
       />
     );
   }
-  if (!settings.data) {
+  const needsProgress = periodMode && !routeMode && !activeClassSlug && !daySummary;
+  if (needsProgress && summaryError) {
+    return <ErrorState title="Couldn’t load attendance progress" message={summaryError.message} onRetry={() => retrySummary()} />;
+  }
+  if (!settings.data || needsProgress) {
     return (
       <div role="status" aria-label="Loading attendance" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -535,7 +545,7 @@ export function DailyMarkingView() {
           </span>
           <span className="hidden sm:inline text-brand/30 dark:text-blue-400/40">·</span>
           <p className="text-[11.5px] text-slate-600 dark:text-zinc-300 leading-snug">
-            Select a class to see its scheduled lessons. Daily results appear once all lessons are marked.
+            A class is marked when every scheduled period is complete. The percentage shows marking progress.
           </p>
         </div>
       )}
@@ -846,11 +856,11 @@ export function DailyMarkingView() {
               <div
                 key={row.id}
                 onClick={() => {
-                  if (!selectedDayStatus.off) openClass();
+                  if (row.status !== "off-day") openClass();
                 }}
                 className={cn(
                   "rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3.5 space-y-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-colors",
-                  selectedDayStatus.off ? "cursor-not-allowed opacity-75" : "cursor-pointer active:bg-slate-50 dark:active:bg-zinc-900/50",
+                  row.status === "off-day" ? "cursor-not-allowed opacity-75" : "cursor-pointer active:bg-slate-50 dark:active:bg-zinc-900/50",
                 )}
               >
                 {/* Top Row: Class + Tally | % | Status */}
@@ -859,12 +869,12 @@ export function DailyMarkingView() {
                     <div className="text-[14px] font-semibold text-slate-900 dark:text-zinc-100 truncate">
                       {row.name} - {row.section}
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-zinc-400 truncate mt-0.5">
-                      {row.status === "marked"
+                    <div className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
+                      {row.progress ?? (row.status === "marked"
                         ? `Total ${row.totalStudents} · ${row.present ?? row.totalStudents} Present · ${row.absent ?? 0} Absent`
                         : row.status === "partial"
                           ? `Total ${row.totalStudents} · ${row.present ?? 0} Present · ${row.unmarked ?? 0} Left`
-                          : `Total ${row.totalStudents}`}
+                          : `Total ${row.totalStudents}`)}
                     </div>
                   </div>
 
@@ -905,10 +915,10 @@ export function DailyMarkingView() {
 
                   <button
                     type="button"
-                    disabled={selectedDayStatus.off}
+                    disabled={row.status === "off-day"}
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (!selectedDayStatus.off) openClass();
+                      if (row.status !== "off-day") openClass();
                     }}
                     className={cn(
                       "inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11.5px] font-semibold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed",
@@ -917,7 +927,7 @@ export function DailyMarkingView() {
                         : "bg-brand hover:bg-brand/90 text-white shadow-2xs",
                     )}
                   >
-                    <span>{row.status === "off-day" ? "Off-day" : row.status === "marked" ? "Edit" : "Mark"}</span>
+                    <span>{row.status === "off-day" ? "Off-day" : row.status === "marked" ? "Edit" : periodMode && row.rate === undefined ? "View" : "Mark"}</span>
                     <ArrowRight className="size-3" />
                   </button>
                 </div>
@@ -943,7 +953,7 @@ export function DailyMarkingView() {
                   Tally
                 </th>
                 <th className="py-2.5 px-4 text-[10.5px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                  %
+                  {periodMode ? "Progress" : "%"}
                 </th>
                 <th className="py-2.5 px-4 text-[10.5px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                   Marked By
@@ -974,11 +984,11 @@ export function DailyMarkingView() {
                     <tr
                       key={row.id}
                       onClick={() => {
-                        if (!selectedDayStatus.off) openClass();
+                        if (row.status !== "off-day") openClass();
                       }}
                       className={cn(
                         "hover:bg-slate-50/50 dark:hover:bg-zinc-900/30 transition-colors group",
-                        selectedDayStatus.off ? "cursor-not-allowed opacity-75" : "cursor-pointer",
+                        row.status === "off-day" ? "cursor-not-allowed opacity-75" : "cursor-pointer",
                       )}
                     >
                       <td className="py-2.5 px-4 whitespace-nowrap text-[13px] font-medium text-slate-900 dark:text-zinc-100 group-hover:text-brand dark:group-hover:text-blue-400 transition-colors">
@@ -1010,6 +1020,7 @@ export function DailyMarkingView() {
                         )}
                       </td>
                       <td className="py-2.5 px-4 whitespace-nowrap text-[12px] text-slate-600 dark:text-zinc-300">
+                        {row.progress ?? <>
                         {row.status === "pending" && (
                           <span className="inline-flex items-center gap-2">
                             <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 dark:bg-zinc-800/80 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:text-zinc-300">
@@ -1041,6 +1052,7 @@ export function DailyMarkingView() {
                             </span>
                           </span>
                         )}
+                        </>}
                       </td>
                       <td className="py-2.5 px-4 whitespace-nowrap text-[12px] font-semibold text-slate-700 dark:text-zinc-300">
                         {row.rate !== undefined ? `${row.rate}%` : "—"}
@@ -1051,10 +1063,10 @@ export function DailyMarkingView() {
                       <td className="py-2.5 px-4 whitespace-nowrap text-right">
                         <button
                           type="button"
-                          disabled={selectedDayStatus.off}
+                          disabled={row.status === "off-day"}
                           onClick={(e) => {
                             e.stopPropagation();
-                            if (!selectedDayStatus.off) openClass();
+                            if (row.status !== "off-day") openClass();
                           }}
                           className={cn(
                             "inline-flex items-center gap-1 rounded-md px-3 py-1 text-[11.5px] font-semibold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed",
@@ -1063,7 +1075,7 @@ export function DailyMarkingView() {
                               : "bg-brand hover:bg-brand/90 text-brand-foreground shadow-2xs",
                           )}
                         >
-                          <span>{row.status === "off-day" ? "Off-day" : row.status === "marked" ? "Edit" : "Mark"}</span>
+                          <span>{row.status === "off-day" ? "Off-day" : row.status === "marked" ? "Edit" : periodMode && row.rate === undefined ? "View" : "Mark"}</span>
                           <ArrowRight className="size-3" />
                         </button>
                       </td>

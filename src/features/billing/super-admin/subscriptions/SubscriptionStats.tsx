@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { useState, useMemo, useRef, useCallback } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { HoverList } from "@/components/shared/hover-list";
+import { cn } from "@/lib/utils";
 
 interface SubscriptionStatsProps {
   stats: any;
@@ -82,70 +83,115 @@ export function SubscriptionStats({
         {/* Controls — full-width row on mobile, auto on desktop */}
         <div className="flex items-center gap-2 w-full sm:w-auto">
           {/* School selector — grows to fill on mobile */}
-          <div className="flex items-center gap-1.5 rounded-xl border border-border bg-muted/40 hover:bg-muted/60 px-2.5 h-9 flex-1 sm:flex-none transition-colors">
-            <Building2 className="size-3.5 text-muted-foreground shrink-0" />
-            <Popover open={open} onOpenChange={setOpen}>
-              <PopoverTrigger asChild>
-                <Button
-                  variant="ghost"
-                  role="combobox"
-                  aria-expanded={open}
-                  className="flex-1 sm:w-[190px] justify-between cursor-pointer h-7 font-semibold px-1 text-xs hover:bg-transparent"
-                >
-                  <span className="truncate">
-                    {selectedTenant ? (tenants.find(t => t.id === selectedTenant)?.name || "Select School") : "Select School"}
+          <Popover open={open} onOpenChange={setOpen}>
+            <PopoverTrigger asChild>
+              <Button
+                variant="outline"
+                role="combobox"
+                aria-expanded={open}
+                className="flex-1 sm:flex-none sm:w-[250px] h-10 sm:h-9 text-xs rounded-full justify-between cursor-pointer bg-card border-slate-200/90 dark:border-zinc-800 pl-2 pr-3 shadow-2xs hover:bg-slate-50 dark:hover:bg-zinc-800/60 transition-all duration-200 group"
+              >
+                <span className="flex items-center gap-2.5 truncate min-w-0">
+                  <span className="size-6 rounded-full bg-brand/10 dark:bg-brand/20 flex items-center justify-center text-brand dark:text-blue-300 shrink-0 transition-transform duration-200 group-hover:scale-105">
+                    <Building2 className="size-3.5" />
                   </span>
-                  <ChevronsUpDown className="ml-1 h-3.5 w-3.5 shrink-0 opacity-50" />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-[280px] p-0 border border-border rounded-xl bg-popover shadow-xl" align="end">
-                <div className="flex items-center border-b px-3 border-border">
-                  <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
-                  <Input
-                    placeholder="Search schools..."
-                    value={tenantSearch}
-                    onChange={(e) => onTenantSearchChange(e.target.value)}
-                    className="flex h-9 w-full rounded-md bg-transparent py-3 text-xs outline-none border-none focus-visible:ring-0 focus-visible:ring-offset-0 placeholder:text-muted-foreground"
-                  />
-                </div>
-                <ScrollArea className="h-48 p-1">
-                  {filteredTenants.length === 0 ? (
-                    <div className="p-3 text-xs text-muted-foreground text-center">No schools found.</div>
-                  ) : (
-                    <>
-                      {filteredTenants.map((t, index) => (
+                  <span
+                    className={cn(
+                      "truncate",
+                      selectedTenant
+                        ? "font-semibold text-foreground"
+                        : "font-medium text-muted-foreground"
+                    )}
+                  >
+                    {selectedTenant
+                      ? tenants.find((t) => t.id === selectedTenant)?.name || "Select School"
+                      : "Select School"}
+                  </span>
+                </span>
+                <ChevronsUpDown className="ml-2 size-3.5 shrink-0 text-muted-foreground opacity-60 transition-opacity duration-200 group-hover:opacity-100" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent
+              className="w-[calc(100vw-2rem)] sm:w-[320px] max-w-sm p-0 border border-slate-200/90 dark:border-zinc-800 bg-card shadow-xl rounded-2xl overflow-hidden duration-200 ease-out"
+              align="end"
+              side="bottom"
+              sideOffset={6}
+            >
+              <div className="flex items-center border-b border-slate-100 dark:border-zinc-800 px-3">
+                <Search className="mr-2 size-3.5 shrink-0 text-brand dark:text-blue-400" />
+                <Input
+                  placeholder="Search schools..."
+                  value={tenantSearch}
+                  onChange={(e) => onTenantSearchChange(e.target.value)}
+                  className="flex h-10 w-full bg-transparent dark:bg-transparent py-2 text-xs outline-none border-0 shadow-none rounded-none focus-visible:ring-0 focus-visible:ring-offset-0 placeholder:text-muted-foreground"
+                />
+              </div>
+              <div className="no-scrollbar max-h-60 overflow-y-auto p-1.5">
+                {filteredTenants.length === 0 ? (
+                  <div className="py-6 px-3 text-xs text-muted-foreground text-center">
+                    No schools found.
+                  </div>
+                ) : (
+                  <HoverList pillClassName="rounded-xl" className="space-y-0.5">
+                    {filteredTenants.map((t, index) => {
+                      const isSelected = selectedTenant === t.id;
+                      return (
                         <button
                           key={`${t.id}-${index}`}
+                          type="button"
+                          role="option"
+                          aria-selected={isSelected}
                           ref={index === filteredTenants.length - 1 ? lastTenantElementRef : null}
                           onClick={() => {
                             onTenantChange(t.id);
                             setOpen(false);
                             onTenantSearchChange("");
                           }}
-                          className="flex items-center justify-between w-full text-left px-3 py-1.5 text-xs hover:bg-muted rounded-md transition-colors cursor-pointer"
+                          className={cn(
+                            "relative z-10 flex items-center justify-between w-full text-left px-3 py-2 text-xs rounded-xl transition-colors duration-150 cursor-pointer group",
+                            isSelected
+                              ? "bg-brand/10 dark:bg-brand/15 text-brand dark:text-blue-300"
+                              : "text-foreground"
+                          )}
                         >
-                          <span className="font-medium truncate pr-2">{t.name}</span>
-                          {selectedTenant === t.id && (
-                            <Check className="h-3.5 w-3.5 text-primary shrink-0" />
+                          <div className="flex flex-col truncate pr-2 min-w-0">
+                            <span
+                              className={cn(
+                                "font-medium truncate transition-colors",
+                                isSelected
+                                  ? "text-brand dark:text-blue-300 font-semibold"
+                                  : "text-foreground group-hover:text-brand dark:group-hover:text-blue-300"
+                              )}
+                            >
+                              {t.name}
+                            </span>
+                            {t.slug && (
+                              <span className="text-[10px] font-mono text-muted-foreground truncate mt-0.5">
+                                {t.slug}
+                              </span>
+                            )}
+                          </div>
+                          {isSelected && (
+                            <Check className="size-3.5 text-brand dark:text-blue-400 shrink-0" />
                           )}
                         </button>
-                      ))}
-                      {isFetchingNextPage && (
-                        <div className="flex items-center justify-center p-2 text-muted-foreground gap-1.5">
-                          <Loader2 className="size-3 animate-spin" />
-                          <span className="text-xs">Loading...</span>
-                        </div>
-                      )}
-                    </>
-                  )}
-                </ScrollArea>
-              </PopoverContent>
-            </Popover>
-          </div>
+                      );
+                    })}
+                    {isFetchingNextPage && (
+                      <div className="flex items-center justify-center py-2.5 text-muted-foreground gap-1.5">
+                        <Loader2 className="size-3.5 animate-spin text-brand dark:text-blue-400" />
+                        <span className="text-xs">Loading...</span>
+                      </div>
+                    )}
+                  </HoverList>
+                )}
+              </div>
+            </PopoverContent>
+          </Popover>
 
           {/* New Setup button */}
           <Button
-            className="h-9 px-3.5 sm:px-4 text-xs sm:text-sm font-semibold rounded-xl gap-1.5 bg-blue-600 hover:bg-blue-700 text-white shrink-0 shadow-xs cursor-pointer"
+            className="h-10 sm:h-9 px-3.5 sm:px-4 text-xs sm:text-sm font-semibold rounded-full gap-1.5 bg-brand hover:bg-brand/90 text-white shrink-0 shadow-xs cursor-pointer transition-all duration-200"
             onClick={onNewSetup}
           >
             <Plus className="size-3.5" />

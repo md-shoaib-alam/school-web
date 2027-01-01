@@ -88,27 +88,27 @@ export function TransactionTable() {
   const endEntry = Math.min(page * limit, totalCount);
 
   return (
-    <Card className="border rounded-xl bg-card animate-in fade-in duration-500">
-      <CardHeader className="pb-2 space-y-4 md:space-y-0 md:flex-row md:items-center md:justify-between">
+    <Card className="border border-slate-200/90 dark:border-zinc-800 rounded-2xl bg-card shadow-2xs py-0 gap-0 overflow-hidden">
+      <CardHeader className="p-4 sm:p-5 border-b border-slate-100 dark:border-zinc-800 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
-          <CardTitle className="text-base flex items-center gap-2">
-            <Receipt className="size-4 text-emerald-600" /> Transaction History
+          <CardTitle className="text-sm sm:text-base font-bold flex items-center gap-2">
+            <Receipt className="size-4 text-brand dark:text-blue-400" /> Transaction History
           </CardTitle>
-          <CardDescription className="flex items-center gap-1.5 mt-0.5">
-            {totalCount} payment records
+          <CardDescription className="text-xs mt-0.5 tabular-nums">
+            {totalCount} payment {totalCount === 1 ? "record" : "records"}
           </CardDescription>
         </div>
 
-        <div className="flex items-center bg-muted p-0.5 rounded-lg w-fit shrink-0">
+        <div className="flex items-center bg-muted border border-border p-0.5 rounded-full w-fit shrink-0">
           {(['all', 'today', 'yesterday', 'week'] as const).map((range) => (
             <button
               key={range}
               type="button"
               onClick={() => handleRangeChange(range)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all capitalize ${
+              className={`px-3.5 py-1.5 text-xs font-semibold rounded-full transition-colors capitalize cursor-pointer ${
                 dateRange === range
-                  ? "bg-card text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "bg-brand text-white shadow-2xs"
+                  : "text-muted-foreground hover:text-foreground hover:bg-slate-200/70 dark:hover:bg-white/[0.07]"
               }`}
             >
               {range === 'week' ? '7 Days' : range}
@@ -117,17 +117,17 @@ export function TransactionTable() {
         </div>
       </CardHeader>
 
-      <CardContent>
-        <div className="rounded-xl border border-border overflow-hidden">
+      <CardContent className="p-0">
+        <div className="overflow-x-auto">
           <Table>
-            <TableHeader>
-              <TableRow className="bg-muted/50">
-                <TableHead className="w-[30%] text-xs font-medium text-muted-foreground">School / Parent</TableHead>
-                <TableHead className="w-[15%] text-xs font-medium text-muted-foreground text-center">Plan</TableHead>
-                <TableHead className="w-[15%] text-xs font-medium text-muted-foreground text-right">Amount</TableHead>
-                <TableHead className="w-[15%] text-xs font-medium text-muted-foreground text-center">Status</TableHead>
-                <TableHead className="w-[10%] text-xs font-medium text-muted-foreground text-center">Method</TableHead>
-                <TableHead className="w-[15%] text-xs font-medium text-muted-foreground text-right">Date</TableHead>
+            <TableHeader className="bg-transparent">
+              <TableRow className="hover:bg-transparent border-b border-slate-100 dark:border-zinc-800">
+                <TableHead className="h-12 w-[30%] pl-5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 whitespace-nowrap">School / Parent</TableHead>
+                <TableHead className="h-12 w-[15%] text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 text-center whitespace-nowrap">Plan</TableHead>
+                <TableHead className="h-12 w-[15%] text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 text-right whitespace-nowrap">Amount</TableHead>
+                <TableHead className="h-12 w-[15%] text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 text-center whitespace-nowrap">Status</TableHead>
+                <TableHead className="h-12 w-[10%] text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 text-center whitespace-nowrap">Method</TableHead>
+                <TableHead className="h-12 w-[15%] pr-5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 text-right whitespace-nowrap">Date</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -142,11 +142,16 @@ export function TransactionTable() {
                   </TableRow>
                 ))
               ) : subscriptions.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={6} className="h-32 text-center">
-                    <div className="flex flex-col items-center justify-center text-muted-foreground">
-                      <Receipt className="size-8 mb-2 opacity-20" />
-                      <span className="text-sm font-medium">No transactions found for this period</span>
+                <TableRow className="hover:bg-transparent">
+                  <TableCell colSpan={6} className="py-14 text-center">
+                    <div className="flex flex-col items-center justify-center">
+                      <div className="size-14 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-8 ring-brand/5 dark:ring-brand/10 flex items-center justify-center mb-4">
+                        <Receipt className="size-6" />
+                      </div>
+                      <p className="text-sm font-semibold text-foreground">No transactions found</p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        No payment records match this period.
+                      </p>
                     </div>
                   </TableCell>
                 </TableRow>
@@ -157,45 +162,45 @@ export function TransactionTable() {
                   const planCfg = planBadgeConfig[sub.planName] || planBadgeConfig.Basic;
 
                   return (
-                    <TableRow key={sub.id} className="hover:bg-muted/50 transition-colors h-14">
-                      <TableCell>
+                    <TableRow key={sub.id} className="hover:bg-slate-50/70 dark:hover:bg-zinc-800/40 transition-colors border-b border-slate-100 dark:border-zinc-800/80 last:border-none">
+                      <TableCell className="pl-5 py-3.5">
                         <div className="font-semibold text-sm truncate max-w-[180px]">{sub.tenant?.name || "Unknown School"}</div>
                         <div className="text-xs text-muted-foreground font-medium flex items-center gap-1">
                           Paid by {sub.parent?.user?.name || "System"}
                         </div>
                       </TableCell>
-                      <TableCell className="text-center">
+                      <TableCell className="text-center py-3.5">
                         <Badge
                           variant="outline"
-                          className={`${planCfg.bg} ${planCfg.text} ${planCfg.border} text-xs font-medium`}
+                          className={`${planCfg.bg} ${planCfg.text} ${planCfg.border} rounded-full text-xs font-medium`}
                         >
                           {sub.planName}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-right font-semibold text-foreground">
+                      <TableCell className="text-right font-semibold text-foreground tabular-nums py-3.5">
                         <div className="flex items-center justify-end">
-                          <IndianRupee className="size-3.5 mr-0.5" />
+                          <IndianRupee className="size-3.5 mr-0.5 text-muted-foreground" />
                           {sub.amount.toLocaleString()}
                         </div>
                       </TableCell>
-                      <TableCell className="text-center">
+                      <TableCell className="text-center py-3.5">
                         <div className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border ${st.bg} ${st.text} ${st.border} text-xs font-medium mx-auto`}>
                           <div className={`size-1.5 rounded-full ${st.dot}`} />
                           {st.label}
                         </div>
                       </TableCell>
-                      <TableCell className="text-center">
+                      <TableCell className="text-center py-3.5">
                         <div className={`inline-flex items-center justify-center gap-1.5 text-xs font-medium ${meth.color}`}>
                           {meth.icon}
                           <span className="hidden md:inline">{meth.label}</span>
                         </div>
                       </TableCell>
-                      <TableCell className="text-right" suppressHydrationWarning>
+                      <TableCell className="text-right pr-5 py-3.5" suppressHydrationWarning>
                         <div className="flex flex-col items-end">
-                          <div className="text-sm font-medium text-foreground">
+                          <div className="text-sm font-medium text-foreground tabular-nums">
                             {formatTxDate(sub.createdAt)}
                           </div>
-                          <div className="text-xs text-muted-foreground font-medium flex items-center gap-1">
+                          <div className="text-xs text-muted-foreground font-medium flex items-center gap-1 tabular-nums">
                             <CalendarDays className="size-3" />
                             {formatTxTime(sub.createdAt)}
                           </div>
@@ -209,14 +214,16 @@ export function TransactionTable() {
           </Table>
         </div>
 
-        <div className="mt-4 pt-4 border-t border-border">
-          <DataTablePagination
-            page={page}
-            totalPages={totalPages}
-            onPageChange={setPage}
-            summary={totalCount > 0 ? `Showing ${startEntry}–${endEntry} of ${totalCount}` : undefined}
-          />
-        </div>
+        {totalCount > 0 && totalPages > 1 && (
+          <div className="px-5 py-3.5 border-t border-slate-100 dark:border-zinc-800">
+            <DataTablePagination
+              page={page}
+              totalPages={totalPages}
+              onPageChange={setPage}
+              summary={`Showing ${startEntry}–${endEntry} of ${totalCount}`}
+            />
+          </div>
+        )}
       </CardContent>
     </Card>
   );

@@ -23,7 +23,7 @@ export function StaffHeader({
   return (
     <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
       <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
-        <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+        <span className="grid size-4 place-items-center text-brand dark:text-blue-400 shrink-0">
           <ShieldCheck className="size-3.5" />
         </span>
         <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
@@ -36,7 +36,7 @@ export function StaffHeader({
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
           <Input
             placeholder="Search staff..."
-            className="pl-9 pr-8 h-9 text-xs rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 shadow-2xs"
+            className="pl-9 pr-8 h-9 text-xs rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 shadow-2xs focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
           />
@@ -59,7 +59,7 @@ export function StaffHeader({
             size="icon"
             className={`size-7.5 rounded-full transition-colors cursor-pointer ${
               viewMode === "grid"
-                ? "bg-white dark:bg-zinc-900 text-[#0F766E] dark:text-[#2DD4BF] shadow-2xs font-semibold"
+                ? "bg-white dark:bg-zinc-900 text-brand dark:text-blue-300 shadow-2xs font-semibold"
                 : "text-muted-foreground hover:text-foreground"
             }`}
             onClick={() => onViewModeChange("grid")}
@@ -72,7 +72,7 @@ export function StaffHeader({
             size="icon"
             className={`size-7.5 rounded-full transition-colors cursor-pointer ${
               viewMode === "table"
-                ? "bg-white dark:bg-zinc-900 text-[#0F766E] dark:text-[#2DD4BF] shadow-2xs font-semibold"
+                ? "bg-white dark:bg-zinc-900 text-brand dark:text-blue-300 shadow-2xs font-semibold"
                 : "text-muted-foreground hover:text-foreground"
             }`}
             onClick={() => onViewModeChange("table")}

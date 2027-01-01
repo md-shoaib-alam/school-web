@@ -81,10 +81,10 @@ export function DetailTenantDialog({
   return (
     <Dialog open={detailOpen} onOpenChange={onDetailOpenChange}>
       <DialogContent 
-        className="w-full max-w-[95vw] md:max-w-4xl! p-0 overflow-hidden rounded-3xl  bg-[#F8FAFC] dark:bg-slate-950 shadow-2xl max-sm:!top-0 max-sm:!left-0 max-sm:!translate-x-0 max-sm:!translate-y-0 max-sm:!max-w-full max-sm:!w-screen max-sm:!h-[100dvh] max-sm:!rounded-none max-sm:!border-0"
+        className="flex flex-col w-full max-w-[95vw] md:max-w-4xl! max-h-[88dvh] p-0 gap-0 overflow-hidden rounded-3xl bg-card shadow-2xl max-sm:!top-0 max-sm:!left-0 max-sm:!translate-x-0 max-sm:!translate-y-0 max-sm:!max-w-full max-sm:!w-screen max-sm:!h-[100dvh] max-sm:!max-h-[100dvh] max-sm:!rounded-none max-sm:!border-0"
         showCloseButton={false}
       >
-        <div className="flex flex-col md:flex-row min-h-[520px] max-h-[92vh] max-sm:h-[100dvh] max-sm:max-h-[100dvh] max-sm:overflow-hidden">
+        <div className="flex flex-1 min-h-0 flex-col md:flex-row overflow-hidden">
           {/* Left Navigation Sidebar (Desktop Only) */}
           <div className="hidden md:flex w-56 bg-muted p-4 border-r  flex-col justify-between shrink-0">
             <div className="space-y-1">
@@ -145,14 +145,14 @@ export function DetailTenantDialog({
 
             {/* Bottom Delete button on Desktop */}
             {onDeleteClick && (
-              <div className="pt-4 border-t ">
+              <div className="pt-4 border-t border-slate-200/70 dark:border-zinc-800 shrink-0">
                 <Button
-                  variant="outline"
+                  variant="ghost"
                   size="sm"
-                  className="w-full text-rose-600 hover:text-rose-700 bg-rose-50/70 hover:bg-rose-100/80 border-rose-200/80 dark:bg-rose-950/30 dark:border-rose-900/40 text-xs font-medium h-9 rounded-xl gap-2 transition-colors"
+                  className="w-full text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/15 border border-rose-500/25 text-xs font-semibold h-9 rounded-full gap-2 transition-colors cursor-pointer"
                   onClick={() => onDeleteClick(viewingTenant)}
                 >
-                  <Trash2 className="size-3.5 text-rose-500" />
+                  <Trash2 className="size-3.5" />
                   Delete School
                 </Button>
               </div>
@@ -160,7 +160,7 @@ export function DetailTenantDialog({
           </div>
 
           {/* Right Main Content Area */}
-          <div className="flex-1 flex flex-col overflow-hidden max-h-[92vh] max-sm:max-h-full max-sm:h-full">
+          <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
             {/* Mobile Top App Bar (matching reference image) */}
             <div className="flex md:hidden shrink-0 items-center justify-between px-4 py-3 bg-card border-b  z-20">
               <button
@@ -183,7 +183,7 @@ export function DetailTenantDialog({
               </button>
             </div>
 
-            <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 flex-1 overflow-y-auto">
+            <div className="no-scrollbar p-4 sm:p-6 space-y-4 sm:space-y-6 flex-1 min-h-0 overflow-y-auto">
               {/* Header Card matching reference (clean gradient, logo emblem, badges, meta details, NO right illustration) */}
               <div className="relative rounded-2xl sm:rounded-3xl bg-gradient-to-r from-blue-50/90 via-sky-50/40 to-indigo-50/30 dark:from-slate-900 dark:via-indigo-950/20 dark:to-slate-900 p-4 sm:p-6 border border-blue-100/70 shadow-2xs">
                 {/* Desktop Close Button */}
@@ -648,16 +648,16 @@ export function DetailTenantDialog({
             </div>
 
             {/* Desktop Bottom Modal Actions */}
-            <div className="hidden md:flex shrink-0 p-4 bg-card border-t  items-center justify-end gap-2.5">
+            <div className="hidden md:flex shrink-0 px-5 py-3.5 bg-card border-t border-slate-200/70 dark:border-zinc-800 items-center justify-end gap-2.5">
               <Button
                 variant="outline"
-                className="h-10 px-5 rounded-xl text-xs font-semibold text-foreground  hover:bg-muted transition-colors shadow-2xs"
+                className="h-10 px-5 rounded-full text-xs font-semibold text-foreground hover:bg-muted transition-colors shadow-2xs cursor-pointer"
                 onClick={() => onDetailOpenChange(false)}
               >
                 Close
               </Button>
               <Button
-                className="h-10 px-5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white gap-2 shadow-xs transition-colors"
+                className="h-10 px-5 rounded-full text-xs font-semibold bg-brand hover:bg-brand/90 text-white gap-2 shadow-xs transition-colors cursor-pointer"
                 onClick={() => {
                   onDetailOpenChange(false);
                   onEditClick(viewingTenant);

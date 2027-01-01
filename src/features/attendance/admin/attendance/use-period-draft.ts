@@ -117,6 +117,7 @@ export function usePeriodDraft(classId: string, days: RegisterDay[]) {
           "attendance-slots",
           "teacher-attendance",
           "attendance-status",
+          "attendance-day-summary",
           "attendance-classes",
         ].map((key) => client.invalidateQueries({ queryKey: [key] })),
       );

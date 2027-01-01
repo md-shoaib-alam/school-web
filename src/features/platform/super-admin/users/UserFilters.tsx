@@ -18,8 +18,6 @@ import {
   Users, 
   CircleDot, 
   SlidersHorizontal,
-  Download,
-  Plus,
   X
 } from "lucide-react";
 import { ROLES, STATUS_OPTIONS, TenantInfo } from "./types";
@@ -42,8 +40,6 @@ interface UserFiltersProps {
   totalCount: number;
   startItem: number;
   endItem: number;
-  onExport?: () => void;
-  onAddUser?: () => void;
 }
 
 export function UserFilters({
@@ -64,8 +60,6 @@ export function UserFilters({
   totalCount,
   startItem,
   endItem,
-  onExport,
-  onAddUser,
 }: UserFiltersProps) {
   const [open, setOpen] = useState(false);
 
@@ -107,7 +101,7 @@ export function UserFilters({
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
             <Input
               placeholder="Search users..."
-              className="pl-9 pr-8 h-9 bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 rounded-full text-xs placeholder:text-muted-foreground shadow-2xs"
+              className="pl-9 pr-8 h-9 bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 rounded-full text-xs placeholder:text-muted-foreground shadow-2xs focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0"
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
             />
@@ -126,7 +120,7 @@ export function UserFilters({
           <div className="grid grid-cols-3 sm:flex sm:items-center gap-1.5 sm:gap-2">
             {/* Role Filter */}
             <Select value={roleFilter} onValueChange={onRoleFilterChange}>
-              <SelectTrigger className="h-9 w-full sm:w-[125px] rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-[11px] sm:text-xs font-medium shadow-2xs px-3 truncate">
+              <SelectTrigger className="h-9 w-full sm:w-auto sm:min-w-[125px] rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-[11px] sm:text-xs font-medium shadow-2xs px-3.5 truncate focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0">
                 <div className="flex items-center gap-1.5 truncate">
                   <Users className="size-3.5 text-muted-foreground shrink-0 hidden sm:inline" />
                   <SelectValue placeholder="All Roles" />
@@ -180,7 +174,7 @@ export function UserFilters({
                     className="flex items-center justify-between w-full text-left px-3 py-2 text-xs hover:bg-accent/80 rounded-lg transition-colors cursor-pointer"
                   >
                     <span className="font-semibold text-foreground">All Schools</span>
-                    {tenantFilter === "all" && <Check className="size-3.5 text-[#0D9488] shrink-0" />}
+                    {tenantFilter === "all" && <Check className="size-3.5 text-brand dark:text-blue-400 shrink-0" />}
                   </button>
 
                   {filteredTenants.length === 0 ? (
@@ -198,7 +192,7 @@ export function UserFilters({
                         className="flex items-center justify-between w-full text-left px-3 py-2 text-xs hover:bg-accent/80 rounded-lg transition-colors cursor-pointer"
                       >
                         <span className="font-medium text-foreground truncate pr-2">{t.name}</span>
-                        {tenantFilter === t.id && <Check className="size-3.5 text-[#0D9488] shrink-0" />}
+                        {tenantFilter === t.id && <Check className="size-3.5 text-brand dark:text-blue-400 shrink-0" />}
                       </button>
                     ))
                   )}
@@ -208,7 +202,7 @@ export function UserFilters({
 
             {/* Status Filter */}
             <Select value={statusFilter} onValueChange={onStatusFilterChange}>
-              <SelectTrigger className="h-9 w-full sm:w-[120px] rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-[11px] sm:text-xs font-medium shadow-2xs px-3 truncate">
+              <SelectTrigger className="h-9 w-full sm:w-auto sm:min-w-[132px] rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-[11px] sm:text-xs font-medium shadow-2xs px-3.5 truncate focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0">
                 <div className="flex items-center gap-1.5 truncate">
                   <CircleDot className="size-3.5 text-muted-foreground shrink-0 hidden sm:inline" />
                   <SelectValue placeholder="All Status" />
@@ -225,42 +219,25 @@ export function UserFilters({
           </div>
         </div>
 
-        {/* Right: Reset (only when active), Export, Add User */}
-        <div className="flex items-center justify-between lg:justify-end gap-2 shrink-0">
-          <p className="lg:hidden text-[11px] font-medium text-muted-foreground tabular-nums">
-            {totalCount === 0 ? "0" : `${startItem}–${endItem}`} of {totalCount.toLocaleString()}
-          </p>
+        {/* Right: Count (mobile) + Reset (only when active) */}
+        {(hasActiveFilters || totalCount > 0) && (
+          <div className="flex items-center justify-between lg:justify-end gap-2 shrink-0">
+            <p className="lg:hidden text-[11px] font-medium text-muted-foreground tabular-nums">
+              {totalCount === 0 ? "0" : `${startItem}–${endItem}`} of {totalCount.toLocaleString()}
+            </p>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
             {hasActiveFilters && (
               <Button
                 variant="outline"
                 onClick={handleResetFilters}
-                className="h-9 px-3 rounded-full border-[#0D9488]/30 bg-[#E6F4F1]/70 hover:bg-[#E6F4F1] text-[#0F766E] dark:bg-[#0D9488]/15 dark:text-[#2DD4BF] text-xs font-semibold gap-1.5 shadow-2xs cursor-pointer"
+                className="h-9 px-3 rounded-full border-brand/25 bg-brand/10 hover:bg-brand/15 text-brand dark:bg-brand/20 dark:text-blue-300 text-xs font-semibold gap-1.5 shadow-2xs cursor-pointer"
               >
                 <SlidersHorizontal className="size-3.5" />
                 <span>Reset</span>
               </Button>
             )}
-
-            <Button
-              variant="outline"
-              onClick={onExport}
-              className="h-9 px-3.5 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] text-foreground text-xs font-semibold gap-1.5 shadow-2xs transition-colors cursor-pointer"
-            >
-              <Download className="size-3.5 text-[#0D9488]" />
-              <span className="hidden xs:inline">Export</span>
-            </Button>
-
-            <Button
-              onClick={onAddUser}
-              className="h-9 px-4 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold gap-1.5 shadow-xs transition-colors cursor-pointer"
-            >
-              <Plus className="size-3.5" />
-              <span>Add User</span>
-            </Button>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

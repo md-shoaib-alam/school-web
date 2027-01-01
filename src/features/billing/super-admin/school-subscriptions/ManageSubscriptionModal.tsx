@@ -55,54 +55,54 @@ export function ManageSubscriptionModal({
       <Dialog open={isOpen} onOpenChange={onOpenChange}>
         <DialogContent
           showCloseButton={false}
-          className="p-0 sm:max-w-4xl md:max-w-[880px] w-[calc(100%-1.5rem)] max-h-[92vh] overflow-y-auto rounded-3xl border  shadow-2xl bg-white dark:bg-slate-950"
+          className="flex flex-col gap-0 p-0 sm:max-w-4xl md:max-w-[880px] w-[calc(100%-1.5rem)] max-h-[88dvh] overflow-hidden rounded-3xl border border-slate-200/90 dark:border-zinc-800 shadow-2xl bg-card"
         >
           {/* Header */}
-          <div className="flex items-center justify-between p-4 sm:px-6 sm:py-5 border-b ">
-            <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
-              <div className="size-11 sm:size-12 rounded-2xl bg-blue-50 dark:bg-blue-950/70 border border-blue-100 dark:border-blue-900/50 flex items-center justify-center shrink-0 overflow-hidden">
+          <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4 border-b border-slate-200/80 dark:border-zinc-800 shrink-0">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="size-10 sm:size-11 rounded-full bg-slate-100 dark:bg-zinc-800 border border-slate-200/70 dark:border-zinc-700/70 flex items-center justify-center shrink-0 overflow-hidden">
                 {editingTenant?.logo ? (
                   <Image
                     src={editingTenant.logo}
                     alt={editingTenant.name || "School"}
-                    width={48}
-                    height={48}
+                    width={44}
+                    height={44}
                     className="object-contain w-full h-full"
                   />
                 ) : (
-                  <span className="text-blue-600 dark:text-blue-400 font-bold text-sm sm:text-base">
+                  <span className="text-slate-600 dark:text-zinc-300 font-semibold text-xs sm:text-sm">
                     {editingTenant?.name ? editingTenant.name.slice(0, 2).toUpperCase() : "SC"}
                   </span>
                 )}
               </div>
               <div className="min-w-0">
-                <h3 className="text-sm sm:text-lg font-bold text-foreground truncate">
+                <h3 className="text-sm sm:text-base font-bold text-foreground truncate leading-tight">
                   Manage Subscription
                 </h3>
-                <p className="text-xs text-muted-foreground truncate">
+                <p className="text-xs text-muted-foreground truncate mt-0.5">
                   {editingTenant?.name}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-              <div className="hidden sm:flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 text-xs">
-                <span className="size-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+              <div className="hidden sm:flex items-center gap-2 px-3 h-8.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/60 text-xs">
+                <span className="size-1.5 rounded-full bg-emerald-500 shrink-0" />
                 <Select
                   value={editingTenant?.status || "active"}
                   onValueChange={(v) => setEditingTenant({ ...editingTenant, status: v })}
                 >
-                  <SelectTrigger className="h-auto p-0 border-0 bg-transparent shadow-none font-semibold text-emerald-700 dark:text-emerald-300 capitalize text-xs focus:ring-0 gap-1 min-w-[64px] sm:min-w-[80px]">
+                  <SelectTrigger className="h-auto p-0 border-0! rounded-none bg-transparent! hover:bg-transparent! shadow-none! font-semibold text-emerald-700 dark:text-emerald-300 capitalize text-xs focus:ring-0 focus-visible:ring-0 gap-1 w-auto min-w-0 cursor-pointer">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="text-xs">
+                  <SelectContent className="text-xs rounded-xl">
                     <SelectItem value="active">Active</SelectItem>
                     <SelectItem value="trial">Trial Mode</SelectItem>
                     <SelectItem value="suspended">Suspended</SelectItem>
                   </SelectContent>
                 </Select>
                 {editingTenant?.startDate && (
-                  <span className="text-[11px] text-muted-foreground">
+                  <span className="text-[11px] text-emerald-700/70 dark:text-emerald-300/70 border-l border-emerald-500/25 pl-2 whitespace-nowrap tabular-nums">
                     Since {format(new Date(editingTenant.startDate), "MMM d, yyyy")}
                   </span>
                 )}
@@ -111,8 +111,9 @@ export function ManageSubscriptionModal({
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-8 rounded-full text-muted-foreground hover:text-foreground dark:hover:text-muted-foreground hover:bg-accent"
+                className="size-8 rounded-full text-muted-foreground hover:text-foreground hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
                 onClick={() => onOpenChange(false)}
+                aria-label="Close modal"
               >
                 <X className="size-4" />
               </Button>
@@ -120,34 +121,34 @@ export function ManageSubscriptionModal({
           </div>
 
           {/* Modal Body */}
-          <div className="p-4 sm:p-6 space-y-4 sm:space-y-5">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 items-start">
-              {/* Left Column: School Overview, Counts, Plan */}
-              <div className="space-y-3.5 sm:space-y-4">
-                <div className="p-3.5 sm:p-4 rounded-2xl border  bg-muted flex flex-col gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="relative size-14 sm:size-16 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/50 flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
+          <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar p-4 sm:p-5 space-y-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+              {/* Left Column: School Overview, Plan, Dates */}
+              <div className="flex flex-col gap-3.5">
+                <div className="p-4 rounded-2xl border border-border/80 bg-muted/30 flex flex-col gap-3.5">
+                  <div className="flex items-center gap-3.5">
+                    <div className="relative size-12 sm:size-13 rounded-2xl bg-muted border border-border/80 flex items-center justify-center shrink-0 overflow-hidden">
                       {editingTenant?.logo ? (
                         <Image
                           src={editingTenant.logo}
                           alt={editingTenant.name || "School"}
-                          width={64}
-                          height={64}
+                          width={52}
+                          height={52}
                           className="object-contain w-full h-full"
                         />
                       ) : (
-                        <span className="text-blue-600 dark:text-blue-400 font-bold text-xl">
+                        <span className="text-foreground/80 font-bold text-base">
                           {editingTenant?.name ? editingTenant.name.slice(0, 2).toUpperCase() : "SC"}
                         </span>
                       )}
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <h4 className="font-bold text-sm sm:text-base text-foreground truncate">
+                      <h4 className="font-bold text-sm sm:text-[15px] text-foreground truncate">
                         {editingTenant?.name}
                       </h4>
                       <div className="flex items-center gap-1.5 mt-0.5">
-                        <span className="text-xs text-muted-foreground font-normal truncate">
+                        <span className="text-xs text-muted-foreground font-mono truncate">
                           /{editingTenant?.slug || "school"}
                         </span>
                         {editingTenant?.slug && (
@@ -156,7 +157,7 @@ export function ManageSubscriptionModal({
                             target="_blank"
                             rel="noopener noreferrer"
                             title={`https://schoolconnect.in/${editingTenant.slug}`}
-                            className="text-muted-foreground hover:text-blue-600 dark:hover:text-blue-400 transition-colors shrink-0"
+                            className="text-muted-foreground hover:text-brand dark:hover:text-blue-400 transition-colors shrink-0"
                           >
                             <ExternalLink className="size-3" />
                           </a>
@@ -169,201 +170,184 @@ export function ManageSubscriptionModal({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 pt-1 border-t ">
-                    <div className="bg-card border  rounded-xl p-2 sm:p-2.5 flex items-center gap-2 shadow-2xs">
-                      <div className="size-6.5 sm:size-7 rounded-lg bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
-                        <Users className="size-3 sm:size-3.5" />
+                  <div className="grid grid-cols-3 gap-2 pt-3 border-t border-border/60">
+                    <div className="bg-card border border-border/70 rounded-xl px-2.5 py-2 flex items-center gap-2">
+                      <div className="size-7 rounded-lg bg-brand/10 text-brand dark:text-blue-400 flex items-center justify-center shrink-0">
+                        <Users className="size-3.5" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs sm:text-sm font-bold text-foreground leading-tight">
+                        <p className="text-sm font-bold text-foreground leading-tight tabular-nums">
                           {editingTenant?.studentCount ?? 0}
                         </p>
-                        <p className="text-[9px] sm:text-[10px] text-muted-foreground truncate">Students</p>
+                        <p className="text-[10px] text-muted-foreground truncate">Students</p>
                       </div>
                     </div>
 
-                    <div className="bg-card border  rounded-xl p-2 sm:p-2.5 flex items-center gap-2 shadow-2xs">
-                      <div className="size-6.5 sm:size-7 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-                        <GraduationCap className="size-3 sm:size-3.5" />
+                    <div className="bg-card border border-border/70 rounded-xl px-2.5 py-2 flex items-center gap-2">
+                      <div className="size-7 rounded-lg bg-brand/10 text-brand dark:text-blue-400 flex items-center justify-center shrink-0">
+                        <GraduationCap className="size-3.5" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs sm:text-sm font-bold text-foreground leading-tight">
+                        <p className="text-sm font-bold text-foreground leading-tight tabular-nums">
                           {editingTenant?.teacherCount ?? 0}
                         </p>
-                        <p className="text-[9px] sm:text-[10px] text-muted-foreground truncate">Teachers</p>
+                        <p className="text-[10px] text-muted-foreground truncate">Teachers</p>
                       </div>
                     </div>
 
-                    <div className="bg-card border  rounded-xl p-2 sm:p-2.5 flex items-center gap-2 shadow-2xs">
-                      <div className="size-6.5 sm:size-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                        <UserCheck className="size-3 sm:size-3.5" />
+                    <div className="bg-card border border-border/70 rounded-xl px-2.5 py-2 flex items-center gap-2">
+                      <div className="size-7 rounded-lg bg-brand/10 text-brand dark:text-blue-400 flex items-center justify-center shrink-0">
+                        <UserCheck className="size-3.5" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs sm:text-sm font-bold text-foreground leading-tight">
+                        <p className="text-sm font-bold text-foreground leading-tight tabular-nums">
                           {editingTenant?.parentCount ?? 0}
                         </p>
-                        <p className="text-[9px] sm:text-[10px] text-muted-foreground truncate">Parents</p>
+                        <p className="text-[10px] text-muted-foreground truncate">Parents</p>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="p-3.5 sm:p-4 rounded-2xl border border-amber-200/90 dark:border-amber-900/40 bg-amber-50/50 dark:bg-amber-950/15 flex items-center justify-between gap-3 shadow-2xs">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="size-10 sm:size-11 rounded-2xl bg-amber-100/80 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                      <Crown className="size-5" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-foreground">
-                        Current Plan
-                      </p>
-                      <div className="flex items-baseline gap-2 mt-0.5">
-                        <span className="px-2.5 py-0.5 rounded-lg bg-amber-100/90 dark:bg-amber-900/40 text-amber-900 dark:text-amber-200 font-semibold text-xs capitalize">
+                {/* Current Plan Card */}
+                <div className="p-4 rounded-2xl border border-border/80 bg-muted/30 flex-1 flex flex-col justify-center gap-2">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="size-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0">
+                        <Crown className="size-4.5" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-medium text-muted-foreground">
+                          Current Plan
+                        </p>
+                        <span className="inline-flex items-center mt-0.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 font-semibold text-xs capitalize">
                           {editingTenant?.plan ? `${editingTenant.plan} Plan` : "Starter Plan"}
                         </span>
                       </div>
-                      <p className="text-[11px] text-muted-foreground truncate mt-1">
-                        {SCHOOL_PLANS.find((p) => p.id === editingTenant?.plan)?.description?.split(".")[0] || "Basic features for small schools"}
-                      </p>
+                    </div>
+
+                    <Select
+                      value={editingTenant?.plan}
+                      onValueChange={(v) => {
+                        const selectedPlan = SCHOOL_PLANS.find((p) => p.id === v);
+                        if (selectedPlan) {
+                          setEditingTenant({
+                            ...editingTenant,
+                            plan: v,
+                            maxStudents: selectedPlan.limits.students,
+                            maxTeachers: selectedPlan.limits.teachers,
+                            maxParents: selectedPlan.limits.parents,
+                            maxClasses: selectedPlan.limits.classes,
+                          });
+                        } else {
+                          setEditingTenant({ ...editingTenant, plan: v });
+                        }
+                      }}
+                    >
+                      <SelectTrigger className="h-8.5 px-3 border border-border/80 bg-card text-brand dark:text-blue-300 hover:bg-muted/60 shrink-0 rounded-full gap-1.5 shadow-2xs cursor-pointer [&_svg]:size-3.5 [&_svg]:text-brand dark:[&_svg]:text-blue-300 w-auto">
+                        <RefreshCw className="size-3 shrink-0" />
+                        <span className="text-xs font-semibold whitespace-nowrap">Change Plan</span>
+                      </SelectTrigger>
+                      <SelectContent className="text-xs rounded-xl">
+                        {SCHOOL_PLANS.map((plan) => (
+                          <SelectItem key={plan.id} value={plan.id}>
+                            {plan.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <p className="text-[11px] text-muted-foreground leading-relaxed pl-[52px]">
+                    {SCHOOL_PLANS.find((p) => p.id === editingTenant?.plan)?.description?.split(".")[0] || "Basic features for small schools"}
+                  </p>
+                </div>
+
+                {/* License Dates */}
+                <div className="hidden sm:grid grid-cols-2 gap-3 items-end">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold text-muted-foreground pl-1">License Start Date</Label>
+                    <div className="h-10 px-3 rounded-full border border-border/80 bg-muted/30 flex items-center justify-center gap-2 text-xs font-semibold text-foreground tabular-nums">
+                      <Calendar className="size-3.5 text-muted-foreground shrink-0" />
+                      <span>
+                        {editingTenant?.startDate
+                          ? format(new Date(editingTenant.startDate), "MMM d, yyyy")
+                          : "Oct 1, 2026"}
+                      </span>
                     </div>
                   </div>
 
-                  <Select
-                    value={editingTenant?.plan}
-                    onValueChange={(v) => {
-                      const selectedPlan = SCHOOL_PLANS.find((p) => p.id === v);
-                      if (selectedPlan) {
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold text-muted-foreground pl-1">License Expiry Date</Label>
+                    <DatePicker
+                      className="w-full h-10 justify-center text-center rounded-full border-border/80 bg-muted/30 hover:bg-muted/50 text-foreground font-semibold shadow-none tabular-nums [&_svg]:size-3.5 [&_svg]:text-muted-foreground"
+                      date={editingTenant?.endDate ? new Date(editingTenant.endDate) : undefined}
+                      onChange={(date) =>
                         setEditingTenant({
                           ...editingTenant,
-                          plan: v,
-                          maxStudents: selectedPlan.limits.students,
-                          maxTeachers: selectedPlan.limits.teachers,
-                          maxParents: selectedPlan.limits.parents,
-                          maxClasses: selectedPlan.limits.classes,
-                        });
-                      } else {
-                        setEditingTenant({ ...editingTenant, plan: v });
+                          endDate: date ? format(date, "yyyy-MM-dd") : "",
+                        })
                       }
-                    }}
-                  >
-                    <SelectTrigger className="h-auto p-1 sm:h-8.5 sm:px-3 border-0 sm:border bg-transparent sm:bg-white dark:sm:bg-slate-900 sm: dark:sm: text-blue-600 dark:text-blue-400 hover:bg-transparent sm:hover:bg-blue-50/50 shrink-0 rounded-xl gap-1.5 shadow-none sm:shadow-2xs cursor-pointer [&_svg]:size-5 sm:[&_svg]:size-4 [&_svg]:text-foreground sm:[&_svg]:text-blue-600 dark:[&_svg]:text-muted-foreground">
-                      <RefreshCw className="size-3 text-blue-600 dark:text-blue-400 hidden sm:inline" />
-                      <span className="hidden sm:inline text-xs font-semibold">Change Plan</span>
-                    </SelectTrigger>
-                    <SelectContent className="text-xs">
-                      {SCHOOL_PLANS.map((plan) => (
-                        <SelectItem key={plan.id} value={plan.id}>
-                          {plan.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="hidden sm:block">
-                  <div className="grid grid-cols-2 gap-3 items-end">
-                    <div className="space-y-1.5">
-                      <Label className="text-xs font-semibold text-foreground">License Start Date</Label>
-                      <div className="h-10 px-3 rounded-2xl border  bg-card flex items-center justify-center gap-2 text-xs font-semibold text-foreground shadow-2xs">
-                        <Calendar className="size-4 text-muted-foreground shrink-0" />
-                        <span className="text-xs">
-                          {editingTenant?.startDate
-                            ? format(new Date(editingTenant.startDate), "MMM d, yyyy")
-                            : "Oct 1, 2026"}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <Label className="text-xs font-semibold text-foreground">License Expiry Date</Label>
-                      <DatePicker
-                        className="w-full h-10 justify-center text-center rounded-2xl  bg-card text-foreground font-semibold shadow-2xs [&_svg]:size-4 [&_svg]:text-muted-foreground"
-                        date={editingTenant?.endDate ? new Date(editingTenant.endDate) : undefined}
-                        onChange={(date) =>
-                          setEditingTenant({
-                            ...editingTenant,
-                            endDate: date ? format(date, "yyyy-MM-dd") : "",
-                          })
-                        }
-                      />
-                    </div>
+                    />
                   </div>
                 </div>
               </div>
 
               {/* Right Column: Subscription Limits */}
-              <div className="space-y-3.5 sm:space-y-4">
-                <div className="p-3.5 sm:p-5 rounded-2xl border  bg-muted space-y-3.5 sm:space-y-4">
-                  <div className="flex items-center gap-2.5">
-                    <div className="size-8 sm:size-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-                      <Settings2 className="size-4" />
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-sm text-foreground">Subscription Limits</h4>
-                      <p className="text-xs text-muted-foreground">Set maximum limits for different modules</p>
-                    </div>
+              <div className="p-4 sm:p-5 rounded-2xl border border-border/80 bg-muted/30 flex flex-col justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="size-9 rounded-xl bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-400 flex items-center justify-center shrink-0">
+                    <Settings2 className="size-4" />
                   </div>
-
-                  <div className="space-y-3 pt-1">
-                    <div className="flex items-center justify-between p-2.5 rounded-xl border  bg-card">
-                      <span className="text-xs font-semibold text-foreground">Max Students</span>
-                      <input
-                        type="number"
-                        className="w-24 h-8 px-2 text-right text-xs font-bold border rounded-lg bg-background"
-                        value={editingTenant?.maxStudents ?? 100}
-                        onChange={(e) => setEditingTenant({ ...editingTenant, maxStudents: Number(e.target.value) })}
-                      />
-                    </div>
-                    <div className="flex items-center justify-between p-2.5 rounded-xl border  bg-card">
-                      <span className="text-xs font-semibold text-foreground">Max Teachers</span>
-                      <input
-                        type="number"
-                        className="w-24 h-8 px-2 text-right text-xs font-bold border rounded-lg bg-background"
-                        value={editingTenant?.maxTeachers ?? 20}
-                        onChange={(e) => setEditingTenant({ ...editingTenant, maxTeachers: Number(e.target.value) })}
-                      />
-                    </div>
-                    <div className="flex items-center justify-between p-2.5 rounded-xl border  bg-card">
-                      <span className="text-xs font-semibold text-foreground">Max Parents</span>
-                      <input
-                        type="number"
-                        className="w-24 h-8 px-2 text-right text-xs font-bold border rounded-lg bg-background"
-                        value={editingTenant?.maxParents ?? 150}
-                        onChange={(e) => setEditingTenant({ ...editingTenant, maxParents: Number(e.target.value) })}
-                      />
-                    </div>
-                    <div className="flex items-center justify-between p-2.5 rounded-xl border  bg-card">
-                      <span className="text-xs font-semibold text-foreground">Max Classes</span>
-                      <input
-                        type="number"
-                        className="w-24 h-8 px-2 text-right text-xs font-bold border rounded-lg bg-background"
-                        value={editingTenant?.maxClasses ?? 10}
-                        onChange={(e) => setEditingTenant({ ...editingTenant, maxClasses: Number(e.target.value) })}
-                      />
-                    </div>
+                  <div>
+                    <h4 className="font-bold text-sm text-foreground leading-tight">Subscription Limits</h4>
+                    <p className="text-xs text-muted-foreground mt-0.5">Set maximum limits for different modules</p>
                   </div>
                 </div>
 
-                <div className="hidden sm:flex p-4 bg-blue-50/60 dark:bg-blue-950/30 rounded-2xl border border-blue-100 dark:border-blue-900/50 items-start gap-3">
-                  <div className="size-6 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 flex items-center justify-center shrink-0 mt-0.5">
-                    <AlertCircle className="size-3.5" />
-                  </div>
-                  <div className="text-xs leading-relaxed text-blue-900 dark:text-blue-200">
-                    <p className="font-bold text-blue-950 dark:text-blue-100 text-xs">Important Information</p>
-                    <p className="text-[11px] text-blue-800/80 dark:text-blue-300/80 mt-1 leading-normal">
-                      Updating these settings will immediately affect the school's ability to login and add data.
-                    </p>
-                  </div>
+                <div className="space-y-2.5 flex-1 flex flex-col justify-center">
+                  {[
+                    { label: "Max Students", key: "maxStudents", fallback: 100 },
+                    { label: "Max Teachers", key: "maxTeachers", fallback: 20 },
+                    { label: "Max Parents", key: "maxParents", fallback: 150 },
+                    { label: "Max Classes", key: "maxClasses", fallback: 10 },
+                  ].map(({ label, key, fallback }) => (
+                    <div
+                      key={key}
+                      className="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-border/70 bg-card"
+                    >
+                      <span className="text-xs font-semibold text-foreground">{label}</span>
+                      <input
+                        type="number"
+                        className="w-24 h-8 px-3 text-right text-xs font-semibold tabular-nums border border-border/80 rounded-full bg-muted/40 text-foreground outline-none focus:border-brand dark:focus:border-brand transition-colors"
+                        value={editingTenant?.[key] ?? fallback}
+                        onChange={(e) =>
+                          setEditingTenant({ ...editingTenant, [key]: Number(e.target.value) })
+                        }
+                      />
+                    </div>
+                  ))}
                 </div>
               </div>
+            </div>
+
+            {/* Full-width Important Information Callout */}
+            <div className="hidden sm:flex px-4 py-3 bg-brand/5 dark:bg-brand/10 rounded-2xl border border-brand/20 items-center gap-3">
+              <div className="size-6 rounded-full bg-brand/15 text-brand dark:text-blue-400 flex items-center justify-center shrink-0">
+                <AlertCircle className="size-3.5" />
+              </div>
+              <p className="text-xs text-muted-foreground leading-normal">
+                <strong className="font-semibold text-foreground">Important Information:</strong>{" "}
+                Updating these settings will immediately affect the school&apos;s ability to login and add data.
+              </p>
             </div>
           </div>
 
           {/* Footer Actions */}
-          <div className="p-4 sm:px-6 sm:py-4 border-t  bg-muted flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-t border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
             <Button
               variant="outline"
-              className="hidden sm:flex h-10 px-4 rounded-xl text-xs font-semibold border-rose-200 text-rose-600 dark:text-rose-400 dark:border-rose-900/50 hover:bg-rose-50 dark:hover:bg-rose-950/30 gap-1.5"
+              className="hidden sm:inline-flex h-10 px-4 rounded-full text-xs font-semibold border-rose-200/90 text-rose-600 dark:text-rose-400 dark:border-rose-900/60 bg-transparent hover:bg-rose-50 dark:hover:bg-rose-950/30 gap-1.5 cursor-pointer"
               onClick={() => setIsConfirmCancelOpen(true)}
             >
               <AlertCircle className="size-3.5" />
@@ -373,16 +357,16 @@ export function ManageSubscriptionModal({
             <div className="grid grid-cols-2 sm:flex items-center gap-2.5 w-full sm:w-auto">
               <Button
                 variant="outline"
-                className="w-full sm:w-auto h-10 px-4 rounded-xl text-xs font-semibold  bg-card hover:bg-accent"
+                className="w-full sm:w-auto h-10 px-5 rounded-full text-xs font-semibold border-slate-200/90 dark:border-zinc-700 bg-card hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
                 onClick={() => onOpenChange(false)}
               >
                 Cancel
               </Button>
               <Button
-                className="w-full sm:w-auto h-10 px-5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white gap-2 shadow-xs"
+                className="w-full sm:w-auto h-10 px-5 rounded-full text-xs font-semibold bg-brand hover:bg-brand/90 text-white gap-2 shadow-xs cursor-pointer"
                 onClick={() => setIsConfirmUpdateOpen(true)}
               >
-                <ShieldCheck className="size-4 stroke-[2.5]" />
+                <ShieldCheck className="size-4 stroke-[2.25]" />
                 <span>Update License</span>
               </Button>
             </div>
@@ -392,9 +376,9 @@ export function ManageSubscriptionModal({
 
       {/* Confirmation Modal: Update License */}
       <Dialog open={isConfirmUpdateOpen} onOpenChange={setIsConfirmUpdateOpen}>
-        <DialogContent className="sm:max-w-md p-6 rounded-3xl border ">
+        <DialogContent className="sm:max-w-md p-6 rounded-3xl border border-slate-200/90 dark:border-zinc-800 bg-card">
           <div className="flex items-start gap-4">
-            <div className="size-10 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 border border-blue-100 dark:border-blue-900/40">
+            <div className="size-10 rounded-2xl bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-400 flex items-center justify-center shrink-0">
               <ShieldCheck className="size-5" />
             </div>
             <div className="space-y-1.5 flex-1 min-w-0">
@@ -404,10 +388,10 @@ export function ManageSubscriptionModal({
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Are you sure you want to update the subscription limits and license details for <strong className="text-foreground">{editingTenant?.name}</strong>?
               </p>
-              <div className="mt-3 p-3 rounded-xl bg-muted border  text-[11px] text-foreground space-y-1">
+              <div className="mt-3 p-3 rounded-xl bg-slate-50 dark:bg-zinc-900/60 border border-slate-200/80 dark:border-zinc-800 text-xs text-muted-foreground space-y-1">
                 <p>• Plan: <strong className="text-foreground capitalize">{editingTenant?.plan}</strong></p>
                 <p>• Status: <strong className="text-foreground capitalize">{editingTenant?.status}</strong></p>
-                <p>• Student Limit: <strong className="text-foreground">{editingTenant?.maxStudents}</strong></p>
+                <p>• Student Limit: <strong className="text-foreground tabular-nums">{editingTenant?.maxStudents}</strong></p>
               </div>
             </div>
           </div>
@@ -416,7 +400,7 @@ export function ManageSubscriptionModal({
               variant="outline"
               size="sm"
               disabled={isSubmittingAction}
-              className="h-9 px-4 rounded-xl text-xs"
+              className="h-9 px-4 rounded-full text-xs cursor-pointer"
               onClick={() => setIsConfirmUpdateOpen(false)}
             >
               Back
@@ -424,7 +408,7 @@ export function ManageSubscriptionModal({
             <Button
               size="sm"
               disabled={isSubmittingAction}
-              className="h-9 px-4 rounded-xl text-xs bg-blue-600 hover:bg-blue-700 text-white gap-1.5"
+              className="h-9 px-4 rounded-full text-xs bg-brand hover:bg-brand/90 text-white gap-1.5 cursor-pointer"
               onClick={onSave}
             >
               {isSubmittingAction ? (
@@ -445,9 +429,9 @@ export function ManageSubscriptionModal({
 
       {/* Confirmation Modal: Cancel Subscription */}
       <Dialog open={isConfirmCancelOpen} onOpenChange={setIsConfirmCancelOpen}>
-        <DialogContent className="sm:max-w-md p-6 rounded-3xl border border-rose-200 dark:border-rose-950/60">
+        <DialogContent className="sm:max-w-md p-6 rounded-3xl border border-rose-200/80 dark:border-rose-950/60 bg-card">
           <div className="flex items-start gap-4">
-            <div className="size-10 rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 border border-rose-100 dark:border-rose-900/40">
+            <div className="size-10 rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
               <AlertCircle className="size-5" />
             </div>
             <div className="space-y-1.5 flex-1 min-w-0">
@@ -464,7 +448,7 @@ export function ManageSubscriptionModal({
               variant="outline"
               size="sm"
               disabled={isSubmittingAction}
-              className="h-9 px-4 rounded-xl text-xs"
+              className="h-9 px-4 rounded-full text-xs cursor-pointer"
               onClick={() => setIsConfirmCancelOpen(false)}
             >
               Keep Subscription
@@ -473,7 +457,7 @@ export function ManageSubscriptionModal({
               size="sm"
               variant="destructive"
               disabled={isSubmittingAction}
-              className="h-9 px-4 rounded-xl text-xs gap-1.5"
+              className="h-9 px-4 rounded-full text-xs gap-1.5 cursor-pointer"
               onClick={onCancelSubscription}
             >
               {isSubmittingAction ? (
