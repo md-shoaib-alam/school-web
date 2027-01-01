@@ -50,9 +50,12 @@ export function DocumentPreview(props: Props) {
       </Button>
       {url && (
         <Dialog open onOpenChange={open => { if (!open) setUrl(""); }}>
-          <DialogContent className="sm:max-w-xl flex flex-col gap-3 max-h-[94dvh] p-4 sm:p-5" aria-describedby={undefined}>
-            <div className="flex flex-wrap items-center justify-between gap-2 pr-10">
-              <DialogTitle className="text-base sm:text-lg font-bold">{label}</DialogTitle>
+          <DialogContent
+            className="sm:max-w-xl flex flex-col gap-3 max-h-[92dvh] rounded-3xl bg-card border-slate-200/90 dark:border-zinc-800 p-4 sm:p-5"
+            aria-describedby={undefined}
+          >
+            <div className="flex items-center justify-between gap-2 pr-10 min-h-8">
+              <DialogTitle className="text-base sm:text-lg font-bold tracking-tight truncate">{label}</DialogTitle>
               <div className="flex items-center gap-2 shrink-0">
                 <Button
                   asChild

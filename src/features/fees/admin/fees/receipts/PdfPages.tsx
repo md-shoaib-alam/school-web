@@ -70,8 +70,8 @@ export function PdfPages({ url, label }: { url: string; label: string }) {
   }, [zoom, status]);
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-lg border bg-muted/60">
-      <div className="hidden sm:flex items-center justify-between gap-2 border-b bg-background/80 px-2.5 py-1.5 text-xs">
+    <div className="flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-muted/60">
+      <div className="hidden sm:flex items-center justify-between gap-2 border-b border-slate-200/80 dark:border-zinc-800 bg-background/80 px-3 py-1.5 text-xs">
         <span className="text-muted-foreground font-medium">
           {zoom === 1 ? "Fit to view" : `${Math.round(zoom * 100)}%`}
         </span>
@@ -80,7 +80,7 @@ export function PdfPages({ url, label }: { url: string; label: string }) {
             type="button"
             variant="ghost"
             size="icon"
-            className="size-7 rounded-md"
+            className="size-7 rounded-full"
             disabled={zoom <= MIN_ZOOM}
             onClick={() => setZoom(z => Math.max(MIN_ZOOM, +(z - ZOOM_STEP).toFixed(2)))}
             aria-label="Zoom out"
@@ -91,7 +91,7 @@ export function PdfPages({ url, label }: { url: string; label: string }) {
             type="button"
             variant="ghost"
             size="sm"
-            className="h-7 px-2 rounded-md text-xs font-semibold tabular-nums"
+            className="h-7 px-2.5 rounded-full text-xs font-semibold tabular-nums"
             disabled={zoom === 1}
             onClick={() => setZoom(1)}
             title="Reset zoom"
@@ -103,7 +103,7 @@ export function PdfPages({ url, label }: { url: string; label: string }) {
             type="button"
             variant="ghost"
             size="icon"
-            className="size-7 rounded-md"
+            className="size-7 rounded-full"
             disabled={zoom >= MAX_ZOOM}
             onClick={() => setZoom(z => Math.min(MAX_ZOOM, +(z + ZOOM_STEP).toFixed(2)))}
             aria-label="Zoom in"
@@ -113,20 +113,22 @@ export function PdfPages({ url, label }: { url: string; label: string }) {
         </div>
       </div>
 
-      <div className="max-h-[66dvh] sm:max-h-[74dvh] overflow-auto no-scrollbar p-1.5 sm:p-2">
+      <div className="relative min-h-[60dvh] sm:min-h-[68dvh] max-h-[68dvh] sm:max-h-[74dvh] overflow-auto no-scrollbar p-1.5 sm:p-2">
         <div
           ref={pages}
-          className="mx-auto space-y-2 transition-[width] duration-150"
+          className={`mx-auto space-y-2 transition-opacity duration-200 ${status ? "opacity-0" : "opacity-100"}`}
           style={zoom > 1 ? { width: `${Math.round(zoom * 100)}%` } : undefined}
         />
         {status && (
           status === "Loading preview…" ? (
-            <div className="space-y-2 p-3" aria-busy="true">
+            <div className="absolute inset-0 flex flex-col p-2 sm:p-3" aria-busy="true">
               <span className="sr-only" role="status">{status}</span>
-              <Skeleton className="h-64 sm:h-96 w-full rounded-md" />
+              <Skeleton className="flex-1 w-full rounded-xl" />
             </div>
           ) : (
-            <p role="status" className="p-6 text-center text-sm">{status}</p>
+            <div className="absolute inset-0 flex items-center justify-center p-6">
+              <p role="status" className="text-center text-sm text-muted-foreground">{status}</p>
+            </div>
           )
         )}
       </div>
