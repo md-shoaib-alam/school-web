@@ -1,5 +1,6 @@
 "use client";
 
+import { useClassOptions } from "@/features/academics/hooks/use-class-options";
 import { filterDate } from "../filter-date";
 import { useListQuery, useRosterSearch } from "@/hooks/use-url-search";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -62,13 +63,7 @@ export function CheckReceiptTab({ canEdit, canDelete }: CheckReceiptTabProps) {
   const totalPages = data?.totalPages || 1;
 
   // Fetch classes
-  const { data: classes = [] } = useQuery<any[]>({
-    queryKey: ['classes-min'],
-    queryFn: async () => {
-      const res = await apiFetch('/api/classes?mode=min');
-      return res.json();
-    }
-  });
+  const { data: classes = [] } = useClassOptions();
 
   const { data: filteredStudents = [] } = useQuery({
     queryKey: ['fee-receipt-students', classFilter],

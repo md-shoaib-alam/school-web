@@ -1,42 +1,29 @@
 "use client";
 
 
-import { scheduleLoad } from "@/lib/schedule-load";
+import { useMyStudentProfile } from "@/features/students/hooks/use-my-profile";
 import { apiFetch } from "@/lib/api";
-import { useEffect, useState, useCallback } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useAppStore } from "@/store/use-app-store";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BookOpen, GraduationCap, User } from "lucide-react";
-import type { StudentInfo, SubjectInfo } from "@/types";
+import type { SubjectInfo } from "@/types";
 
 export function StudentClasses() {
   const { currentUser } = useAppStore();
-  const [loading, setLoading] = useState(true);
-  const [students, setStudents] = useState<StudentInfo[]>([]);
-  const [subjects, setSubjects] = useState<SubjectInfo[]>([]);
-
-  const student = students.find((s) => s.email === currentUser?.email) || null;
-
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    try {
-      const [studentsData, subjectsData] = await Promise.all([
-        apiFetch("/api/students").then((res) => res.json()),
-        apiFetch("/api/subjects").then((res) => res.json()),
-      ]);
-      
-      setStudents(Array.isArray(studentsData?.items) ? studentsData.items : []);
-      setSubjects(Array.isArray(subjectsData) ? subjectsData : []);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => scheduleLoad(fetchData), [fetchData]);
+  const { data: student, isLoading: profileLoading } = useMyStudentProfile();
+  const { data: subjects = [], isLoading: subjectsLoading } = useQuery({
+    queryKey: ["subjects", "mine", currentUser?.tenantId, currentUser?.id],
+    queryFn: async ({ signal }): Promise<SubjectInfo[]> => {
+      const response = await apiFetch("/api/subjects", { signal });
+      if (!response.ok) throw new Error("Failed to load subjects");
+      const items = await response.json();
+      return Array.isArray(items) ? items : [];
+    },
+  });
+  const loading = profileLoading || subjectsLoading;
 
   const mySubjects = student
     ? subjects.filter((s) => s.className === student.className)

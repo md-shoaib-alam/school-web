@@ -23,18 +23,6 @@ export function useSubjects(tenantId?: string, page?: number, limit?: number) {
   })
 }
 
-export function useClassesMin(tenantId?: string, page?: number, limit?: number) {
-  return useQuery<ClassesResponse>({
-    queryKey: [...queryKeys.classes, tenantId, page, limit],
-    queryFn: () => graphqlQuery<{ classes: ClassesResponse }>(CLASSES, { tenantId, page, limit }).then(d => d.classes),
-    // staleTime comes from the 5-minute QueryClient default; class writes go
-    // through /api/classes, and triggerGlobalRefresh() maps any "class" path to
-    // the ["classes"] prefix, so this cache is still cleared on every write.
-    gcTime: 5 * 60 * 1000,
-    enabled: !!tenantId,
-  })
-}
-
 export function useClassesInfinite(tenantId?: string, filters?: { limit?: number }) {
   return useInfiniteQuery<ClassesResponse>({
     queryKey: [...queryKeys.classes, 'infinite', tenantId, filters],
@@ -50,7 +38,7 @@ export function useClassesInfinite(tenantId?: string, filters?: { limit?: number
       const totalPages = lastPage.totalPages;
       return currentPage < totalPages ? (currentPage + 1) : undefined;
     },
-    // Same reasoning as useClassesMin: ["classes"] is invalidated on every class
+    // ["classes"] is invalidated on every class
     // write, so this can ride the 5-minute default instead of refetching on
     // every remount (ClassSelect remounts whenever a screen re-renders its tree).
     gcTime: 5 * 60 * 1000,
@@ -58,19 +46,6 @@ export function useClassesInfinite(tenantId?: string, filters?: { limit?: number
   })
 }
 
-export function useTeachersMin(tenantId?: string, page?: number, limit?: number) {
-  return useQuery<TeachersResponse>({
-    queryKey: [...queryKeys.teachers, tenantId, page, limit],
-    queryFn: () => graphqlQuery<{ teachers: TeachersResponse }>(TEACHERS, { tenantId, page, limit }).then(d => d.teachers),
-    // ["teachers"] is invalidated by triggerGlobalRefresh() on every teacher
-    // write, so this can ride the 5-minute default.
-    gcTime: 5 * 60 * 1000,
-    enabled: !!tenantId,
-  })
-}
-
-// Shares useClassesMin's cache key and (now) its options, so the two hooks read
-// the same ["classes"] entry instead of one pinning it stale on every mount.
 export function useClasses(tenantId?: string, page?: number, limit?: number) {
   return useQuery<ClassesResponse>({
     queryKey: [...queryKeys.classes, tenantId, page, limit],

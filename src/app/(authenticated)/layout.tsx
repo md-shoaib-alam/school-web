@@ -5,11 +5,11 @@ import { LoginScreen } from '@/features/identity/shared/login';
 import { AppLayout } from '@/components/layout/app-layout';
 import { maintenanceQuery } from '@/lib/maintenance-query';
 import { MaintenanceScreen } from '@/features/errors/shared/error/maintenance';
-import { FullPageSkeleton } from '@/components/ui/full-page-skeleton';
+import { FullPageSkeleton, ScreenSkeleton } from '@/components/ui/full-page-skeleton';
 import { AccountSwitchOverlay } from '@/components/shared/account-switch-overlay';
 
 import { useHydrated } from "@/hooks/use-hydrated";
-import { useEffect } from "react";
+import { Suspense, useEffect, useLayoutEffect } from "react";
 import { usePathname } from "next/navigation";
 import { prepareDashboard } from "@/lib/dashboard-entry";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -21,6 +21,12 @@ export default function AuthenticatedLayout({
 }) {
   const { isLoggedIn, currentUser } = useAppStore();
   const hydrated = useHydrated();
+  useLayoutEffect(() => {
+    if (!hydrated) return;
+    const root = document.documentElement;
+    delete root.dataset.switching;
+    for (const key of ["initials", "name", "role", "school"]) root.style.removeProperty("--switch-" + key);
+  }, [hydrated]);
   const { data: settings, isLoading: maintenanceLoading } = useQuery({
     ...maintenanceQuery(currentUser?.id),
     enabled: Boolean(isLoggedIn && currentUser && currentUser.role !== "super_admin"),
@@ -48,12 +54,12 @@ export default function AuthenticatedLayout({
         ? <FullPageSkeleton />
         : !isSuperAdmin && maintenanceActive
           ? <MaintenanceScreen message={maintenanceMessage} />
-          : <AppLayout>{children}</AppLayout>;
+          : <AppLayout><Suspense fallback={<ScreenSkeleton />}>{children}</Suspense></AppLayout>;
 
   return (
     <>
       {shell}
-      {isLoggedIn && <AccountSwitchOverlay ready={ready} />}
+      {(!hydrated || isLoggedIn) && <AccountSwitchOverlay ready={ready} boot={!hydrated} />}
     </>
   );
 }

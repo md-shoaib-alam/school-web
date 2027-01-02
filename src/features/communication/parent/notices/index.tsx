@@ -1,8 +1,8 @@
 "use client";
 
 import { useUrlSearch } from "@/hooks/use-url-search";
-import { useState, useEffect } from "react";
-import { apiFetch } from "@/lib/api";
+import { useState } from "react";
+import { useRoleNotices } from "../../use-role-notices";
 import { Bell } from "lucide-react";
 import type { NoticeInfo } from "@/types";
 
@@ -12,29 +12,10 @@ import { NoticeList } from "./NoticeList";
 import { NoticeSkeleton } from "./NoticeSkeleton";
 
 export function ParentNotices() {
-  const [notices, setNotices] = useState<NoticeInfo[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data: notices = [], isLoading: loading } = useRoleNotices<NoticeInfo>();
   const [search, setSearch] = useUrlSearch();
   const [priorityFilter, setPriorityFilter] = useState("all");
 
-  useEffect(() => {
-    async function fetchNotices() {
-      try {
-        const res = await apiFetch("/api/notices");
-        if (!res.ok) throw new Error("Failed to fetch notices");
-        const data = await res.json();
-        const filtered = data.filter(
-          (n: NoticeInfo) => n.targetRole === "parent" || n.targetRole === "all",
-        );
-        setNotices(filtered);
-      } catch {
-        console.error("Error fetching notices");
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchNotices();
-  }, []);
 
   const filteredNotices = notices.filter((n) => {
     const matchSearch =

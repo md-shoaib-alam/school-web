@@ -1,12 +1,13 @@
 "use client";
 
+import { useClassOptions } from "@/features/academics/hooks/use-class-options";
 import { FeeActions } from "../FeeSectionTabs";
 import { useReducer, useEffect, useMemo } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tag, Layers, CircleDollarSign, Plus } from 'lucide-react';
 import { toast } from "sonner";
 import { undoableDelete } from '@/lib/undo-delete';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { useFeeCategories, useFeeStructures, useCreateFeeStructure, useFeeAssignment } from '@/features/fees/hooks/use-fees';
 import { useAcademicYears } from '@/features/academics/hooks/use-academic-years';
@@ -130,11 +131,7 @@ export function SetFeesTab({ canCreate, canEdit, canDelete }: SetFeesTabProps) {
 
   const { data: structures = [], isLoading: loadingStructures } = useFeeStructures();
   const { data: categories = [], isLoading: loadingCategories } = useFeeCategories();
-  const { data: minCategories = [] } = useFeeCategories('min');
-  const { data: classes = [], isLoading: loadingClasses } = useQuery<ClassOption[]>({
-    queryKey: ['classes', 'min'],
-    queryFn: () => api.get('/classes?mode=min')
-  });
+  const { data: classes = [], isLoading: loadingClasses } = useClassOptions<ClassOption>();
 
   const loading = loadingStructures || loadingCategories || loadingClasses;
 
@@ -410,7 +407,7 @@ export function SetFeesTab({ canCreate, canEdit, canDelete }: SetFeesTabProps) {
             dispatch({ type: 'SET_ADD_FORM', payload: data });
           }
         }}
-        minCategories={minCategories}
+        minCategories={categories}
         classes={classes}
         onAdd={handleAdd}
         adding={adding}

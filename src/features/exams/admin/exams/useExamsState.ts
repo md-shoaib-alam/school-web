@@ -1,5 +1,6 @@
 'use client';
 
+import { useClassOptions } from "@/features/academics/hooks/use-class-options";
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
@@ -217,14 +218,13 @@ export function useExamsState(initialTab = 'exams', options?: { skipListFetch?: 
   });
 
   const { data: metadata } = useQuery({
-    queryKey: ['classes-subjects-teachers-min'],
+    queryKey: ['subjects-teachers-min'],
     queryFn: async () => {
-      const [classes, subjects, teachers] = await Promise.all([
-        api.get('/classes?mode=min'),
+      const [subjects, teachers] = await Promise.all([
         api.get('/subjects?mode=min'),
         api.get('/teachers?mode=min')
       ]);
-      return { classes, subjects, teachers };
+      return { subjects, teachers };
     },
     staleTime: 10 * 60 * 1000,
   });
@@ -234,7 +234,7 @@ export function useExamsState(initialTab = 'exams', options?: { skipListFetch?: 
     return data as ExamRecord[];
   }, [examsData]);
 
-  const classes = (metadata?.classes || []) as ClassOption[];
+  const { data: classes = [] } = useClassOptions<ClassOption>();
   const subjects = (metadata?.subjects || []) as SubjectOption[];
 
   // Logic Handlers

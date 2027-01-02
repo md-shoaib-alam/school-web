@@ -1,5 +1,6 @@
 "use client";
 
+import { useClassOptions } from "@/features/academics/hooks/use-class-options";
 import { apiFetch } from "@/lib/api";
 import { useReducer, useMemo, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -141,16 +142,7 @@ export function AdminTimetable() {
 
   // ── Queries ──
 
-  const { data: classes = [], isLoading: isLoadingClasses } = useQuery<ClassInfo[]>({
-    queryKey: ["classes", currentTenantId, "min"],
-    queryFn: async () => {
-      const res = await apiFetch("/api/classes?mode=min");
-      if (!res.ok) throw new Error("Failed to fetch classes");
-      const data = await res.json();
-      return data;
-    },
-    staleTime: 5 * 60 * 1000,
-  });
+  const { data: classes = [], isLoading: isLoadingClasses } = useClassOptions<ClassInfo>();
 
   const { data: workingDays = DEFAULT_DAYS } = useQuery<string[]>({
     queryKey: ["working-days", currentTenantId],

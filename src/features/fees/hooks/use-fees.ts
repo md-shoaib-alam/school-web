@@ -5,10 +5,11 @@ import type { FeeCategory, FeeStructure, FeeConcession, FeeReceipt } from '@/fea
 
 // ── Categories ─────────────────────────────────────────────────────────────
 
-export function useFeeCategories(mode?: 'min') {
+export function useFeeCategories(enabled = true) {
   return useQuery<FeeCategory[]>({
-    queryKey: ['fee-categories', mode],
-    queryFn: () => api.get('/fee-categories', { params: { mode } })
+    queryKey: ['fee-categories'],
+    enabled,
+    queryFn: () => api.get('/fee-categories')
   });
 }
 

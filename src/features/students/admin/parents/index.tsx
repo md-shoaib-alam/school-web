@@ -8,10 +8,10 @@ import { useViewMode } from "@/hooks/use-view-mode";
 import { useDebounce } from "@/hooks/use-debounce";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
+import { useClassOptions } from "@/features/academics/hooks/use-class-options";
 import { useAppStore } from "@/store/use-app-store";
 import {
   useParents,
-  useClassesMin,
 } from "@/lib/graphql/hooks/academic.hooks";
 import { useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/graphql/keys";
@@ -203,9 +203,9 @@ export function AdminParents() {
   const { 
     data: parentsData, 
     isLoading: loadingParents 
-  } = useParents(currentTenantId || undefined, search || undefined, currentPage, itemsPerPage);
+  } = useParents(currentTenantId || undefined, search || undefined, currentPage, itemsPerPage, { enabled: !parentUrlParam });
 
-  const { data: classesData } = useClassesMin(currentTenantId || undefined);
+  const { data: classes = [] } = useClassOptions(linkOpen);
 
   // Students for linking (filtered by class if selected) - Using optimized min-data REST API
   const [studentSearch, setStudentSearch] = useState("");
@@ -278,7 +278,6 @@ export function AdminParents() {
       return true;
     });
   }, [studentData]);
-  const classes = classesData?.classes || [];
 
   const filteredStudents = useMemo(() => {
     return students.filter(

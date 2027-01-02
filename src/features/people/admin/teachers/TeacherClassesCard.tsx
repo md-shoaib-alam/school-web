@@ -1,8 +1,8 @@
 "use client";
 
+import { useClassOptions } from "@/features/academics/hooks/use-class-options";
 import { useState } from "react";
 import { Users } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { ProfileSection } from "@/components/ui/profile-section";
 import { Button } from "@/components/ui/button";
@@ -50,11 +50,7 @@ export function TeacherClassesCard({
   onCancelEdit,
   onSave,
 }: ClassesCardProps) {
-  const { data: schoolClasses } = useQuery<SchoolClass[]>({
-    queryKey: ["school-classes-for-teacher"],
-    queryFn: () => api.get("/classes?mode=min"),
-    staleTime: 5 * 60 * 1000,
-  });
+  const { data: schoolClasses } = useClassOptions<SchoolClass>();
   const [selectedClass, setSelectedClass] = useState("");
 
   const addSelected = () => {

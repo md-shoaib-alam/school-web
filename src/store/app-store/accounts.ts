@@ -5,12 +5,12 @@ import { setCookie } from '@/lib/cookies';
 export const MAX_ACCOUNTS = 5;
 
 const VAULT_KEY = 'schoolsaas_accounts:v1';
-const SWITCH_KEY = 'schoolsaas_account_switch:v1';
+export const SWITCH_KEY = 'schoolsaas_account_switch:v1';
 /**
  * Past this, the signal belongs to a page load that already happened. Kept well above a cold
  * dev-mode boot, or the animation is thrown away before React has hydrated enough to read it.
  */
-const SWITCH_TTL_MS = 30000;
+export const SWITCH_TTL_MS = 30000;
 const TOKEN_KEY = 'school_token';
 const REFRESH_KEY = 'school_refresh_token';
 const TENANT_KEYS = {
@@ -175,10 +175,18 @@ export function updateAccountUser(userId: string, user: AppUser): StoredAccount 
 }
 
 /** Entries are appended, so the last one left is the most recently added. */
+export function accountCacheKey(user: AppUser) {
+  return "SCHOOL_SAAS_OFFLINE_CACHE:" + JSON.stringify([user.id, user.tenantId, user.role]);
+}
+
 export function removeAccount(userId: string): { removed: boolean; next: StoredAccount | null } {
   const vault = read();
   const remaining = vault.accounts.filter((each) => each.user.id !== userId);
   if (remaining.length === vault.accounts.length) return { removed: false, next: null };
+  const removed = vault.accounts.find(each => each.user.id === userId);
+  if (removed) {
+    try { localStorage.removeItem(accountCacheKey(removed.user)); } catch { /* storage unavailable */ }
+  }
   const wasActive = vault.activeUserId === userId;
   const next = wasActive ? (remaining[remaining.length - 1] ?? null) : null;
   write({ accounts: remaining, activeUserId: wasActive ? (next?.user.id ?? null) : vault.activeUserId });

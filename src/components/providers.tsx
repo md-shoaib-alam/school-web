@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
+import { restoreAccountQueries, shouldPersistQuery } from "@/lib/account-query-cache";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/lib/query-client";
-import { persistQueryClient, type PersistedClient } from "@tanstack/react-query-persist-client";
+import { persistQueryClientSubscribe } from "@tanstack/react-query-persist-client";
 import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
+import { accountCacheKey, getActiveAccount, useAppStore } from "@/store/use-app-store";
 import { Toaster } from "sonner";
 import { SmoothScrollProvider } from "@/components/providers/smooth-scroll-provider";
 import { isVeryLowPerformanceDevice } from "@/lib/perf";
@@ -37,14 +39,17 @@ function ToasterProvider() {
   );
 }
 
-function shouldPersistQuery(key: readonly unknown[], status: string) {
-  return status === "success" &&
-    !(key[0] === "students" && key[1] === "roster") &&
-    key[0] !== "platform-settings" && !key.includes("tenant-resolution") && !key.includes("report-roster") &&
-    !/^(attendance-|teacher-attendance$|class-attendance-day$|fees$|fee-|family-billing$|family-transport$)/.test(String(key[0]));
+// Restore before the first query observer can start a duplicate request.
+if (typeof window !== "undefined") {
+  try {
+    localStorage.removeItem("SCHOOL_SAAS_OFFLINE_CACHE");
+    const user = useAppStore.getState().currentUser;
+    if (user) restoreAccountQueries(queryClient, user, localStorage);
+  } catch { /* Missing or corrupt storage falls back to normal queries. */ }
 }
 
 export function Providers({ children }: { children: React.ReactNode }) {
+  const cacheKey = useAppStore(state => state.currentUser && accountCacheKey(state.currentUser));
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (isVeryLowPerformanceDevice()) {
@@ -78,32 +83,28 @@ export function Providers({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-
+    if (!cacheKey) return;
     const persister = createSyncStoragePersister({
-      storage: window.localStorage,
-      key: "SCHOOL_SAAS_OFFLINE_CACHE",
-      deserialize: raw => {
-        // Older caches contain pending promises serialized as empty objects.
-        const cache: PersistedClient = JSON.parse(raw);
-        cache.clientState.queries = cache.clientState.queries.filter(query =>
-          shouldPersistQuery(query.queryKey, query.state.status)
-        );
-        return cache;
+      key: cacheKey,
+      storage: {
+        getItem: key => localStorage.getItem(key),
+        removeItem: key => localStorage.removeItem(key),
+        setItem: (key, value) => {
+          // A throttled write may fire after logout or a switch in another tab.
+          const active = getActiveAccount();
+          if (active && accountCacheKey(active.user) === key) localStorage.setItem(key, value);
+        },
       },
     });
-
-    const [unsubscribe] = persistQueryClient({
+    return persistQueryClientSubscribe({
       queryClient,
       persister,
-      maxAge: 30 * 60 * 1000, // 30 minutes
       dehydrateOptions: {
+        shouldDehydrateMutation: () => false,
         shouldDehydrateQuery: query => shouldPersistQuery(query.queryKey, query.state.status),
       },
     });
-
-    return unsubscribe;
-  }, []);
+  }, [cacheKey]);
 
   return (
     <QueryClientProvider client={queryClient}>

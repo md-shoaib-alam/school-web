@@ -1,5 +1,6 @@
 "use client";
 
+import { useClassOptions } from "@/features/academics/hooks/use-class-options";
 import { useUrlSearch } from "@/hooks/use-url-search";
 import { useFirstListPaint } from "@/hooks/use-first-list-paint";
 import { useReducer } from "react";
@@ -113,23 +114,7 @@ export function AdminSubjects() {
     },
   });
 
-  const { data: classes = [], isLoading: classesLoading } = useQuery({
-    queryKey: ["classes", "min"],
-    queryFn: async () => {
-      const res = await apiFetch("/api/classes?mode=min");
-      if (!res.ok) return [];
-      return res.json();
-    },
-  });
-
-  const { data: teachers = [], isLoading: teachersLoading } = useQuery({
-    queryKey: ["teachers", "min"],
-    queryFn: async () => {
-      const res = await apiFetch("/api/teachers?mode=min");
-      if (!res.ok) return [];
-      return res.json();
-    },
-  });
+  const { data: classes = [], isLoading: classesLoading } = useClassOptions();
 
   const [state, dispatch] = useReducer(reducer, initialState);
   const {
@@ -141,6 +126,16 @@ export function AdminSubjects() {
     deleteDialogOpen,
     deleteTarget,
   } = state;
+
+  const { data: teachers = [] } = useQuery({
+    queryKey: ["teachers", "min", currentTenantId],
+    enabled: (createOpen || editOpen) && !!currentTenantId,
+    queryFn: async () => {
+      const res = await apiFetch("/api/teachers?mode=min");
+      if (!res.ok) return [];
+      return res.json();
+    },
+  });
 
   const [viewMode, setViewMode] = useViewMode("subjects", "table");
 

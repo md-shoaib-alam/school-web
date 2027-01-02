@@ -1,7 +1,8 @@
 "use client";
 
 import { apiFetch } from "@/lib/api";
-import { useEffect, useCallback, useReducer, useRef } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useCallback, useMemo, useReducer, useRef } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Settings } from "lucide-react";
 import { toast } from "sonner";
@@ -23,32 +24,40 @@ import { ClassSettingsCard } from "./class-settings-card";
 import { AttendanceSettingsCard } from "./attendance-settings-card";
 
 export function AdminSchoolSettings() {
-  const { currentTenantId } = useAppStore();
-  const [state, dispatch] = useReducer(settingsReducer, initialState);
-  const latestSettingsRef = useRef<Partial<TenantSettings>>({});
-
-  const fetchSettings = useCallback(async () => {
-    if (!currentTenantId) return;
-    dispatch({ type: "FETCH_START" });
-    try {
-      const res = await apiFetch("/api/tenant-settings");
-      if (!res.ok) throw new Error();
-      const data: TenantSettings = await res.json();
-      latestSettingsRef.current = data || {};
+  const { currentTenantId, currentUser } = useAppStore();
+  const client = useQueryClient();
+  const queryKey = useMemo(() => ["school-settings-form", currentTenantId, currentUser?.id], [currentTenantId, currentUser?.id]);
+  const { data, error } = useQuery({
+    queryKey,
+    enabled: !!currentTenantId,
+    staleTime: 30_000,
+    queryFn: async ({ signal }): Promise<TenantSettings> => {
+      const res = await apiFetch("/api/tenant-settings", { signal });
+      if (!res.ok) throw new Error("Failed to load settings");
+      return res.json();
+    },
+  });
+  const [state, dispatch] = useReducer(settingsReducer, initialState, initial =>
+    data ? settingsReducer(initial, { type: "FETCH_SUCCESS", payload: data }) : initial
+  );
+  const latestSettingsRef = useRef<Partial<TenantSettings>>(data ?? {});
+  const editStarted = useRef(false);
+  useEffect(() => {
+    // A background read must never replace a local edit.
+    if (editStarted.current) return;
+    if (data) {
+      latestSettingsRef.current = data;
       dispatch({ type: "FETCH_SUCCESS", payload: data });
-    } catch {
+    } else if (error) {
       dispatch({ type: "FETCH_ERROR" });
       toast.error("Failed to load settings. Using default configuration.");
     }
-  }, [currentTenantId]);
-
-  useEffect(() => {
-    fetchSettings();
-  }, [fetchSettings]);
+  }, [data, error]);
 
   const persistPatch = useCallback(
     async (patch: Partial<TenantSettings>, successMessage: string) => {
       if (!currentTenantId) return;
+      editStarted.current = true;
       const previous = latestSettingsRef.current;
       const next: Partial<TenantSettings> = { ...previous, ...patch };
       latestSettingsRef.current = next;
@@ -63,6 +72,10 @@ export function AdminSchoolSettings() {
           const err = await res.json().catch(() => ({}));
           throw new Error(err.error || "Failed to save settings");
         }
+        await client.cancelQueries({ queryKey });
+        client.setQueryData(queryKey, next);
+        client.setQueryData(["tenant-settings", currentTenantId], next);
+        void client.invalidateQueries({ queryKey: ["working-days", currentTenantId] });
         dispatch({
           type: "SAVE_SUCCESS",
           payload: {
@@ -89,7 +102,7 @@ export function AdminSchoolSettings() {
         );
       }
     },
-    [currentTenantId, state],
+    [client, currentTenantId, queryKey, state],
   );
 
   const toggleDay = (dayKey: DayKey) => {

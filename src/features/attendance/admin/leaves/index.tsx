@@ -1,8 +1,8 @@
 'use client';
 
 import { useUrlSearch } from "@/hooks/use-url-search";
-import { scheduleLoad } from "@/lib/schedule-load";
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -55,13 +55,8 @@ function AdminManagerView({ initialTab }: { initialTab: string }) {
   const router = useRouter();
   const { slug } = useParams();
   const activeTab = initialTab;
-  const [leaves, setLeaves] = useState<LeaveRequest[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [total, setTotal] = useState(0);
-  const [totalPages, setTotalPages] = useState(1);
-  const [counts, setCounts] = useState<Record<string, number>>({});
-  // null = full history (paid plans); a number = rolling month window (basic)
-  const [historyMonths, setHistoryMonths] = useState<number | null>(null);
+  const currentUser = useAppStore(state => state.currentUser);
+  const client = useQueryClient();
 
   // Filters
   const [searchQuery, setSearchQuery] = useUrlSearch();
@@ -70,10 +65,6 @@ function AdminManagerView({ initialTab }: { initialTab: string }) {
   const [leaveTypeFilter, setLeaveTypeFilter] = useState('all');
   const [startDateFilter, setStartDateFilter] = useState('');
   const [endDateFilter, setEndDateFilter] = useState('');
-
-  // Filtering is server-side now, so overlapping requests can land out of order.
-  // Track the newest one and drop anything stale.
-  const fetchSeqRef = useRef(0);
 
   // Pagination & Sorting
   const [currentPage, setCurrentPage] = useState(1);
@@ -176,55 +167,43 @@ function AdminManagerView({ initialTab }: { initialTab: string }) {
   }, [applyModalOpen, activeTab, debouncedCandidateSearch]);
 
   // 2. Fetch one page of leaves (search, filters, sort and paging all server-side)
-  const fetchLeaves = useCallback(async () => {
-    const seq = ++fetchSeqRef.current;
-    setLoading(true);
-    try {
-      const params = new URLSearchParams({
-        role: activeTab,
-        paginate: 'true',
-        page: String(currentPage),
-        limit: String(pageSize),
-        sortBy: sortField,
-        order: sortAsc ? 'asc' : 'desc',
-      });
-      if (statusFilter !== 'all') params.set('status', statusFilter);
-      if (leaveTypeFilter !== 'all') params.set('leaveType', leaveTypeFilter);
-      if (debouncedSearch) params.set('search', debouncedSearch);
-      if (startDateFilter) params.set('from', startDateFilter);
-      if (endDateFilter) params.set('to', endDateFilter);
+  const params = new URLSearchParams({
+    role: activeTab,
+    paginate: 'true',
+    page: String(currentPage),
+    limit: String(pageSize),
+    sortBy: sortField,
+    order: sortAsc ? 'asc' : 'desc',
+  });
+  if (statusFilter !== 'all') params.set('status', statusFilter);
+  if (leaveTypeFilter !== 'all') params.set('leaveType', leaveTypeFilter);
+  if (debouncedSearch) params.set('search', debouncedSearch);
+  if (startDateFilter) params.set('from', startDateFilter);
+  if (endDateFilter) params.set('to', endDateFilter);
 
-      const res = await apiFetch(`/api/leaves?${params.toString()}`);
-      if (seq !== fetchSeqRef.current) return;
-      if (res.ok) {
-        const data = await res.json();
-        const list: LeaveRequest[] = Array.isArray(data?.items) ? data.items : [];
-        const serverTotal = Number(data?.total ?? 0);
-        const serverTotalPages = Math.max(1, Number(data?.totalPages ?? 1));
-
-        // The last page can empty out after an approve/reject — step back one
-        if (list.length === 0 && serverTotal > 0 && currentPage > serverTotalPages) {
-          setCurrentPage(serverTotalPages);
-          return;
-        }
-
-        setLeaves(list);
-        setTotal(serverTotal);
-        setTotalPages(serverTotalPages);
-        setCounts(data?.counts ?? {});
-        setHistoryMonths(typeof data?.historyMonths === 'number' ? data.historyMonths : null);
-      }
-    } catch {
-      /* silent */
-    } finally {
-      if (seq === fetchSeqRef.current) setLoading(false);
-    }
-  }, [
-    activeTab, statusFilter, leaveTypeFilter, startDateFilter, endDateFilter,
-    debouncedSearch, sortField, sortAsc, currentPage, pageSize,
-  ]);
-
-  useEffect(() => scheduleLoad(fetchLeaves), [fetchLeaves]);
+  const scope = ["leave-requests", currentUser?.tenantId, currentUser?.id];
+  const { data, isLoading: loading, refetch } = useQuery({
+    queryKey: [...scope, params.toString()],
+    staleTime: 15_000,
+    queryFn: async ({ signal }) => {
+      const res = await apiFetch(`/api/leaves?${params}`, { signal });
+      if (!res.ok) throw new Error("Failed to load leaves");
+      const page = await res.json();
+      return {
+        leaves: (Array.isArray(page.items) ? page.items : []) as LeaveRequest[],
+        total: Number(page.total ?? 0),
+        totalPages: Math.max(1, Number(page.totalPages ?? 1)),
+        counts: (page.counts ?? {}) as Record<string, number>,
+        historyMonths: typeof page.historyMonths === "number" ? page.historyMonths : null,
+      };
+    },
+  });
+  const { leaves = [], total = 0, totalPages = 1, counts = {}, historyMonths = null } = data ?? {};
+  const fetchLeaves = () => client.invalidateQueries({ queryKey: scope });
+  // Approval can empty the last page. Reconcile before painting an empty table.
+  if (data && !data.leaves.length && data.total > 0 && currentPage > data.totalPages) {
+    setCurrentPage(data.totalPages);
+  }
 
   // 3. Metric cards — totals come from the server (window + filters applied)
   const metrics = useMemo(() => {
@@ -415,7 +394,7 @@ function AdminManagerView({ initialTab }: { initialTab: string }) {
         onEndDateFilterChange={v => { setEndDateFilter(v); setCurrentPage(1); }}
         minFromDate={minFromDate}
         onResetFilters={handleResetFilters}
-        onApplyFilters={() => { if (currentPage === 1) fetchLeaves(); else setCurrentPage(1); }}
+        onApplyFilters={() => { if (currentPage === 1) void refetch(); else setCurrentPage(1); }}
       />
 
       {/* ── 4. Main Table Card ── */}
@@ -587,8 +566,6 @@ function AdminManagerView({ initialTab }: { initialTab: string }) {
 
 function StaffSelfServiceView() {
   const { currentUser } = useAppStore();
-  const [leaves, setLeaves] = useState<LeaveRequest[]>([]);
-  const [loading, setLoading] = useState(true);
   const [applyOpen, setApplyOpen] = useState(false);
   const [form, setForm] = useState({
     leaveType: 'casual',
@@ -599,23 +576,17 @@ function StaffSelfServiceView() {
 
   const currentUserId = currentUser?.id;
 
-  const fetchMyLeaves = useCallback(async () => {
-    if (!currentUserId) return;
-    setLoading(true);
-    try {
-      const res = await apiFetch(`/api/leaves?userId=${currentUserId}`);
-      if (res.ok) {
-        const data = await res.json();
-        setLeaves(Array.isArray(data) ? data : []);
-      }
-    } catch {
-      /* silent */
-    } finally {
-      setLoading(false);
-    }
-  }, [currentUserId]);
-
-  useEffect(() => scheduleLoad(fetchMyLeaves), [fetchMyLeaves]);
+  const { data: leaves = [], isLoading: loading, refetch: fetchMyLeaves } = useQuery({
+    queryKey: ["leave-requests", currentUser?.tenantId, currentUserId, "mine"],
+    enabled: !!currentUserId,
+    staleTime: 15_000,
+    queryFn: async ({ signal }): Promise<LeaveRequest[]> => {
+      const res = await apiFetch(`/api/leaves?userId=${currentUserId}`, { signal });
+      if (!res.ok) throw new Error("Failed to load leaves");
+      const list = await res.json();
+      return Array.isArray(list) ? list : [];
+    },
+  });
 
   const handleApply = async () => {
     if (new Date(form.endDate) < new Date(form.startDate)) {

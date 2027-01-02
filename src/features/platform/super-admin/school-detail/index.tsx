@@ -40,34 +40,34 @@ interface TabResult<T> {
   isTabLoading: boolean;
 }
 
-function getStudentsData(data: any, isFetching: boolean): TabResult<any> {
+function getStudentsData(data: any, isLoading: boolean): TabResult<any> {
   return {
     paginatedData: data?.students || [],
     totalItems: data?.total || 0,
     totalPages: data?.totalPages || 1,
-    isTabLoading: isFetching,
+    isTabLoading: isLoading,
   };
 }
 
-function getTeachersData(data: any, isFetching: boolean): TabResult<any> {
+function getTeachersData(data: any, isLoading: boolean): TabResult<any> {
   return {
     paginatedData: data?.teachers || [],
     totalItems: data?.total || 0,
     totalPages: data?.totalPages || 1,
-    isTabLoading: isFetching,
+    isTabLoading: isLoading,
   };
 }
 
-function getParentsData(data: any, isFetching: boolean): TabResult<any> {
+function getParentsData(data: any, isLoading: boolean): TabResult<any> {
   return {
     paginatedData: data?.parents || [],
     totalItems: data?.total || 0,
     totalPages: data?.totalPages || 1,
-    isTabLoading: isFetching,
+    isTabLoading: isLoading,
   };
 }
 
-function getClassesData(data: any, isFetching: boolean, search: string): TabResult<any> {
+function getClassesData(data: any, isLoading: boolean, search: string): TabResult<any> {
   const rawClasses = data?.classes || [];
   const query = search.trim().toLowerCase();
   const filtered = !query ? rawClasses : rawClasses.filter((c: any) => 
@@ -78,11 +78,11 @@ function getClassesData(data: any, isFetching: boolean, search: string): TabResu
     paginatedData: filtered,
     totalItems: filtered.length,
     totalPages: data?.totalPages || 1,
-    isTabLoading: isFetching,
+    isTabLoading: isLoading,
   };
 }
 
-function getFeesData(data: any, isFetching: boolean, search: string): TabResult<any> {
+function getFeesData(data: any, isLoading: boolean, search: string): TabResult<any> {
   const rawFees = data?.fees || [];
   const query = search.trim().toLowerCase();
   const filtered = !query ? rawFees : rawFees.filter((f: any) => 
@@ -93,11 +93,11 @@ function getFeesData(data: any, isFetching: boolean, search: string): TabResult<
     paginatedData: filtered,
     totalItems: filtered.length,
     totalPages: data?.totalPages || 1,
-    isTabLoading: isFetching,
+    isTabLoading: isLoading,
   };
 }
 
-function getAttendanceData(data: any, isFetching: boolean, search: string): TabResult<any> {
+function getAttendanceData(data: any, isLoading: boolean, search: string): TabResult<any> {
   const rawAtt = data?.records || [];
   const query = search.trim().toLowerCase();
   const filtered = !query ? rawAtt : rawAtt.filter((a: any) => 
@@ -108,11 +108,11 @@ function getAttendanceData(data: any, isFetching: boolean, search: string): TabR
     paginatedData: filtered,
     totalItems: filtered.length,
     totalPages: data?.totalPages || 1,
-    isTabLoading: isFetching,
+    isTabLoading: isLoading,
   };
 }
 
-function getNoticesData(data: any, isFetching: boolean, search: string): TabResult<any> {
+function getNoticesData(data: any, isLoading: boolean, search: string): TabResult<any> {
   const rawNotices = data?.notices || [];
   const query = search.trim().toLowerCase();
   const filtered = !query ? rawNotices : rawNotices.filter((n: any) => 
@@ -123,7 +123,7 @@ function getNoticesData(data: any, isFetching: boolean, search: string): TabResu
     paginatedData: filtered,
     totalItems: filtered.length,
     totalPages: data?.totalPages || 1,
-    isTabLoading: isFetching,
+    isTabLoading: isLoading,
   };
 }
 
@@ -187,31 +187,31 @@ function useSchoolTabsData(
   return useMemo(() => {
     switch (activeTab) {
       case "students":
-        return getStudentsData(studentsRes.data, studentsRes.isFetching);
+        return getStudentsData(studentsRes.data, studentsRes.isLoading);
       case "teachers":
-        return getTeachersData(teachersRes.data, teachersRes.isFetching);
+        return getTeachersData(teachersRes.data, teachersRes.isLoading);
       case "parents":
-        return getParentsData(parentsRes.data, parentsRes.isFetching);
+        return getParentsData(parentsRes.data, parentsRes.isLoading);
       case "classes":
-        return getClassesData(classesRes.data, classesRes.isFetching, search);
+        return getClassesData(classesRes.data, classesRes.isLoading, search);
       case "fees":
-        return getFeesData(feesRes.data, feesRes.isFetching, search);
+        return getFeesData(feesRes.data, feesRes.isLoading, search);
       case "attendance":
-        return getAttendanceData(attendanceRes.data, attendanceRes.isFetching, search);
+        return getAttendanceData(attendanceRes.data, attendanceRes.isLoading, search);
       case "notices":
-        return getNoticesData(noticesRes.data, noticesRes.isFetching, search);
+        return getNoticesData(noticesRes.data, noticesRes.isLoading, search);
       default:
         return { paginatedData: [], totalItems: 0, totalPages: 1, isTabLoading: false };
     }
   }, [
     activeTab, search,
-    studentsRes.data, studentsRes.isFetching,
-    teachersRes.data, teachersRes.isFetching,
-    parentsRes.data, parentsRes.isFetching,
-    classesRes.data, classesRes.isFetching,
-    feesRes.data, feesRes.isFetching,
-    attendanceRes.data, attendanceRes.isFetching,
-    noticesRes.data, noticesRes.isFetching,
+    studentsRes.data, studentsRes.isLoading,
+    teachersRes.data, teachersRes.isLoading,
+    parentsRes.data, parentsRes.isLoading,
+    classesRes.data, classesRes.isLoading,
+    feesRes.data, feesRes.isLoading,
+    attendanceRes.data, attendanceRes.isLoading,
+    noticesRes.data, noticesRes.isLoading,
   ]);
 }
 

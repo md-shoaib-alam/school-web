@@ -2,10 +2,10 @@
 
 
 import { useUrlTab } from "@/hooks/use-url-tab";
-import { scheduleLoad } from "@/lib/schedule-load";
+import { useHomework, type StudentSubmission } from "../../use-homework";
 import { apiFetch } from "@/lib/api";
-import { useEffect, useState, useCallback, useMemo } from "react";
-import { useAppStore } from "@/store/use-app-store";
+import { useState, useMemo } from "react";
+import { useMyStudentProfile } from "@/features/students/hooks/use-my-profile";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,17 +30,11 @@ import {
   CalendarDays,
   Calendar as CalendarIcon,
 } from "lucide-react";
-import type { StudentInfo, AssignmentInfo } from "@/types";
+import type { AssignmentInfo } from "@/types";
 import { DailyDiaryPlanner } from "@/components/shared/daily-diary-planner";
 
 type HomeworkStatus = "active" | "submitted" | "overdue";
 
-interface StudentSubmission {
-  id: string;
-  status: string;
-  submittedAt: string;
-  assignmentId: string;
-}
 
 interface EnrichedHomework extends AssignmentInfo {
   status: HomeworkStatus;
@@ -60,61 +54,14 @@ const formatHomeworkDate = (dateStr: string) => {
 };
 
 export function StudentHomework() {
-  const { currentUser } = useAppStore();
-  const [loading, setLoading] = useState(true);
-  const [students, setStudents] = useState<StudentInfo[]>([]);
-  const [homeworks, setHomeworks] = useState<AssignmentInfo[]>([]);
+
   const [viewMode, setViewMode] = useUrlTab("list", ["list", "diary"]);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
 
   const [submittingId, setSubmittingId] = useState<string | null>(null);
-  const [mySubmissions, setMySubmissions] = useState<StudentSubmission[]>([]);
-
-  const student = useMemo(
-    () =>
-      Array.isArray(students)
-        ? students.find((s) => s.email === currentUser?.email) || null
-        : null,
-    [students, currentUser?.email],
-  );
-
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await apiFetch("/api/students/me");
-      if (!res.ok) throw new Error("Failed to fetch student profile");
-      const targetStudent = await res.json();
-      
-      setStudents([targetStudent]);
-
-      if (targetStudent?.id) {
-        const homeworkRes = await apiFetch(
-          `/api/homework?classId=${targetStudent.classId}`,
-        );
-        const homeworkData = await homeworkRes.json();
-        setHomeworks(homeworkData);
-
-        // Fetch real submissions for this student
-        try {
-          const subRes = await apiFetch(
-            `/api/submissions?studentId=${targetStudent.id}`,
-          );
-          if (subRes.ok) {
-            const subJson = await subRes.json();
-            setMySubmissions(subJson.data || []);
-          }
-        } catch {
-          /* no submissions yet */
-        }
-      }
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  }, [currentUser?.email]);
-
-  useEffect(() => scheduleLoad(fetchData), [fetchData]);
+  const { data: student, isLoading: profileLoading } = useMyStudentProfile();
+  const { homeworks, submissions: mySubmissions, loading: homeworkLoading, refreshSubmissions } = useHomework(student);
+  const loading = profileLoading || homeworkLoading;
 
   // Enrich homework with REAL submission status from the submissions API
   const enrichedHomeworks: EnrichedHomework[] = useMemo(() => {
@@ -241,18 +188,7 @@ export function StudentHomework() {
         toast.success("Homework Submitted!", {
           description: `"${homework.title}" has been submitted successfully.`,
         });
-        // Refresh submissions
-        try {
-          const subRes = await apiFetch(
-            `/api/submissions?studentId=${student.id}`,
-          );
-          if (subRes.ok) {
-            const subJson = await subRes.json();
-            setMySubmissions(subJson.data || []);
-          }
-        } catch {
-          /* ignore */
-        }
+        await refreshSubmissions();
       } else {
         toast.error("Failed to submit homework");
       }

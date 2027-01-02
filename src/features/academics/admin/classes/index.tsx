@@ -128,6 +128,22 @@ export function AdminClasses() {
   // ⚡ TanStack Query with GraphQL Group-wise hooks
   const { data: classesData, isLoading: classesLoading } = useClasses(currentTenantId || undefined);
 
+  // Dialog State Reducer
+  const [state, dispatch] = useReducer(dialogReducer, initialDialogState);
+  const {
+    addOpen,
+    addFormData,
+    adding,
+    editOpen,
+    editData,
+    editing,
+    deleteOpen,
+    deleteTarget,
+    deleting,
+  } = state;
+
+  const formOpen = addOpen || editOpen;
+
   // Fetch school/tenant settings dynamically to determine grade creation mode
   const { data: settingsData } = useQuery({
     queryKey: ["tenant-settings", currentTenantId],
@@ -137,13 +153,13 @@ export function AdminClasses() {
       if (!res.ok) return null;
       return res.json();
     },
-    enabled: !!currentTenantId,
+    enabled: formOpen && !!currentTenantId,
   });
 
   const enableGradeSelection = settingsData?.enableGradeSelection ?? false;
 
   // Fetch all teachers in the tenant to populate the assign class teacher dropdown
-  const { data: teachersData } = useTeachers(currentTenantId || undefined, undefined, undefined, 100);
+  const { data: teachersData } = useTeachers(formOpen ? currentTenantId || undefined : undefined, undefined, undefined, 100);
   const teachers = teachersData?.teachers || [];
 
   const [classSearch, setClassSearch] = useUrlSearch();
@@ -180,20 +196,6 @@ export function AdminClasses() {
 
   const refetchClasses = () =>
     queryClient.invalidateQueries({ queryKey: ["classes", currentTenantId] });
-
-  // Dialog State Reducer
-  const [state, dispatch] = useReducer(dialogReducer, initialDialogState);
-  const {
-    addOpen,
-    addFormData,
-    adding,
-    editOpen,
-    editData,
-    editing,
-    deleteOpen,
-    deleteTarget,
-    deleting,
-  } = state;
 
   const handleAddClass = async () => {
     const promise = (async () => {

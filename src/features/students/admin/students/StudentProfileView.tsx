@@ -270,6 +270,7 @@ export function StudentProfileView({
   // Fetch transport routes to show the route name
   const { data: routesData } = useQuery({
     queryKey: ["transport-routes-min"],
+    enabled: activeTab === "overview" && !!studentDetails?.transport?.routeId,
     queryFn: async () => {
       try {
         const res = await apiFetch("/api/transport-routes?mode=min");

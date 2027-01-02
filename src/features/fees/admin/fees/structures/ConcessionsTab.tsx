@@ -1,5 +1,6 @@
 "use client";
 
+import { useClassOptions } from "@/features/academics/hooks/use-class-options";
 import { useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -60,16 +61,10 @@ export function ConcessionsTab({ canCreate, canEdit, canDelete }: ConcessionsTab
     }));
   }, [studentsData]);
 
-  const { data: classesData } = useQuery({
-    queryKey: ['classes-min'],
-    queryFn: async () => {
-      const res = await apiFetch('/api/classes?mode=min');
-      return res.json();
-    }
-  });
+  const { data: classesData } = useClassOptions();
 
   const classes = useMemo(() => {
-    return Array.isArray(classesData) ? classesData : classesData?.items || [];
+    return classesData ?? [];
   }, [classesData]);
 
   const loading = loadingConcessions;

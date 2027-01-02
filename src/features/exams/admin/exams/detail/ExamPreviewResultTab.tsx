@@ -1,6 +1,8 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useAppStore } from '@/store/use-app-store';
+import { useState, useMemo } from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
@@ -15,9 +17,6 @@ interface ExamPreviewResultTabProps {
 }
 
 export function ExamPreviewResultTab({ exam, onNavigatePublish }: ExamPreviewResultTabProps) {
-  const [loading, setLoading] = useState(true);
-  const [students, setStudents] = useState<any[]>([]);
-  const [subjectResults, setSubjectResults] = useState<Record<string, Record<string, number>>>({}); // subjectId -> { studentId: marks }
   const [selectedSection, setSelectedSection] = useState('all');
 
   const subjects = useMemo(() => exam.subjects || [], [exam.subjects]);
@@ -26,11 +25,12 @@ export function ExamPreviewResultTab({ exam, onNavigatePublish }: ExamPreviewRes
   const distinctSubjects = useMemo(() => exam.distinctSubjects || [], [exam.distinctSubjects]);
 
   // Load students for this class and result marks for each subject
-  useEffect(() => {
-    let isMounted = true;
-    async function loadData() {
-      setLoading(true);
-      try {
+  const user = useAppStore(state => state.currentUser);
+  const { data, isLoading: loading, isError, refetch } = useQuery({
+    queryKey: ["exam-preview", user?.tenantId, user?.id, exam.classId, exam.status, exam.isPublished,
+      exam.endDate, subjects.map(s => [s.id, s.status, s.fullExam?.classId, s.fullExam?.date])],
+    staleTime: 0,
+    queryFn: async ({ signal }) => {
         // Collect all distinct classIds involved in this exam cycle (e.g. Class 1-A and Class 1-B)
         const classIds = Array.from(
           new Set(
@@ -40,47 +40,30 @@ export function ExamPreviewResultTab({ exam, onNavigatePublish }: ExamPreviewRes
           )
         );
 
-        let studentList: any[] = [];
-        if (classIds.length > 1) {
-          const studentLists = await Promise.all(
-            classIds.map((cId) => fetchAllStudents({ classId: cId }))
-          );
-          studentList = studentLists.flat();
-        } else {
-          studentList = await fetchAllStudents({ classId: exam.classId });
-        }
-
+        const sections = classIds.length ? classIds : [exam.classId];
+        const resultsMap: Record<string, Record<string, number>> = {};
+        const resultStudentIds = new Set<string>();
+        const [rosters] = await Promise.all([
+          Promise.all(sections.map(classId => fetchAllStudents({ classId }))),
+          Promise.all(subjects.map(async sub => {
+            const res = await apiFetch(`/api/exams/results?examId=${sub.id}`, { signal });
+            if (!res.ok) throw new Error("Unable to load results");
+            const results = (await res.json()).results ?? [];
+            const marks: Record<string, number> = {};
+            for (const row of results) {
+              marks[row.studentId] = Number(row.marksObtained);
+              if (row.studentId) resultStudentIds.add(row.studentId);
+            }
+            resultsMap[sub.id] = marks;
+          })),
+        ]);
+        const studentList = rosters.flat();
         // Deduplicate students by id
         const uniqueStudentsMap = new Map<string, any>();
         studentList.forEach((s) => {
           if (s?.id) uniqueStudentsMap.set(s.id, s);
         });
         const deduplicatedStudents = Array.from(uniqueStudentsMap.values());
-
-        if (!isMounted) return;
-
-        // Fetch results for ALL section exam papers concurrently (all 10 if 2 sections)
-        const resultsMap: Record<string, Record<string, number>> = {};
-        const resultStudentIds = new Set<string>();
-        await Promise.all(
-          subjects.map(async (sub) => {
-            try {
-              const res = await apiFetch(`/api/exams/results?examId=${sub.id}`);
-              if (res.ok) {
-                const data = await res.json();
-                const list = data.results || [];
-                const marksMap: Record<string, number> = {};
-                list.forEach((r: any) => {
-                  marksMap[r.studentId] = Number(r.marksObtained);
-                  if (r.studentId) resultStudentIds.add(r.studentId);
-                });
-                resultsMap[sub.id] = marksMap;
-              }
-            } catch {
-              // fallback gracefully
-            }
-          })
-        );
 
         const isLocked =
           exam.status === 'completed' ||
@@ -101,21 +84,10 @@ export function ExamPreviewResultTab({ exam, onNavigatePublish }: ExamPreviewRes
           return true;
         });
 
-        if (isMounted) {
-          setStudents(eligibleStudents);
-          setSubjectResults(resultsMap);
-        }
-      } catch (err) {
-        console.error('Failed to load matrix preview data', err);
-      } finally {
-        if (isMounted) setLoading(false);
-      }
-    }
-    loadData();
-    return () => {
-      isMounted = false;
-    };
-  }, [exam.classId, subjects]);
+        return { students: eligibleStudents, subjectResults: resultsMap };
+    },
+  });
+  const { students = [], subjectResults = {} } = data ?? {};
 
   // Helper to calculate Grade from percentage
   const calcGrade = (pct: number) => {
@@ -189,6 +161,8 @@ export function ExamPreviewResultTab({ exam, onNavigatePublish }: ExamPreviewRes
     return Array.from(set);
   }, [students]);
 
+
+  if (isError && !data) return <Button onClick={() => void refetch()}>Retry loading results</Button>;
 
   return (
     <div className="space-y-4">
