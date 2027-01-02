@@ -45,7 +45,7 @@ export function DeleteTenantDialog({
             This action cannot be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
-        <AlertDialogFooter className="flex flex-row items-center justify-end gap-2.5 bg-transparent rounded-none p-0 pt-4 border-t border-slate-100 dark:border-zinc-800/80">
+        <AlertDialogFooter className="flex flex-row items-center justify-end gap-2.5 bg-transparent rounded-none pt-4 border-t border-slate-100 dark:border-zinc-800/80">
           <AlertDialogCancel
             onClick={() => onDeleteOpenChange(false)}
             className="h-10 px-5 rounded-full text-xs font-semibold border-slate-200/90 dark:border-zinc-700 cursor-pointer mt-0"

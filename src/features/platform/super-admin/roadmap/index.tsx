@@ -249,7 +249,7 @@ export function RoadmapPanel() {
       {/* Compact Pill Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
-          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+          <span className="grid size-5 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300">
             <ListTodo className="size-3.5" />
           </span>
           <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
@@ -258,7 +258,7 @@ export function RoadmapPanel() {
         </div>
         <Button
           onClick={() => setShowAddForm(!showAddForm)}
-          className="bg-[#0D9488] hover:bg-[#0F766E] text-white cursor-pointer shadow-xs gap-1.5 font-semibold text-xs px-4 h-9 rounded-full transition-colors"
+          className="bg-brand hover:bg-brand/90 text-white cursor-pointer shadow-xs gap-1.5 font-semibold text-xs px-4 h-9 rounded-full transition-colors"
         >
           {showAddForm ? "Close Form" : <><Plus className="size-3.5" /> Add Feature</>}
         </Button>
@@ -419,7 +419,7 @@ export function RoadmapPanel() {
                         onClick={() => toggleExpand(item.id)}
                         className={cn(
                           "size-8 rounded border border-border transition-colors",
-                          isExpanded && "border-teal-500 text-teal-600 dark:text-teal-400"
+                          isExpanded && "border-teal-500 text-teal-600 dark:text-blue-400"
                         )}
                         title={isExpanded ? "Collapse checklist" : "Expand checklist"}
                       >
@@ -451,7 +451,7 @@ export function RoadmapPanel() {
                               <ListTodo className="size-3.5 text-teal-600" /> Checklist & Tasks
                             </h5>
                             {totalTodos > 0 && (
-                              <span className="text-xs font-semibold text-teal-600 dark:text-teal-400 font-mono">
+                              <span className="text-xs font-semibold text-teal-600 dark:text-blue-400 font-mono">
                                 {Math.round(progressVal)}% Done
                               </span>
                             )}

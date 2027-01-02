@@ -5,8 +5,8 @@ import { toast } from "sonner";
 export function useCalendarEvents(tenantId: string | null, monthKey: string) {
   return useQuery({
     queryKey: ["calendar-events", tenantId, monthKey],
-    queryFn: async () => {
-      const res = await apiFetch(`/api/events?month=${monthKey}`);
+    queryFn: async ({ signal }) => {
+      const res = await apiFetch(`/api/events?month=${monthKey}`, { signal });
       if (!res.ok) return [];
       const json = await res.json();
       return json.data || [];

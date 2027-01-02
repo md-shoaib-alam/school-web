@@ -1,5 +1,6 @@
 'use client';
 
+import { useClassStudents } from "@/features/students/hooks/use-class-students";
 import { useClassOptions } from "@/features/academics/hooks/use-class-options";
 import { useState, useRef } from 'react';
 import { format, parseISO } from 'date-fns';
@@ -33,7 +34,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
-import { apiFetch, fetchAllStudents } from '@/lib/api';
+import { apiFetch } from '@/lib/api';
 import { CertificateTemplate } from './certificate-template';
 
 // ── Types ──
@@ -58,7 +59,7 @@ const CERT_TYPE_COLORS: Record<string, string> = {
 
 export function AdminCertificates() {
   const queryClient = useQueryClient();
-  const { currentTenantId } = useAppStore();
+  const currentTenantId = useAppStore(store => store.currentTenantId);
   const [generateOpen, setGenerateOpen] = useState(false);
   const [selectedClassId, setSelectedClassId] = useState<string>('');
   const [viewCert, setViewCert] = useState<CertificateRecord | null>(null);
@@ -144,22 +145,15 @@ export function AdminCertificates() {
 
   const { data: classes = [] } = useClassOptions(generateOpen);
 
-  const { data: students = [], isLoading: studentsLoading } = useQuery({
-    queryKey: ['students', 'min', selectedClassId],
-    queryFn: async () => {
-      if (!selectedClassId) return [];
-      return fetchAllStudents({ classId: selectedClassId });
-    },
-    enabled: generateOpen && !!selectedClassId,
-  });
+  const { data: students = [], isLoading: studentsLoading } = useClassStudents(selectedClassId, generateOpen);
 
   // Fetch tenant details (name, address, etc.) for certificate rendering
-  const { data: tenantData } = useQuery({
+  const { data: tenantData, isLoading: loadingSchool } = useQuery({
     queryKey: ['tenant-settings', currentTenantId],
     enabled: !!viewCert && !!currentTenantId,
-    queryFn: async () => {
-      const res = await apiFetch('/api/tenant-settings');
-      if (!res.ok) return {};
+    queryFn: async ({ signal }) => {
+      const res = await apiFetch("/api/tenant-settings", { signal });
+      if (!res.ok) throw new Error("Failed to load school settings");
       return res.json();
     },
   });
@@ -578,7 +572,8 @@ export function AdminCertificates() {
             <div className="flex items-center gap-1.5 sm:gap-2">
               <Button 
                 variant="outline"
-                onClick={() => handlePrint()} 
+                onClick={() => handlePrint()}
+                disabled={loadingSchool}
                 className="hidden sm:inline-flex rounded-full h-8 px-3.5 text-xs font-semibold border-slate-200 dark:border-zinc-700 shrink-0 gap-1.5"
               >
                 <Printer className="size-3.5" /> 
@@ -586,7 +581,7 @@ export function AdminCertificates() {
               </Button>
               <Button 
                 onClick={handleDownloadPDF} 
-                disabled={downloading}
+                disabled={downloading || loadingSchool}
                 className="bg-brand hover:bg-brand/90 text-white rounded-full h-8 px-3.5 text-xs font-semibold shrink-0 gap-1.5 shadow-2xs"
               >
                 {downloading ? (
@@ -638,7 +633,7 @@ export function AdminCertificates() {
           </DialogHeader>
           <DialogFooter className="grid grid-cols-2 sm:flex sm:justify-end gap-2 pt-2">
             <Button variant="outline" className="h-9 rounded-full text-xs font-semibold" onClick={() => setRevokeCert(null)}>Cancel</Button>
-            <Button className="h-9 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-semibold" onClick={() => revokeCert && revokeMutation.mutate(revokeCert.id)} disabled={revokeMutation.isPending}>Confirm Revoke</Button>
+            <Button className="h-9 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold" onClick={() => revokeCert && revokeMutation.mutate(revokeCert.id)} disabled={revokeMutation.isPending}>Confirm Revoke</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

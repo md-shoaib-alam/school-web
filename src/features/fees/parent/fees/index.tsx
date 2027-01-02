@@ -53,7 +53,7 @@ export function ParentFees() {
     <div className="space-y-5 sm:space-y-6 pb-10 animate-fade-in select-none">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="inline-flex w-fit h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
-          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+          <span className="grid size-5 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 shrink-0">
             <CreditCard className="size-3.5" aria-hidden="true" />
           </span>
           <h2 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">

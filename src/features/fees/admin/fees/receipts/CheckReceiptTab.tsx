@@ -1,5 +1,6 @@
 "use client";
 
+import { useClassStudents } from "@/features/students/hooks/use-class-students";
 import { useClassOptions } from "@/features/academics/hooks/use-class-options";
 import { filterDate } from "../filter-date";
 import { useListQuery, useRosterSearch } from "@/hooks/use-url-search";
@@ -18,12 +19,8 @@ import {
 } from '@/components/ui/select';
 import { Search, Receipt, Banknote, Calendar as CalendarIcon } from 'lucide-react';
 
-import { useQuery } from '@tanstack/react-query';
-import { allPages } from '@/lib/all-pages';
-import { apiFetch } from '@/lib/api';
 import { useFeeReceipts } from '@/features/fees/hooks/use-fees';
 import { receiptStatusConfig, paymentMethodIcons } from '../config';
-import type { StudentOption } from '../types';
 import { format, parseISO } from 'date-fns';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { DataTablePagination } from '@/components/ui/data-table-pagination';
@@ -65,13 +62,7 @@ export function CheckReceiptTab({ canEdit, canDelete }: CheckReceiptTabProps) {
   // Fetch classes
   const { data: classes = [] } = useClassOptions();
 
-  const { data: filteredStudents = [] } = useQuery({
-    queryKey: ['fee-receipt-students', classFilter],
-    enabled: !!classFilter,
-    queryFn: ({ signal }) => allPages<StudentOption>(
-      `/api/students?mode=min&classId=${encodeURIComponent(classFilter)}`, signal
-    ),
-  });
+  const { data: filteredStudents = [] } = useClassStudents(classFilter);
 
   const loading = loadingReceipts;
 

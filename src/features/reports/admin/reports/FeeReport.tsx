@@ -25,6 +25,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { FeeSummary, FeeTypeBreakdown, feeBreakdownConfig } from "./types";
 import { SummaryCardSkeleton, ChartSkeleton, TableSkeleton } from "./SummaryComponents";
+import { EmptyState } from "@/components/shared/empty-state";
 import { Pagination } from "@/components/shared/pagination";
 
 type OverdueRow = {
@@ -48,7 +49,8 @@ const OVERDUE_PAGE_SIZE = 10;
 
 export function FeeReport() {
   const router = useRouter();
-  const { currentTenantSlug, currentUser } = useAppStore();
+  const currentTenantSlug = useAppStore(store => store.currentTenantSlug);
+  const currentUser = useAppStore(store => store.currentUser);
   const [recharts, setRecharts] = useState<typeof import("recharts") | null>(null);
   const [overduePage, setOverduePage] = useState(1);
   const [sendingReminders, setSendingReminders] = useState(false);
@@ -93,8 +95,8 @@ export function FeeReport() {
     staleTime: 15_000,
     placeholderData: (previous, query) =>
       query?.queryKey[2] === currentUser?.tenantId && query?.queryKey[3] === currentUser?.id ? previous : undefined,
-    queryFn: async (): Promise<FeePage> => {
-      const res = await apiFetch(`/api/reports/fees?limit=${OVERDUE_PAGE_SIZE}&page=${overduePage}`);
+    queryFn: async ({ signal }): Promise<FeePage> => {
+      const res = await apiFetch(`/api/reports/fees?limit=${OVERDUE_PAGE_SIZE}&page=${overduePage}`, { signal });
       if (!res.ok) throw new Error("Failed to fetch fees");
       return res.json();
     },
@@ -273,18 +275,28 @@ export function FeeReport() {
       </Card>
 
       {/* Overdue Student Fees */}
-      <Card className="py-0 gap-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-2xs overflow-hidden">
-        <CardHeader className="p-4 sm:px-5 sm:py-4 border-b border-slate-100 dark:border-zinc-800">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-start gap-2.5">
-              <div className="size-9 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                <AlertTriangle className="size-4.5" aria-hidden="true" />
+      <Card className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-card shadow-none overflow-hidden">
+        <CardHeader className="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-slate-200/80 dark:border-zinc-800">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="size-8 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <AlertTriangle className="size-4" aria-hidden="true" />
               </div>
-              <div>
-                <CardTitle className="text-sm sm:text-base font-semibold">
-                  Overdue Student Fees
-                </CardTitle>
-                <CardDescription className="text-xs mt-0.5">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <CardTitle className="text-sm font-semibold leading-tight">
+                    Overdue Student Fees
+                  </CardTitle>
+                  {overdueTotal > 0 && (
+                    <Badge
+                      variant="outline"
+                      className="rounded-full px-2 py-0 text-[10px] font-semibold tabular-nums border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                    >
+                      {overdueTotal}
+                    </Badge>
+                  )}
+                </div>
+                <CardDescription className="text-[11px] mt-0.5">
                   Records past due date with incomplete payment
                 </CardDescription>
               </div>
@@ -292,7 +304,11 @@ export function FeeReport() {
             <Button
               size="sm"
               variant="outline"
-              className="h-9 w-full sm:w-auto rounded-full px-4 text-xs font-semibold shrink-0 border-amber-300/80 dark:border-amber-800 bg-amber-50/60 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 hover:bg-amber-100/80 dark:hover:bg-amber-900/40 cursor-pointer"
+              className={`h-8 w-full sm:w-auto rounded-full px-3.5 text-xs font-semibold shrink-0 cursor-pointer transition-colors ${
+                confirmReminders
+                  ? "border-amber-600 bg-amber-600 text-white hover:bg-amber-700 dark:border-amber-500 dark:bg-amber-500 dark:text-zinc-950 dark:hover:bg-amber-400"
+                  : "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300 hover:bg-amber-500/15"
+              }`}
               onClick={sendFeeReminders}
               disabled={sendingReminders || overdueTotal === 0}
             >
@@ -313,37 +329,45 @@ export function FeeReport() {
           {loading || isPlaceholderData ? (
             <TableSkeleton rows={4} />
           ) : overdueTotal === 0 ? (
-            <div className="text-center py-10 text-muted-foreground">
-              <p className="text-sm">No overdue records found</p>
-            </div>
+            <EmptyState
+              icon={<AlertTriangle />}
+              title="No overdue fees"
+              description="All student fee records are currently up to date."
+              variant="brand"
+            />
           ) : (
             <div>
               {/* Mobile 1-per-row Card List */}
-              <div className="md:hidden p-3 bg-slate-50/40 dark:bg-zinc-950/30 space-y-2.5">
+              <div className="md:hidden p-3 bg-muted/20 space-y-2">
                 {displayedOverdue.map((f) => (
                   <div
                     key={f.id}
-                    className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5 flex items-center justify-between gap-3 shadow-2xs"
+                    className="rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-card px-3 py-2.5 flex items-center justify-between gap-2.5"
                   >
-                    <div className="min-w-0 space-y-1.5">
-                      <p className="text-sm font-semibold text-foreground truncate">{f.studentName}</p>
-                      <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                        <Badge variant="outline" className="rounded-full text-[10px] capitalize px-2 py-0">
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <p className="text-[13px] font-semibold text-foreground truncate">{f.studentName}</p>
+                        {f.className && (
+                          <span className="text-[11px] text-muted-foreground shrink-0">· {f.className}</span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Badge variant="outline" className="rounded-full text-[10px] capitalize px-2 py-0 border-border/80 bg-muted/50 text-foreground/80">
                           {f.type}
                         </Badge>
-                        <span className="rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 px-2 py-0.5 text-[11px] font-medium tabular-nums">
+                        <span className="rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 px-2 py-0 text-[10px] font-medium tabular-nums">
                           {f.dueDate}
                         </span>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-sm font-bold tabular-nums text-foreground">
+                      <span className="text-[13px] font-bold tabular-nums text-foreground">
                         ₹{(f.amount - f.paidAmount).toLocaleString()}
                       </span>
                       <Button
                         variant="outline"
                         size="icon"
-                        className="size-9 rounded-full border-slate-200/80 dark:border-zinc-800 text-brand hover:bg-brand/10/60 dark:text-blue-300"
+                        className="size-8 rounded-full border-slate-200/80 dark:border-zinc-800 text-brand hover:bg-brand/10 hover:text-brand dark:text-blue-400"
                         aria-label={`View ${f.studentName}'s profile`}
                         onClick={() =>
                           router.push(
@@ -351,7 +375,7 @@ export function FeeReport() {
                           )
                         }
                       >
-                        <Eye className="size-4" aria-hidden="true" />
+                        <Eye className="size-3.5" aria-hidden="true" />
                       </Button>
                     </div>
                   </div>
@@ -359,39 +383,43 @@ export function FeeReport() {
               </div>
 
               {/* Desktop Table */}
-              <div className="hidden md:block overflow-x-auto">
+              <div className="hidden md:block overflow-x-auto no-scrollbar">
                 <Table>
-                  <TableHeader className="bg-slate-50/80 dark:bg-zinc-800/40">
-                    <TableRow className="border-slate-100 dark:border-zinc-800 hover:bg-transparent">
-                      <TableHead className="px-5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Student</TableHead>
-                      <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Fee Type</TableHead>
-                      <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Due Date</TableHead>
-                      <TableHead className="text-right text-[11px] font-semibold uppercase tracking-wider text-slate-500">Balance</TableHead>
-                      <TableHead className="px-5 w-16" />
+                  <TableHeader>
+                    <TableRow className="h-10 border-b border-slate-200/80 dark:border-zinc-800 hover:bg-transparent">
+                      <TableHead className="px-5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">Student</TableHead>
+                      <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">Class</TableHead>
+                      <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">Fee Type</TableHead>
+                      <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">Due Date</TableHead>
+                      <TableHead className="text-right text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">Balance</TableHead>
+                      <TableHead className="px-5 w-16 text-right text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">Action</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {displayedOverdue.map((f) => (
-                      <TableRow key={f.id} className="border-slate-100 dark:border-zinc-800 hover:bg-slate-50/70 dark:hover:bg-zinc-900/40">
-                        <TableCell className="px-5 py-3.5 font-semibold">
+                      <TableRow key={f.id} className="border-slate-100 dark:border-zinc-800/70 hover:bg-muted/30 transition-colors">
+                        <TableCell className="px-5 py-2.5 text-[13px] font-semibold text-foreground whitespace-nowrap">
                           {f.studentName}
                         </TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className="rounded-full text-[11px] capitalize px-2.5 py-0.5">
+                        <TableCell className="py-2.5 text-xs text-muted-foreground whitespace-nowrap">
+                          {f.className || "—"}
+                        </TableCell>
+                        <TableCell className="py-2.5">
+                          <Badge variant="outline" className="rounded-full text-[10px] font-medium capitalize px-2 py-0 border-border/80 bg-muted/40 text-foreground/85">
                             {f.type}
                           </Badge>
                         </TableCell>
-                        <TableCell className="text-rose-600 dark:text-rose-400 font-medium text-sm">
+                        <TableCell className="py-2.5 text-rose-600 dark:text-rose-400 font-medium text-xs tabular-nums whitespace-nowrap">
                           {f.dueDate}
                         </TableCell>
-                        <TableCell className="text-right font-bold tabular-nums">
+                        <TableCell className="py-2.5 text-right text-[13px] font-semibold tabular-nums text-foreground whitespace-nowrap">
                           ₹{(f.amount - f.paidAmount).toLocaleString()}
                         </TableCell>
-                        <TableCell className="px-5 text-right">
+                        <TableCell className="px-5 py-2.5 text-right">
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="size-8 rounded-full hover:text-brand hover:bg-brand/10/70 dark:hover:bg-teal-950/50"
+                            className="size-7 rounded-full text-muted-foreground hover:text-brand hover:bg-brand/10 dark:hover:text-blue-400 cursor-pointer"
                             aria-label={`View ${f.studentName}'s profile`}
                             onClick={() =>
                               router.push(
@@ -399,7 +427,7 @@ export function FeeReport() {
                               )
                             }
                           >
-                            <Eye className="size-4" aria-hidden="true" />
+                            <Eye className="size-3.5" aria-hidden="true" />
                           </Button>
                         </TableCell>
                       </TableRow>
@@ -409,7 +437,7 @@ export function FeeReport() {
               </div>
 
               {overdueTotalPages > 1 && (
-                <div className="px-4 sm:px-5 pb-2">
+                <div className="px-4 sm:px-5">
                   <Pagination
                     currentPage={overduePage}
                     totalPages={overdueTotalPages}

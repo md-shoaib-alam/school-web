@@ -68,7 +68,7 @@ export function AttendanceCalendar({
               variant="outline"
               size="sm"
               onClick={onGoToday}
-              className="h-8 px-3 rounded-full border-slate-200/90 dark:border-zinc-800 text-xs font-semibold cursor-pointer hover:bg-[#E6F4F1] hover:text-[#0F766E] dark:hover:bg-[#0D9488]/20 dark:hover:text-[#2DD4BF]"
+              className="h-8 px-3 rounded-full border-slate-200/90 dark:border-zinc-800 text-xs font-semibold cursor-pointer hover:bg-brand/10 hover:text-brand dark:hover:bg-brand/20 dark:hover:text-blue-300"
             >
               Today
             </Button>
@@ -101,14 +101,14 @@ export function AttendanceCalendar({
                   'h-9 sm:h-10 rounded-xl flex flex-col items-center justify-center relative transition-all cursor-pointer tabular-nums',
                   !item.isCurrentMonth && 'opacity-25 hover:opacity-40',
                   item.isCurrentMonth && 'hover:bg-slate-50 dark:hover:bg-zinc-800/60',
-                  isSelected && !isToday && 'ring-2 ring-[#0D9488]/40 bg-[#E6F4F1]/60 dark:bg-[#0D9488]/15'
+                  isSelected && !isToday && 'ring-2 ring-brand/40 bg-brand/10 dark:bg-brand/15'
                 )}
               >
                 <span
                   className={cn(
                     'text-xs sm:text-sm font-medium',
                     isToday &&
-                      'size-7 rounded-full bg-[#0D9488] text-white font-bold flex items-center justify-center shadow-2xs text-xs',
+                      'size-7 rounded-full bg-brand text-white font-bold flex items-center justify-center shadow-2xs text-xs',
                     !isToday && item.isCurrentMonth && 'text-foreground',
                     !isToday && !item.isCurrentMonth && 'text-muted-foreground'
                   )}
@@ -153,7 +153,7 @@ export function AttendanceCalendar({
           <span>Holiday</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-[#0D9488]" />
+          <span className="size-2 rounded-full bg-brand" />
           <span>Today</span>
         </div>
       </div>

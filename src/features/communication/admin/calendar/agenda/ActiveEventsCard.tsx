@@ -58,7 +58,7 @@ export function ActiveEventsCard({
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto no-scrollbar max-h-[260px] flex flex-col">
+      <div className="flex-1 overflow-y-auto no-scrollbar max-h-[280px] flex flex-col py-0.5">
         {loading ? (
           <div className="space-y-3">
             <Skeleton className="h-14 w-full rounded-xl bg-muted border border-border" />
@@ -71,53 +71,79 @@ export function ActiveEventsCard({
             </p>
           </div>
         ) : (
-          <div className="space-y-2.5">
-            {activeEventsList.map((ev) => (
-              <div 
-                key={ev.id} 
-                onClick={() => onDetailClick(ev)}
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onDetailClick(ev);
-                  }
-                }}
-                className="w-full text-left group relative p-3 bg-muted/40 hover:bg-muted border border-border/60 hover:border-border rounded-2xl transition-all duration-200 cursor-pointer hover:-translate-y-0.5 active:translate-y-0"
-              >
-                <div className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full transition-transform duration-300 group-hover:scale-y-125" style={{ backgroundColor: ev.color || EVENT_TYPE_COLORS[ev.type] || "#3b82f6" }} />
-                
-                <div className="flex items-start justify-between pl-3">
-                  <div className="space-y-1.5 min-w-0 flex-1">
-                    <h4 className="text-sm font-semibold text-foreground leading-snug tracking-tight group-hover:text-primary transition-colors duration-200 truncate pr-2">
-                      {ev.title}
-                    </h4>
-                    <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground">
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wider border border-border/50 uppercase shadow-2xs bg-card" style={getTypeBadgeStyle(ev.type, ev.color)}>
-                        {EVENT_TYPE_LABELS[ev.type] || ev.type}
-                      </span>
-                      <span className="flex items-center gap-1 text-muted-foreground font-medium">
-                        <Clock className="size-3 shrink-0 opacity-70" />
-                        {ev.allDay ? "All Day" : "Scheduled"}
-                      </span>
+          <div className="space-y-2">
+            {activeEventsList.map((ev) => {
+              const evColor = ev.color || EVENT_TYPE_COLORS[ev.type] || "#3b82f6";
+              return (
+                <div
+                  key={ev.id}
+                  onClick={() => onDetailClick(ev)}
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onDetailClick(ev);
+                    }
+                  }}
+                  className="w-full text-left group relative p-3.5 bg-muted/40 hover:bg-muted/80 border border-border/70 hover:border-border rounded-xl transition-all duration-150 cursor-pointer"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="space-y-1.5 min-w-0 flex-1">
+                      <h4 className="text-sm font-semibold text-foreground leading-snug tracking-tight truncate">
+                        {ev.title}
+                      </h4>
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground">
+                        <span
+                          className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10.5px] font-semibold tracking-wider border uppercase"
+                          style={getTypeBadgeStyle(ev.type, ev.color)}
+                        >
+                          <span
+                            className="size-1.5 rounded-full shrink-0"
+                            style={{ backgroundColor: evColor }}
+                          />
+                          {EVENT_TYPE_LABELS[ev.type] || ev.type}
+                        </span>
+                        <span className="flex items-center gap-1 text-[11.5px] text-muted-foreground font-medium">
+                          <Clock className="size-3 shrink-0 opacity-70" />
+                          {ev.allDay ? "All Day" : "Scheduled"}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity duration-150 shrink-0">
+                      {canEdit && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Edit ${ev.title}`}
+                          className="size-7 rounded-lg text-muted-foreground hover:text-brand hover:bg-background/80 border border-transparent hover:border-border"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openEditDialog(ev);
+                          }}
+                        >
+                          <Pencil className="size-3.5" />
+                        </Button>
+                      )}
+                      {canDelete && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Delete ${ev.title}`}
+                          className="size-7 rounded-lg text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400 hover:bg-background/80 border border-transparent hover:border-border"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openDeleteConfirm(ev.id);
+                          }}
+                        >
+                          <Trash2 className="size-3.5" />
+                        </Button>
+                      )}
                     </div>
                   </div>
-
-                  <div className="flex items-center gap-0.5 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-200 shrink-0 ml-2">
-                    {canEdit && (
-                      <Button variant="ghost" size="icon" className="size-7 rounded-lg hover:bg-accent border border-transparent hover: dark:hover:border-white/[0.08]" onClick={(e) => { e.stopPropagation(); openEditDialog(ev); }}>
-                        <Pencil className="size-3 text-muted-foreground hover:text-blue-600 dark:hover:text-rose-400" />
-                      </Button>
-                    )}
-                    {canDelete && (
-                      <Button variant="ghost" size="icon" className="size-7 rounded-lg hover:bg-accent border border-transparent hover: dark:hover:border-white/[0.08]" onClick={(e) => { e.stopPropagation(); openDeleteConfirm(ev.id); }}>
-                        <Trash2 className="size-3 text-muted-foreground hover:text-rose-600" />
-                      </Button>
-                    )}
-                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

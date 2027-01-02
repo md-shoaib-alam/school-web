@@ -1,19 +1,10 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { useState } from "react";
+import { Card, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { RowActionsMenu } from "@/components/shared/row-actions-menu";
 import { Pencil, Shield, Trash2, UserPlus, Users } from "lucide-react";
 import { ACTION_LABELS, PERMISSION_MODULES } from "./constants";
 import type { RoleRecord } from "./types";
@@ -26,13 +17,14 @@ interface RoleCardProps {
 }
 
 const ACTION_COLORS: Record<string, string> = {
-  view: "bg-muted text-foreground ",
+  view: "bg-muted text-foreground border-border/80",
   create: "bg-emerald-50 text-emerald-700 border-emerald-200/70 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-800/50",
   edit: "bg-amber-50 text-amber-700 border-amber-100/70 dark:bg-amber-950/20 dark:text-amber-400 dark:border-amber-900/30",
   delete: "bg-rose-50 text-rose-700 border-rose-100/70 dark:bg-rose-950/20 dark:text-rose-400 dark:border-rose-900/30",
 };
 
 export function RoleCard({ role, onEdit, onAssign, onDelete }: RoleCardProps) {
+  const [deleteOpen, setDeleteOpen] = useState(false);
   let perms = {};
   if (typeof role.permissions === "string") {
     try {
@@ -48,139 +40,130 @@ export function RoleCard({ role, onEdit, onAssign, onDelete }: RoleCardProps) {
   const permCount = Object.values(perms).flat().length;
 
   return (
-    <Card 
-      className="hover:shadow-lg transition-all duration-300 hover:-translate-y-1 group relative overflow-hidden bg-card/80 border "
-    >
-      <CardHeader className="pb-3">
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-3 min-w-0">
-            <div
-              className="size-11 rounded-2xl flex items-center justify-center text-white text-lg font-bold shadow-md shrink-0 transition-transform group-hover:scale-105 duration-300"
-              style={{ backgroundColor: role.color }}
-            >
-              {role.name.charAt(0).toUpperCase()}
-            </div>
-            <div className="min-w-0">
-              <CardTitle className="text-base font-bold text-foreground truncate">
-                {role.name}
-              </CardTitle>
-              {role.description && (
-                <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1 leading-normal">
-                  {role.description}
-                </p>
-              )}
-            </div>
+    <Card className="p-5 gap-4 rounded-2xl bg-card border border-slate-200/90 dark:border-zinc-800 shadow-none hover:border-brand/30 hover:shadow-sm transition-all duration-200 group relative overflow-hidden">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div
+            className="size-10 rounded-full flex items-center justify-center text-white text-sm font-bold shrink-0"
+            style={{ backgroundColor: role.color }}
+          >
+            {role.name.charAt(0).toUpperCase()}
           </div>
-          <div className="flex gap-0.5 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity duration-200">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-8 rounded-lg text-muted-foreground hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-900/30"
-              onClick={() => onAssign(role)}
-              title="Assign staff"
-            >
-              <UserPlus className="size-3.5" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-8 rounded-lg text-muted-foreground hover:bg-brand/10 hover:text-brand dark:hover:bg-emerald-900/30"
-              onClick={() => onEdit(role)}
-            >
-              <Pencil className="size-3.5" />
-            </Button>
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="size-8 rounded-lg text-muted-foreground hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/30"
-                >
-                  <Trash2 className="size-3.5" />
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Delete Role</AlertDialogTitle>
-                  <AlertDialogDescription className="space-y-3">
-                    <p>
-                      Are you sure you want to delete &quot;{role.name}&quot;? This action cannot be undone.
-                    </p>
-                    {role.userCount > 0 && (
-                      <span className="p-3 bg-amber-50 dark:bg-amber-950/20 text-amber-800 dark:text-amber-300 rounded-lg border border-amber-200 dark:border-amber-900/50 text-xs flex flex-col gap-1 text-left block">
-                        <strong className="font-semibold block">⚠️ Warning</strong>
-                        <span>
-                          There are <strong>{role.userCount} staff member(s)</strong> currently assigned to this role. Deleting this role will automatically remove it from them.
-                        </span>
-                      </span>
-                    )}
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction
-                    className="bg-red-600 hover:bg-red-700"
-                    onClick={() => onDelete(role.id)}
-                  >
-                    Delete
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+          <div className="min-w-0">
+            <CardTitle className="text-sm sm:text-base font-bold text-foreground truncate leading-tight">
+              {role.name}
+            </CardTitle>
+            {role.description && (
+              <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1 leading-snug">
+                {role.description}
+              </p>
+            )}
           </div>
         </div>
-      </CardHeader>
-      <CardContent className="pt-0">
-        {/* Info pills */}
-        <div className="flex items-center gap-2 text-xs flex-wrap">
-          <Badge 
-            variant="outline" 
-            onClick={() => onAssign(role)}
-            className="cursor-pointer bg-blue-50/40 text-blue-700 hover:bg-blue-50 dark:bg-blue-950/20 dark:text-blue-400 font-semibold border-blue-100/50 dark:border-blue-900/40 px-2 py-0.5 rounded-md flex items-center gap-1 transition-colors"
-          >
-            <Users className="size-3 shrink-0" />
-            <span>{role.userCount} staff</span>
-          </Badge>
-          
-          <Badge 
-            variant="outline" 
-            className="bg-indigo-50/40 text-indigo-700 dark:bg-indigo-950/20 dark:text-indigo-400 font-semibold border-indigo-100/50 dark:border-indigo-900/40 px-2 py-0.5 rounded-md flex items-center gap-1 cursor-default"
-          >
-            <Shield className="size-3 shrink-0" />
-            <span>{permCount} permissions</span>
-          </Badge>
-        </div>
+        <RowActionsMenu
+          ariaLabel={`Actions for ${role.name}`}
+          items={[
+            {
+              label: "Assign Staff",
+              icon: <UserPlus />,
+              tone: "brand",
+              onSelect: () => onAssign(role),
+            },
+            {
+              label: "Edit Role",
+              icon: <Pencil />,
+              tone: "brand",
+              onSelect: () => onEdit(role),
+            },
+            {
+              label: "Delete Role",
+              icon: <Trash2 />,
+              destructive: true,
+              separatorBefore: true,
+              onSelect: () => setDeleteOpen(true),
+            },
+          ]}
+        />
+      </div>
 
-        {permCount > 0 && (
-          <div className="mt-4 flex flex-wrap gap-2">
-            {Object.entries(perms).map(([mod, actions]) => {
-              if (!Array.isArray(actions) || actions.length === 0) return null;
-              const moduleLabel = PERMISSION_MODULES.find((m) => m.key === mod)?.label || mod;
-              return (
-                <div 
-                  key={mod} 
-                  className="flex items-center gap-1.5 bg-muted border  rounded-lg px-2.5 py-1 text-[11px] shadow-sm shrink-0"
-                >
-                  <span className="font-bold text-foreground">{moduleLabel}</span>
-                  <div className="flex flex-wrap gap-1">
-                    {actions.map((action: string) => {
-                      const colorClass = ACTION_COLORS[action] || "bg-muted text-foreground  dark:";
-                      return (
-                        <span
-                          key={action}
-                          className={`text-[9px] px-1.5 py-0.5 rounded font-semibold uppercase tracking-wider border ${colorClass}`}
-                        >
-                          {ACTION_LABELS[action] || action}
-                        </span>
-                      );
-                    })}
-                  </div>
+      {/* Info pills */}
+      <div className="flex items-center gap-2 flex-wrap">
+        <Badge
+          variant="outline"
+          onClick={() => onAssign(role)}
+          className="cursor-pointer bg-brand/10 text-brand hover:bg-brand/15 font-medium border-brand/20 px-2.5 py-0.5 rounded-full text-[11px] flex items-center gap-1.5 transition-colors tabular-nums"
+        >
+          <Users className="size-3 shrink-0" />
+          <span>{role.userCount} staff</span>
+        </Badge>
+
+        <Badge
+          variant="outline"
+          className="bg-muted/60 text-muted-foreground font-medium border-border/70 px-2.5 py-0.5 rounded-full text-[11px] flex items-center gap-1.5 cursor-default tabular-nums"
+        >
+          <Shield className="size-3 shrink-0" />
+          <span>{permCount} permissions</span>
+        </Badge>
+      </div>
+
+      {permCount > 0 && (
+        <div className="border-t border-border/60 pt-3 flex flex-col gap-2">
+          {Object.entries(perms).map(([mod, actions]) => {
+            if (!Array.isArray(actions) || actions.length === 0) return null;
+            const moduleLabel = PERMISSION_MODULES.find((m) => m.key === mod)?.label || mod;
+            return (
+              <div
+                key={mod}
+                className="flex items-center justify-between gap-3 rounded-xl bg-muted/40 border border-border/50 px-3 py-2"
+              >
+                <span className="text-xs font-medium text-foreground capitalize shrink-0">
+                  {moduleLabel}
+                </span>
+                <div className="flex flex-wrap items-center justify-end gap-1">
+                  {actions.map((action: string) => {
+                    const colorClass = ACTION_COLORS[action] || "bg-muted text-foreground border-border";
+                    return (
+                      <span
+                        key={action}
+                        className={`text-[10px] px-2 py-0.5 rounded-full font-semibold uppercase tracking-wide border leading-none ${colorClass}`}
+                      >
+                        {ACTION_LABELS[action] || action}
+                      </span>
+                    );
+                  })}
                 </div>
-              );
-            })}
-          </div>
-        )}
-      </CardContent>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <ConfirmDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        title="Delete Role"
+        description={
+          <span className="flex flex-col gap-2.5">
+            <span>
+              Are you sure you want to delete{" "}
+              <strong className="font-semibold text-foreground">&quot;{role.name}&quot;</strong>? This action cannot be undone.
+            </span>
+            {role.userCount > 0 && (
+              <span className="p-3 bg-amber-500/10 text-amber-700 dark:text-amber-300 rounded-xl border border-amber-500/20 text-xs flex flex-col gap-0.5 text-left">
+                <strong className="font-semibold">Warning</strong>
+                <span>
+                  There are <strong>{role.userCount} staff member(s)</strong> currently assigned to this role. Deleting this role will automatically remove it from them.
+                </span>
+              </span>
+            )}
+          </span>
+        }
+        confirmLabel="Delete"
+        onConfirm={() => {
+          onDelete(role.id);
+          setDeleteOpen(false);
+        }}
+      />
     </Card>
   );
 }

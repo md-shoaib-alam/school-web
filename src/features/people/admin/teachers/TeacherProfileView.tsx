@@ -1,8 +1,8 @@
 "use client";
 
 import { useUrlTab } from "@/hooks/use-url-tab";
-import { scheduleLoad } from "@/lib/schedule-load";
-import { useEffect, useState, useRef } from "react";
+import { useProfileDocuments } from "@/features/people/hooks/use-profile-documents";
+import { useState, useRef } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { PillTabs } from "@/components/ui/pill-tabs";
@@ -192,27 +192,12 @@ export function TeacherProfileView({
 
   const [formData, setFormData] = useState(initFormData(teacher));
 
-  const [docs, setDocs] = useState<TeacherDocumentInfo[]>([]);
-  const [docsLoading, setDocsLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [docCategory, setDocCategory] = useState("other");
 
-  const loadDocs = async () => {
-    setDocsLoading(true);
-    try {
-      const res = await apiFetch("/api/teachers/documents?teacherId=" + currentTeacher.id);
-      const data = await res.json().catch(() => ({}));
-      if (res.ok) setDocs(data.documents || []);
-    } catch {
-      toast.error("Failed to load documents");
-    } finally {
-      setDocsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (activeTab === "documents") return scheduleLoad(loadDocs);
-  }, [activeTab, currentTeacher.id]);
+  const { docs, docsLoading, loadDocs } = useProfileDocuments<TeacherDocumentInfo>(
+    "teachers", currentTeacher.id, activeTab === "documents",
+  );
 
   const handleUploadDoc = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -391,7 +376,7 @@ export function TeacherProfileView({
         </div>
 
         <div className="hidden sm:inline-flex items-center gap-2 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs">
-          <GraduationCap className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+          <GraduationCap className="size-3.5 text-brand dark:text-blue-400" />
           <span>Teacher Profile</span>
         </div>
 
@@ -399,7 +384,7 @@ export function TeacherProfileView({
           {canEdit && (
             <Button
               onClick={() => (editingSection === "all" ? cancelEdit() : startEdit("all"))}
-              className="inline-flex items-center gap-1.5 h-9 px-3 sm:px-4 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white rounded-full shadow-2xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-9 px-3 sm:px-4 text-xs font-semibold bg-brand hover:bg-brand/90 text-white rounded-full shadow-2xs cursor-pointer"
             >
               {editingSection === "all" ? <Check className="size-3.5" /> : <Pencil className="size-3.5" />}
               <span className="sm:hidden">{editingSection === "all" ? "Done" : "Edit"}</span>
@@ -447,7 +432,7 @@ export function TeacherProfileView({
               disabled={!canEdit || photoSaving}
               aria-label="Change teacher photo"
               title={canEdit ? "Click to change photo" : undefined}
-              className="group relative size-16 sm:size-24 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 border border-[#0D9488]/25 flex items-center justify-center text-[#0D9488] dark:text-teal-300 text-xl sm:text-3xl font-bold shadow-xs shrink-0 overflow-hidden transition-colors enabled:cursor-pointer enabled:hover:border-[#0D9488]/60"
+              className="group relative size-16 sm:size-24 rounded-full bg-brand/10 dark:bg-brand/20 border border-brand/25 flex items-center justify-center text-brand dark:text-blue-300 text-xl sm:text-3xl font-bold shadow-xs shrink-0 overflow-hidden transition-colors enabled:cursor-pointer enabled:hover:border-brand/60"
             >
               {currentTeacher.avatar ? (
                 <img src={currentTeacher.avatar} alt={currentTeacher.name} className="size-full object-cover" />

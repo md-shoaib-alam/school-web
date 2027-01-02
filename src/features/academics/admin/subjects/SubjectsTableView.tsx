@@ -106,7 +106,7 @@ export function SubjectsTableView({
                         {canDelete && (
                           <DropdownMenuItem
                             onClick={() => onDelete(subject)}
-                            className="cursor-pointer rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium text-red-600 dark:text-red-400 focus:text-red-600 dark:focus:text-red-400 focus:bg-red-50 dark:focus:bg-red-950/30"
+                            className="cursor-pointer rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium text-rose-600 dark:text-rose-400 focus:text-rose-600 dark:focus:text-rose-400 focus:bg-rose-500/10"
                           >
                             <Trash2 className="size-4 shrink-0" aria-hidden="true" />
                             <span>Delete Subject</span>
@@ -235,7 +235,7 @@ export function SubjectsTableView({
                                 {canDelete && (
                                   <DropdownMenuItem
                                     onClick={() => onDelete(subject)}
-                                    className="cursor-pointer rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium text-red-600 dark:text-red-400 focus:text-red-600 dark:focus:text-red-400 focus:bg-red-50 dark:focus:bg-red-950/30"
+                                    className="cursor-pointer rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium text-rose-600 dark:text-rose-400 focus:text-rose-600 dark:focus:text-rose-400 focus:bg-rose-500/10"
                                   >
                                     <Trash2 className="size-4 shrink-0" aria-hidden="true" />
                                     <span>Delete Subject</span>

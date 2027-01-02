@@ -21,14 +21,14 @@ export function RoleHeader({
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div className="flex items-center gap-2 flex-wrap">
         <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
-          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+          <span className="grid size-5 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300">
             <Shield className="size-3.5" />
           </span>
           <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
             Platform Roles
           </h1>
           {typeof roleCount === "number" && (
-            <span className="inline-flex items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] px-2 py-0.5 text-[10.5px] font-semibold tabular-nums leading-none">
+            <span className="inline-flex items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 px-2 py-0.5 text-[10.5px] font-semibold tabular-nums leading-none">
               {roleCount}
             </span>
           )}
@@ -42,7 +42,7 @@ export function RoleHeader({
             className={cn(
               "h-8 rounded-full text-xs font-medium px-3.5 cursor-pointer transition-all flex items-center gap-1.5",
               activeTab === "templates"
-                ? "bg-white dark:bg-zinc-900 text-[#0F766E] dark:text-[#2DD4BF] shadow-2xs font-semibold"
+                ? "bg-white dark:bg-zinc-900 text-brand dark:text-blue-300 shadow-2xs font-semibold"
                 : "text-slate-600 dark:text-zinc-400 hover:text-foreground"
             )}
           >
@@ -55,7 +55,7 @@ export function RoleHeader({
             className={cn(
               "h-8 rounded-full text-xs font-medium px-3.5 cursor-pointer transition-all flex items-center gap-1.5",
               activeTab === "roles"
-                ? "bg-white dark:bg-zinc-900 text-[#0F766E] dark:text-[#2DD4BF] shadow-2xs font-semibold"
+                ? "bg-white dark:bg-zinc-900 text-brand dark:text-blue-300 shadow-2xs font-semibold"
                 : "text-slate-600 dark:text-zinc-400 hover:text-foreground"
             )}
           >
@@ -67,7 +67,7 @@ export function RoleHeader({
 
       <Button
         onClick={onCreateRole}
-        className="w-full sm:w-auto bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold h-9 px-4 rounded-full gap-1.5 shadow-xs transition-all shrink-0 cursor-pointer"
+        className="w-full sm:w-auto bg-brand hover:bg-brand/90 text-white text-xs font-semibold h-9 px-4 rounded-full gap-1.5 shadow-xs transition-all shrink-0 cursor-pointer"
       >
         <Plus className="size-3.5 stroke-[2.5]" />
         <span>Create Role</span>

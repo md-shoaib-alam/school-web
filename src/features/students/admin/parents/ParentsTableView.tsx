@@ -5,17 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Pencil, Trash2, Link as LinkIcon, Eye, MoreVertical, Mail, Briefcase, Users } from "lucide-react";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { 
   DropdownMenu,
   DropdownMenuContent,
@@ -55,31 +45,18 @@ function MoveToTrashDialog({
   trigger: React.ReactNode;
 }) {
   return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>
-      <AlertDialogContent className="rounded-3xl">
-        <AlertDialogHeader>
-          <AlertDialogTitle>Move Parent to Trash</AlertDialogTitle>
-          <AlertDialogDescription>
-            This will move <strong>{parentName}</strong> to Trash. They can be restored within 30 days before permanent deletion.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel className="rounded-full" onClick={(e) => e.stopPropagation()}>
-            Cancel
-          </AlertDialogCancel>
-          <AlertDialogAction
-            onClick={(e) => {
-              e.stopPropagation();
-              onConfirm();
-            }}
-            className="rounded-full bg-red-600 hover:bg-red-700 text-white"
-          >
-            Move to Trash
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      trigger={trigger}
+      title="Move Parent to Trash"
+      description={
+        <>
+          This will move <strong className="font-semibold text-foreground">{parentName}</strong> to Trash. They can be restored within 30 days before permanent deletion.
+        </>
+      }
+      confirmLabel="Move to Trash"
+      stopPropagation
+      onConfirm={onConfirm}
+    />
   );
 }
 

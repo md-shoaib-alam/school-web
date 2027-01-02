@@ -48,7 +48,7 @@ export function MinimalDashboard({
               key={action.screen}
               type="button"
               onClick={() => navigateTo(action.screen)}
-              className="flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl border border-slate-200/90 dark:border-zinc-800 hover:shadow-sm hover:border-[#0D9488]/30 transition-all bg-white dark:bg-zinc-900 text-center group gap-3 cursor-pointer shadow-2xs"
+              className="flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl border border-slate-200/90 dark:border-zinc-800 hover:shadow-sm hover:border-brand/30 transition-all bg-white dark:bg-zinc-900 text-center group gap-3 cursor-pointer shadow-2xs"
             >
               <div
                 className={`p-3 rounded-xl text-white ${action.color} transition-transform group-hover:scale-105 shadow-xs`}

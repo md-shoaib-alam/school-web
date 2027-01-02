@@ -359,7 +359,7 @@ export function ActiveExamTableRow({
                     <AlertDialogAction
                       onClick={() => onDelete(exam.rawIds)}
                       disabled={deleting}
-                      className="bg-red-600 hover:bg-red-700 text-white rounded-xl"
+                      className="bg-rose-600 hover:bg-rose-700 text-white rounded-xl"
                     >
                       {deleting ? 'Deleting...' : 'Delete'}
                     </AlertDialogAction>
@@ -429,7 +429,7 @@ export function ActiveExamTableRow({
                           <AlertDialogAction
                             onClick={() => onDelete(exam.rawIds)}
                             disabled={deleting}
-                            className="bg-red-600 hover:bg-red-700 text-white rounded-xl"
+                            className="bg-rose-600 hover:bg-rose-700 text-white rounded-xl"
                           >
                             {deleting ? 'Deleting...' : 'Delete'}
                           </AlertDialogAction>

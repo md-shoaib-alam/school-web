@@ -119,7 +119,7 @@ export async function graphqlQuery<TData>(query: string, variables?: Record<stri
   return new Promise((resolve, reject) => {
     batchQueue.push({ query, variables, resolve, reject });
     if (!batchTimeout) {
-      batchTimeout = setTimeout(flushBatch, 10); // 10ms batch window
+      batchTimeout = setTimeout(flushBatch, 0); // Batch reads scheduled in the same event-loop turn.
     }
   });
 }

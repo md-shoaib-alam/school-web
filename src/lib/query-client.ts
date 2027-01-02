@@ -37,6 +37,12 @@ export async function triggerGlobalRefresh(pathOrTag?: string) {
   if (tag.includes("notice")) await invalidate(["notices"]);
   if (tag.includes("subject")) await invalidate(["teacher-subjects-mine-v2"]);
 
+  // These screens refresh their own lists after a successful write.
+  // Avoid invalidating every cached route a second time.
+  const path = pathOrTag?.split("?")[0]?.replace(/^\/api\//, "/");
+  if (path && /^\/(school-operations|ai-connect|tickets|certificates)(?:\/|$)/.test(path)) return;
+  if (/^\s*mutation\s+(?:CreateExpenseCategory|CreateExpense|UpdateExpense|DeleteExpense)\b/.test(pathOrTag ?? "")) return;
+
   // Unknown write: refresh whatever is currently on screen
   if (!matched) {
     queryClient.invalidateQueries({ refetchType: "active" });

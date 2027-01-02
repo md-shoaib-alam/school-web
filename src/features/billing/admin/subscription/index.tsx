@@ -30,7 +30,7 @@ const validDate = (v?: string | null): Date | null => {
 };
 
 export function SchoolSubscriptionScreen() {
-  const { currentTenantId } = useAppStore();
+  const currentTenantId = useAppStore(store => store.currentTenantId);
   const { data, isLoading } = useTenantMetadata(currentTenantId || "");
   const { push } = useRouter();
   const { slug } = useParams();

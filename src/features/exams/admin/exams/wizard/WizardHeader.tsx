@@ -92,7 +92,7 @@ export function WizardHeader({ currentStep, onCancel, onStepClick, isEdit = fals
                     }}
                     className={`size-8.5 rounded-full font-semibold text-xs flex items-center justify-center transition-all ${
                       isCurrent
-                        ? 'bg-brand text-white shadow-md shadow-brand/20 ring-4 ring-[#E6F4F1] dark:ring-[#0D9488]/25'
+                        ? 'bg-brand text-white shadow-md shadow-brand/20 ring-4 ring-brand/15 dark:ring-brand/25'
                         : isCompleted
                         ? 'bg-brand text-white hover:bg-brand/90 cursor-pointer'
                         : 'bg-slate-100 dark:bg-zinc-800 text-muted-foreground border border-slate-200 dark:border-zinc-700'

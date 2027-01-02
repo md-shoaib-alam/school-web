@@ -212,7 +212,7 @@ export function TeacherProfile({
       {/* ─── Header Section ─── */}
       <div className="flex items-center justify-between gap-2.5">
         <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs min-w-0">
-          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+          <span className="grid size-5 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 shrink-0">
             <User className="size-3.5" />
           </span>
           <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap truncate">
@@ -223,7 +223,7 @@ export function TeacherProfile({
         <Button
           onClick={onEditClick}
           size="sm"
-          className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-3.5 sm:px-4 text-xs font-semibold shadow-2xs gap-1.5 shrink-0 cursor-pointer whitespace-nowrap"
+          className="h-9 rounded-full bg-brand hover:bg-brand/90 text-white px-3.5 sm:px-4 text-xs font-semibold shadow-2xs gap-1.5 shrink-0 cursor-pointer whitespace-nowrap"
         >
           <Pencil className="size-3.5" />
           <span className="sm:hidden">Edit</span>
@@ -256,7 +256,7 @@ export function TeacherProfile({
         <div
           ref={activePill}
           aria-hidden="true"
-          className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-[#0D9488] opacity-0 shadow-2xs will-change-transform"
+          className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-brand opacity-0 shadow-2xs will-change-transform"
         />
 
         {([
@@ -292,7 +292,7 @@ export function TeacherProfile({
           {/* Main Identity Card */}
           <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-5 shadow-2xs flex items-center gap-3.5 sm:gap-5">
             <div className="relative group shrink-0">
-              <div className="size-16 sm:size-20 rounded-full overflow-hidden border border-[#0D9488]/20 bg-[#E6F4F1] dark:bg-[#0D9488]/20 flex items-center justify-center">
+              <div className="size-16 sm:size-20 rounded-full overflow-hidden border border-brand/20 bg-brand/10 dark:bg-brand/20 flex items-center justify-center">
                 {user.avatar ? (
                   <img
                     src={user.avatar}
@@ -300,7 +300,7 @@ export function TeacherProfile({
                     className="size-full object-cover"
                   />
                 ) : (
-                  <div className="size-full flex items-center justify-center text-lg sm:text-xl font-bold text-[#0F766E] dark:text-[#2DD4BF]">
+                  <div className="size-full flex items-center justify-center text-lg sm:text-xl font-bold text-brand dark:text-blue-300">
                     {initials}
                   </div>
                 )}
@@ -326,7 +326,7 @@ export function TeacherProfile({
                   {empId}
                 </span>
 
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] border border-[#0D9488]/20">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 border border-brand/20">
                   <ShieldCheck className="size-3" />
                   {roleLabel}
                 </span>
@@ -395,7 +395,7 @@ export function TeacherProfile({
             <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="flex items-start gap-3">
-                  <div className="size-8 rounded-lg bg-teal-50 dark:bg-teal-950/40 text-teal-600 dark:text-teal-400 border border-teal-200/60 dark:border-teal-800/50 flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="size-8 rounded-lg bg-teal-50 dark:bg-brand/15 text-teal-600 dark:text-blue-400 border border-teal-200/60 dark:border-teal-800/50 flex items-center justify-center shrink-0 mt-0.5">
                     <Mail className="size-4" />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -404,7 +404,7 @@ export function TeacherProfile({
                     </span>
                     <a
                       href={"mailto:" + email}
-                      className="text-sm font-semibold text-teal-600 dark:text-teal-400 hover:underline mt-0.5 block truncate"
+                      className="text-sm font-semibold text-teal-600 dark:text-blue-400 hover:underline mt-0.5 block truncate"
                     >
                       {email}
                     </a>
@@ -412,7 +412,7 @@ export function TeacherProfile({
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="size-8 rounded-lg bg-teal-50 dark:bg-teal-950/40 text-teal-600 dark:text-teal-400 border border-teal-200/60 dark:border-teal-800/50 flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="size-8 rounded-lg bg-teal-50 dark:bg-brand/15 text-teal-600 dark:text-blue-400 border border-teal-200/60 dark:border-teal-800/50 flex items-center justify-center shrink-0 mt-0.5">
                     <Phone className="size-4" />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -421,7 +421,7 @@ export function TeacherProfile({
                     </span>
                     <a
                       href={"tel:" + phone}
-                      className="text-sm font-semibold text-teal-600 dark:text-teal-400 hover:underline mt-0.5 block truncate"
+                      className="text-sm font-semibold text-teal-600 dark:text-blue-400 hover:underline mt-0.5 block truncate"
                     >
                       {phone}
                     </a>
@@ -560,7 +560,7 @@ export function TeacherProfile({
                 {docs.map((doc) => (
                   <div key={doc.id} className="p-4 rounded-xl border border-border bg-muted/40 hover:bg-muted/70 transition-colors flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="size-10 rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0 border border-teal-200/50">
+                      <div className="size-10 rounded-xl bg-teal-50 dark:bg-brand/15 text-teal-600 dark:text-blue-400 flex items-center justify-center shrink-0 border border-teal-200/50">
                         <FileText className="size-5" />
                       </div>
                       <div className="min-w-0">

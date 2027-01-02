@@ -34,7 +34,7 @@ export function PaymentSummaryCards({
             </>
           ) : (
             <>
-              <span className="grid size-9 sm:size-10 shrink-0 place-items-center rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
+              <span className="grid size-9 sm:size-10 shrink-0 place-items-center rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300">
                 <Icon className="size-4 sm:size-5" aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">

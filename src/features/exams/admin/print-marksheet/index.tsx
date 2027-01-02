@@ -1,7 +1,8 @@
 'use client';
 
+import { usePreviewSettings } from "../use-preview-settings";
 import { useClassOptions } from "@/features/academics/hooks/use-class-options";
-import { useState, useMemo, useEffect, Suspense } from 'react';
+import { useState, useMemo, Suspense } from 'react';
 import Image from 'next/image';
 import { Card } from '@/components/ui/card';
 import { 
@@ -32,52 +33,34 @@ export function AdminPrintMarksheetContent() {
   const classIdParam = searchParams.get('classId') || '';
 
   // Subscription Plan check
-  const { currentTenantId } = useAppStore();
+  const currentTenantId = useAppStore(store => store.currentTenantId);
   const { data: detailData, isLoading: isDetailLoading } = useTenantMetadata(currentTenantId || "");
   const tenant = detailData?.tenant;
 
   // Academic Years
-  const { academicYears } = useAcademicYears();
+  const { academicYears, isLoading: loadingYears } = useAcademicYears();
   const currentAcademicYear = useMemo(() => {
-    return academicYears.find((ay: any) => ay.isCurrent)?.name || '2024 - 2025';
+    const year = new Date().getFullYear();
+    return academicYears.find((ay: any) => ay.isCurrent)?.name || `${year} - ${year + 1}`;
   }, [academicYears]);
 
   // Settings for inline vs tab preview
-  const [enableModalMarksheetPreview, setEnableModalMarksheetPreview] = useState<boolean>(false);
-
-  useEffect(() => {
-    const fetchSettings = async () => {
-      try {
-        const res = await apiFetch("/api/tenant-settings");
-        if (res.ok) {
-          const data = await res.json();
-          setEnableModalMarksheetPreview(data.enableModalMarksheetPreview === true);
-        }
-      } catch (err) {
-        console.error("Failed to load settings:", err);
-      }
-    };
-    fetchSettings();
-  }, []);
+  const { data: previewSettings } = usePreviewSettings(!classIdParam);
+  const enableModalMarksheetPreview = previewSettings?.enableModalMarksheetPreview === true;
 
   // Filters
-  const [publishedAcademicYearFilter, setPublishedAcademicYearFilter] = useState(currentAcademicYear);
+  const [selectedYear, setPublishedAcademicYearFilter] = useState<string | null>(null);
+  const publishedAcademicYearFilter = selectedYear ?? currentAcademicYear;
   const [publishedClassFilter, setPublishedClassFilter] = useState('all');
   const [expandedClasses, setExpandedClasses] = useState<Record<string, boolean>>({});
 
-  useEffect(() => {
-    if (currentAcademicYear) {
-      queueMicrotask(() => {
-        setPublishedAcademicYearFilter(prev => prev === 'all' ? currentAcademicYear : prev);
-      });
-    }
-  }, [currentAcademicYear]);
-
   // Queries
   const { data: examsData } = useQuery({
-    queryKey: ['exams-print'],
-    queryFn: async () => {
-      const res = await apiFetch('/api/exams');
+    queryKey: ['exams', 'print', currentTenantId],
+    enabled: !!currentTenantId && !classIdParam,
+    queryFn: async ({ signal }) => {
+      const res = await apiFetch('/api/exams', { signal });
+      if (!res.ok) throw new Error('Unable to load exams');
       return res.json();
     }
   });
@@ -101,15 +84,23 @@ export function AdminPrintMarksheetContent() {
     });
   }, [exams, publishedAcademicYearFilter, publishedClassFilter]);
 
-  const classesWithCompletedExams = useMemo(() => {
-    return classes.filter(c => 
-      publishedFiltered.some(e => e.classId === c.id)
-    );
-  }, [classes, publishedFiltered]);
+  const examsByClass = useMemo(() => {
+    const groups = new Map<string, ExamRecord[]>();
+    for (const exam of publishedFiltered) {
+      if (!exam.classId) continue;
+      const group = groups.get(exam.classId);
+      if (group) group.push(exam);
+      else groups.set(exam.classId, [exam]);
+    }
+    return groups;
+  }, [publishedFiltered]);
+  const classesWithCompletedExams = useMemo(
+    () => classes.filter(c => examsByClass.has(c.id)), [classes, examsByClass],
+  );
 
   const examNameParam = searchParams.get('examName') || '';
 
-  if (isDetailLoading) {
+  if (isDetailLoading || (classIdParam && loadingYears)) {
     return <LoadingScreen />;
   }
 
@@ -255,7 +246,7 @@ export function AdminPrintMarksheetContent() {
               <div className="flex flex-col gap-3 sm:gap-4">
                 {classesWithCompletedExams.map((c: any) => {
                   const isExpanded = !!expandedClasses[c.id];
-                  const classExams = publishedFiltered.filter(e => e.classId === c.id);
+                  const classExams = examsByClass.get(c.id) ?? [];
                   
                   return (
                     <Card 

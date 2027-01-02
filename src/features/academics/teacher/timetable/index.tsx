@@ -385,7 +385,7 @@ function PageHeader({
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs self-start">
-        <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+        <span className="grid size-5 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 shrink-0">
           <Clock className="size-3.5" />
         </span>
         <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
@@ -398,7 +398,7 @@ function PageHeader({
             <SelectValue placeholder="Select Schedule" />
           </SelectTrigger>
           <SelectContent className="rounded-2xl">
-            <SelectItem value="all" className="font-semibold text-[#0D9488] dark:text-[#2DD4BF]">
+            <SelectItem value="all" className="font-semibold text-brand dark:text-blue-300">
               My Personal Schedule
             </SelectItem>
             {classes.length > 0 && <div className="h-px bg-muted my-1" />}

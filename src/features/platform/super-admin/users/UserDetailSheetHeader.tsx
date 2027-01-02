@@ -19,7 +19,7 @@ export function UserDetailSheetHeader({
   return (
     <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-4 border-b border-slate-100 dark:border-zinc-800 shrink-0">
       <div className="flex items-center gap-3.5 min-w-0">
-        <div className="size-14 sm:size-16 rounded-full bg-gradient-to-tr from-[#0F766E] to-[#0D9488] text-white font-bold text-lg sm:text-xl flex items-center justify-center shadow-sm shrink-0">
+        <div className="size-14 sm:size-16 rounded-full bg-brand text-white font-bold text-lg sm:text-xl flex items-center justify-center shadow-sm shrink-0">
           {initials}
         </div>
 

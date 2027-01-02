@@ -2,6 +2,7 @@
 
 import { ExamRecord } from './types';
 import { useMemo, useState, useEffect, useRef, useReducer } from 'react';
+import { previewResults } from "./preview-results";
 import { apiFetch, fetchAllStudents } from '@/lib/api';
 import { toast } from "sonner";
 import { useReactToPrint } from 'react-to-print';
@@ -28,7 +29,7 @@ type State = {
   selectedTemplateId: string;
   students: any[];
   exams: ExamRecord[];
-  resultsMap: Record<string, any[]>;
+  resultsMap: Awaited<ReturnType<typeof previewResults>>;
   loading: boolean;
   printing: boolean;
   zoomScale: number;
@@ -50,7 +51,7 @@ const initialState: State = {
   selectedTemplateId: 'classic',
   students: [],
   exams: [],
-  resultsMap: {},
+  resultsMap: new Map(),
   loading: false,
   printing: false,
   zoomScale: 0.6,
@@ -114,18 +115,24 @@ export function MarksheetPreviewPage({
   useEffect(() => {
     if (!classId) return;
 
+    const controller = new AbortController();
+    const { signal } = controller;
     const loadData = async () => {
       dispatch({ type: 'SET_LOADING', payload: true });
       try {
         // 1. Fetch Students & Completed Exams for this class, and Tenant Settings in parallel
         const [loadedStudents, examData, settingsData] = await Promise.all([
-          fetchAllStudents({ classId }),
-          apiFetch(`/api/exams?classId=${classId}&limit=100`).then((res) => res.json()),
-          apiFetch(`/api/tenant-settings`)
+          fetchAllStudents({ classId }, signal),
+          apiFetch(`/api/exams?classId=${classId}&limit=100`, { signal }).then((res) => {
+            if (!res.ok) throw new Error("Unable to load exams");
+            return res.json();
+          }),
+          apiFetch(`/api/tenant-settings`, { signal })
             .then((res) => (res.ok ? res.json() : null))
             .catch(() => null)
         ]);
 
+        if (signal.aborted) return;
         if (settingsData?.defaultMarksheetTemplateId) {
           dispatch({ type: 'SET_SELECTED_TEMPLATE_ID', payload: settingsData.defaultMarksheetTemplateId });
         }
@@ -141,25 +148,8 @@ export function MarksheetPreviewPage({
           });
         }
 
-        // 2. Fetch results in parallel for each completed exam
-        let resultsMapPayload: Record<string, any[]> = {};
-        if (completedExams.length > 0) {
-          const allResults = await Promise.all(
-            completedExams.map(async (exam: ExamRecord) => {
-              try {
-                const res = await apiFetch(`/api/exams/results?examId=${exam.id}`);
-                const data = await res.json();
-                return { examId: exam.id, results: data.results || [] };
-              } catch (err) {
-                console.error(`Error loading results for exam ${exam.id}:`, err);
-                return { examId: exam.id, results: [] };
-              }
-            })
-          );
-          allResults.forEach(item => {
-            resultsMapPayload[item.examId] = item.results;
-          });
-        }
+        const resultsMapPayload = await previewResults(completedExams.map((exam: ExamRecord) => exam.id), signal);
+        if (signal.aborted) return;
 
         dispatch({
           type: 'SET_DATA',
@@ -170,14 +160,17 @@ export function MarksheetPreviewPage({
           }
         });
       } catch (err) {
+        if (signal.aborted) return;
+        dispatch({ type: "SET_DATA", payload: { students: [], exams: [], resultsMap: new Map() } });
         console.error("Failed to load marksheet data:", err);
         toast.error("Failed to fetch exam results data");
       } finally {
-        dispatch({ type: 'SET_LOADING', payload: false });
+        if (!signal.aborted) dispatch({ type: 'SET_LOADING', payload: false });
       }
     };
 
     loadData();
+    return () => controller.abort();
   }, [classId, academicYear, examName]);
 
   // Handle responsive zoom scaling
@@ -243,13 +236,13 @@ export function MarksheetPreviewPage({
     const subjectsData = subjectsList.map(sub => {
       // Find matching midterm exam
       const midtermExam = exams.find(e => e.subjectId === sub.id && e.examType === 'midterm');
-      const midtermResults = midtermExam ? resultsMap[midtermExam.id] : null;
-      const midtermStudentResult = midtermResults ? midtermResults.find(r => r.studentId === student.id) : null;
+      const midtermResults = midtermExam ? resultsMap.get(midtermExam.id) : null;
+      const midtermStudentResult = midtermResults ? midtermResults.get(student.id) : null;
       
       // Find matching final exam
       const finalExam = exams.find(e => e.subjectId === sub.id && e.examType === 'final');
-      const finalResults = finalExam ? resultsMap[finalExam.id] : null;
-      const finalStudentResult = finalResults ? finalResults.find(r => r.studentId === student.id) : null;
+      const finalResults = finalExam ? resultsMap.get(finalExam.id) : null;
+      const finalStudentResult = finalResults ? finalResults.get(student.id) : null;
 
       // Extract marks
       const midtermMarks = midtermStudentResult ? Number(midtermStudentResult.marksObtained) : null;

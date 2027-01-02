@@ -2,17 +2,7 @@
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogTrigger,
-  AlertDialogAction,
-  AlertDialogCancel,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { HighlightText } from "@/components/shared/highlight-text";
 import { Mail, Pencil, Phone, Trash2 } from "lucide-react";
 import { TeacherInfo } from "./types";
@@ -82,42 +72,31 @@ export function TeacherCard({
               </button>
             )}
               {canDelete && (
-                <AlertDialog
+                <ConfirmDialog
                   open={deletingId === teacher.id}
                   onOpenChange={(open) => {
                     if (!open) setDeletingId(null);
                   }}
-                >
-                  <AlertDialogTrigger asChild>
+                  trigger={
                     <button
                       type="button"
                       aria-label={`Move ${teacher.name} to Trash`}
-                      className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 cursor-pointer"
+                      className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
                       onClick={() => setDeletingId(teacher.id)}
                     >
                       <Trash2 className="size-3.5" aria-hidden="true" />
                     </button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent className="rounded-3xl">
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Move Teacher to Trash</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        This will move <strong>{teacher.name}</strong> to Trash. They can be restored within 30 days before permanent deletion.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel className="rounded-full" onClick={() => setDeletingId(null)}>
-                        Cancel
-                      </AlertDialogCancel>
-                      <AlertDialogAction
-                        className="rounded-full bg-red-600 hover:bg-red-700 text-white"
-                        onClick={() => onDelete(teacher.id)}
-                      >
-                        Move to Trash
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
+                  }
+                  title="Move Teacher to Trash"
+                  description={
+                    <>
+                      This will move <strong className="font-semibold text-foreground">{teacher.name}</strong> to Trash. They can be restored within 30 days before permanent deletion.
+                    </>
+                  }
+                  confirmLabel="Move to Trash"
+                  onCancel={() => setDeletingId(null)}
+                  onConfirm={() => onDelete(teacher.id)}
+                />
               )}
           </div>
         </div>

@@ -5,15 +5,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ShieldCheck, UserPlus, MoreVertical, Pencil, Trash2, FilterX } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { ShieldCheck, UserPlus, Pencil, Trash2, FilterX } from "lucide-react";
+import { RowActionsMenu } from "@/components/shared/row-actions-menu";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { Pagination } from "@/components/shared/pagination";
  
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -167,43 +161,29 @@ export function StudentAssignmentsView({
                        <TransportBalance billing={a.billing} />
                        <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100 dark:border-zinc-800/80">
                          <span className="text-[11px] text-muted-foreground">Start: {formatShortDate(a.startDate)}</span>
-                         <DropdownMenu>
-                           <DropdownMenuTrigger asChild>
-                             <button
-                               type="button"
-                               aria-label={`Actions for ${a.student?.user?.name || a.studentName || "student"}`}
-                               className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-slate-100 hover:text-foreground dark:hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
-                             >
-                               <MoreVertical className="size-4" />
-                             </button>
-                           </DropdownMenuTrigger>
-                           <DropdownMenuContent
-                             align="end"
-                             className="w-44 rounded-2xl border-slate-200/90 dark:border-zinc-800 p-1.5 shadow-lg"
-                           >
-                             <DropdownMenuItem
-                               onClick={() => onEditAssignment(a)}
-                               className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium cursor-pointer"
-                             >
-                               <Pencil className="size-4 text-brand dark:text-blue-400" />
-                               Edit Assignment
-                             </DropdownMenuItem>
-                             <DropdownMenuSeparator className="my-1" />
-                             <DropdownMenuItem
-                               disabled={isDeleting}
-                               onClick={() =>
+                         <RowActionsMenu
+                           ariaLabel={`Actions for ${a.student?.user?.name || a.studentName || "student"}`}
+                           items={[
+                             {
+                               label: "Edit Assignment",
+                               icon: <Pencil />,
+                               tone: "brand",
+                               onSelect: () => onEditAssignment(a),
+                             },
+                             {
+                               label: isDeleting && deletingId === a.id ? "Removing..." : "Remove Assignment",
+                               icon: <Trash2 />,
+                               destructive: true,
+                               separatorBefore: true,
+                               disabled: isDeleting,
+                               onSelect: () =>
                                  setRemoveTarget({
                                    id: a.id,
                                    name: a.student?.user?.name || a.studentName || "Unknown Student",
-                                 })
-                               }
-                               className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium text-rose-600 focus:text-rose-600 dark:text-rose-400 dark:focus:text-rose-400 cursor-pointer"
-                             >
-                               <Trash2 className="size-4" />
-                               {isDeleting && deletingId === a.id ? "Removing..." : "Remove Assignment"}
-                             </DropdownMenuItem>
-                           </DropdownMenuContent>
-                         </DropdownMenu>
+                                 }),
+                             },
+                           ]}
+                         />
                        </div>
                      </div>
                    ))}
@@ -244,38 +224,25 @@ export function StudentAssignmentsView({
                        <TableCell className="py-3.5 text-xs text-muted-foreground tabular-nums whitespace-nowrap">{formatShortDate(a.startDate)}</TableCell>
                        <TableCell className="whitespace-nowrap"><TransportBalance billing={a.billing} /></TableCell>
                        <TableCell className="py-3.5 text-right pr-5">
-                         <DropdownMenu>
-                           <DropdownMenuTrigger asChild>
-                             <button
-                               type="button"
-                               aria-label={`Actions for ${studentName}`}
-                               className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-slate-100 hover:text-foreground dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-                             >
-                               <MoreVertical className="size-4" />
-                             </button>
-                           </DropdownMenuTrigger>
-                           <DropdownMenuContent
-                             align="end"
-                             className="w-44 rounded-2xl border-slate-200/90 dark:border-zinc-800 p-1.5 shadow-lg"
-                           >
-                             <DropdownMenuItem
-                               onClick={() => onEditAssignment(a)}
-                               className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium cursor-pointer"
-                             >
-                               <Pencil className="size-4 text-brand dark:text-blue-400" />
-                               Edit Assignment
-                             </DropdownMenuItem>
-                             <DropdownMenuSeparator className="my-1" />
-                             <DropdownMenuItem
-                               disabled={isDeleting}
-                               onClick={() => setRemoveTarget({ id: a.id, name: studentName })}
-                               className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium text-rose-600 focus:text-rose-600 dark:text-rose-400 dark:focus:text-rose-400 cursor-pointer"
-                             >
-                               <Trash2 className="size-4" />
-                               {isDeleting && deletingId === a.id ? "Removing..." : "Remove Assignment"}
-                             </DropdownMenuItem>
-                           </DropdownMenuContent>
-                         </DropdownMenu>
+                         <RowActionsMenu
+                           ariaLabel={`Actions for ${studentName}`}
+                           items={[
+                             {
+                               label: "Edit Assignment",
+                               icon: <Pencil />,
+                               tone: "brand",
+                               onSelect: () => onEditAssignment(a),
+                             },
+                             {
+                               label: isDeleting && deletingId === a.id ? "Removing..." : "Remove Assignment",
+                               icon: <Trash2 />,
+                               destructive: true,
+                               separatorBefore: true,
+                               disabled: isDeleting,
+                               onSelect: () => setRemoveTarget({ id: a.id, name: studentName }),
+                             },
+                           ]}
+                         />
                        </TableCell>
                      </TableRow>
                    );})}
@@ -299,29 +266,22 @@ export function StudentAssignmentsView({
          )}
        </CardContent>
 
-       <AlertDialog open={!!removeTarget} onOpenChange={(open) => { if (!open) setRemoveTarget(null); }}>
-         <AlertDialogContent>
-           <AlertDialogHeader>
-             <AlertDialogTitle>Remove Assignment</AlertDialogTitle>
-             <AlertDialogDescription>
-               Are you sure you want to remove transport assignment for{" "}
-               <strong className="font-semibold text-foreground">{removeTarget?.name}</strong>? This action cannot be undone.
-             </AlertDialogDescription>
-           </AlertDialogHeader>
-           <AlertDialogFooter>
-             <AlertDialogCancel>Cancel</AlertDialogCancel>
-             <AlertDialogAction
-               onClick={() => {
-                 if (removeTarget) onDelete(removeTarget.id);
-                 setRemoveTarget(null);
-               }}
-               className="bg-rose-600 hover:bg-rose-700 text-white border-none"
-             >
-               Remove
-             </AlertDialogAction>
-           </AlertDialogFooter>
-         </AlertDialogContent>
-       </AlertDialog>
+       <ConfirmDialog
+         open={!!removeTarget}
+         onOpenChange={(open) => { if (!open) setRemoveTarget(null); }}
+         title="Remove Assignment"
+         description={
+           <>
+             Are you sure you want to remove transport assignment for{" "}
+             <strong className="font-semibold text-foreground">{removeTarget?.name}</strong>? This action cannot be undone.
+           </>
+         }
+         confirmLabel="Remove"
+         onConfirm={() => {
+           if (removeTarget) onDelete(removeTarget.id);
+           setRemoveTarget(null);
+         }}
+       />
      </Card>
    );
  }

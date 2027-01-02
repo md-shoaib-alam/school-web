@@ -10,7 +10,6 @@ import { Megaphone, Eye, Plus, RotateCcw } from "lucide-react";
 import type { NoticeInfo } from "@/types";
 import { toast } from "sonner";
 import { useModulePermissions } from "@/features/identity/hooks/use-permissions";
-import { useQueryClient } from "@tanstack/react-query";
 import { useAppStore } from "@/store/use-app-store";
 import { useNotices } from "@/lib/graphql/hooks";
 
@@ -47,8 +46,7 @@ const emptyForm: NoticeFormData = {
 
 export function AdminNotices() {
   const { canCreate, canEdit, canDelete } = useModulePermissions("notices");
-  const queryClient = useQueryClient();
-  const { currentTenantId } = useAppStore();
+  const currentTenantId = useAppStore(store => store.currentTenantId);
   const { data: noticesData, isLoading: noticesLoading } = useNotices(currentTenantId || undefined);
   const notices = noticesData?.notices || [];
   const loading = noticesLoading && notices.length === 0;
@@ -56,7 +54,6 @@ export function AdminNotices() {
   const [search, setSearch] = useUrlSearch();
   const [priorityFilter, setPriorityFilter] = useState("all");
 
-  const refetchNotices = () => queryClient.invalidateQueries({ queryKey: ["notices"] });
 
   const [createOpen, setCreateOpen] = useState(false);
   const [form, setForm] = useState<NoticeFormData>({ ...emptyForm });
@@ -82,7 +79,7 @@ export function AdminNotices() {
     setSubmitting(true);
     try {
       const res = await apiFetch("/api/notices", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
-      if (res.ok) { toast.success("Notice created successfully!"); setCreateOpen(false); setForm({ ...emptyForm }); refetchNotices(); }
+      if (res.ok) { toast.success("Notice created successfully!"); setCreateOpen(false); setForm({ ...emptyForm }); }
       else toast.error("Failed to create notice");
     } catch { toast.error("Error creating notice"); }
     finally { setSubmitting(false); }
@@ -99,7 +96,7 @@ export function AdminNotices() {
     setEditing(true);
     try {
       const res = await apiFetch("/api/notices", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: editingNotice.id, ...editForm }) });
-      if (res.ok) { toast.success("Notice updated successfully!"); setEditOpen(false); refetchNotices(); }
+      if (res.ok) { toast.success("Notice updated successfully!"); setEditOpen(false); }
       else toast.error("Failed to update notice");
     } catch { toast.error("Error updating notice"); }
     finally { setEditing(false); }
@@ -109,7 +106,7 @@ export function AdminNotices() {
     setDeleting(true);
     try {
       const res = await apiFetch(`/api/notices?id=${id}`, { method: "DELETE" });
-      if (res.ok) { toast.success("Notice deleted successfully!"); refetchNotices(); }
+      if (res.ok) { toast.success("Notice deleted successfully!"); }
       else toast.error("Failed to delete notice");
     } catch { toast.error("Error deleting notice"); }
     finally { setDeleting(false); }

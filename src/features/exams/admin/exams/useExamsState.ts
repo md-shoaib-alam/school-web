@@ -1,5 +1,7 @@
 'use client';
 
+import { usePreviewSettings } from "../use-preview-settings";
+import { useAppStore } from "@/store/use-app-store";
 import { useClassOptions } from "@/features/academics/hooks/use-class-options";
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -121,22 +123,8 @@ export function useExamsState(initialTab = 'exams', options?: { skipListFetch?: 
   const [bulkOverrides, setBulkOverrides] = useState<Record<string, Partial<ExamFormData>>>({});
   
   const [printingLedgerClassId] = useState<string | null>(null);
-  const [enableModalTabulationPreview, setEnableModalTabulationPreview] = useState<boolean>(true);
-
-  useEffect(() => {
-    const fetchTenantSettings = async () => {
-      try {
-        const res = await apiFetch('/api/tenant-settings');
-        if (res.ok) {
-          const data = await res.json();
-          setEnableModalTabulationPreview(data.enableModalTabulationPreview === true);
-        }
-      } catch (err) {
-        console.error("Failed to load tenant settings", err);
-      }
-    };
-    fetchTenantSettings();
-  }, []);
+  const { data: previewSettings } = usePreviewSettings();
+  const enableModalTabulationPreview = !previewSettings || previewSettings?.enableModalTabulationPreview === true;
 
   const [previewingLedgerClass, setPreviewingLedgerClass] = useState<{
     id: string;
@@ -198,11 +186,11 @@ export function useExamsState(initialTab = 'exams', options?: { skipListFetch?: 
   // Queries
   const { data: examsData, isLoading: loadingExams } = useQuery({
     queryKey: ['exams', classFilter],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const url = classFilter && classFilter !== 'all' 
         ? `/api/exams?classId=${classFilter}&limit=50` 
         : '/api/exams?limit=50';
-      const res = await apiFetch(url);
+      const res = await apiFetch(url, { signal });
       return res.json();
     },
     enabled: !options?.skipListFetch,
@@ -210,23 +198,24 @@ export function useExamsState(initialTab = 'exams', options?: { skipListFetch?: 
 
   const { data: resultsExamsData } = useQuery({
     queryKey: ['results-exams', resultsClassId],
-    queryFn: async () => {
-      const res = await apiFetch(`/api/exams?classId=${resultsClassId}&limit=100`);
+    queryFn: async ({ signal }) => {
+      const res = await apiFetch(`/api/exams?classId=${resultsClassId}&limit=100`, { signal });
       return res.json();
     },
     enabled: !!resultsClassId
   });
 
-  const { data: metadata } = useQuery({
-    queryKey: ['subjects-teachers-min'],
-    queryFn: async () => {
-      const [subjects, teachers] = await Promise.all([
-        api.get('/subjects?mode=min'),
-        api.get('/teachers?mode=min')
-      ]);
-      return { subjects, teachers };
-    },
-    staleTime: 10 * 60 * 1000,
+  const tenantId = useAppStore(state => state.currentTenantId);
+  const needsOptions = !!tenantId && (addOpen || editOpen || !!editingExam);
+  const { data: subjects = [] } = useQuery({
+    queryKey: ["subjects", tenantId, "min"],
+    enabled: needsOptions,
+    queryFn: ({ signal }) => api.get<SubjectOption[]>('/subjects?mode=min', { signal }),
+  });
+  const { data: teachers = [] } = useQuery({
+    queryKey: ["teachers", tenantId, "min"],
+    enabled: needsOptions,
+    queryFn: ({ signal }) => api.get<any[]>('/teachers?mode=min', { signal }),
   });
 
   const exams = useMemo(() => {
@@ -235,7 +224,7 @@ export function useExamsState(initialTab = 'exams', options?: { skipListFetch?: 
   }, [examsData]);
 
   const { data: classes = [] } = useClassOptions<ClassOption>();
-  const subjects = (metadata?.subjects || []) as SubjectOption[];
+
 
   // Logic Handlers
   const handleCreate = async () => {
@@ -647,7 +636,7 @@ export function useExamsState(initialTab = 'exams', options?: { skipListFetch?: 
     exams,
     classes,
     subjects,
-    teachers: (metadata?.teachers || []) as any[],
+    teachers,
     resultsExams: resultsExamsData?.data || [],
     handleCreate,
     handleUpdate,

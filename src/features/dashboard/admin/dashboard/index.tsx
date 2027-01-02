@@ -63,12 +63,10 @@ export function AdminDashboard() {
   const layoutPref = useDashboardLayout();
   const [searchQuery, setSearchQuery] = useState("");
 
-  const { 
-    currentUser, 
-    currentTenantId, 
-    currentTenantSlug, 
-    setCurrentScreen 
-  } = useAppStore();
+  const currentUser = useAppStore(store => store.currentUser);
+  const currentTenantId = useAppStore(store => store.currentTenantId);
+  const currentTenantSlug = useAppStore(store => store.currentTenantSlug);
+  const setCurrentScreen = useAppStore(store => store.setCurrentScreen);
 
   const navigateTo = (screen: string) => {
     setCurrentScreen(screen);

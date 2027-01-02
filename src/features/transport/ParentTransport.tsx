@@ -35,7 +35,7 @@ export default function ParentTransport() {
                     </Badge>
                     <Badge
                       variant="outline"
-                      className="rounded-full border-0 bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 text-[10px] font-semibold capitalize px-2 py-0"
+                      className="rounded-full border-0 bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 text-[10px] font-semibold capitalize px-2 py-0"
                     >
                       {r.last ?? "No trip recorded"}
                     </Badge>
@@ -55,7 +55,7 @@ export default function ParentTransport() {
                   target="_blank"
                   rel="noreferrer"
                   href={"https://maps.google.com/?q=" + r.position.lat + "," + r.position.lng}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[#0D9488]/30 bg-[#E6F4F1]/70 hover:bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/40 dark:text-teal-300 text-xs font-semibold transition-colors shrink-0 self-start sm:self-center"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-brand/30 bg-brand/10 hover:bg-brand/15 text-brand dark:bg-brand/15 dark:text-blue-300 text-xs font-semibold transition-colors shrink-0 self-start sm:self-center"
                 >
                   <MapPin className="size-3.5" />
                   <span>View position ({new Date(r.position.time).toLocaleTimeString()})</span>

@@ -2,25 +2,37 @@
 
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
-import { Check, Monitor, Moon, Sun } from "lucide-react";
+import { SunMedium } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { cn } from "@/lib/utils";
 
-const OPTIONS = [
-  { value: "light", label: "Light", Icon: Sun },
-  { value: "dark", label: "Dark", Icon: Moon },
-  { value: "system", label: "System", Icon: Monitor },
-] as const;
+export function MoonIcon({
+  className,
+  strokeWidth = 1.9,
+}: {
+  className?: string;
+  strokeWidth?: number;
+}) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path
+        d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646Z"
+        transform="translate(0.6 -0.3)"
+      />
+    </svg>
+  );
+}
 
 /**
- * Shows the choice, not just the result: with System selected the icon stays a monitor, the way
- * the profile page marks System Default, instead of looking stuck on Light.
+ * Header quick toggle between light and dark mode.
  */
 export function ThemeToggle() {
   const { theme, resolvedTheme, setTheme } = useTheme();
@@ -31,50 +43,21 @@ export function ThemeToggle() {
     return () => cancelAnimationFrame(timer);
   }, []);
 
-  const chosen = mounted ? theme || "light" : "light";
-  const resolved = resolvedTheme || chosen;
-  const active = OPTIONS.find((option) => option.value === chosen) ?? OPTIONS[0];
-  const label = !mounted
-    ? "Theme"
-    : chosen === "system"
-      ? `Theme: System (currently ${resolved})`
-      : `Theme: ${active.label}`;
+  const isDark = mounted && (resolvedTheme || theme) === "dark";
+  const nextTheme = isDark ? "light" : "dark";
+  const label = !mounted ? "Toggle theme" : `Switch to ${nextTheme} mode`;
+  const Icon = isDark ? MoonIcon : SunMedium;
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          title={label}
-          aria-label={label}
-          className="size-8.5 sm:size-9 shrink-0 rounded-xl border bg-card/80 text-foreground hover:bg-muted shadow-2xs cursor-pointer"
-        >
-          <active.Icon
-            className={cn(
-              "size-4",
-              chosen === "dark"
-                ? "text-blue-400"
-                : chosen === "system"
-                  ? "text-muted-foreground"
-                  : "text-amber-500",
-            )}
-          />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-44">
-        {OPTIONS.map((option) => (
-          <DropdownMenuItem
-            key={option.value}
-            className="gap-2 text-xs"
-            onClick={() => setTheme(option.value)}
-          >
-            <option.Icon className="size-4" />
-            {option.label}
-            {chosen === option.value && <Check className="ml-auto size-4 text-blue-600 dark:text-blue-400" />}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <Button
+      type="button"
+      variant="ghost"
+      title={label}
+      aria-label={label}
+      onClick={() => setTheme(nextTheme)}
+      className="size-8.5 sm:size-9 shrink-0 rounded-full border bg-card/80 text-foreground hover:bg-muted shadow-2xs cursor-pointer"
+    >
+      <Icon className={isDark ? "size-[17px]" : "size-4"} strokeWidth={1.9} />
+    </Button>
   );
 }

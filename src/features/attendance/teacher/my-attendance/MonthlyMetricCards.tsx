@@ -59,8 +59,8 @@ export function MonthlyMetricCards({
       value: metrics.total,
       rate: '100%',
       icon: <Star className="size-3.5 sm:size-4" />,
-      iconBox: 'bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300',
-      ratePill: 'bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0F766E] dark:text-teal-300',
+      iconBox: 'bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300',
+      ratePill: 'bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300',
     },
   ];
 
@@ -73,7 +73,7 @@ export function MonthlyMetricCards({
             <div
               key={card.title}
               className={cn(
-                'rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3 sm:p-4 shadow-2xs hover:shadow-sm hover:border-[#0D9488]/30 transition-all',
+                'rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3 sm:p-4 shadow-2xs hover:shadow-sm hover:border-brand/30 transition-all',
                 isLast
                   ? 'col-span-2 sm:col-span-1 flex items-center justify-between sm:flex-col sm:items-stretch sm:justify-between'
                   : 'flex flex-col justify-between'

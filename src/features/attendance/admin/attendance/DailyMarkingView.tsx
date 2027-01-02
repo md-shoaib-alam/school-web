@@ -90,7 +90,7 @@ export function DailyMarkingView() {
   const queryClient = useQueryClient();
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const { currentTenantId } = useAppStore();
+  const currentTenantId = useAppStore(store => store.currentTenantId);
   const settings = useAttendanceSettings(currentTenantId);
   const periodMode = settings.data?.mode === "period";
   const { academicYears = [] } = useAcademicYears();
@@ -142,8 +142,8 @@ export function DailyMarkingView() {
   const { data: serverClasses = [] } = useQuery({
     queryKey: ["classes", "attendance-day", currentTenantId],
     enabled: Boolean(currentTenantId),
-    queryFn: async () => {
-      const res = await apiFetch("/api/classes?limit=100");
+    queryFn: async ({ signal }) => {
+      const res = await apiFetch("/api/classes?limit=100", { signal });
       if (!res.ok) return [];
       const data = await res.json();
       return Array.isArray(data) ? data : (data?.items ?? data?.classes ?? []);
@@ -154,9 +154,9 @@ export function DailyMarkingView() {
   const { data: tenantSettings } = useQuery({
     queryKey: ["tenant-settings", currentTenantId],
     enabled: Boolean(currentTenantId),
-    queryFn: async () => {
-      const res = await apiFetch("/api/tenant-settings");
-      if (!res.ok) return null;
+    queryFn: async ({ signal }) => {
+      const res = await apiFetch("/api/tenant-settings", { signal });
+      if (!res.ok) throw new Error("Failed to load school settings");
       return res.json();
     },
   });
@@ -165,8 +165,8 @@ export function DailyMarkingView() {
   const { data: holidaysRes } = useQuery({
     queryKey: ["events", "holidays", currentTenantId],
     enabled: Boolean(currentTenantId),
-    queryFn: async () => {
-      const res = await apiFetch("/api/events?type=holiday");
+    queryFn: async ({ signal }) => {
+      const res = await apiFetch("/api/events?type=holiday", { signal });
       if (!res.ok) return { data: [] };
       return res.json();
     },

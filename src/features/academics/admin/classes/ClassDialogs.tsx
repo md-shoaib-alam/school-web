@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loader2, Check, ChevronsUpDown, Search, X, UserRound } from "lucide-react";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import {
   Dialog,
   DialogContent,
@@ -13,16 +14,6 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import {
   Select,
   SelectContent,
@@ -567,32 +558,25 @@ export function ClassDialogs({
       </Dialog>
 
       {/* Delete Confirmation Dialog */}
-      <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
-        <AlertDialogContent className="rounded-3xl">
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete Class</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to delete{" "}
-              <strong>
-                {deleteTarget?.name} - Section {deleteTarget?.section}
-              </strong>
-              ? This action cannot be undone and will remove all associated data
-              including students, subjects, and attendance records.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleting} className="rounded-full">Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={onDelete}
-              disabled={deleting}
-              className="rounded-full bg-red-600 hover:bg-red-700 text-white"
-            >
-              {deleting && <Loader2 className="size-4 animate-spin" />}
-              {deleting ? "Deleting..." : "Delete"}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        title="Delete Class"
+        description={
+          <>
+            Are you sure you want to delete{" "}
+            <strong className="font-semibold text-foreground">
+              {deleteTarget?.name} - Section {deleteTarget?.section}
+            </strong>
+            ? This action cannot be undone and will remove all associated data
+            including students, subjects, and attendance records.
+          </>
+        }
+        confirmLabel="Delete"
+        loading={deleting}
+        loadingLabel="Deleting..."
+        onConfirm={onDelete}
+      />
     </>
   );
 }

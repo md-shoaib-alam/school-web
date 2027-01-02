@@ -30,9 +30,10 @@ export default function InvoiceViewPage() {
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
 
   useEffect(() => {
+    const controller = new AbortController();
     let cancelled = false;
     api
-      .get("/tenants/invoices")
+      .get("/tenants/invoices", { params: { reference: String(invoiceId) }, signal: controller.signal })
       .then((data: any) => {
         if (cancelled) return;
         const pid = String(invoiceId);
@@ -49,6 +50,7 @@ export default function InvoiceViewPage() {
       .catch(() => !cancelled && setState("error"));
     return () => {
       cancelled = true;
+      controller.abort();
     };
   }, [invoiceId]);
 

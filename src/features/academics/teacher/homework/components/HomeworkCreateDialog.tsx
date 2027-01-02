@@ -60,7 +60,7 @@ export function HomeworkCreateDialog({
   return (
     <Dialog open={dialogOpen} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
-        <Button className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-3.5 sm:px-4 text-xs font-semibold shadow-2xs gap-1.5 shrink-0 cursor-pointer whitespace-nowrap">
+        <Button className="h-9 rounded-full bg-brand hover:bg-brand/90 text-white px-3.5 sm:px-4 text-xs font-semibold shadow-2xs gap-1.5 shrink-0 cursor-pointer whitespace-nowrap">
           <Plus className="size-3.5" strokeWidth={2.5} />
           <span className="sm:hidden">Create</span>
           <span className="hidden sm:inline">Create Homework</span>
@@ -129,7 +129,7 @@ export function HomeworkCreateDialog({
               <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
                 <PopoverTrigger asChild>
                   <Button variant="outline" className="w-full justify-start text-left font-normal rounded-xl">
-                    <CalendarDays className="mr-2 size-4 text-[#0D9488]" />
+                    <CalendarDays className="mr-2 size-4 text-brand" />
                     {form.dueDate ? format(form.dueDate, "PPP") : <span>Pick a date</span>}
                   </Button>
                 </PopoverTrigger>
@@ -176,7 +176,7 @@ export function HomeworkCreateDialog({
               rows={3}
             />
           </div>
-          <Button onClick={handleCreate} className="w-full h-10 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs sm:text-sm font-semibold shadow-2xs cursor-pointer">
+          <Button onClick={handleCreate} className="w-full h-10 rounded-full bg-brand hover:bg-brand/90 text-white text-xs sm:text-sm font-semibold shadow-2xs cursor-pointer">
             Create Homework
           </Button>
         </div>

@@ -347,7 +347,7 @@ export function ExamTable({
                                   <AlertDialogAction
                                     onClick={() => onDelete(exam.id)}
                                     disabled={deleting}
-                                    className="bg-red-600 hover:bg-red-700"
+                                    className="bg-rose-600 hover:bg-rose-700"
                                   >
                                     {deleting ? 'Deleting...' : 'Delete Permanently'}
                                   </AlertDialogAction>
@@ -401,7 +401,7 @@ export function ExamTable({
                                       <AlertDialogAction
                                         onClick={() => onDelete(exam.id)}
                                         disabled={deleting}
-                                        className="bg-red-600 hover:bg-red-700"
+                                        className="bg-rose-600 hover:bg-rose-700"
                                       >
                                         {deleting ? 'Deleting...' : 'Delete Permanently'}
                                       </AlertDialogAction>

@@ -85,16 +85,16 @@ export function DateCalendar({
                 disabled
                   ? "text-muted-foreground/30 cursor-not-allowed"
                   : "cursor-pointer hover:bg-slate-50 dark:hover:bg-zinc-800/60",
-                isSelected && !isToday && "ring-2 ring-[#0D9488]/40 bg-[#E6F4F1]/60 dark:bg-[#0D9488]/15",
+                isSelected && !isToday && "ring-2 ring-brand/40 bg-brand/10 dark:bg-brand/15",
               )}
             >
               <span
                 className={cn(
                   "text-xs sm:text-sm font-medium",
                   (isSelected || isToday) && isSelected
-                    ? "size-7 rounded-full bg-[#0D9488] text-white font-bold flex items-center justify-center shadow-2xs text-xs"
+                    ? "size-7 rounded-full bg-brand text-white font-bold flex items-center justify-center shadow-2xs text-xs"
                     : isToday
-                    ? "size-7 rounded-full border border-[#0D9488]/50 text-[#0D9488] dark:text-[#2DD4BF] font-bold flex items-center justify-center text-xs"
+                    ? "size-7 rounded-full border border-brand/50 text-brand dark:text-blue-300 font-bold flex items-center justify-center text-xs"
                     : disabled
                     ? "text-muted-foreground/40"
                     : "text-foreground",

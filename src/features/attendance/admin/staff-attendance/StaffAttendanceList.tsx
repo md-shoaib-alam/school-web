@@ -40,7 +40,7 @@ export function StaffAttendanceList({
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
             <div className="flex items-center justify-between sm:justify-start gap-2.5">
               <div className="flex items-center gap-2 min-w-0">
-                <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 flex items-center justify-center text-[#0D9488] dark:text-teal-300 shrink-0">
+                <div className="size-8 rounded-full bg-brand/10 dark:bg-brand/20 flex items-center justify-center text-brand dark:text-blue-300 shrink-0">
                   <Users className="size-4" aria-hidden="true" />
                 </div>
                 <h3 className="text-[15px] font-bold text-foreground leading-none truncate">

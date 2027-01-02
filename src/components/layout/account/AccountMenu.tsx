@@ -1,21 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
 import {
   ArrowLeftRight,
   Check,
   ChevronRight,
-  Crown,
+  CreditCard,
   KeyRound,
   LifeBuoy,
   LogOut,
-  Monitor,
-  Moon,
   MoreVertical,
   Plus,
   Settings as SettingsIcon,
-  Sun,
+  SunMedium,
   User,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -32,11 +30,15 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { HoverList } from "@/components/shared/hover-list";
+import { MOVE, prefersReducedMotion, timing } from "@/lib/motion";
 import { roleColors, roleLabels } from "../nav-config";
+import { MoonIcon } from "../theme-toggle";
 import { AddAccountDialog } from "./AddAccountDialog";
 import { AccountSubmenuSheet, type SubmenuKind } from "./AccountSubmenuSheet";
 import { SignoutConfirmDialog, type SignoutMode } from "./SignoutConfirmDialog";
 import { revokeSession } from "@/lib/api";
+import { useTenantResolution } from "@/lib/graphql/hooks/platform.hooks";
+import { schoolPlanName } from "@/features/billing/lib/school-subscription";
 import { toast } from "sonner";
 import {
   beginAccountSwitch,
@@ -69,14 +71,13 @@ const roleRings: Record<AppUser["role"], string> = {
 };
 
 const APPEARANCE_OPTIONS = [
-  { value: "light", label: "Light", Icon: Sun },
-  { value: "dark", label: "Dark", Icon: Moon },
-  { value: "system", label: "System", Icon: Monitor },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
 ] as const;
 
 /**
- * Submenus open sideways, and on a phone there is no sideways room — the switcher and the
- * appearance choices get listed inline instead, in the same panel.
+ * Submenus open sideways, and on a phone there is no sideways room — the account switcher
+ * opens as its own sheet instead.
  */
 function useIsCompact() {
   const [compact, setCompact] = useState(false);
@@ -93,21 +94,44 @@ function useIsCompact() {
 
 export function AccountMenu({ currentUser, initials, onNavigate, onPasswordChange }: AccountMenuProps) {
   const [open, setOpen] = useState(false);
+  const [hoveredTheme, setHoveredTheme] = useState<"light" | "dark" | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [accounts, setAccounts] = useState<StoredAccount[]>(() => listAccounts());
   const [pending, setPending] = useState<{ mode: SignoutMode; account: StoredAccount } | null>(null);
   const [sheet, setSheet] = useState<SubmenuKind | null>(null);
   const [busy, setBusy] = useState(false);
   const { theme, resolvedTheme, setTheme } = useTheme();
-  const { logout } = useAppStore();
+  const logout = useAppStore(store => store.logout);
+  const currentTenantSlug = useAppStore(store => store.currentTenantSlug);
   const compact = useIsCompact();
 
   const activeId = getActiveAccount()?.user.id ?? currentUser.id;
-  // What is on screen, for the trigger's glyph; `chosen` is what the reader picked, for the tick.
-  const resolved = resolvedTheme || theme || "light";
-  const chosen = theme || "light";
+  // What is on screen, for both the trigger's glyph and the Light/Dark toggle state.
+  const resolved = (resolvedTheme || theme) === "dark" ? "dark" : "light";
+  const activeThemePillRef = useRef<HTMLSpanElement>(null);
+  const prevResolvedRef = useRef<"light" | "dark">(resolved);
+
+  // `next-themes` sets `disableTransitionOnChange`, which injects `transition: none !important`
+  // during theme swaps. Use the Web Animations API with the app's shared spring so the active pill
+  // still slides smoothly every time.
+  useEffect(() => {
+    const pill = activeThemePillRef.current;
+    const prev = prevResolvedRef.current;
+    prevResolvedRef.current = resolved;
+    if (!pill || prev === resolved || prefersReducedMotion()) return;
+    const from = prev === "dark" ? "translateX(100%)" : "translateX(0%)";
+    const to = resolved === "dark" ? "translateX(100%)" : "translateX(0%)";
+    pill.getAnimations().forEach((animation) => animation.cancel());
+    pill.animate([{ transform: from }, { transform: to }], timing(MOVE));
+  }, [resolved]);
   const isAdmin = currentUser.role === "admin";
   const isSuperAdmin = currentUser.role === "super_admin";
+  const { data: resolvedTenant } = useTenantResolution(
+    isAdmin ? (currentTenantSlug || currentUser.tenantSlug || undefined) : undefined,
+  );
+  const planLabel = resolvedTenant?.plan
+    ? schoolPlanName(resolvedTenant.plan).replace(/\s+Plan$/i, "")
+    : "";
 
   const syncAccounts = (next: boolean) => {
     setOpen(next);
@@ -207,14 +231,6 @@ export function AccountMenu({ currentUser, initials, onNavigate, onPasswordChang
     </DropdownMenuItem>
   );
 
-  const renderAppearanceRow = ({ value, label, Icon }: (typeof APPEARANCE_OPTIONS)[number]) => (
-    <DropdownMenuItem key={value} className="gap-2 rounded-lg text-xs" onSelect={() => setTheme(value)}>
-      <Icon className="size-4" />
-      {label}
-      {chosen === value && <Check className="ml-auto size-4 text-blue-600 dark:text-blue-400" />}
-    </DropdownMenuItem>
-  );
-
   const renderAddAccountItem = () => (
     <DropdownMenuItem
       className="gap-2 rounded-lg text-xs font-medium"
@@ -279,28 +295,63 @@ export function AccountMenu({ currentUser, initials, onNavigate, onPasswordChang
               My Profile
             </DropdownMenuItem>
 
-            {compact ? (
-              <DropdownMenuItem
-                className="gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium"
-                onSelect={() => openSheet("appearance")}
+            <div
+              data-hover-row
+              className="group flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-xs font-medium"
+            >
+              {resolved === "dark" ? (
+                <MoonIcon className="size-4 text-muted-foreground" strokeWidth={1.9} />
+              ) : (
+                <SunMedium className="size-4 text-muted-foreground" strokeWidth={1.9} />
+              )}
+              <span>Appearance</span>
+              <div
+                role="group"
+                aria-label="Appearance"
+                onPointerLeave={() => setHoveredTheme(null)}
+                className="relative ml-auto grid grid-cols-2 items-center rounded-full border border-foreground/10 bg-foreground/[0.06] p-0.5 transition-colors group-hover:border-foreground/15 group-hover:bg-foreground/[0.08] dark:border-white/15 dark:bg-white/[0.07] dark:group-hover:border-white/25 dark:group-hover:bg-white/[0.1]"
               >
-                {resolved === "dark" ? <Moon className="size-4 text-muted-foreground" /> : <Sun className="size-4 text-muted-foreground" />}
-                Appearance
-                <ChevronRight className="ml-auto size-4 text-muted-foreground" />
-              </DropdownMenuItem>
-            ) : (
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger className="gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium">
-                  {resolved === "dark" ? <Moon className="size-4 text-muted-foreground" /> : <Sun className="size-4 text-muted-foreground" />}
-                  Appearance
-                </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent className="w-44">
-                  <HoverList>
-                    {APPEARANCE_OPTIONS.map(renderAppearanceRow)}
-                  </HoverList>
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
-            )}
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-foreground/10 transition-[translate,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] dark:bg-white/15",
+                    hoveredTheme === "dark" ? "translate-x-full" : "translate-x-0",
+                    hoveredTheme && hoveredTheme !== resolved ? "opacity-100" : "opacity-0",
+                  )}
+                />
+                <span
+                  ref={activeThemePillRef}
+                  aria-hidden="true"
+                  style={{ transform: resolved === "dark" ? "translateX(100%)" : "translateX(0%)" }}
+                  className="pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-brand shadow-xs will-change-transform"
+                />
+                {APPEARANCE_OPTIONS.map(({ value, label }) => {
+                  const active = resolved === value;
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      aria-pressed={active}
+                      onPointerEnter={() => setHoveredTheme(value)}
+                      onFocus={() => setHoveredTheme(value)}
+                      onBlur={() => setHoveredTheme(null)}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setTheme(value);
+                      }}
+                      className={cn(
+                        "relative z-10 rounded-full px-2.5 py-1 text-[11px] font-medium leading-none transition-colors duration-200 cursor-pointer",
+                        active
+                          ? "text-brand-foreground"
+                          : "text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
             <DropdownMenuItem className="gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium" onSelect={onPasswordChange}>
               <KeyRound className="size-4 text-muted-foreground" />
@@ -312,8 +363,13 @@ export function AccountMenu({ currentUser, initials, onNavigate, onPasswordChang
                 <DropdownMenuSeparator className="my-1" />
                 {isAdmin && (
                   <DropdownMenuItem className="gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium" onSelect={() => onNavigate("school-subscription")}>
-                    <Crown className="size-4 text-muted-foreground" />
-                    My Subscription
+                    <CreditCard className="size-4 text-muted-foreground" />
+                    <span>Plan &amp; billing</span>
+                    {planLabel && (
+                      <span className="ml-auto text-xs font-normal text-muted-foreground">
+                        {planLabel}
+                      </span>
+                    )}
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuItem className="gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium" onSelect={() => onNavigate(isSuperAdmin ? "settings" : "school-settings")}>
@@ -379,9 +435,6 @@ export function AccountMenu({ currentUser, initials, onNavigate, onPasswordChang
       <AccountSubmenuSheet
         kind={sheet}
         onClose={() => setSheet(null)}
-        appearanceOptions={APPEARANCE_OPTIONS}
-        chosenTheme={chosen}
-        onSelectTheme={(value) => { setTheme(value); setSheet(null); }}
         accounts={accounts}
         activeId={activeId}
         onPickAccount={(account) => { setSheet(null); switchTo(account); }}

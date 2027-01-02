@@ -72,7 +72,7 @@ export function TodayAttendanceCard({
             className={cn(
               'font-semibold px-2.5 py-0.5 text-[11px] rounded-full border shrink-0',
               isTodayPresent
-                ? 'bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] border-[#0D9488]/20'
+                ? 'bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 border-brand/20'
                 : 'bg-slate-100 dark:bg-zinc-800 text-muted-foreground border-slate-200 dark:border-zinc-700'
             )}
           >
@@ -85,14 +85,14 @@ export function TodayAttendanceCard({
           className={cn(
             'flex items-center gap-3 p-3 rounded-xl border',
             isTodayPresent
-              ? 'bg-[#E6F4F1]/60 dark:bg-[#0D9488]/10 border-[#0D9488]/20'
+              ? 'bg-brand/10 dark:bg-brand/10 border-brand/20'
               : 'bg-slate-50/80 dark:bg-zinc-800/50 border-slate-200/70 dark:border-zinc-800'
           )}
         >
           <div
             className={cn(
               'size-9 rounded-full text-white flex items-center justify-center shrink-0 shadow-2xs',
-              isTodayPresent ? 'bg-[#0D9488]' : 'bg-slate-400 dark:bg-zinc-700'
+              isTodayPresent ? 'bg-brand' : 'bg-slate-400 dark:bg-zinc-700'
             )}
           >
             {isTodayPresent ? <Check className="size-4 stroke-[2.5]" /> : <Clock className="size-4" />}
@@ -118,14 +118,14 @@ export function TodayAttendanceCard({
           <div className="p-2.5 sm:p-3 rounded-xl bg-slate-50/80 dark:bg-zinc-800/50 border border-slate-200/70 dark:border-zinc-800 space-y-1 overflow-hidden">
             <div className="flex items-center justify-between gap-1">
               <span className="text-[11px] sm:text-xs font-medium text-muted-foreground flex items-center gap-1 shrink-0">
-                <LogIn className="size-3 sm:size-3.5 text-[#0D9488] dark:text-[#2DD4BF] shrink-0" />
+                <LogIn className="size-3 sm:size-3.5 text-brand dark:text-blue-300 shrink-0" />
                 In Time
               </span>
               <span
                 className={cn(
                   'text-[10px] font-semibold px-1.5 py-0.5 rounded-full shrink-0 leading-tight',
                   todayRecord?.checkIn
-                    ? 'bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF]'
+                    ? 'bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300'
                     : 'bg-slate-200/70 dark:bg-zinc-700/60 text-muted-foreground'
                 )}
               >
@@ -148,7 +148,7 @@ export function TodayAttendanceCard({
                 className={cn(
                   'text-[10px] font-semibold px-1.5 py-0.5 rounded-full shrink-0 leading-tight',
                   todayRecord?.checkOut
-                    ? 'bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF]'
+                    ? 'bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300'
                     : todayRecord?.checkIn
                     ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300'
                     : 'bg-slate-200/70 dark:bg-zinc-700/60 text-muted-foreground'
@@ -178,9 +178,9 @@ export function TodayAttendanceCard({
             /* 1. Fully Completed: In and Out done */
             <Button
               disabled
-              className="w-full h-10 rounded-full text-xs sm:text-sm font-semibold bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] border border-[#0D9488]/20 gap-1.5 cursor-not-allowed shadow-none"
+              className="w-full h-10 rounded-full text-xs sm:text-sm font-semibold bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 border border-brand/20 gap-1.5 cursor-not-allowed shadow-none"
             >
-              <CheckCircle2 className="size-4 text-[#0D9488] dark:text-[#2DD4BF]" />
+              <CheckCircle2 className="size-4 text-brand dark:text-blue-300" />
               <span>Attendance Completed Today</span>
             </Button>
           ) : hasCheckedIn ? (

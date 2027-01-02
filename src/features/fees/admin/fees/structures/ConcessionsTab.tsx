@@ -1,5 +1,6 @@
 "use client";
 
+import { useClassStudents } from "@/features/students/hooks/use-class-students";
 import { useClassOptions } from "@/features/academics/hooks/use-class-options";
 import { useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -26,8 +27,8 @@ import {
 import { Percent, DollarSign, Plus, ThumbsUp, Ban, Trash2, MoreVertical } from 'lucide-react';
 import { toast } from "sonner";
 import { undoableDelete } from '@/lib/undo-delete';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, fetchAllStudents } from '@/lib/api';
+import { useQueryClient } from '@tanstack/react-query';
+import { apiFetch } from '@/lib/api';
 import { useFeeConcessions, useCreateFeeConcession, useFeeCategories } from '@/features/fees/hooks/use-fees';
 import { FeeActions } from "../FeeSectionTabs";
 import { concessionStatusConfig } from '../config';
@@ -40,32 +41,10 @@ interface ConcessionsTabProps {
 
 export function ConcessionsTab({ canCreate, canEdit, canDelete }: ConcessionsTabProps) {
   const { data: concessions = [], isLoading: loadingConcessions } = useFeeConcessions();
-  const { data: categories = [] } = useFeeCategories();
   const queryClient = useQueryClient();
   const createConcession = useCreateFeeConcession();
 
-  const { data: studentsData } = useQuery({
-    queryKey: ['students-min'],
-    queryFn: () => fetchAllStudents()
-  });
-
-  const students = useMemo(() => {
-    const raw = Array.isArray(studentsData) ? studentsData : [];
-    return raw.map((s: any) => ({
-      id: s.id,
-      name: s.name,
-      className: s.className,
-      classId: s.classId,
-      rollNumber: s.rollNumber,
-      phone: s.phone || ''
-    }));
-  }, [studentsData]);
-
-  const { data: classesData } = useClassOptions();
-
-  const classes = useMemo(() => {
-    return classesData ?? [];
-  }, [classesData]);
+  const { data: classes = [] } = useClassOptions();
 
   const loading = loadingConcessions;
 
@@ -75,16 +54,18 @@ export function ConcessionsTab({ canCreate, canEdit, canDelete }: ConcessionsTab
 
   const [addOpen, setAddOpen] = useState(false);
   const [addForm, setAddForm] = useState({ classId: '', studentId: '', concessionType: 'percentage', amount: '', reason: '', feeCategoryId: '', validFrom: '', validUntil: '' });
+  const { data: categories = [] } = useFeeCategories(addOpen);
+  const { data: students = [], isLoading: loadingStudents } = useClassStudents(addForm.classId, addOpen);
   const [adding, setAdding] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [revokeTarget, setRevokeTarget] = useState<{ id: string; studentName: string } | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; studentName: string } | null>(null);
 
   const filtered = useMemo(() => {
+    const selectedClass = classes.find(cl => cl.id === classFilter);
     return concessions.filter(c => {
       const matchStatus = statusFilter === 'all' || c.status === statusFilter;
       const matchType = typeFilter === 'all' || c.concessionType === typeFilter;
-      const selectedClass = classes.find(cl => cl.id === classFilter);
       const matchClass = classFilter === 'all' || 
         (selectedClass && c.studentClass === `${selectedClass.name}-${selectedClass.section}`) || 
         c.studentClass === classFilter;
@@ -427,9 +408,9 @@ export function ConcessionsTab({ canCreate, canEdit, canDelete }: ConcessionsTab
               </div>
               <div className="grid gap-1.5">
                 <Label className="text-xs font-semibold">Student *</Label>
-                <Select value={addForm.studentId} onValueChange={v => setAddForm(p => ({ ...p, studentId: v }))} disabled={!addForm.classId}>
+                <Select value={addForm.studentId} onValueChange={v => setAddForm(p => ({ ...p, studentId: v }))} disabled={!addForm.classId || loadingStudents}>
                   <SelectTrigger className="w-full h-10 rounded-full px-4 text-xs sm:text-sm">
-                    <SelectValue placeholder={addForm.classId ? 'Select student' : 'Select class first'} />
+                    <SelectValue placeholder={loadingStudents ? 'Loading students…' : addForm.classId ? 'Select student' : 'Select class first'} />
                   </SelectTrigger>
                   <SelectContent className="rounded-2xl">
                     {(Array.isArray(students) ? students : [])

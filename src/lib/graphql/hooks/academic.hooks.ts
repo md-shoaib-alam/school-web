@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { graphqlQuery, graphqlMutate } from '../core'
 import { queryKeys } from '../keys'
 import { 
-  SUBJECTS, CLASSES, TEACHERS, STUDENTS, PARENTS, NOTICES, FEES, ATTENDANCE, STAFF, CUSTOM_ROLES,
+  SUBJECTS, CLASSES, TEACHERS, STUDENTS, PARENTS, NOTICES, FEES, ATTENDANCE, STAFF, ROLE_DIRECTORY, CUSTOM_ROLES,
   CREATE_CUSTOM_ROLE, UPDATE_CUSTOM_ROLE, DELETE_CUSTOM_ROLE, ASSIGN_ROLE_TO_USER
 } from '../queries'
 import { 
@@ -144,6 +144,16 @@ export function useStaff(tenantId?: string, role?: string, search?: string, page
   })
 }
 
+export function useRoleDirectory(tenantId?: string) {
+  return useQuery({
+    queryKey: [...queryKeys.staff, "role-directory", tenantId],
+    enabled: !!tenantId,
+    queryFn: () => graphqlQuery<{ staff: Pick<StaffResponse, "staff"> }>(
+      ROLE_DIRECTORY, { tenantId, limit: 1000 }
+    ).then(result => result.staff),
+  })
+}
+
 export function useCustomRoles(tenantId?: string) {
   return useQuery<any[]>({
     queryKey: ['custom-roles', tenantId],
@@ -201,7 +211,7 @@ export function useAssignRoleToUser() {
       const { userId, roleId } = variables;
       
       // Get role details from custom-roles cache
-      const roles: any[] = queryClient.getQueryData(['custom-roles']) || [];
+      const roles: any[] = queryClient.getQueryData(['custom-roles', variables.tenantId]) || [];
       const newRole = roleId ? roles.find(r => r.id === roleId) : null;
 
       // Optimistically update all staff queries in the cache

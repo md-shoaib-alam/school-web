@@ -55,7 +55,7 @@ export function UserBasicInfoSection({
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <UserRound className="size-4 text-[#0D9488]" />
+          <UserRound className="size-4 text-brand" />
           <h3 className="font-bold text-xs sm:text-sm text-foreground">
             Basic Information
           </h3>
@@ -66,13 +66,13 @@ export function UserBasicInfoSection({
               variant="outline"
               size="sm"
               onClick={onStartEdit}
-              className="h-7.5 px-3 rounded-full text-foreground text-xs font-semibold gap-1.5 shadow-2xs hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] cursor-pointer"
+              className="h-7.5 px-3 rounded-full text-foreground text-xs font-semibold gap-1.5 shadow-2xs hover:bg-brand/10 hover:text-brand cursor-pointer"
             >
               <Edit2 className="size-3" />
               <span>Edit</span>
             </Button>
           ) : (
-            <span className="text-[11px] font-semibold text-[#0F766E] dark:text-[#2DD4BF] bg-[#E6F4F1] dark:bg-[#0D9488]/20 px-2.5 py-0.5 rounded-full">
+            <span className="text-[11px] font-semibold text-brand dark:text-blue-300 bg-brand/10 dark:bg-brand/20 px-2.5 py-0.5 rounded-full">
               Editing
             </span>
           )}
@@ -80,7 +80,7 @@ export function UserBasicInfoSection({
 
         {isEditing ? (
           /* Editable Form */
-          <div className="p-4 rounded-2xl bg-slate-50/60 dark:bg-zinc-800/30 border border-[#0D9488]/30 space-y-3.5 animate-in fade-in-50 duration-200">
+          <div className="p-4 rounded-2xl bg-slate-50/60 dark:bg-zinc-800/30 border border-brand/30 space-y-3.5 animate-in fade-in-50 duration-200">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label className="text-xs font-semibold text-foreground">
@@ -155,7 +155,7 @@ export function UserBasicInfoSection({
                   size="sm"
                   onClick={onSaveEdit}
                   disabled={isSaving}
-                  className="h-8 px-4 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold cursor-pointer shadow-xs"
+                  className="h-8 px-4 rounded-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold cursor-pointer shadow-xs"
                 >
                 {isSaving ? (
                   <>

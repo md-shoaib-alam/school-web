@@ -19,7 +19,8 @@ export default function AuthenticatedLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { isLoggedIn, currentUser } = useAppStore();
+  const isLoggedIn = useAppStore(store => store.isLoggedIn);
+  const currentUser = useAppStore(store => store.currentUser);
   const hydrated = useHydrated();
   useLayoutEffect(() => {
     if (!hydrated) return;

@@ -242,6 +242,15 @@ export const CUSTOM_ROLES = `
   }
 `
 
+// Assignment screens need names and role labels, never payroll or identity fields.
+export const ROLE_DIRECTORY = `
+  query RoleDirectory($tenantId: String, $limit: Int) {
+    staff(tenantId: $tenantId, role: "staff", page: 1, limit: $limit) {
+      staff { id name email customRole { id name color } }
+    }
+  }
+`
+
 export const STAFF = `
   query GetStaff($tenantId: String, $role: String, $search: String, $page: Int, $limit: Int) {
     staff(tenantId: $tenantId, role: $role, search: $search, page: $page, limit: $limit) {

@@ -151,7 +151,7 @@ export function FeeTable({ studentId, fees }: FeeTableProps) {
                 className={cn(
                   "relative px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap",
                   active
-                    ? "text-[#0F766E] dark:text-teal-300"
+                    ? "text-brand dark:text-blue-300"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
@@ -167,7 +167,7 @@ export function FeeTable({ studentId, fees }: FeeTableProps) {
                   className={cn(
                     "relative z-10 rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums leading-none",
                     active
-                      ? "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/70 dark:text-teal-300"
+                      ? "bg-brand/10 text-brand dark:bg-teal-950/70 dark:text-blue-300"
                       : "bg-slate-200/70 text-muted-foreground dark:bg-zinc-800"
                   )}
                 >
@@ -187,12 +187,12 @@ export function FeeTable({ studentId, fees }: FeeTableProps) {
         <p className="flex items-center gap-2 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/40 px-4 py-2.5 text-xs sm:text-sm text-muted-foreground">
           {data.mode === "offline" ? (
             <>
-              <Building2 className="size-4 text-[#0D9488] dark:text-teal-300 shrink-0" aria-hidden="true" />
+              <Building2 className="size-4 text-brand dark:text-blue-300 shrink-0" aria-hidden="true" />
               <span>Pay at the school office.</span>
             </>
           ) : (
             <>
-              <ShieldCheck className="size-4 text-[#0D9488] dark:text-teal-300 shrink-0" aria-hidden="true" />
+              <ShieldCheck className="size-4 text-brand dark:text-blue-300 shrink-0" aria-hidden="true" />
               <span>Verify the school and amount before paying. {data.mode === "razorpay" ? "Return here for your receipt after Razorpay confirms payment." : "The office will confirm payment."}</span>
             </>
           )}

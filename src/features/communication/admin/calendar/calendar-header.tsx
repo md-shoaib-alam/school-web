@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CalendarDays, ChevronLeft, ChevronRight, Plus } from "lucide-react";
@@ -18,6 +19,8 @@ interface CalendarHeaderProps {
   title?: string;
   description?: string;
   showNavigation?: boolean;
+  hideCategoryFilter?: boolean;
+  viewSwitcher?: ReactNode;
 }
 
 export function CalendarHeader({
@@ -31,60 +34,54 @@ export function CalendarHeader({
   canCreate,
   openCreateDialog,
   title = "Calendar",
-  description = "View school events and activities",
   showNavigation = false,
+  hideCategoryFilter = false,
+  viewSwitcher,
 }: CalendarHeaderProps) {
   return (
     <div className="space-y-3">
       {/* Title & Actions Top Row */}
-      <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 justify-between sm:items-center">
-        <div className="flex items-center justify-between gap-2 min-w-0">
-          <div className="inline-flex h-9 w-fit items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs min-w-0">
-            <span className="grid size-4 place-items-center text-brand dark:text-blue-400 shrink-0">
-              <CalendarDays className="size-3.5" />
-            </span>
-            <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap truncate">
-              {title}
-            </h1>
-          </div>
-
-          {canCreate && (
-            <Button
-              size="sm"
-              className="sm:hidden bg-brand hover:bg-brand/90 text-brand-foreground shadow-2xs rounded-full h-9 px-3.5 gap-1.5 text-xs font-semibold shrink-0 cursor-pointer whitespace-nowrap"
-              onClick={openCreateDialog}
-            >
-              <Plus className="size-3.5 stroke-[2.5]" />
-              <span>Add Event</span>
-            </Button>
-          )}
+      <div className="flex items-center justify-between gap-2 sm:gap-3">
+        <div
+          className={`${viewSwitcher ? "hidden sm:inline-flex" : "inline-flex"} h-9 w-fit items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs min-w-0`}
+        >
+          <span className="grid size-4 place-items-center text-brand dark:text-blue-400 shrink-0">
+            <CalendarDays className="size-3.5" />
+          </span>
+          <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap truncate">
+            {title}
+          </h1>
         </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <Select value={typeFilter} onValueChange={setTypeFilter}>
-            <SelectTrigger className="w-full sm:w-[160px] h-9 text-xs font-medium rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
-              <SelectValue placeholder="All Categories" />
-            </SelectTrigger>
-            <SelectContent className="rounded-xl p-1 border-slate-200/90 dark:border-zinc-800 shadow-lg">
-              <SelectItem value="all" className="rounded-lg px-3 py-2 text-xs">All Categories</SelectItem>
-              {ALL_EVENT_TYPES.map((t) => (
-                <SelectItem key={t} value={t} className="rounded-lg px-3 py-2 text-xs">
-                  <div className="flex items-center gap-2">
-                    <span className="size-2 rounded-full" style={{ backgroundColor: EVENT_TYPE_COLORS[t] }} />
-                    <span>{EVENT_TYPE_LABELS[t]}</span>
-                  </div>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+        <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto min-w-0">
+          {viewSwitcher}
+
+          {!hideCategoryFilter && (
+            <Select value={typeFilter} onValueChange={setTypeFilter}>
+              <SelectTrigger className="w-full sm:w-[160px] h-9 text-xs font-medium rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
+                <SelectValue placeholder="All Categories" />
+              </SelectTrigger>
+              <SelectContent className="rounded-xl p-1 border-slate-200/90 dark:border-zinc-800 shadow-lg">
+                <SelectItem value="all" className="rounded-lg px-3 py-2 text-xs">All Categories</SelectItem>
+                {ALL_EVENT_TYPES.map((t) => (
+                  <SelectItem key={t} value={t} className="rounded-lg px-3 py-2 text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className="size-2 rounded-full" style={{ backgroundColor: EVENT_TYPE_COLORS[t] }} />
+                      <span>{EVENT_TYPE_LABELS[t]}</span>
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
 
           {canCreate && (
             <Button
               size="sm"
-              className="hidden sm:inline-flex bg-brand hover:bg-brand/90 text-brand-foreground shadow-2xs rounded-full h-9 px-4 gap-1.5 text-xs font-semibold shrink-0 cursor-pointer whitespace-nowrap"
+              className="inline-flex bg-brand hover:bg-brand/90 text-brand-foreground shadow-2xs rounded-full h-8 px-2.5 text-[11px] gap-1 sm:h-9 sm:px-4 sm:text-xs sm:gap-1.5 font-semibold shrink-0 cursor-pointer whitespace-nowrap"
               onClick={openCreateDialog}
             >
-              <Plus className="size-3.5 stroke-[2.5]" />
+              <Plus className="size-3 sm:size-3.5 stroke-[2.5]" />
               <span>Add Event</span>
             </Button>
           )}

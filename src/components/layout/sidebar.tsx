@@ -29,14 +29,12 @@ export function Sidebar({
   setIsChangePasswordOpen,
   layoutPref = "comprehensive"
 }: SidebarProps) {
-  const {
-    currentUser,
-    currentTenantName,
-    currentTenantLogo,
-    sidebarOpen,
-    toggleSidebar,
-    logout,
-  } = useAppStore();
+  const currentUser = useAppStore(store => store.currentUser);
+  const currentTenantName = useAppStore(store => store.currentTenantName);
+  const currentTenantLogo = useAppStore(store => store.currentTenantLogo);
+  const sidebarOpen = useAppStore(store => store.sidebarOpen);
+  const toggleSidebar = useAppStore(store => store.toggleSidebar);
+  const logout = useAppStore(store => store.logout);
   const resolvedScreen = screen === "fee-status" ? "make-payment" : feeGroup(screen)?.[0].id ?? screen;
   const { replace } = useRouter();
 

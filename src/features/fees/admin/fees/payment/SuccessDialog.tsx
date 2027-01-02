@@ -23,28 +23,42 @@ export function SuccessDialog({
 }: SuccessDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-sm rounded-3xl p-5 sm:p-6 gap-4">
-        <DialogHeader className="items-center text-center space-y-2">
-          <div className="size-12 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center border border-[#0D9488]/20">
-            <CheckCircle2 className="size-6" />
+      <DialogContent className="sm:max-w-sm rounded-3xl p-6 gap-5">
+        <DialogHeader className="items-center text-center sm:text-center space-y-2.5">
+          <div className="size-14 rounded-full bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 ring-8 ring-emerald-500/5 dark:ring-emerald-500/10 flex items-center justify-center">
+            <CheckCircle2 className="size-7" strokeWidth={2} />
           </div>
           <div className="space-y-1">
-            <DialogTitle className="text-base sm:text-lg font-bold text-foreground">
+            <DialogTitle className="text-lg font-bold tracking-tight text-foreground">
               Payment Successful!
             </DialogTitle>
-            <DialogDescription className="text-xs sm:text-sm">
+            <DialogDescription className="text-xs sm:text-sm text-muted-foreground">
               Payment has been recorded successfully.
             </DialogDescription>
           </div>
         </DialogHeader>
-        <div className="bg-[#E6F4F1]/60 dark:bg-teal-950/30 border border-[#0D9488]/15 rounded-2xl p-4 text-center space-y-1.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Receipt Number</p>
-          <p className="text-lg sm:text-xl font-bold font-mono text-[#0F766E] dark:text-teal-300">{receiptNumber}</p>
-          <p className="text-2xl font-bold text-foreground tabular-nums pt-0.5">₹{amount.toLocaleString()}</p>
+        <div className="rounded-2xl border border-border bg-muted/50 px-4 py-4 text-center space-y-1.5">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Receipt Number
+          </p>
+          <p className="text-sm sm:text-base font-bold font-mono tracking-wide text-emerald-600 dark:text-emerald-400 break-all">
+            {receiptNumber}
+          </p>
+          <p className="text-2xl font-bold tracking-tight text-foreground tabular-nums pt-1">
+            ₹{amount.toLocaleString()}
+          </p>
         </div>
-        {receipt?.studentId && <DocumentPreview receipt={receipt} className="w-full h-10 text-sm" />}
-        <DialogFooter className="sm:justify-center">
-          <Button onClick={() => onOpenChange(false)} className="w-full h-10 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold text-sm shadow-xs cursor-pointer">
+        <DialogFooter className="flex flex-col gap-2 sm:flex-col sm:space-x-0">
+          {receipt?.studentId && (
+            <DocumentPreview
+              receipt={receipt}
+              className="w-full h-10 rounded-full border-border bg-background text-foreground hover:bg-muted dark:border-border dark:bg-muted/40 dark:text-foreground dark:hover:bg-muted/70 text-sm"
+            />
+          )}
+          <Button
+            onClick={() => onOpenChange(false)}
+            className="w-full h-10 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-xs cursor-pointer"
+          >
             Finish
           </Button>
         </DialogFooter>

@@ -71,7 +71,7 @@ export function AttendancePicker({
       <div className="space-y-4 sm:space-y-5">
         <div className="flex items-center justify-between gap-2.5">
           <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs min-w-0">
-            <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+            <span className="grid size-5 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 shrink-0">
               <CalendarDays className="size-3.5" />
             </span>
             <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap truncate">
@@ -88,7 +88,7 @@ export function AttendancePicker({
                   setViewMonth(new Date(d.getFullYear(), d.getMonth(), 1));
                 }
               }}
-              className="w-full h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 shadow-2xs text-xs font-semibold text-foreground [&_svg]:text-[#0D9488] dark:[&_svg]:text-[#2DD4BF]"
+              className="w-full h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 shadow-2xs text-xs font-semibold text-foreground [&_svg]:text-brand dark:[&_svg]:text-blue-300"
             />
           </div>
         </div>
@@ -107,7 +107,7 @@ export function AttendancePicker({
                   const now = new Date();
                   setViewMonth(new Date(now.getFullYear(), now.getMonth(), 1));
                 }}
-                className="rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 px-2.5 py-0.5 text-[11px] font-semibold text-[#0F766E] dark:text-[#2DD4BF] hover:bg-[#D1EDE7] transition-colors cursor-pointer"
+                className="rounded-full bg-brand/10 dark:bg-brand/20 px-2.5 py-0.5 text-[11px] font-semibold text-brand dark:text-blue-300 hover:bg-[#D1EDE7] transition-colors cursor-pointer"
               >
                 Today
               </button>
@@ -136,7 +136,7 @@ export function AttendancePicker({
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-bold text-foreground">Your Classes</h3>
               {!classesLoading && (
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] tabular-nums">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 tabular-nums">
                   {classes.length}
                 </span>
               )}
@@ -169,8 +169,8 @@ export function AttendancePicker({
                       "flex flex-col justify-between gap-3 rounded-2xl border p-4 text-left transition-all shadow-2xs cursor-pointer group",
                       noLessons && "opacity-70 disabled:cursor-not-allowed",
                       picked
-                        ? "border-[#0D9488] bg-[#E6F4F1]/50 dark:bg-[#0D9488]/15 ring-1 ring-[#0D9488]/25"
-                        : "border-slate-200/90 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/60 hover:bg-white dark:hover:bg-zinc-900 hover:border-[#0D9488]/35",
+                        ? "border-brand bg-brand/10 dark:bg-brand/15 ring-1 ring-brand/25"
+                        : "border-slate-200/90 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/60 hover:bg-white dark:hover:bg-zinc-900 hover:border-brand/35",
                     )}
                   >
                     <div className="flex items-start justify-between gap-3 w-full">
@@ -179,8 +179,8 @@ export function AttendancePicker({
                           className={cn(
                             "grid size-10 shrink-0 place-items-center rounded-full text-xs font-bold transition-colors",
                             picked
-                              ? "bg-[#0D9488] text-white"
-                              : "bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF]",
+                              ? "bg-brand text-white"
+                              : "bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300",
                           )}
                         >
                           {initials(c)}
@@ -215,8 +215,8 @@ export function AttendancePicker({
                         className={cn(
                           "font-semibold inline-flex items-center gap-1 transition-colors",
                           picked
-                            ? "text-[#0D9488] dark:text-[#2DD4BF]"
-                            : "text-muted-foreground group-hover:text-[#0D9488]",
+                            ? "text-brand dark:text-blue-300"
+                            : "text-muted-foreground group-hover:text-brand",
                         )}
                       >
                         {noLessons ? null : picked ? (

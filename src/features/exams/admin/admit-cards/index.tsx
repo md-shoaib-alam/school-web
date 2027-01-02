@@ -1,7 +1,8 @@
 'use client';
 
+import { usePreviewSettings } from "../use-preview-settings";
 import { useClassOptions } from "@/features/academics/hooks/use-class-options";
-import { useState, useEffect, useCallback, useRef, useMemo, useReducer } from 'react';
+import { useState, useCallback, useRef, useMemo, useReducer } from 'react';
 import { useReactToPrint } from 'react-to-print';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -197,7 +198,7 @@ function getAvailableCycles(exams: any[], todayDateString: string) {
 export function AdminAdmitCards() {
   const { push } = useRouter();
   const { slug } = useParams();
-  const { currentTenantId } = useAppStore();
+  const currentTenantId = useAppStore(store => store.currentTenantId);
   const { data: detailData, isLoading: isDetailLoading } = useTenantMetadata(currentTenantId || "");
   const tenant = detailData?.tenant;
 
@@ -208,23 +209,9 @@ export function AdminAdmitCards() {
   const [state, dispatch] = useReducer(admitCardReducer, initialAdmitCardState);
   
   // Load Admit Card Preview Preference
-  const [enableModalAdmitCardPreview, setEnableModalAdmitCardPreview] = useState<boolean>(false);
+  const { data: previewSettings } = usePreviewSettings(!!state.selectedClassId);
+  const enableModalAdmitCardPreview = previewSettings?.enableModalAdmitCardPreview === true;
   const [selectedTemplate, setSelectedTemplate] = useState<string>('classic_quad');
-
-  useEffect(() => {
-    const fetchSettings = async () => {
-      try {
-        const res = await apiFetch("/api/tenant-settings");
-        if (res.ok) {
-          const data = await res.json();
-          setEnableModalAdmitCardPreview(data.enableModalAdmitCardPreview === true);
-        }
-      } catch (err) {
-        console.error("Failed to load settings:", err);
-      }
-    };
-    fetchSettings();
-  }, []);
   const {
     selectedClassId,
     selectedExamType,
@@ -238,8 +225,8 @@ export function AdminAdmitCards() {
   const { data: classes = [], isLoading: loadingClasses } = useClassOptions();
 
   const { data: classData, isLoading: loadingClassData, refetch: refetchClassData } = useQuery({
-    queryKey: ['admit-card-data', selectedClassId],
-    queryFn: () => api.get(`/admit-cards?classId=${selectedClassId}`),
+    queryKey: ['admit-card-data', selectedClassId, currentTenantId],
+    queryFn: ({ signal }) => api.get(`/admit-cards?classId=${selectedClassId}`, { signal }),
     enabled: !!selectedClassId,
     staleTime: 5 * 60 * 1000,
     gcTime: 10 * 60 * 1000,

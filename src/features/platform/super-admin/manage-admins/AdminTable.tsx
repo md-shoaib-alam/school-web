@@ -223,7 +223,7 @@ export function AdminTable({
                   Cancel
                 </AlertDialogCancel>
                 <AlertDialogAction
-                  className="bg-red-600 hover:bg-red-700 text-white rounded-xl font-medium"
+                  className="bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-medium"
                   onClick={() => onDelete(admin.id)}
                 >
                   Delete Account
@@ -484,7 +484,7 @@ export function AdminTable({
                                   Cancel
                                 </AlertDialogCancel>
                                 <AlertDialogAction
-                                  className="bg-red-600 hover:bg-red-700 text-white rounded-xl font-medium"
+                                  className="bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-medium"
                                   onClick={() => onDelete(admin.id)}
                                 >
                                   Delete Account

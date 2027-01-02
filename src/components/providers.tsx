@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
-import { restoreAccountQueries, shouldPersistQuery } from "@/lib/account-query-cache";
+import { restoreAccountQueries, subscribeAccountQueries } from "@/lib/account-query-cache";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/lib/query-client";
-import { persistQueryClientSubscribe } from "@tanstack/react-query-persist-client";
-import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
-import { accountCacheKey, getActiveAccount, useAppStore } from "@/store/use-app-store";
+import { accountCacheKey, useAppStore } from "@/store/use-app-store";
 import { Toaster } from "sonner";
 import { SmoothScrollProvider } from "@/components/providers/smooth-scroll-provider";
 import { isVeryLowPerformanceDevice } from "@/lib/perf";
@@ -84,26 +82,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!cacheKey) return;
-    const persister = createSyncStoragePersister({
-      key: cacheKey,
-      storage: {
-        getItem: key => localStorage.getItem(key),
-        removeItem: key => localStorage.removeItem(key),
-        setItem: (key, value) => {
-          // A throttled write may fire after logout or a switch in another tab.
-          const active = getActiveAccount();
-          if (active && accountCacheKey(active.user) === key) localStorage.setItem(key, value);
-        },
-      },
-    });
-    return persistQueryClientSubscribe({
-      queryClient,
-      persister,
-      dehydrateOptions: {
-        shouldDehydrateMutation: () => false,
-        shouldDehydrateQuery: query => shouldPersistQuery(query.queryKey, query.state.status),
-      },
-    });
+    return subscribeAccountQueries(queryClient, cacheKey);
   }, [cacheKey]);
 
   return (

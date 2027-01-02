@@ -4,7 +4,7 @@ import { useReducer, useMemo, useEffect, useLayoutEffect, useRef, useState } fro
 import { useParams, useRouter } from "next/navigation";
 import { 
   useCustomRoles, 
-  useStaff, 
+  useRoleDirectory,
   useCreateCustomRole, 
   useUpdateCustomRole, 
   useDeleteCustomRole, 
@@ -121,7 +121,7 @@ function reducer(state: State, action: Action): State {
 }
 
 export function AdminRoles() {
-  const { currentTenantId } = useAppStore();
+  const currentTenantId = useAppStore(store => store.currentTenantId);
   const router = useRouter();
   const { slug } = useParams<{ slug: string }>();
   const [roleFilter, setRoleFilter] = useState("");
@@ -181,9 +181,17 @@ export function AdminRoles() {
     data: staffResponse, 
     refetch: refetchStaff,
     isLoading: assignLoading
-  } = useStaff(currentTenantId || "", "staff", undefined, 1, 1000);
+  } = useRoleDirectory(currentTenantId || undefined);
 
-  const allStaff = staffResponse?.staff || [];
+  const allStaff = useMemo(() => staffResponse?.staff ?? [], [staffResponse]);
+  const staffCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const member of allStaff) {
+      const id = member.customRole?.id;
+      if (id) counts.set(id, (counts.get(id) ?? 0) + 1);
+    }
+    return counts;
+  }, [allStaff]);
 
   // --- Mutations ---
   const { mutateAsync: createRole } = useCreateCustomRole();
@@ -457,7 +465,7 @@ export function AdminRoles() {
       ) : viewMode === 'grid' ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {displayedRoles.map((role: RoleRecord) => {
-            const count = allStaff.filter(u => u.customRole?.id === role.id).length;
+            const count = staffCounts.get(role.id) ?? 0;
             return (
               <RoleCard
                 key={role.id}
@@ -473,7 +481,7 @@ export function AdminRoles() {
         <RoleTable 
           roles={displayedRoles.map(role => ({
             ...role,
-            userCount: allStaff.filter(u => u.customRole?.id === role.id).length
+            userCount: staffCounts.get(role.id) ?? 0
           }))}
           allStaff={allStaff}
           onEdit={(r) => router.push(`/${slug}/roles/${encodeURIComponent(r.id)}/edit`)}

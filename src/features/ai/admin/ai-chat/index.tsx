@@ -124,7 +124,8 @@ function detectApprovalStatus(
 
 export function AdminAiChat() {
   const { allowed, loading } = useAiAccess();
-  const { currentUser, currentTenantId } = useAppStore();
+  const currentUser = useAppStore(store => store.currentUser);
+  const currentTenantId = useAppStore(store => store.currentTenantId);
   if (!allowed)
     return (
       <div role="status" className="p-6 text-sm text-muted-foreground">
@@ -142,7 +143,9 @@ function Chat() {
   const pathname = usePathname();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { currentTenantId, currentTenantName, currentUser } = useAppStore();
+  const currentTenantId = useAppStore(store => store.currentTenantId);
+  const currentTenantName = useAppStore(store => store.currentTenantName);
+  const currentUser = useAppStore(store => store.currentUser);
 
   const admin = currentUser?.role === "admin";
   const path = (pathname || "").replace(/\/+$/, "");
@@ -316,8 +319,8 @@ function Chat() {
   }>({
     queryKey: ["ai-chat-status", currentTenantId, currentUser?.id, currentUser?.role],
     enabled: Boolean(currentTenantId),
-    queryFn: async () => {
-      const res = await apiFetch("/api/ai-chat/status");
+    queryFn: async ({ signal }) => {
+      const res = await apiFetch("/api/ai-chat/status", { signal });
       if (!res.ok) {
         throw new Error(res.status === 403
           ? "AI access is unavailable for this account."
@@ -355,8 +358,8 @@ function Chat() {
   } | null>({
     queryKey: ["ai-chat-thread", currentTenantId, currentUser?.id, currentUser?.role, activeConversationId],
     enabled: Boolean(currentTenantId && activeConversationId),
-    queryFn: async () => {
-      const res = await apiFetch(`/api/ai-chat/conversations/${activeConversationId}`);
+    queryFn: async ({ signal }) => {
+      const res = await apiFetch(`/api/ai-chat/conversations/${activeConversationId}`, { signal });
       if (!res.ok) throw new Error("Conversation unavailable");
       return res.json();
     },
@@ -1469,7 +1472,7 @@ function Chat() {
               type="button"
               onClick={handleConfirmDelete}
               disabled={isDeleting}
-              className="h-9 rounded-full px-5 text-xs font-semibold bg-red-600 hover:bg-red-700 text-white cursor-pointer"
+              className="h-9 rounded-full px-5 text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer"
             >
               {isDeleting ? "Deleting..." : "Delete"}
             </Button>

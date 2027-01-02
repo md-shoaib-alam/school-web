@@ -26,7 +26,7 @@ export function AttendanceFooter({
   isSaving,
   onSave,
 }: AttendanceFooterProps) {
-  const { sidebarOpen } = useAppStore();
+  const sidebarOpen = useAppStore(store => store.sidebarOpen);
 
   return (
     <FixedDock

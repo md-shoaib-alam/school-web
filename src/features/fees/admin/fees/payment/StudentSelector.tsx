@@ -94,11 +94,11 @@ export function StudentSelector({ classes, canCreate, onSelectStudent, visible }
             </button>
           </div>
           <div className="inline-flex sm:hidden items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs truncate max-w-[60%]">
-            <Sparkles className="size-3.5 text-[#0D9488] dark:text-teal-400 shrink-0" />
+            <Sparkles className="size-3.5 text-brand dark:text-blue-400 shrink-0" />
             <span className="truncate">AI Dashboard</span>
           </div>
           <div className="hidden sm:inline-flex items-center gap-2 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs">
-            <Sparkles className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+            <Sparkles className="size-3.5 text-brand dark:text-blue-400" />
             <span>Fees AI Dashboard</span>
           </div>
           <div className="hidden sm:block" />
@@ -169,7 +169,7 @@ export function StudentSelector({ classes, canCreate, onSelectStudent, visible }
         <CardHeader className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-4 sm:p-5 border-b border-slate-100 dark:border-zinc-800">
           <div className="flex items-center gap-2 min-w-0">
             <CardTitle className="text-sm sm:text-base font-semibold flex items-center gap-2">
-              <Users className="size-4 text-[#0D9488]" aria-hidden="true" />
+              <Users className="size-4 text-brand" aria-hidden="true" />
               <span>Fee status by student</span>
             </CardTitle>
             {data && (
@@ -315,7 +315,7 @@ export function StudentSelector({ classes, canCreate, onSelectStudent, visible }
                         >
                           <td className="col-span-2 min-w-0 lg:pl-5 lg:pr-3 lg:py-3.5">
                             <button
-                              className="text-left font-semibold text-sm text-foreground hover:text-[#0D9488] hover:underline truncate max-w-full cursor-pointer"
+                              className="text-left font-semibold text-sm text-foreground hover:text-brand hover:underline truncate max-w-full cursor-pointer"
                               onClick={() => onSelectStudent(row)}
                             >
                               {row.name}
@@ -346,8 +346,8 @@ export function StudentSelector({ classes, canCreate, onSelectStudent, visible }
                               variant={collect ? "default" : "outline"}
                               className={`w-full lg:w-auto h-9 lg:h-8 px-3 sm:px-4 rounded-full text-xs font-semibold cursor-pointer ${
                                 collect
-                                  ? "bg-[#0D9488] text-white hover:bg-[#0F766E]"
-                                  : "border-[#0D9488]/30 text-[#0D9488] hover:bg-[#E6F4F1]/60 dark:text-teal-300 dark:hover:bg-teal-950/40"
+                                  ? "bg-brand text-white hover:bg-brand/90"
+                                  : "border-brand/30 text-brand hover:bg-brand/10 dark:text-blue-300 dark:hover:bg-brand/20"
                               }`}
                               onClick={() => row.status === "paid" ? setReceipt(row) : onSelectStudent(row)}
                             >
@@ -363,8 +363,8 @@ export function StudentSelector({ classes, canCreate, onSelectStudent, visible }
 
               <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 dark:border-zinc-800 px-4 sm:px-5 py-3 text-xs text-muted-foreground">
                 <span className="tabular-nums">
-                  Showing <strong className="text-[#0D9488] dark:text-teal-300">{(page - 1) * limit + 1}</strong>–
-                  <strong className="text-[#0D9488] dark:text-teal-300">{(page - 1) * limit + data.items.length}</strong> of{" "}
+                  Showing <strong className="text-brand dark:text-blue-300">{(page - 1) * limit + 1}</strong>–
+                  <strong className="text-brand dark:text-blue-300">{(page - 1) * limit + data.items.length}</strong> of{" "}
                   <strong className="text-foreground">{data.total}</strong> students
                 </span>
                 {data.total > limit && (

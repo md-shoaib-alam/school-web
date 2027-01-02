@@ -117,7 +117,7 @@ export function StaffDialog({
         </div>
 
         <div className="hidden sm:inline-flex items-center gap-2 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs">
-          <Briefcase className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+          <Briefcase className="size-3.5 text-brand dark:text-blue-400" />
           <span>{isCreate ? "Add New Staff" : "Edit Staff Profile"}</span>
         </div>
 

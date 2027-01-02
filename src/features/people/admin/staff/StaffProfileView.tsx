@@ -1,8 +1,8 @@
 "use client";
 
 import { useUrlTab } from "@/hooks/use-url-tab";
-import { scheduleLoad } from "@/lib/schedule-load";
-import { useEffect, useRef, useState } from "react";
+import { useProfileDocuments } from "@/features/people/hooks/use-profile-documents";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { PillTabs } from "@/components/ui/pill-tabs";
@@ -160,8 +160,6 @@ export function StaffProfileView({
 
   const [formData, setFormData] = useState(initFormData(member));
 
-  const [docs, setDocs] = useState<StaffDocumentInfo[]>([]);
-  const [docsLoading, setDocsLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [docCategory, setDocCategory] = useState("other");
   const fileRef = useRef<HTMLInputElement>(null);
@@ -176,23 +174,9 @@ export function StaffProfileView({
   };
   const cancelEdit = () => setEditingSection(null);
 
-  const loadDocs = async () => {
-    if (!currentMember.staffId) { setDocs([]); return; }
-    setDocsLoading(true);
-    try {
-      const res = await apiFetch("/api/staff/documents?staffId=" + currentMember.staffId);
-      const data = await res.json().catch(() => ({}));
-      if (res.ok) setDocs(data.documents || []);
-    } catch {
-      toast.error("Failed to load documents");
-    } finally {
-      setDocsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (activeTab === "documents") return scheduleLoad(loadDocs);
-  }, [activeTab, currentMember.staffId]);
+  const { docs, docsLoading, loadDocs } = useProfileDocuments<StaffDocumentInfo>(
+    "staff", currentMember.staffId, activeTab === "documents",
+  );
 
   const handleUploadDoc = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -313,7 +297,7 @@ export function StaffProfileView({
         </div>
 
         <div className="hidden sm:inline-flex items-center gap-2 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs">
-          <Briefcase className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+          <Briefcase className="size-3.5 text-brand dark:text-blue-400" />
           <span>Staff Profile</span>
         </div>
 
@@ -321,7 +305,7 @@ export function StaffProfileView({
           {canEdit && (
             <Button
               onClick={() => (editingSection === "all" ? cancelEdit() : startEdit("all"))}
-              className="inline-flex items-center gap-1.5 h-9 px-3 sm:px-4 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white rounded-full shadow-2xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-9 px-3 sm:px-4 text-xs font-semibold bg-brand hover:bg-brand/90 text-white rounded-full shadow-2xs cursor-pointer"
             >
               {editingSection === "all" ? <CheckCircle2 className="size-3.5" /> : <Pencil className="size-3.5" />}
               <span className="sm:hidden">{editingSection === "all" ? "Done" : "Edit"}</span>
@@ -378,7 +362,7 @@ export function StaffProfileView({
                     <span className="font-mono text-muted-foreground/70">#</span>
                     {displayStaffId}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-400 border border-teal-200/80 dark:border-teal-800/80">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-400 border border-brand/20 dark:border-brand/30">
                     <Shield className="size-3" />
                     {currentMember.customRole?.name || "Staff"}
                   </span>
@@ -405,7 +389,7 @@ export function StaffProfileView({
         {/* Horizontal info row with copy functionality */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3 pt-4 mt-3 border-t border-slate-100 dark:border-zinc-800">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+            <div className="size-8 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
               <User className="size-3.5" />
             </div>
             <div className="min-w-0 flex-1">
@@ -419,7 +403,7 @@ export function StaffProfileView({
             </div>
           </div>
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+            <div className="size-8 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
               <Mail className="size-3.5" />
             </div>
             <div className="min-w-0 flex-1">
@@ -434,7 +418,7 @@ export function StaffProfileView({
           </div>
           {currentMember.phone && (
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+              <div className="size-8 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
                 <Phone className="size-3.5" />
               </div>
               <div className="min-w-0 flex-1">
@@ -959,7 +943,7 @@ export function StaffProfileView({
               {docs.map((doc) => (
                 <div key={doc.id} className="p-4 rounded-xl border border-border bg-muted/40 hover:bg-muted/70 transition-colors flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="size-10 rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0 border border-teal-200/50">
+                    <div className="size-10 rounded-xl bg-brand/10 dark:bg-brand/15 text-brand dark:text-blue-400 flex items-center justify-center shrink-0 border border-brand/20">
                       <FileText className="size-5" />
                     </div>
                     <div className="min-w-0">

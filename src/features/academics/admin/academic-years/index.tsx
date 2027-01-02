@@ -7,7 +7,6 @@ import {
   Trash2, 
   Edit2, 
   CheckCircle2, 
-  MoreVertical,
   CalendarDays,
   Layers,
   Users
@@ -36,22 +35,8 @@ import {
   DialogFooter,
   DialogDescription
 } from "@/components/ui/dialog";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
-  DropdownMenuTrigger 
-} from "@/components/ui/dropdown-menu";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { RowActionsMenu } from "@/components/shared/row-actions-menu";
 import { useAcademicYears } from "@/features/academics/hooks/use-academic-years";
 import { DatePicker } from "@/components/ui/date-picker";
 import { toast } from "sonner";
@@ -508,32 +493,32 @@ export function AcademicYearsScreen() {
                     </span>
                   </div>
 
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`Actions for ${year.name}`}
-                        className="size-9 -mr-1.5 -mt-1 rounded-full shrink-0"
-                      >
-                        <MoreVertical className="size-4" aria-hidden="true" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-40">
-                      <DropdownMenuItem onClick={() => handleOpenDialog(year)} className="cursor-pointer">
-                        <Edit2 className="size-4 mr-2" aria-hidden="true" />
-                        Edit
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => handleSetCurrent(year.id)} disabled={year.isCurrent} className="cursor-pointer">
-                        <CheckCircle2 className="size-4 mr-2" aria-hidden="true" />
-                        Make Current
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onSelect={() => setDeleteTarget(year)} className="text-red-600 focus:text-red-600 cursor-pointer">
-                        <Trash2 className="size-4 mr-2" aria-hidden="true" />
-                        Delete
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                  <RowActionsMenu
+                    ariaLabel={`Actions for ${year.name}`}
+                    triggerClassName="size-9 -mr-1.5 -mt-1"
+                    items={[
+                      {
+                        label: "Edit",
+                        icon: <Edit2 />,
+                        tone: "brand",
+                        onSelect: () => handleOpenDialog(year),
+                      },
+                      {
+                        label: "Make Current",
+                        icon: <CheckCircle2 />,
+                        tone: "emerald",
+                        disabled: year.isCurrent,
+                        onSelect: () => handleSetCurrent(year.id),
+                      },
+                      {
+                        label: "Delete",
+                        icon: <Trash2 />,
+                        destructive: true,
+                        separatorBefore: true,
+                        onSelect: () => setDeleteTarget(year),
+                      },
+                    ]}
+                  />
                 </div>
 
                 <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-zinc-800 text-xs">
@@ -611,27 +596,31 @@ export function AcademicYearsScreen() {
                       )}
                     </TableCell>
                     <TableCell className="px-5 py-3.5 text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" aria-label={`Actions for ${year.name}`} className="size-8 rounded-full">
-                            <MoreVertical className="size-4" aria-hidden="true" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-40">
-                          <DropdownMenuItem onClick={() => handleOpenDialog(year)} className="cursor-pointer">
-                            <Edit2 className="size-4 mr-2" aria-hidden="true" />
-                            Edit
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleSetCurrent(year.id)} disabled={year.isCurrent} className="cursor-pointer">
-                            <CheckCircle2 className="size-4 mr-2" aria-hidden="true" />
-                            Make Current
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onSelect={() => setDeleteTarget(year)} className="text-red-600 focus:text-red-600 cursor-pointer">
-                            <Trash2 className="size-4 mr-2" aria-hidden="true" />
-                            Delete
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                      <RowActionsMenu
+                        ariaLabel={`Actions for ${year.name}`}
+                        items={[
+                          {
+                            label: "Edit",
+                            icon: <Edit2 />,
+                            tone: "brand",
+                            onSelect: () => handleOpenDialog(year),
+                          },
+                          {
+                            label: "Make Current",
+                            icon: <CheckCircle2 />,
+                            tone: "emerald",
+                            disabled: year.isCurrent,
+                            onSelect: () => handleSetCurrent(year.id),
+                          },
+                          {
+                            label: "Delete",
+                            icon: <Trash2 />,
+                            destructive: true,
+                            separatorBefore: true,
+                            onSelect: () => setDeleteTarget(year),
+                          },
+                        ]}
+                      />
                     </TableCell>
                   </TableRow>
                 ))}
@@ -639,26 +628,24 @@ export function AcademicYearsScreen() {
             </Table>
           </Card>
 
-          <AlertDialog open={!!deleteTarget} onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Delete Academic Year</AlertDialogTitle>
-                <AlertDialogDescription>
-                  Are you sure you want to delete <strong>{deleteTarget?.name}</strong>? This action cannot be undone.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel onClick={() => setDeleteTarget(null)}>Cancel</AlertDialogCancel>
-                <AlertDialogAction
-                  disabled={isDeleting}
-                  className="bg-red-600 hover:bg-red-700 text-white"
-                  onClick={() => deleteTarget && handleDelete(deleteTarget.id)}
-                >
-                  {isDeleting ? "Deleting..." : "Delete"}
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+          <ConfirmDialog
+            open={!!deleteTarget}
+            onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}
+            title="Delete Academic Year"
+            description={
+              <>
+                Are you sure you want to delete{" "}
+                <strong className="font-semibold text-foreground">{deleteTarget?.name}</strong>? This action cannot be undone.
+              </>
+            }
+            confirmLabel="Delete"
+            loading={isDeleting}
+            loadingLabel="Deleting..."
+            onCancel={() => setDeleteTarget(null)}
+            onConfirm={() => {
+              if (deleteTarget) handleDelete(deleteTarget.id);
+            }}
+          />
         </>
       )}
     </div>

@@ -84,7 +84,9 @@ export function AdminStudentAttendanceReports({
 } = {}) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
-  const { currentTenantName, currentTenantLogo, currentUser } = useAppStore();
+  const currentTenantName = useAppStore(store => store.currentTenantName);
+  const currentTenantLogo = useAppStore(store => store.currentTenantLogo);
+  const currentUser = useAppStore(store => store.currentUser);
   const { academicYears = [] } = useAcademicYears();
 
   const [report, selectReport] = useUrlTab("eligibility", ["eligibility", "monthly", "register", "udise", "raw"]);

@@ -23,7 +23,8 @@ import { TicketDetailSheet } from "./TicketDetailSheet";
 import { ticketsReducer, initialState, emptyCreateForm } from "./reducer";
 
 export function AdminTickets() {
-  const { currentUser, currentTenantId } = useAppStore();
+  const currentUser = useAppStore(store => store.currentUser);
+  const currentTenantId = useAppStore(store => store.currentTenantId);
   const [searchQuery, setSearchQuery] = useUrlSearch();
   const [state, dispatch] = useReducer(ticketsReducer, initialState);
 
@@ -69,7 +70,7 @@ export function AdminTickets() {
     queryKey: ["staff", "ticket-assignees", currentTenantId, currentUser?.id],
     enabled: !!currentTenantId && detailOpen,
     queryFn: async ({ signal }): Promise<StaffMember[]> => {
-      const res = await apiFetch(`/api/staff?tenantId=${currentTenantId}`, { signal });
+      const res = await apiFetch(`/api/staff?mode=assignees&tenantId=${currentTenantId}`, { signal });
       if (!res.ok) throw new Error("Failed to load assignees");
       return res.json();
     },

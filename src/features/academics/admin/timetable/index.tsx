@@ -129,7 +129,7 @@ function reducer(state: State, action: Action): State {
 
 export function AdminTimetable() {
   const queryClient = useQueryClient();
-  const { currentTenantId } = useAppStore();
+  const currentTenantId = useAppStore(store => store.currentTenantId);
 
   const [state, dispatch] = useReducer(reducer, initialState);
   const {
@@ -144,16 +144,14 @@ export function AdminTimetable() {
 
   const { data: classes = [], isLoading: isLoadingClasses } = useClassOptions<ClassInfo>();
 
-  const { data: workingDays = DEFAULT_DAYS } = useQuery<string[]>({
-    queryKey: ["working-days", currentTenantId],
+  const { data: workingDays = DEFAULT_DAYS } = useQuery({
+    queryKey: ["tenant-settings", currentTenantId],
     queryFn: async () => {
-      const res = await apiFetch(`/api/tenant-settings?tenantId=${currentTenantId}`);
-      if (res.ok) {
-        const data = await res.json();
-        return data.workingDays || DEFAULT_DAYS;
-      }
-      return DEFAULT_DAYS;
+      const res = await apiFetch("/api/tenant-settings");
+      if (!res.ok) throw new Error("Failed to load school settings");
+      return res.json();
     },
+    select: (settings): string[] => settings?.workingDays ?? DEFAULT_DAYS,
     enabled: !!currentTenantId,
   });
 
@@ -292,7 +290,7 @@ export function AdminTimetable() {
     dispatch({ type: 'SET_DAYS_CONFIG_SAVING', payload: true });
     try {
       const res = await apiFetch("/api/tenant-settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tenantId: currentTenantId, settings: { workingDays: daysConfigDraft } }) });
-      if (res.ok) { queryClient.invalidateQueries({ queryKey: ["working-days", currentTenantId] }); dispatch({ type: 'SET_DAYS_CONFIG_OPEN', payload: { open: false } }); toast.success("Working days updated"); }
+      if (res.ok) { queryClient.invalidateQueries({ queryKey: ["tenant-settings", currentTenantId] }); dispatch({ type: 'SET_DAYS_CONFIG_OPEN', payload: { open: false } }); toast.success("Working days updated"); }
     } finally { dispatch({ type: 'SET_DAYS_CONFIG_SAVING', payload: false }); }
   };
 

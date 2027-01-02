@@ -62,7 +62,7 @@ export function TeacherNotices() {
       <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3.5">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs min-w-0">
-            <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+            <span className="grid size-5 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 shrink-0">
               <Bell className="size-3.5" />
             </span>
             <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap truncate">
@@ -121,7 +121,7 @@ export function TeacherNotices() {
       {notices.length === 0 ? (
         <Card className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs">
           <CardContent className="py-16 text-center">
-            <div className="size-12 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center mx-auto mb-3">
+            <div className="size-12 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center mx-auto mb-3">
               <Bell className="size-6" />
             </div>
             <p className="text-sm font-bold text-foreground">
@@ -143,7 +143,7 @@ export function TeacherNotices() {
                 className={`rounded-2xl border bg-white dark:bg-zinc-900 shadow-2xs hover:shadow-sm transition-all flex flex-col justify-between ${
                   notice.priority === "urgent"
                     ? "border-red-200 dark:border-red-800/80"
-                    : "border-slate-200/90 dark:border-zinc-800 hover:border-[#0D9488]/30"
+                    : "border-slate-200/90 dark:border-zinc-800 hover:border-brand/30"
                 }`}
               >
                 <CardHeader className="p-4 sm:p-5 pb-2">
@@ -166,11 +166,11 @@ export function TeacherNotices() {
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground border-t border-slate-100 dark:border-zinc-800 pt-2.5">
                     <div className="flex items-center gap-3 min-w-0">
                       <span className="flex items-center gap-1 truncate">
-                        <User className="size-3 shrink-0 text-[#0D9488] dark:text-[#2DD4BF]" />
+                        <User className="size-3 shrink-0 text-brand dark:text-blue-300" />
                         <span className="truncate">{notice.authorName}</span>
                       </span>
                       <span className="flex items-center gap-1 shrink-0 capitalize">
-                        <Tag className="size-3 text-[#0D9488] dark:text-[#2DD4BF]" />
+                        <Tag className="size-3 text-brand dark:text-blue-300" />
                         {notice.targetRole === "all"
                           ? "Everyone"
                           : notice.targetRole}

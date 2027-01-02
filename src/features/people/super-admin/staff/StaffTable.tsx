@@ -421,7 +421,7 @@ export function StaffTable({
                                       Cancel
                                     </AlertDialogCancel>
                                     <AlertDialogAction
-                                      className="rounded-full bg-red-600 hover:bg-red-700 text-white font-semibold"
+                                      className="rounded-full bg-rose-600 hover:bg-rose-700 text-white font-semibold"
                                       onClick={() => onDelete(member.id)}
                                     >
                                       Delete

@@ -41,16 +41,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { PlatformRoleRecord, isSystemRole, PLATFORM_MODULES, ACTION_LABELS } from "./types";
 import { cn } from "@/lib/utils";
 
@@ -658,36 +649,33 @@ export function RoleGrid({ roles, onEdit, onDelete, onAssignUsers, isMobileTab =
       )}
 
       {/* Delete Role Confirmation Dialog */}
-      <AlertDialog open={!!roleToDelete} onOpenChange={(open) => !open && setRoleToDelete(null)}>
-        <AlertDialogContent className="rounded-2xl border border-border bg-card">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="text-base font-semibold text-foreground">Delete Platform Role</AlertDialogTitle>
-            <AlertDialogDescription className="text-xs text-muted-foreground">
-              Are you sure you want to delete &quot;
-              <span className="font-semibold text-foreground">{roleToDelete?.name}</span>&quot;?
-              {(roleToDelete?._count?.users ?? 0) > 0 ? (
-                `\n\n⚠️ ${roleToDelete?._count?.users} user(s) are currently assigned to this role. You must unassign them before deleting.`
-              ) : (
-                "\n\nThis action cannot be undone and will remove all associated permissions."
-              )}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel className="rounded-xl h-8.5 text-xs">Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-red-600 hover:bg-red-700 text-white rounded-xl h-8.5 text-xs font-semibold"
-              onClick={() => {
-                if (roleToDelete) {
-                  onDelete(roleToDelete.id);
-                  setRoleToDelete(null);
-                }
-              }}
-            >
-              Delete Role
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={!!roleToDelete}
+        onOpenChange={(open) => !open && setRoleToDelete(null)}
+        title="Delete Platform Role"
+        description={
+          <span className="flex flex-col gap-2.5">
+            <span>
+              Are you sure you want to delete{" "}
+              <strong className="font-semibold text-foreground">&quot;{roleToDelete?.name}&quot;</strong>?
+            </span>
+            {(roleToDelete?._count?.users ?? 0) > 0 ? (
+              <span className="p-3 bg-amber-500/10 text-amber-700 dark:text-amber-300 rounded-xl border border-amber-500/20 text-xs text-left">
+                <strong className="font-semibold">{roleToDelete?._count?.users} user(s)</strong> are currently assigned to this role. You must unassign them before deleting.
+              </span>
+            ) : (
+              <span>This action cannot be undone and will remove all associated permissions.</span>
+            )}
+          </span>
+        }
+        confirmLabel="Delete Role"
+        onConfirm={() => {
+          if (roleToDelete) {
+            onDelete(roleToDelete.id);
+            setRoleToDelete(null);
+          }
+        }}
+      />
     </div>
   );
 }

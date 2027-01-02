@@ -24,7 +24,7 @@ const fmtDate = (v?: string | null) => {
 function statusBadgeClass(status?: string) {
   const s = status?.toLowerCase();
   if (s === "active" || s === "paid" || s === "completed") {
-    return "bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300";
+    return "bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300";
   }
   if (s === "cancelled" || s === "failed" || s === "expired") {
     return "bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400";
@@ -82,7 +82,7 @@ export function HistoryTable({ subscriptions, slug: propSlug }: HistoryTableProp
                 asChild
                 variant="outline"
                 size="sm"
-                className="h-8 rounded-full px-3 text-xs font-semibold border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-[#0D9488]/40 hover:text-[#0D9488] dark:hover:text-teal-300"
+                className="h-8 rounded-full px-3 text-xs font-semibold border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-brand/40 hover:text-brand dark:hover:text-teal-300"
               >
                 <a
                   href={`/invoice/${slug}/${inv.transactionId || inv.id}`}
@@ -133,7 +133,7 @@ export function HistoryTable({ subscriptions, slug: propSlug }: HistoryTableProp
                     asChild
                     variant="outline"
                     size="sm"
-                    className="h-8 rounded-full px-3 text-xs font-semibold border-slate-200 dark:border-zinc-700 hover:border-[#0D9488]/40 hover:text-[#0D9488] dark:hover:text-teal-300"
+                    className="h-8 rounded-full px-3 text-xs font-semibold border-slate-200 dark:border-zinc-700 hover:border-brand/40 hover:text-brand dark:hover:text-teal-300"
                   >
                     <a
                       href={`/invoice/${slug}/${inv.transactionId || inv.id}`}

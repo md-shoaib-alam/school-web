@@ -32,16 +32,17 @@ export function ManagePlanScreen() {
   const { push } = useRouter();
   const { slug } = useParams();
   const queryClient = useQueryClient();
-  const { currentTenantId } = useAppStore();
+  const currentTenantId = useAppStore(store => store.currentTenantId);
   const { data: detailData, isLoading: isDetailLoading } = useTenantMetadata(currentTenantId || "");
   const [isUpdating, setIsUpdating] = useState(false);
   const [highlight] = useState<string | null>(
     () => new URLSearchParams(window.location.search).get("plan")
   );
   const [showAllInvoices, setShowAllInvoices] = useState(false);
-  const { data: invoiceData } = useQuery({
-    queryKey: ["tenant-invoices", currentTenantId],
-    queryFn: () => api.get("/tenants/invoices"),
+  const { data: invoiceData, isFetching: fetchingInvoices, isError: invoicesFailed, refetch: retryInvoices } = useQuery({
+    queryKey: ["tenant-invoices", currentTenantId, showAllInvoices ? "all" : "preview"],
+    queryFn: ({ signal }) => api.get(showAllInvoices ? "/tenants/invoices" : "/tenants/invoices?mode=preview", { signal }),
+    placeholderData: (previous, query) => query?.queryKey[1] === currentTenantId ? previous : undefined,
     enabled: !!currentTenantId,
     staleTime: 60_000,
   });
@@ -294,7 +295,11 @@ export function ManagePlanScreen() {
           </span>
           <h2 className="text-base font-bold leading-none">Invoices</h2>
         </div>
-        {invoices.length === 0 ? (
+        {invoicesFailed ? (
+          <Button variant="outline" onClick={() => retryInvoices()}>Retry loading invoices</Button>
+        ) : !invoiceData && fetchingInvoices ? (
+          <p role="status" className="text-sm text-muted-foreground">Loading invoices…</p>
+        ) : invoices.length === 0 ? (
           <div className="flex flex-col items-center justify-center text-center py-8 px-4 rounded-xl border border-dashed border-slate-200/90 dark:border-zinc-800 bg-muted/20 gap-3">
             <div className="size-12 rounded-full bg-brand/10 ring-8 ring-brand/5 flex items-center justify-center text-brand dark:text-blue-400">
               <Receipt className="size-5 stroke-[1.75]" />
@@ -356,9 +361,10 @@ export function ManagePlanScreen() {
                 variant="outline"
                 size="sm"
                 className="mt-4 h-8 px-4 rounded-full text-xs font-semibold cursor-pointer"
+                disabled={fetchingInvoices}
                 onClick={() => setShowAllInvoices((v) => !v)}
               >
-                {showAllInvoices ? "Show less" : "See more"}
+                {fetchingInvoices ? "Loading…" : showAllInvoices ? "Show less" : "See more"}
               </Button>
             )}
           </>
@@ -412,7 +418,7 @@ export function ManagePlanScreen() {
                     : "Logins pause at the end of the current period. Nothing is deleted."}
                 </AlertDialogDescription>
               </AlertDialogHeader>
-              <AlertDialogFooter className="flex flex-row items-center justify-end gap-2.5 bg-transparent rounded-none p-0 pt-4 border-t border-slate-100 dark:border-zinc-800/80">
+              <AlertDialogFooter className="flex flex-row items-center justify-end gap-2.5 bg-transparent rounded-none pt-4 border-t border-slate-100 dark:border-zinc-800/80">
                 <AlertDialogCancel className="h-9 px-4 rounded-full text-xs font-semibold mt-0 cursor-pointer">
                   Keep my plan
                 </AlertDialogCancel>

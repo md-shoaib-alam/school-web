@@ -27,7 +27,8 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiFetch, fetchAllStudents } from "@/lib/api";
+import { useClassStudents } from "@/features/students/hooks/use-class-students";
+import { apiFetch } from "@/lib/api";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { formatSessionDate, isDateOutsideSession } from "./academic-session";
@@ -132,11 +133,7 @@ export function ClassDailyAttendanceView({
   const saveLockRef = useRef(false);
 
   // 1. Fetch Students for this class
-  const { data: serverStudents = [], isLoading: studentsLoading, error: studentsError, refetch: retryStudents } = useQuery({
-    queryKey: ["class-students", classId],
-    queryFn: () => fetchAllStudents({ classId, status: "active" }),
-    enabled: isRealClassId && !outsideSession,
-  });
+  const { data: serverStudents = [], isLoading: studentsLoading, error: studentsError, refetch: retryStudents } = useClassStudents(classId, isRealClassId && !outsideSession);
 
   const studentsList: StudentDailyRow[] = useMemo(() => {
     if (serverStudents && serverStudents.length > 0) {
@@ -157,8 +154,8 @@ export function ClassDailyAttendanceView({
   const { data: attendanceData, error: attendanceError, refetch: retryAttendance, isPending: attendanceLoading } = useQuery({
     queryKey: ["class-attendance-day", classId, dateStr],
     staleTime: 0,
-    queryFn: async () => {
-      const res = await apiFetch(`/api/attendance?classId=${encodeURIComponent(classId)}&date=${dateStr}&limit=1000`);
+    queryFn: async ({ signal }) => {
+      const res = await apiFetch(`/api/attendance?classId=${encodeURIComponent(classId)}&date=${dateStr}&limit=1000`, { signal });
       if (!res.ok) throw new Error("Could not load attendance.");
       return res.json();
     },
@@ -494,7 +491,7 @@ export function ClassDailyAttendanceView({
 
             <div className="flex items-center justify-end lg:justify-center">
               <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
-                <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
+                <span className="grid size-5 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300">
                   <Users className="size-3.5" />
                 </span>
                 <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-100 whitespace-nowrap">
@@ -511,11 +508,11 @@ export function ClassDailyAttendanceView({
               </span>
               <span className="hidden sm:inline text-slate-300 dark:text-zinc-700">·</span>
               <span className="inline-flex items-center gap-1.5">
-                <CalendarDays className="size-3.5 text-[#0D9488] shrink-0" />
+                <CalendarDays className="size-3.5 text-brand shrink-0" />
                 <span className="text-xs font-semibold text-slate-700 dark:text-zinc-200 whitespace-nowrap">
                   {format(selectedDate, "MMM d, yyyy")}
                 </span>
-                <span className="rounded-full bg-[#E6F4F1] dark:bg-teal-950/50 px-2 py-0.5 text-[11px] font-semibold text-[#0D9488] dark:text-teal-300 whitespace-nowrap">
+                <span className="rounded-full bg-brand/10 dark:bg-brand/20 px-2 py-0.5 text-[11px] font-semibold text-brand dark:text-blue-300 whitespace-nowrap">
                   {dayLabel}
                 </span>
               </span>
@@ -651,7 +648,7 @@ export function ClassDailyAttendanceView({
               >
                 <div className="flex items-center justify-between gap-2.5">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="size-9 rounded-full bg-teal-50 dark:bg-teal-950/50 border border-teal-100 dark:border-teal-900/60 text-[#0d9488] font-bold text-xs flex items-center justify-center shrink-0">
+                    <div className="size-9 rounded-full bg-teal-50 dark:bg-brand/20 border border-teal-100 dark:border-teal-900/60 text-[#0d9488] font-bold text-xs flex items-center justify-center shrink-0">
                       {initials}
                     </div>
                     <div className="min-w-0">
@@ -772,7 +769,7 @@ export function ClassDailyAttendanceView({
                       {/* STUDENT: Avatar + Name + Dot + Admission */}
                       <td className="pl-6 py-3 whitespace-nowrap">
                         <div className="flex items-center gap-3">
-                          <div className="size-9 rounded-full bg-teal-50 dark:bg-teal-950/50 border border-teal-100 dark:border-teal-900/60 text-[#0d9488] font-bold text-xs flex items-center justify-center shrink-0">
+                          <div className="size-9 rounded-full bg-teal-50 dark:bg-brand/20 border border-teal-100 dark:border-teal-900/60 text-[#0d9488] font-bold text-xs flex items-center justify-center shrink-0">
                             {initials}
                           </div>
                           <div>

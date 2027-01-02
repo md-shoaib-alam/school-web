@@ -38,7 +38,7 @@ export function PaymentSummary({
     <Card className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
       <CardHeader className="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
         <CardTitle className="text-sm sm:text-base flex items-center gap-2">
-          <span className="grid size-6 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
+          <span className="grid size-6 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300">
             <CreditCard className="size-3.5" />
           </span>
           Payment Summary
@@ -64,7 +64,7 @@ export function PaymentSummary({
           )}
           <div className="flex justify-between text-sm sm:text-base font-bold pt-2 border-t border-slate-200/70 dark:border-zinc-700/70">
             <span>Net Payable</span>
-            <span className="text-[#0D9488] dark:text-teal-300 tabular-nums">₹{payable.toLocaleString()}</span>
+            <span className="text-brand dark:text-blue-300 tabular-nums">₹{payable.toLocaleString()}</span>
           </div>
         </div>
 
@@ -76,7 +76,7 @@ export function PaymentSummary({
               type="number" min="0" step="0.01"
               inputMode="decimal"
 
-              className="pl-8 h-10 sm:h-11 rounded-full text-sm sm:text-base font-bold border border-[#0D9488]/35 focus-visible:ring-brand bg-white dark:bg-zinc-900 tabular-nums"
+              className="pl-8 h-10 sm:h-11 rounded-full text-sm sm:text-base font-bold border border-brand/35 focus-visible:ring-brand bg-white dark:bg-zinc-900 tabular-nums"
               value={displayPaidAmount === 0 ? '' : String(displayPaidAmount)}
               onChange={(e) => {
                 const digits = e.target.value;
@@ -107,7 +107,7 @@ export function PaymentSummary({
                 type="button"
                 className={`flex flex-col items-center justify-center gap-1 py-2.5 px-1.5 rounded-xl border transition-all text-[11px] sm:text-xs font-semibold cursor-pointer ${
                   paymentMethod === m.id
-                    ? 'border-[#0D9488] bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0F766E] dark:text-teal-300 shadow-2xs'
+                    ? 'border-brand bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 shadow-2xs'
                     : 'border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800/60 text-muted-foreground'
                 }`}
                 onClick={() => setPaymentMethod(m.id)}
@@ -119,7 +119,7 @@ export function PaymentSummary({
           </div>
         </div>
 
-        <Button className="w-full h-10 sm:h-11 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs sm:text-sm font-semibold shadow-xs cursor-pointer" onClick={onPay} disabled={paying || displayPaidAmount <= 0 || Math.round(displayPaidAmount * 100) / 100 !== displayPaidAmount}>
+        <Button className="w-full h-10 sm:h-11 rounded-full bg-brand hover:bg-brand/90 text-white text-xs sm:text-sm font-semibold shadow-xs cursor-pointer" onClick={onPay} disabled={paying || displayPaidAmount <= 0 || Math.round(displayPaidAmount * 100) / 100 !== displayPaidAmount}>
           {paying ? (
             <><Loader2 className="size-4 mr-2 animate-spin" />Processing...</>
           ) : (

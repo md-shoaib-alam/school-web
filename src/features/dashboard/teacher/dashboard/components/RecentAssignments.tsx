@@ -18,7 +18,7 @@ export function RecentAssignments({
       {/* Header */}
       <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-zinc-800">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] border border-[#0D9488]/20 flex items-center justify-center shrink-0">
+          <div className="size-8 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 border border-brand/20 flex items-center justify-center shrink-0">
             <FileText className="size-4" />
           </div>
           <h2 className="text-sm sm:text-base font-bold text-foreground truncate">
@@ -29,7 +29,7 @@ export function RecentAssignments({
         <button
           type="button"
           onClick={onViewAll}
-          className="text-xs font-semibold text-[#0D9488] dark:text-[#2DD4BF] hover:text-[#0F766E] dark:hover:text-teal-300 flex items-center gap-1 cursor-pointer transition-colors shrink-0"
+          className="text-xs font-semibold text-brand dark:text-blue-300 hover:text-brand dark:hover:text-teal-300 flex items-center gap-1 cursor-pointer transition-colors shrink-0"
         >
           View All →
         </button>
@@ -47,12 +47,12 @@ export function RecentAssignments({
             <div
               key={assignment.id}
               onClick={onViewAll}
-              className="p-3 sm:p-3.5 rounded-xl border border-slate-200/70 dark:border-zinc-800 bg-slate-50/80 dark:bg-zinc-800/50 hover:border-[#0D9488]/30 transition-all group cursor-pointer"
+              className="p-3 sm:p-3.5 rounded-xl border border-slate-200/70 dark:border-zinc-800 bg-slate-50/80 dark:bg-zinc-800/50 hover:border-brand/30 transition-all group cursor-pointer"
             >
               {/* Top Row: Icon + Title + Overdue Pill */}
               <div className="flex items-start justify-between gap-2.5">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="size-8 sm:size-9 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 border border-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+                  <div className="size-8 sm:size-9 rounded-full bg-brand/10 dark:bg-brand/20 border border-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
                     <FileText className="size-4" />
                   </div>
                   <div className="min-w-0">
@@ -70,7 +70,7 @@ export function RecentAssignments({
                     className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
                       isOverdue
                         ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 border-rose-200/80 dark:border-rose-900/40'
-                        : 'bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] border-[#0D9488]/20'
+                        : 'bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 border-brand/20'
                     }`}
                   >
                     {isOverdue ? 'Overdue' : 'Active'}
@@ -90,7 +90,7 @@ export function RecentAssignments({
               <div className="mt-2.5 flex items-center gap-2.5">
                 <div className="flex-1 bg-slate-200/70 dark:bg-zinc-700 rounded-full h-1.5 overflow-hidden">
                   <div
-                    className="bg-[#0D9488] dark:bg-[#2DD4BF] h-1.5 rounded-full transition-all duration-300"
+                    className="bg-brand h-1.5 rounded-full transition-all duration-300"
                     style={{ width: `${progressPct}%` }}
                   />
                 </div>
