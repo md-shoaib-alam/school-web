@@ -43,7 +43,10 @@ function useHydrated() {
 export default function GenericSlugDispatcherClient() {
   const { slug } = useParams();
   const mounted = useHydrated();
-  const { currentUser, currentTenantSlug, currentTenantId, setCurrentTenant } = useAppStore();
+  const currentUser = useAppStore(store => store.currentUser);
+  const currentTenantSlug = useAppStore(store => store.currentTenantSlug);
+  const currentTenantId = useAppStore(store => store.currentTenantId);
+  const setCurrentTenant = useAppStore(store => store.setCurrentTenant);
 
   const { data: resolvedTenant } = useTenantResolution(slug as string);
 

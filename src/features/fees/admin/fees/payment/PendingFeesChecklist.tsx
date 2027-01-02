@@ -52,7 +52,7 @@ export function PendingFeesChecklist({
     ["Total fees", fees.reduce((sum, f) => sum + f.amount, 0), "text-foreground"],
     ["Concessions", fees.reduce((sum, f) => sum + f.concession, 0), "text-muted-foreground"],
     ["Paid", paid, "text-emerald-600 dark:text-emerald-400"],
-    ["Outstanding", outstanding, "text-teal-700 dark:text-teal-300"],
+    ["Outstanding", outstanding, "text-teal-700 dark:text-blue-300"],
   ] as const;
   return (
     <div className="space-y-4">
@@ -60,7 +60,7 @@ export function PendingFeesChecklist({
       <Card className="py-0 gap-0 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs">
         <CardContent className="p-3 sm:p-4">
           <div className="flex items-center gap-3 sm:gap-4">
-            <div className="size-10 sm:size-12 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center text-sm sm:text-base font-bold shrink-0">
+            <div className="size-10 sm:size-12 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center text-sm sm:text-base font-bold shrink-0">
               {selectedStudent.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
             </div>
             <div className="flex-1 min-w-0">
@@ -122,9 +122,9 @@ export function PendingFeesChecklist({
               Math.round(fee.concession * 100) === Math.round(c.concessionType === "percentage" ? fee.amount * c.amount : c.amount * 100));
             return (
               <div key={fee.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                <span className="grid size-9 place-items-center rounded-xl bg-teal-500/10 text-teal-700 dark:text-teal-300"><Percent className="size-4" /></span>
+                <span className="grid size-9 place-items-center rounded-xl bg-teal-500/10 text-teal-700 dark:text-blue-300"><Percent className="size-4" /></span>
                 <div className="min-w-40 flex-1 text-sm">
-                  <p className="font-semibold">{rule?.reason || "Fee concession"} {rule?.concessionType === "percentage" && <span className="text-teal-700 dark:text-teal-300">· {rule.amount}%</span>}</p>
+                  <p className="font-semibold">{rule?.reason || "Fee concession"} {rule?.concessionType === "percentage" && <span className="text-teal-700 dark:text-blue-300">· {rule.amount}%</span>}</p>
                   <p className="text-xs text-muted-foreground">{fee.feeCategoryName || fee.type} · {fee.dueDate} · ₹{fee.concession.toLocaleString("en-IN")} {applied ? "applied" : "skipped"}</p>
                   {!applied && <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">Payment will remove this discount for the entire fee.</p>}
                 </div>
@@ -152,7 +152,7 @@ export function PendingFeesChecklist({
               <Button 
                 variant="outline" 
                 size="sm" 
-                className="h-8 rounded-full px-3 text-xs font-semibold text-[#0D9488] border-[#0D9488]/30 bg-[#E6F4F1]/50 hover:bg-[#E6F4F1] cursor-pointer"
+                className="h-8 rounded-full px-3 text-xs font-semibold text-brand border-brand/30 bg-brand/10 hover:bg-brand/10 cursor-pointer"
                 onClick={onOpenManualPayment}
               >
                 Add Fee
@@ -182,7 +182,7 @@ export function PendingFeesChecklist({
                   key={fee.id} 
                   role={canCreate ? "button" : undefined}
                   aria-pressed={canCreate ? selectedFeeIds.has(fee.id) : undefined}
-                  className="w-full flex items-center gap-2.5 sm:gap-3 px-3.5 py-3 sm:px-5 sm:py-3.5 hover:bg-[#E6F4F1]/40 dark:hover:bg-teal-950/20 transition-colors [&[role=button]]:cursor-pointer text-left"
+                  className="w-full flex items-center gap-2.5 sm:gap-3 px-3.5 py-3 sm:px-5 sm:py-3.5 hover:bg-brand/10/40 dark:hover:bg-teal-950/20 transition-colors [&[role=button]]:cursor-pointer text-left"
                   onClick={() => canCreate && onToggleFee(fee.id)}
                   tabIndex={canCreate ? 0 : undefined}
                   onKeyDown={(e) => {
@@ -197,7 +197,7 @@ export function PendingFeesChecklist({
                   <div className="flex-1 min-w-0">
                     <p className="font-medium text-sm break-words">{fee.feeCategoryName || fee.type}</p>
                     <p className="text-xs text-muted-foreground">Due: {fee.dueDate}</p>
-                    {fee.academicYear && <span className="mr-2 text-xs font-medium text-teal-700 dark:text-teal-300">
+                    {fee.academicYear && <span className="mr-2 text-xs font-medium text-teal-700 dark:text-blue-300">
                       {fee.carriedForward ? "Carried from " : "Year "}{fee.academicYear}
                     </span>}
                     {feeStatus(fee) === "overdue" && <span className="text-xs text-rose-600">Overdue</span>}

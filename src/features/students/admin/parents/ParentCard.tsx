@@ -2,17 +2,7 @@
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import {
   Briefcase,
   Link2,
@@ -122,35 +112,27 @@ export function ParentCard({
             >
               <Pencil className="size-[18px]" aria-hidden />
             </button>
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
+            <ConfirmDialog
+              trigger={
                 <button
                   type="button"
                   aria-label={`Delete ${parent.name}`}
                   onClick={(e) => e.stopPropagation()}
-                  className="flex size-[34px] items-center justify-center rounded-[9px] text-red-400 transition-colors hover:bg-red-500/10"
+                  className="flex size-[34px] items-center justify-center rounded-[9px] text-rose-500 transition-colors hover:bg-rose-500/10"
                 >
                   <Trash2 className="size-[18px]" aria-hidden />
                 </button>
-              </AlertDialogTrigger>
-              <AlertDialogContent onClick={(e) => e.stopPropagation()}>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Move Parent to Trash</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Move {parent.name} to Trash? Their children will remain in their classes and you can restore them anytime from Trash.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction
-                    onClick={() => onDelete(parent.id)}
-                    className="bg-red-600 hover:bg-red-700 text-white"
-                  >
-                    Delete
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+              }
+              title="Move Parent to Trash"
+              description={
+                <>
+                  Move <strong className="font-semibold text-foreground">{parent.name}</strong> to Trash? Their children will remain in their classes and you can restore them anytime from Trash.
+                </>
+              }
+              confirmLabel="Move to Trash"
+              stopPropagation
+              onConfirm={() => onDelete(parent.id)}
+            />
           </div>
         </div>
 

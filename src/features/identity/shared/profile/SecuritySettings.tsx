@@ -3,7 +3,8 @@
 import { usePreference, useDashboardLayout } from "@/hooks/use-preference";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Sun, Moon, Laptop, Lock, KeyRound, PanelLeftOpen, PanelLeftClose, LayoutDashboard, Zap } from "lucide-react";
+import { SunMedium, Lock, KeyRound, PanelLeftOpen, PanelLeftClose, LayoutDashboard, Zap } from "lucide-react";
+import { MoonIcon } from "@/components/layout/theme-toggle";
 import { useAppStore } from "@/store/use-app-store";
 
 interface SecuritySettingsProps {
@@ -50,13 +51,13 @@ export function SecuritySettings({ theme, setTheme, onPasswordChange, userRole }
             <CardDescription className="text-xs">Choose your workspace theme</CardDescription>
           </CardHeader>
           <CardContent className="p-4 sm:p-5">
-            <div className="grid grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => setTheme("light")}
-                className={optionCls(theme === "light") + " sm:justify-center"}
+                className={optionCls(theme !== "dark") + " sm:justify-center"}
               >
-                <Sun className="size-4 text-amber-500 shrink-0" />
+                <SunMedium className="size-4 text-amber-500 shrink-0" strokeWidth={1.9} />
                 <span className="text-xs">Light</span>
               </button>
               <button
@@ -64,16 +65,8 @@ export function SecuritySettings({ theme, setTheme, onPasswordChange, userRole }
                 onClick={() => setTheme("dark")}
                 className={optionCls(theme === "dark") + " sm:justify-center"}
               >
-                <Moon className="size-4 text-brand dark:text-blue-400 shrink-0" />
+                <MoonIcon className="size-4 text-brand dark:text-blue-400 shrink-0" strokeWidth={1.9} />
                 <span className="text-xs">Dark</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setTheme("system")}
-                className={optionCls(theme === "system") + " sm:justify-center"}
-              >
-                <Laptop className="size-4 text-muted-foreground shrink-0" />
-                <span className="text-xs">System</span>
               </button>
             </div>
           </CardContent>

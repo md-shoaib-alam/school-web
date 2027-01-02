@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { EmptyState } from "@/components/shared/empty-state";
 import { fields, money, today, type Send } from "./forms";
 import { BusSharing } from "./BusSharing";
 import type { Ride } from "./ride";
@@ -286,25 +287,21 @@ export function TransportOperations({ data, send, ridesOnly }: { ridesOnly: bool
             </p>
           </div>
         ) : filteredRides.length === 0 ? (
-          <div className="flex flex-col items-center justify-center px-6 py-14 sm:py-16 text-center">
-            <div className="size-12 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-8 ring-brand/5 dark:ring-brand/10 flex items-center justify-center mb-4">
-              <Bus className="size-5" aria-hidden="true" />
-            </div>
-            <h3 className="text-sm sm:text-base font-semibold text-foreground tracking-tight">
-              No matching passengers
-            </h3>
-            <p className="mt-1 max-w-xs text-xs text-muted-foreground leading-relaxed">
-              No passengers match &ldquo;{filter}&rdquo;. Try a different name, route, or vehicle.
-            </p>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setFilter("")}
-              className="mt-4 h-8.5 rounded-full px-4 text-xs font-semibold cursor-pointer"
-            >
-              Clear search
-            </Button>
-          </div>
+          <EmptyState
+            icon={<Bus />}
+            title="No matching passengers"
+            description={<>No passengers match &ldquo;{filter}&rdquo;. Try a different name, route, or vehicle.</>}
+            action={
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setFilter("")}
+                className="h-8.5 rounded-full px-4 text-xs font-semibold cursor-pointer"
+              >
+                Clear search
+              </Button>
+            }
+          />
         ) : (
           <>
             {/* Mobile 1-per-row Card List */}

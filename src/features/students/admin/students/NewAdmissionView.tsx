@@ -245,9 +245,9 @@ export function NewAdmissionView({
         </div>
 
         <div className="hidden sm:inline-flex items-center gap-2 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs">
-          <GraduationCap className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+          <GraduationCap className="size-3.5 text-brand dark:text-blue-400" />
           <span>New Admission</span>
-          <span className="rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 px-2 py-0.5 text-[11px] font-semibold">
+          <span className="rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 px-2 py-0.5 text-[11px] font-semibold">
             {sessionName}
           </span>
         </div>
@@ -259,14 +259,14 @@ export function NewAdmissionView({
             onClick={() => toast.info("AI auto-fill is coming soon")}
             className="h-9 rounded-full gap-1.5 px-3.5 text-xs font-semibold border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 shadow-2xs hover:bg-slate-50 dark:hover:bg-zinc-800"
           >
-            <Sparkles className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+            <Sparkles className="size-3.5 text-brand dark:text-blue-400" />
             AI auto-fill
           </Button>
           <Button
             type="button"
             disabled={!canCreate || submitting || !canSubmit}
             onClick={handleSubmit}
-            className="hidden sm:inline-flex h-9 rounded-full gap-1.5 bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold shadow-2xs px-4 whitespace-nowrap cursor-pointer disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:opacity-100"
+            className="hidden sm:inline-flex h-9 rounded-full gap-1.5 bg-brand hover:bg-brand/90 text-white text-xs font-semibold shadow-2xs px-4 whitespace-nowrap cursor-pointer disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:opacity-100"
           >
             {submitting ? (
               <Loader2 className="size-3.5 animate-spin" />
@@ -534,13 +534,13 @@ export function NewAdmissionView({
         {/* ── Step 2: Academic enrollment ─────────────────────────── */}
         <div className="rounded-[20px] border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm xl:sticky xl:top-4 p-6 space-y-6">
           <div className="flex items-center gap-3 pb-5 border-b border-slate-100 dark:border-zinc-800">
-            <div className="size-10 rounded-2xl bg-teal-50 dark:bg-teal-950/40 flex items-center justify-center shrink-0 text-teal-600 dark:text-teal-400">
+            <div className="size-10 rounded-2xl bg-teal-50 dark:bg-brand/15 flex items-center justify-center shrink-0 text-teal-600 dark:text-blue-400">
               <GraduationCap className="size-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-[15px] font-bold text-slate-900 dark:text-white">Academic enrollment</h2>
-                <span className="rounded-md bg-teal-100/70 dark:bg-teal-950/50 px-2 py-0.5 text-[11px] font-bold text-teal-700 dark:text-teal-300">
+                <span className="rounded-md bg-teal-100/70 dark:bg-brand/20 px-2 py-0.5 text-[11px] font-bold text-teal-700 dark:text-blue-300">
                   Step 2
                 </span>
               </div>
@@ -618,7 +618,7 @@ export function NewAdmissionView({
             type="button"
             disabled={!canCreate || submitting || !canSubmit}
             onClick={handleSubmit}
-            className="h-9 rounded-full gap-1.5 bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold px-5 shadow-2xs cursor-pointer disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:opacity-100"
+            className="h-9 rounded-full gap-1.5 bg-brand hover:bg-brand/90 text-white text-xs font-semibold px-5 shadow-2xs cursor-pointer disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:opacity-100"
           >
             {submitting ? (
               <Loader2 className="size-3.5 animate-spin" />

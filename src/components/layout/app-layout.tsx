@@ -317,18 +317,16 @@ function useAppNavigation(opts: {
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { slug } = useParams();
-  const {
-    currentUser,
-    currentTenantId,
-    currentTenantSlug,
-    currentTenantName,
-    setCurrentTenant,
-    currentScreen,
-    setCurrentScreen,
-    sidebarOpen,
-    setSidebarOpen,
-    refreshPermissions,
-  } = useAppStore();
+  const currentUser = useAppStore(store => store.currentUser);
+  const currentTenantId = useAppStore(store => store.currentTenantId);
+  const currentTenantSlug = useAppStore(store => store.currentTenantSlug);
+  const currentTenantName = useAppStore(store => store.currentTenantName);
+  const setCurrentTenant = useAppStore(store => store.setCurrentTenant);
+  const currentScreen = useAppStore(store => store.currentScreen);
+  const setCurrentScreen = useAppStore(store => store.setCurrentScreen);
+  const sidebarOpen = useAppStore(store => store.sidebarOpen);
+  const setSidebarOpen = useAppStore(store => store.setSidebarOpen);
+  const refreshPermissions = useAppStore(store => store.refreshPermissions);
 
   const pathname = usePathname();
   const { push, refresh } = useRouter();

@@ -55,7 +55,7 @@ export function QuickActions({ onNavigate, onOpenQRScan }: QuickActionsProps) {
     <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-5 shadow-2xs flex flex-col h-full">
       {/* Header */}
       <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100 dark:border-zinc-800">
-        <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] border border-[#0D9488]/20 flex items-center justify-center shrink-0">
+        <div className="size-8 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 border border-brand/20 flex items-center justify-center shrink-0">
           <Zap className="size-4" />
         </div>
         <h2 className="text-sm sm:text-base font-bold text-foreground">

@@ -243,8 +243,8 @@ export async function getValidTokenOrRefresh(): Promise<string> {
     const newToken = await refreshAccessToken(ownerId);
     isRefreshing = false;
     refreshFailed = false;
+    // The failed requests already retry with this token. Rotation changes no school data.
     processQueue(null, newToken);
-    triggerGlobalRefresh();
     return newToken;
   } catch (err) {
     isRefreshing = false;
@@ -352,7 +352,10 @@ export const api = {
 
   post: async <T = any>(path: string, body?: unknown): Promise<T> => {
     const result = await request<T>('POST', path, body);
-    triggerGlobalRefresh(path);
+    // Live coordinates expire on the server and do not change admin data.
+    if (path !== '/school-operations' || (body as { kind?: string } | undefined)?.kind !== 'position') {
+      triggerGlobalRefresh(path);
+    }
     return result;
   },
 
@@ -522,16 +525,16 @@ export async function fetchAllStudents(params: {
   classId?: string;
   status?: string;
   search?: string;
-} = {}): Promise<any[]> {
+} = {}, signal?: AbortSignal): Promise<any[]> {
   let page = 1;
   const all: any[] = [];
   while (true) {
-    const qs = new URLSearchParams({ mode: 'min', limit: '100', page: String(page) });
+    const qs = new URLSearchParams({ mode: 'min', count: 'false', limit: '100', page: String(page) });
     if (params.classId) qs.set('classId', params.classId);
     if (params.status)  qs.set('status',  params.status);
     if (params.search)  qs.set('search',  params.search);
 
-    const res = await apiFetch(`/api/students?${qs.toString()}`);
+    const res = await apiFetch(`/api/students?${qs.toString()}`, { signal });
     if (!res.ok) throw new Error("Could not load students.");
     const data = await res.json();
     const items: any[] = Array.isArray(data) ? data : (data?.items ?? []);

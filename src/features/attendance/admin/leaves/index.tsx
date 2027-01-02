@@ -42,7 +42,7 @@ import { LeaveActionDialog } from './leave-action-dialog';
 // ── Main Component ──
 
 export function AdminLeaves({ initialTab = 'teacher' }: { initialTab?: string }) {
-  const { currentUser } = useAppStore();
+  const currentUser = useAppStore(store => store.currentUser);
   const isAdmin = currentUser?.role === 'admin' || currentUser?.role === 'super_admin';
 
   if (isAdmin) return <AdminManagerView initialTab={initialTab} />;
@@ -129,11 +129,13 @@ function AdminManagerView({ initialTab }: { initialTab: string }) {
   // and staff), so a "load everything" approach would silently hide people.
   useEffect(() => {
     if (!applyModalOpen) return;
+    const controller = new AbortController();
     let cancelled = false;
     const cap = CANDIDATE_LIMITS[activeTab] ?? 100;
 
     const spinner = setTimeout(() => setCandidatesLoading(true), 100);
     const qs = new URLSearchParams({ mode: 'min', limit: String(cap) });
+    if (activeTab === 'student') qs.set('count', 'false');
     if (debouncedCandidateSearch) qs.set('search', debouncedCandidateSearch);
 
     const endpoint =
@@ -143,7 +145,7 @@ function AdminManagerView({ initialTab }: { initialTab: string }) {
         ? `/api/teachers?${qs.toString()}`
         : `/api/staff?${qs.toString()}`;
 
-    apiFetch(endpoint)
+    apiFetch(endpoint, { signal: controller.signal })
       .then(res => (res.ok ? res.json() : []))
       .then(data => {
         if (cancelled) return;
@@ -163,7 +165,7 @@ function AdminManagerView({ initialTab }: { initialTab: string }) {
         if (!cancelled) setCandidatesLoading(false);
       });
 
-    return () => { clearTimeout(spinner); cancelled = true; };
+    return () => { clearTimeout(spinner); cancelled = true; controller.abort(); };
   }, [applyModalOpen, activeTab, debouncedCandidateSearch]);
 
   // 2. Fetch one page of leaves (search, filters, sort and paging all server-side)
@@ -565,7 +567,7 @@ function AdminManagerView({ initialTab }: { initialTab: string }) {
 // ── Staff Self Service View ──
 
 function StaffSelfServiceView() {
-  const { currentUser } = useAppStore();
+  const currentUser = useAppStore(store => store.currentUser);
   const [applyOpen, setApplyOpen] = useState(false);
   const [form, setForm] = useState({
     leaveType: 'casual',

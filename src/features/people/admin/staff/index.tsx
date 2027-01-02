@@ -10,16 +10,7 @@ import {
 } from "@/lib/graphql/hooks";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogAction,
-  AlertDialogCancel,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -41,6 +32,7 @@ import { useAppStore } from "@/store/use-app-store";
 import { useStaff, useCustomRoles } from "@/lib/graphql/hooks";
 import { useModulePermissions } from "@/features/identity/hooks/use-permissions";
 import { Pagination } from "@/components/shared/pagination";
+import { ErrorState } from "@/components/shared/error-state";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { apiFetch } from "@/lib/api";
 import { LayoutGroup, LazyMotion, domMax, m } from "framer-motion";
@@ -183,7 +175,7 @@ function reducer(state: State, action: Action): State {
   }
 }
 export function AdminStaff() {
-  const { currentTenantId } = useAppStore();
+  const currentTenantId = useAppStore(store => store.currentTenantId);
   const { canCreate, canEdit, canDelete } = useModulePermissions("staff");
   const { headerRef, showFab } = useRosterFab();
   const queryClient = useQueryClient();
@@ -206,6 +198,9 @@ export function AdminStaff() {
   const { 
     data: staffResponse, 
     isLoading: loadingStaff, 
+    isError: staffError,
+    isRefetchError: staffRefetchError,
+    error: staffErrorObj,
     refetch: refetchStaff 
   } = useStaff(
     currentTenantId || undefined, 
@@ -363,29 +358,35 @@ export function AdminStaff() {
     }
 
     // 2. If not in current page list, fetch via API
-    let isMounted = true;
+    if (loadingStaff) return;
+    if (viewingMember?.id === staffUrlParam || (viewingMember as any)?.username === staffUrlParam) return;
+    const controller = new AbortController();
     (async () => {
       try {
-        const res = await apiFetch(`/api/staff?tenantId=${currentTenantId}&search=${encodeURIComponent(staffUrlParam)}`);
+        const res = await apiFetch(`/api/staff?tenantId=${currentTenantId}&limit=1&reference=${encodeURIComponent(staffUrlParam)}`, { signal: controller.signal });
         if (res.ok) {
           const data = await res.json();
           const items = Array.isArray(data) ? data : data.staff || [];
           const match = items.find(
             (m: any) => m.id === staffUrlParam || m.username === staffUrlParam
           );
-          if (match && isMounted) {
+          if (match && !controller.signal.aborted) {
             dispatch({ type: 'OPEN_VIEW', payload: match });
+            return;
           }
         }
-      } catch (err) {
-        console.error("Failed to load staff member from URL:", err);
+        throw new Error("Profile unavailable");
+      } catch {
+        if (controller.signal.aborted) return;
+        toast.error("Could not open the staff profile");
+        handleCloseView();
       }
     })();
 
     return () => {
-      isMounted = false;
+      controller.abort();
     };
-  }, [staffUrlParam, staff, currentTenantId, viewingMember]);
+  }, [loadingStaff, staffUrlParam, staff, currentTenantId, viewingMember]);
 
   const handleOpenView = (member: StaffMember) => {
     dispatch({ type: 'OPEN_VIEW', payload: member });
@@ -404,7 +405,7 @@ export function AdminStaff() {
     router.replace(newQuery ? `${pathname}?${newQuery}` : pathname, { scroll: false });
   };
 
-  if (loadingStaff || (staffUrlParam && !viewingMember)) return <StaffSkeleton />;
+  if (staffUrlParam ? (!viewingMember || (viewingMember.id !== staffUrlParam && (viewingMember as any).username !== staffUrlParam)) : loadingStaff) return <StaffSkeleton />;
 
   return (
     <>
@@ -421,6 +422,7 @@ export function AdminStaff() {
         />
       ) : viewingMember ? (
         <StaffProfileView
+          key={viewingMember.id}
           member={viewingMember}
           roles={roles}
           onBack={handleCloseView}
@@ -545,8 +547,17 @@ export function AdminStaff() {
 
           {/* Content */}
           <div>
+              {staffRefetchError && (
+                <ErrorState compact className="mb-4" message="Couldn’t refresh staff. Showing cached results." onRetry={() => void refetchStaff()} />
+              )}
               {loadingStaff ? (
                 <StaffSkeleton />
+              ) : staffError && !staffResponse ? (
+                <ErrorState
+                  title="Failed to load staff"
+                  message={staffErrorObj instanceof Error ? staffErrorObj.message : "Please try again."}
+                  onRetry={() => void refetchStaff()}
+                />
               ) : staff.length === 0 ? (
                 <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs px-6 py-16 sm:py-20 text-center">
                   <div className="size-14 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-8 ring-brand/5 dark:ring-brand/10 flex items-center justify-center mb-5">
@@ -615,22 +626,19 @@ export function AdminStaff() {
       )}
 
       {/* Dialogs */}
-      <AlertDialog open={deleteAlertOpen} onOpenChange={(open) => dispatch({ type: open ? 'CLOSE_DELETE' : 'CLOSE_DELETE' })}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This will permanently delete <strong>{memberToDelete?.name}</strong> and remove their access to the system.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => dispatch({ type: 'CLOSE_DELETE' })}>Cancel</AlertDialogCancel>
-            <AlertDialogAction className="bg-red-600 hover:bg-red-700 text-white" onClick={handleDelete}>
-              Delete Member
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={deleteAlertOpen}
+        onOpenChange={(open) => dispatch({ type: open ? 'CLOSE_DELETE' : 'CLOSE_DELETE' })}
+        title="Delete Staff Member"
+        description={
+          <>
+            This will permanently delete <strong className="font-semibold text-foreground">{memberToDelete?.name}</strong> and remove their access to the system.
+          </>
+        }
+        confirmLabel="Delete Member"
+        onCancel={() => dispatch({ type: 'CLOSE_DELETE' })}
+        onConfirm={handleDelete}
+      />
 
       {canCreate && !viewingMember && !dialogOpen && (
         <button

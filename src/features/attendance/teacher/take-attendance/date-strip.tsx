@@ -39,11 +39,11 @@ export function DateStrip({
             className={cn(
               "grid aspect-[5/6] place-items-center rounded-xl border transition-all cursor-pointer tabular-nums",
               isSelected
-                ? "border-[#0D9488] bg-[#0D9488] text-white shadow-2xs"
+                ? "border-brand bg-brand text-white shadow-2xs"
                 : disabled
                   ? "border-slate-200/60 dark:border-zinc-800/60 bg-slate-50/40 dark:bg-zinc-900/40 text-muted-foreground/35 cursor-not-allowed"
-                  : "border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-800/40 text-foreground hover:bg-[#E6F4F1]/50 hover:border-[#0D9488]/30",
-              !isSelected && key === todayKey && "ring-1 ring-[#0D9488]/50",
+                  : "border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-800/40 text-foreground hover:bg-brand/10 hover:border-brand/30",
+              !isSelected && key === todayKey && "ring-1 ring-brand/50",
             )}
           >
             <span className="sr-only">

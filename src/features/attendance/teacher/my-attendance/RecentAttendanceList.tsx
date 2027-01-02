@@ -37,7 +37,7 @@ export function RecentAttendanceList({
             size="sm"
             onClick={onOpenViewAll}
             disabled={recentRecords.length === 0}
-            className="text-xs font-semibold text-[#0D9488] hover:text-[#0F766E] dark:text-[#2DD4BF] p-0 h-auto cursor-pointer gap-1 disabled:opacity-40 shrink-0"
+            className="text-xs font-semibold text-brand hover:text-brand dark:text-blue-300 p-0 h-auto cursor-pointer gap-1 disabled:opacity-40 shrink-0"
           >
             <span>View All</span>
             <ArrowRight className="size-3.5" />
@@ -47,7 +47,7 @@ export function RecentAttendanceList({
         {/* List */}
         {recentRecords.length === 0 ? (
           <div className="py-6 px-2 text-center space-y-2">
-            <div className="size-11 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] border border-[#0D9488]/20 flex items-center justify-center mx-auto">
+            <div className="size-11 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 border border-brand/20 flex items-center justify-center mx-auto">
               <CalendarDays className="size-5" />
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
@@ -78,7 +78,7 @@ export function RecentAttendanceList({
                         ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200/60 dark:border-rose-900/40 text-rose-600'
                         : isLeave
                         ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-200/60 dark:border-amber-900/40 text-amber-600'
-                        : 'bg-[#E6F4F1] dark:bg-[#0D9488]/20 border-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF]'
+                        : 'bg-brand/10 dark:bg-brand/20 border-brand/20 text-brand dark:text-blue-300'
                     )}
                   >
                     <span className="text-xs font-semibold leading-none">{dayNum}</span>

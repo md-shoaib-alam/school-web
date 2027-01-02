@@ -4,11 +4,7 @@ import { format } from "date-fns";
 import { apiFetch } from "@/lib/api";
 import type { MonthDayInfo } from "../calendar-utils";
 import { formatMonthLabel } from "../calendar-utils";
-import {
-  generateMonthlyRegisterExcel,
-  type MonthlyRegisterReportData,
-} from "./monthly-register-excel";
-import { generateEligibilityExcel } from "./eligibility-report-excel";
+import type { MonthlyRegisterReportData } from "./monthly-register-excel";
 import { buildMonthlyRegisterHtml } from "./monthly-register-html";
 import {
   buildEligibilityReportHtml,
@@ -152,6 +148,7 @@ export async function exportMonthlyRegisterExcelFile(
   data: MonthlyRegisterReportData,
   filename: string
 ) {
+  const { generateMonthlyRegisterExcel } = await import("./monthly-register-excel");
   const bytes = await generateMonthlyRegisterExcel(data);
   downloadUint8Array(
     bytes,
@@ -318,6 +315,7 @@ export async function exportEligibilityExcelFile(
   data: EligibilityReportData,
   filename: string
 ) {
+  const { generateEligibilityExcel } = await import("./eligibility-report-excel");
   const bytes = await generateEligibilityExcel(data);
   downloadUint8Array(
     bytes,

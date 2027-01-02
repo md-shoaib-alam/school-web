@@ -228,7 +228,7 @@ export function StudentLeaves() {
                           <Button
                             size="sm"
                             variant="destructive"
-                            className="w-full h-9 bg-red-600 hover:bg-red-700 text-white"
+                            className="w-full h-9 bg-rose-600 hover:bg-rose-700 text-white"
                             onClick={() => handleCancel(leave.id)}
                           >
                             Cancel Leave

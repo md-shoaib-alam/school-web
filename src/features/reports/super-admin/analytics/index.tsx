@@ -177,7 +177,7 @@ export function SuperAdminAnalytics() {
       label: "Database (PostgreSQL)",
       detail: `Ping (SELECT 1): ${breakdown?.database?.pingMs ?? services?.database?.pingMs ?? 0}ms • Query: ${breakdown?.database?.queryMs ?? services?.database?.queryMs ?? 0}ms • Pool: ${breakdown?.database?.poolMs ?? services?.database?.poolMs ?? 0}ms`,
       ms: breakdown?.database?.totalMs ?? services?.database?.latencyMs ?? 0,
-      color: "bg-[#0D9488]",
+      color: "bg-brand",
     },
     {
       label: "Redis Cache (Live Probe)",
@@ -210,7 +210,7 @@ export function SuperAdminAnalytics() {
       {/* Header */}
       <div className="flex items-center justify-between gap-3">
         <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
-          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+          <span className="grid size-5 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300">
             <Activity className="size-3.5" />
           </span>
           <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
@@ -220,7 +220,7 @@ export function SuperAdminAnalytics() {
         <Button
           variant="outline"
           size="sm"
-          className="h-9 px-3.5 rounded-full text-xs font-semibold gap-1.5 border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-[#E6F4F1]/60 hover:text-[#0F766E] shadow-2xs cursor-pointer"
+          className="h-9 px-3.5 rounded-full text-xs font-semibold gap-1.5 border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-brand/10 hover:text-brand shadow-2xs cursor-pointer"
           onClick={fetchHealth}
           disabled={loading}
         >
@@ -239,7 +239,7 @@ export function SuperAdminAnalytics() {
           </StatusBadge>
         </div>
         <div className="flex items-center gap-2 text-[11px] text-muted-foreground font-mono">
-          <span className="inline-flex items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] px-2 py-0.5 text-[10px] font-sans font-semibold uppercase">
+          <span className="inline-flex items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 px-2 py-0.5 text-[10px] font-sans font-semibold uppercase">
             {server?.environment || "N/A"}
           </span>
           <span className="tabular-nums">{lastChecked}</span>
@@ -252,7 +252,7 @@ export function SuperAdminAnalytics() {
           <Card key={metric.label} className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs">
             <CardContent className="p-3.5 sm:p-4 space-y-2">
               <div className="flex items-center gap-2">
-                <span className={`size-7 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 flex items-center justify-center shrink-0 ${metric.color}`}>
+                <span className={`size-7 rounded-full bg-brand/10 dark:bg-brand/20 flex items-center justify-center shrink-0 ${metric.color}`}>
                   {metric.icon}
                 </span>
                 <span className="text-[11px] font-semibold text-muted-foreground truncate">
@@ -277,7 +277,7 @@ export function SuperAdminAnalytics() {
         <Card className="lg:col-span-2 py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
           <CardHeader className="px-4 py-3.5 sm:px-5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50 flex flex-row items-center justify-between gap-2">
             <CardTitle className="text-sm font-bold flex items-center gap-2">
-              <span className="size-7 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+              <span className="size-7 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
                 <Gauge className="size-3.5" />
               </span>
               Live Latency Breakdown
@@ -336,7 +336,7 @@ export function SuperAdminAnalytics() {
         <Card className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
           <CardHeader className="px-4 py-3.5 sm:px-5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
             <CardTitle className="text-sm font-bold flex items-center gap-2">
-              <span className="size-7 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+              <span className="size-7 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
                 <Lightbulb className="size-3.5" />
               </span>
               How to Improve Latency
@@ -376,7 +376,7 @@ export function SuperAdminAnalytics() {
         <Card className="lg:col-span-2 py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
           <CardHeader className="px-4 py-3.5 sm:px-5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
             <CardTitle className="text-sm font-bold flex items-center gap-2">
-              <span className="size-7 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+              <span className="size-7 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
                 <Wifi className="size-3.5" />
               </span>
               Service Connectivity
@@ -447,7 +447,7 @@ export function SuperAdminAnalytics() {
                   <span
                     className={`size-8 rounded-full flex items-center justify-center shrink-0 ${
                       svc.status === "connected"
-                        ? "bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]"
+                        ? "bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300"
                         : "bg-slate-100 dark:bg-zinc-800 text-muted-foreground"
                     }`}
                   >
@@ -477,7 +477,7 @@ export function SuperAdminAnalytics() {
         <Card className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
           <CardHeader className="px-4 py-3.5 sm:px-5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
             <CardTitle className="text-sm font-bold flex items-center gap-2">
-              <span className="size-7 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+              <span className="size-7 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
                 <Shield className="size-3.5" />
               </span>
               Platform Records
@@ -505,7 +505,7 @@ export function SuperAdminAnalytics() {
         <Card className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
           <CardHeader className="px-4 py-3.5 sm:px-5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
             <CardTitle className="text-sm font-bold flex items-center gap-2">
-              <span className="size-7 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+              <span className="size-7 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
                 <HardDrive className="size-3.5" />
               </span>
               Memory Allocation
@@ -524,7 +524,7 @@ export function SuperAdminAnalytics() {
                 return `${Math.min(100, Math.max(2, Math.round((num / rssVal) * 100)))}%`;
               };
               return [
-                { label: "Heap Used", value: memory?.heapUsed, percent: getPercent(memory?.heapUsed), color: "bg-[#0D9488]" },
+                { label: "Heap Used", value: memory?.heapUsed, percent: getPercent(memory?.heapUsed), color: "bg-brand" },
                 { label: "Heap Total", value: memory?.heapTotal, percent: getPercent(memory?.heapTotal), color: "bg-sky-500" },
                 { label: "External", value: memory?.external, percent: getPercent(memory?.external), color: "bg-amber-500" },
               ].map((mem) => (
@@ -546,7 +546,7 @@ export function SuperAdminAnalytics() {
         <Card className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
           <CardHeader className="px-4 py-3.5 sm:px-5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
             <CardTitle className="text-sm font-bold flex items-center gap-2">
-              <span className="size-7 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+              <span className="size-7 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
                 <Layers className="size-3.5" />
               </span>
               Connection Pool
@@ -572,7 +572,7 @@ export function SuperAdminAnalytics() {
         <Card className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
           <CardHeader className="px-4 py-3.5 sm:px-5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
             <CardTitle className="text-sm font-bold flex items-center gap-2">
-              <span className="size-7 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+              <span className="size-7 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
                 <Server className="size-3.5" />
               </span>
               Runtime Details

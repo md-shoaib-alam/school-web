@@ -117,11 +117,16 @@ export function MonthlyTrend({ kind, data, isLoading, recharts }: TrendProps) {
           </span>
           {title}
         </h3>
-        <div role="group" aria-label={`${title} period`} className="flex rounded-full bg-muted p-0.5 border border-border/60">
+        <div role="group" aria-label={`${title} period`} className="relative grid grid-cols-2 rounded-full bg-muted p-0.5 border border-border/60">
+          <span
+            aria-hidden="true"
+            style={{ transform: range === 6 ? "translateX(100%)" : "translateX(0%)" }}
+            className="pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-background shadow-xs transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform dark:bg-card"
+          />
           {[3, 6].map(months => (
             <button key={months} type="button" aria-label={`Last ${months} months`} aria-pressed={range === months}
               onClick={() => setRange(months)}
-              className="h-7 rounded-full px-3 text-xs font-semibold text-muted-foreground transition-colors cursor-pointer aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-xs">
+              className="relative z-10 h-7 rounded-full px-3 text-xs font-semibold text-muted-foreground transition-colors duration-200 cursor-pointer hover:text-foreground aria-pressed:text-foreground">
               {months}M
             </button>
           ))}

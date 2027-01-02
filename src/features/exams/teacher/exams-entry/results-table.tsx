@@ -72,7 +72,7 @@ export function ResultsTable({
             {savingResults ? (
               <Loader2 className="size-3.5 mr-1.5 animate-spin" />
             ) : (
-              <Save className="size-3.5 mr-1.5 text-[#0D9488] dark:text-[#2DD4BF]" />
+              <Save className="size-3.5 mr-1.5 text-brand dark:text-blue-300" />
             )}
             Save Draft
           </Button>
@@ -90,7 +90,7 @@ export function ResultsTable({
                 ? "All students must have marks entered before marking as complete"
                 : "Mark exam as complete"
             }
-            className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-4 text-xs font-semibold gap-1.5 disabled:opacity-50 cursor-pointer"
+            className="h-9 rounded-full bg-brand hover:bg-brand/90 text-white px-4 text-xs font-semibold gap-1.5 disabled:opacity-50 cursor-pointer"
           >
             {isPublishing ? (
               <Loader2 className="size-3.5 animate-spin" />

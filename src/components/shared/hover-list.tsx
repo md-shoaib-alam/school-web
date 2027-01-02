@@ -24,7 +24,7 @@ export function HoverList({
   const pill = useRef<HTMLDivElement>(null);
   const place = usePillSlider(list);
   const row = (target: EventTarget | null) =>
-    (target as HTMLElement | null)?.closest<HTMLElement>('[role="menuitem"], [role="option"]') ?? null;
+    (target as HTMLElement | null)?.closest<HTMLElement>('[role="menuitem"], [role="option"], [data-hover-row]') ?? null;
   return (
     <div
       ref={list}
@@ -33,6 +33,7 @@ export function HoverList({
         // Only positioned rows can sit above the pill; Radix's sub-triggers are not by default.
         "[&_[role=menuitem]]:relative [&_[role=menuitem]]:cursor-pointer",
         "[&_[role=option]]:relative [&_[role=option]]:cursor-pointer",
+        "[&_[data-hover-row]]:relative [&_[data-hover-row]]:z-[1]",
         "[&_[data-highlighted]:not([data-variant=destructive])]:bg-transparent!",
         className,
       )}

@@ -34,7 +34,7 @@ export function UserDetailSheetFooter({
           <Button
             type="button"
             onClick={onStartEdit}
-            className="h-9 px-5 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer"
+            className="h-9 px-5 rounded-full bg-brand hover:bg-brand/90 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer"
           >
             <Edit2 className="size-3.5" />
             <span>Edit User</span>
@@ -56,7 +56,7 @@ export function UserDetailSheetFooter({
             type="button"
             onClick={onSaveEdit}
             disabled={isSaving}
-            className="h-9 px-5 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer"
+            className="h-9 px-5 rounded-full bg-brand hover:bg-brand/90 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer"
           >
             {isSaving ? (
               <>

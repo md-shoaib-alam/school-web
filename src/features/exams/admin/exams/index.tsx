@@ -52,8 +52,8 @@ function AdminExamsContent({
 
   const { data: detailData, isLoading: loadingDetail } = useQuery({
     queryKey: ['exam-detail', initialExamSlug],
-    queryFn: async () => {
-      const res = await apiFetch(`/api/exams/detail?slug=${encodeURIComponent(initialExamSlug!)}`);
+    queryFn: async ({ signal }) => {
+      const res = await apiFetch(`/api/exams/detail?slug=${encodeURIComponent(initialExamSlug!)}`, { signal });
       return res.json();
     },
     enabled: isDetailRoute,

@@ -35,11 +35,11 @@ export function AcademicReport() {
   const { data, isLoading: loading, error: reportError } = useQuery({
     queryKey: ["academic-report", user?.tenantId, user?.id],
     staleTime: 30_000,
-    queryFn: async (): Promise<{
+    queryFn: async ({ signal }): Promise<{
       gradeDistribution: { grade: string; count: number }[];
       subjectAverages: SubjectAverage[];
     }> => {
-      const res = await apiFetch("/api/reports/academics");
+      const res = await apiFetch("/api/reports/academics", { signal });
       if (!res.ok) throw new Error("Failed to fetch academic report");
       return res.json();
     },

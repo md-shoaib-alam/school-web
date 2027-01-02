@@ -124,7 +124,7 @@ export function TeacherClasses() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-start gap-2.5">
         <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs min-w-0">
-          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+          <span className="grid size-5 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 shrink-0">
             <School className="size-3.5" />
           </span>
           <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap truncate">
@@ -148,13 +148,13 @@ export function TeacherClasses() {
         {classes.map((cls) => (
             <Card
               key={cls.id}
-              className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs hover:shadow-sm hover:border-[#0D9488]/30 transition-all cursor-pointer group"
+              className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs hover:shadow-sm hover:border-brand/30 transition-all cursor-pointer group"
               onClick={() => handleOpenClass(cls)}
             >
               <CardContent className="p-4 sm:p-5">
                 <div className="flex items-start justify-between gap-3 mb-4">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="size-10 sm:size-11 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] border border-[#0D9488]/20 flex items-center justify-center shrink-0 transition-transform group-hover:scale-105">
+                    <div className="size-10 sm:size-11 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 border border-brand/20 flex items-center justify-center shrink-0 transition-transform group-hover:scale-105">
                       <School className="size-5" />
                     </div>
                     <div className="min-w-0">
@@ -166,16 +166,16 @@ export function TeacherClasses() {
                       </p>
                     </div>
                   </div>
-                  <ChevronRight className="size-4.5 text-muted-foreground group-hover:text-[#0D9488] dark:group-hover:text-[#2DD4BF] group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
+                  <ChevronRight className="size-4.5 text-muted-foreground group-hover:text-brand dark:group-hover:text-blue-300 group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
                 </div>
 
                 <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-zinc-800">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#E6F4F1]/70 dark:bg-[#0D9488]/15 text-[#0F766E] dark:text-[#2DD4BF] text-xs font-semibold tabular-nums">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand/10/70 dark:bg-brand/15 text-brand dark:text-blue-300 text-xs font-semibold tabular-nums">
                     <Users className="size-3.5 shrink-0" />
                     <span>{cls.studentCount}</span>
                     <span>Students</span>
                   </div>
-                  <span className="text-[11px] font-medium text-muted-foreground group-hover:text-[#0D9488] dark:group-hover:text-[#2DD4BF] transition-colors">
+                  <span className="text-[11px] font-medium text-muted-foreground group-hover:text-brand dark:group-hover:text-blue-300 transition-colors">
                     View Roster →
                   </span>
                 </div>
@@ -186,7 +186,7 @@ export function TeacherClasses() {
 
       {classes.length === 0 && (
         <div className="text-center py-16 px-4 bg-white dark:bg-zinc-900 rounded-2xl border border-dashed border-slate-200 dark:border-zinc-800">
-          <div className="size-12 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center mx-auto mb-3">
+          <div className="size-12 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center mx-auto mb-3">
             <School className="size-6" />
           </div>
           <h3 className="text-base sm:text-lg font-bold text-foreground">
@@ -203,7 +203,7 @@ export function TeacherClasses() {
         <DialogContent className="max-w-3xl max-h-[85vh] p-0 rounded-2xl border-slate-200/90 dark:border-zinc-800">
           <DialogHeader className="p-4 sm:p-6 pb-3 border-b border-slate-100 dark:border-zinc-800">
             <DialogTitle className="flex items-center gap-3">
-              <div className="size-9 sm:size-10 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] border border-[#0D9488]/20 flex items-center justify-center shrink-0">
+              <div className="size-9 sm:size-10 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 border border-brand/20 flex items-center justify-center shrink-0">
                 <Users className="size-4 sm:size-5" />
               </div>
               <div className="min-w-0 text-left">
@@ -235,7 +235,7 @@ export function TeacherClasses() {
                           {index + 1}
                         </span>
                         <Avatar className="size-8 shrink-0">
-                          <AvatarFallback className="text-[10px] font-semibold bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF]">
+                          <AvatarFallback className="text-[10px] font-semibold bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300">
                             {getInitials(student.name)}
                           </AvatarFallback>
                         </Avatar>
@@ -291,7 +291,7 @@ export function TeacherClasses() {
                           <TableCell>
                             <div className="flex items-center gap-3">
                               <Avatar className="size-8">
-                                <AvatarFallback className="text-[10px] font-semibold bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF]">
+                                <AvatarFallback className="text-[10px] font-semibold bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300">
                                   {getInitials(student.name)}
                                 </AvatarFallback>
                               </Avatar>

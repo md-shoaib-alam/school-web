@@ -86,7 +86,7 @@ export function StaffAttendanceRow({
               onClick={() => onStatusChange(staff.id, status)}
               className={cn(
                 "flex flex-1 sm:flex-none items-center justify-center gap-1.5 h-8 px-4 rounded-full text-xs font-semibold transition-all border cursor-pointer active:scale-95",
-                isSelected && status === 'present' && "bg-[#0D9488] border-[#0D9488] text-white shadow-2xs",
+                isSelected && status === 'present' && "bg-brand border-brand text-white shadow-2xs",
                 isSelected && status === 'absent' && "bg-rose-600 border-rose-600 text-white shadow-2xs",
                 !isSelected && "bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800"
               )}

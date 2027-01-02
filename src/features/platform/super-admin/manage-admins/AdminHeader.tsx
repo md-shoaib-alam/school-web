@@ -44,13 +44,13 @@ export function AdminHeader({
       {/* Compact Pill Header */}
       <div className="flex items-center justify-between gap-3">
         <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
-          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+          <span className="grid size-5 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300">
             <ShieldCheck className="size-3.5" />
           </span>
           <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
             Manage Admins
           </h1>
-          <span className="inline-flex items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] px-2 py-0.5 text-[10.5px] font-semibold tabular-nums leading-none">
+          <span className="inline-flex items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 px-2 py-0.5 text-[10.5px] font-semibold tabular-nums leading-none">
             {totalAdmins}
           </span>
         </div>
@@ -208,7 +208,7 @@ export function AdminHeader({
               size="icon"
               className={`size-7.5 rounded-full transition-colors cursor-pointer ${
                 viewMode === "grid"
-                  ? "bg-white dark:bg-zinc-900 text-[#0F766E] dark:text-[#2DD4BF] shadow-2xs font-semibold"
+                  ? "bg-white dark:bg-zinc-900 text-brand dark:text-blue-300 shadow-2xs font-semibold"
                   : "text-muted-foreground hover:text-foreground"
               }`}
               onClick={() => onViewModeChange("grid")}
@@ -221,7 +221,7 @@ export function AdminHeader({
               size="icon"
               className={`size-7.5 rounded-full transition-colors cursor-pointer ${
                 viewMode === "table"
-                  ? "bg-white dark:bg-zinc-900 text-[#0F766E] dark:text-[#2DD4BF] shadow-2xs font-semibold"
+                  ? "bg-white dark:bg-zinc-900 text-brand dark:text-blue-300 shadow-2xs font-semibold"
                   : "text-muted-foreground hover:text-foreground"
               }`}
               onClick={() => onViewModeChange("table")}
@@ -232,7 +232,7 @@ export function AdminHeader({
           </div>
 
           <Button
-            className="h-9 px-4 text-xs font-semibold rounded-full shrink-0 gap-1.5 cursor-pointer bg-[#0D9488] hover:bg-[#0F766E] text-white shadow-xs"
+            className="h-9 px-4 text-xs font-semibold rounded-full shrink-0 gap-1.5 cursor-pointer bg-brand hover:bg-brand/90 text-white shadow-xs"
             onClick={onAddClick}
           >
             <Plus className="size-3.5" />

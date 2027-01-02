@@ -23,6 +23,9 @@ interface CalendarAgendaProps {
   canDelete: boolean;
   openEditDialog: (ev: CalendarEvent) => void;
   openDeleteConfirm: (id: string) => void;
+  className?: string;
+  hideCategories?: boolean;
+  hideActiveEvents?: boolean;
 }
 
 export function CalendarAgenda({
@@ -36,6 +39,9 @@ export function CalendarAgenda({
   canDelete,
   openEditDialog,
   openDeleteConfirm,
+  className,
+  hideCategories = false,
+  hideActiveEvents = false,
 }: CalendarAgendaProps) {
   const [detailEvent, setDetailEvent] = useState<CalendarEvent | null>(null);
   
@@ -73,21 +79,23 @@ export function CalendarAgenda({
   };
 
   return (
-    <div className="lg:col-span-4 flex flex-col gap-4 sm:gap-5 h-full">
-      <ActiveEventsCard 
-        isViewingToday={isViewingToday}
-        selectedDate={selectedDate}
-        onClearSelection={() => setSelectedDate(null)}
-        formattedDatePill={getFormattedDatePill(displayDate)}
-        loading={loading}
-        activeEventsList={activeEventsList}
-        onDetailClick={setDetailEvent}
-        getTypeBadgeStyle={getTypeBadgeStyle}
-        canEdit={canEdit}
-        canDelete={canDelete}
-        openEditDialog={openEditDialog}
-        openDeleteConfirm={openDeleteConfirm}
-      />
+    <div className={className || "lg:col-span-4 flex flex-col gap-4 sm:gap-5 h-full"}>
+      {!hideActiveEvents && (
+        <ActiveEventsCard
+          isViewingToday={isViewingToday}
+          selectedDate={selectedDate}
+          onClearSelection={() => setSelectedDate(null)}
+          formattedDatePill={getFormattedDatePill(displayDate)}
+          loading={loading}
+          activeEventsList={activeEventsList}
+          onDetailClick={setDetailEvent}
+          getTypeBadgeStyle={getTypeBadgeStyle}
+          canEdit={canEdit}
+          canDelete={canDelete}
+          openEditDialog={openEditDialog}
+          openDeleteConfirm={openDeleteConfirm}
+        />
+      )}
 
       <UpcomingEventsCard 
         loading={loading}
@@ -97,13 +105,15 @@ export function CalendarAgenda({
         getTypeBadgeStyle={getTypeBadgeStyle}
       />
 
-      <CategoriesLegend />
+      {!hideCategories && <CategoriesLegend />}
 
       <EventDetailDialog 
         event={detailEvent}
         onOpenChange={(open) => !open && setDetailEvent(null)}
         getTypeBadgeStyle={getTypeBadgeStyle}
         getFormattedDatePill={getFormattedDatePill}
+        onEdit={canEdit ? openEditDialog : undefined}
+        onDelete={canDelete ? openDeleteConfirm : undefined}
       />
     </div>
   );

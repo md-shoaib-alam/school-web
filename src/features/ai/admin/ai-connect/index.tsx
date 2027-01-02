@@ -280,8 +280,8 @@ export function AdminAiConnect({
     queryKey: ["ai-connect-overview", currentTenantId, timeRange],
     enabled: Boolean(currentTenantId),
     refetchInterval: 15_000,
-    queryFn: async () => {
-      const res = await apiFetch(`/api/ai-connect/overview?days=${timeRange}`);
+    queryFn: async ({ signal }) => {
+      const res = await apiFetch(`/api/ai-connect/overview?days=${timeRange}`, { signal });
       if (!res.ok) {
         throw new Error("Failed to load AI Connect overview");
       }
@@ -294,9 +294,9 @@ export function AdminAiConnect({
     permissionModules?: McpPermissionModuleMeta[];
   }>({
     queryKey: ["ai-connect-keys", currentTenantId],
-    enabled: Boolean(currentTenantId),
-    queryFn: async () => {
-      const res = await apiFetch("/api/ai-connect/keys");
+    enabled: Boolean(currentTenantId) && isOverviewError,
+    queryFn: async ({ signal }) => {
+      const res = await apiFetch("/api/ai-connect/keys", { signal });
       if (!res.ok) return { keys: [] };
       return res.json();
     },
@@ -308,9 +308,9 @@ export function AdminAiConnect({
   }>({
     queryKey: ["ai-connect-logs", currentTenantId, timeRange, logStatusFilter],
     enabled: Boolean(currentTenantId) && logsModalOpen,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const res = await apiFetch(
-        `/api/ai-connect/logs?days=${timeRange}&status=${logStatusFilter}&limit=100`,
+        `/api/ai-connect/logs?days=${timeRange}&status=${logStatusFilter}&limit=100`, { signal },
       );
       if (!res.ok) return { logs: [], total: 0 };
       return res.json();
@@ -320,7 +320,7 @@ export function AdminAiConnect({
   const activitySeries = overview?.activitySeries ?? [];
   const topicMix = overview?.topicMix ?? [];
   const connectedKeys: AiConnectKeyItem[] =
-    overview?.connectedKeys && overview.connectedKeys.length > 0
+    overview?.connectedKeys !== undefined
       ? overview.connectedKeys
       : (keysData?.keys ?? []).map((k) => ({ ...k, callCount: 0 }));
   const guardrails = overview?.guardrails ?? { blockedCount: 0, recentBlocked: [] };

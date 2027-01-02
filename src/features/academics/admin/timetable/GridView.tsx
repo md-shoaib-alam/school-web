@@ -49,13 +49,13 @@ export function GridView({
                   key={day}
                   className={`py-2.5 px-2 text-center text-xs min-w-[110px] ${
                     idx === currentDayIndex
-                      ? "bg-[#E6F4F1]/80 dark:bg-teal-950/30 text-[#0D9488] dark:text-teal-300 font-semibold"
+                      ? "bg-brand/10 dark:bg-brand/15 text-brand dark:text-blue-300 font-semibold"
                       : "text-muted-foreground font-medium"
                   }`}
                 >
                   {DAY_LABELS[day]}
                   {idx === currentDayIndex && (
-                    <span className="ml-1.5 inline-block size-1.5 rounded-full bg-[#0D9488]" />
+                    <span className="ml-1.5 inline-block size-1.5 rounded-full bg-brand" />
                   )}
                 </th>
               ))}
@@ -89,7 +89,7 @@ export function GridView({
                       key={day}
                       className={`py-2 px-1.5 align-top ${
                         dayIdx === currentDayIndex
-                          ? "bg-[#E6F4F1]/35 dark:bg-teal-950/15"
+                          ? "bg-brand/10/35 dark:bg-teal-950/15"
                           : ""
                       }`}
                     >
@@ -139,7 +139,7 @@ export function GridView({
                                       <button
                                         type="button"
                                         onClick={() => onEditSlot(slot)}
-                                        className="size-5 rounded-full text-[#0D9488] dark:text-teal-300 flex items-center justify-center hover:bg-[#E6F4F1] dark:hover:bg-teal-950/60 cursor-pointer"
+                                        className="size-5 rounded-full text-brand dark:text-blue-300 flex items-center justify-center hover:bg-brand/10 dark:hover:bg-brand/25 cursor-pointer"
                                         title="Edit slot"
                                       >
                                         <Pencil className="size-2.5" />

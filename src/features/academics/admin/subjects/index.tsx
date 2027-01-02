@@ -101,7 +101,7 @@ function reducer(state: State, action: Action): State {
 
 export function AdminSubjects() {
   const [search, setSearch] = useUrlSearch();
-  const { currentTenantId } = useAppStore();
+  const currentTenantId = useAppStore(store => store.currentTenantId);
   const { canCreate, canEdit, canDelete } = useModulePermissions("subjects");
   const queryClient = useQueryClient();
 
@@ -128,7 +128,7 @@ export function AdminSubjects() {
   } = state;
 
   const { data: teachers = [] } = useQuery({
-    queryKey: ["teachers", "min", currentTenantId],
+    queryKey: ["teachers", currentTenantId, "min"],
     enabled: (createOpen || editOpen) && !!currentTenantId,
     queryFn: async () => {
       const res = await apiFetch("/api/teachers?mode=min");

@@ -20,7 +20,6 @@ import { StudentTransportCard } from "./StudentTransportCard";
 export function StudentOverviewTab({
   currentStudent,
   studentDetails,
-  transportRoute,
   canEdit,
   onSelectStudent,
   editingSection = null,
@@ -88,6 +87,7 @@ export function StudentOverviewTab({
   // Fetch transport routes for transport section
   const { data: routesData } = useQuery({
     queryKey: ["transport-routes-min"],
+    enabled: !!studentDetails?.transport?.routeId || isSectionEditing("transport"),
     queryFn: async () => {
       try {
         const res = await apiFetch("/api/transport-routes?mode=min");
@@ -103,6 +103,7 @@ export function StudentOverviewTab({
 
   const { data: parentsData, isLoading: parentsLoading } = useQuery({
     queryKey: ["parents-for-student-link"],
+    enabled: isSectionEditing("parent"),
     queryFn: async () => {
       try {
         const res = await apiFetch("/api/parents?limit=100");
@@ -270,6 +271,7 @@ export function StudentOverviewTab({
     setEditingSection(null);
   };
 
+  const transportRoute = routes.find((r: any) => r.id === studentDetails?.transport?.routeId);
   const selectedRoute = routes.find((r: any) => r?.id === formData.routeId);
   const routeStops = parseRouteStops(selectedRoute);
 

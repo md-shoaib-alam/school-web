@@ -74,7 +74,7 @@ export function SendNotificationScreen() {
     <div className="space-y-4 sm:space-y-5">
       <div className="flex items-center justify-between gap-3">
         <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
-          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+          <span className="grid size-5 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300">
             <BellRing className="size-3.5" />
           </span>
           <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
@@ -92,7 +92,7 @@ export function SendNotificationScreen() {
           <CardContent className="p-4 sm:p-5 space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor="token" className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-                <Smartphone className="size-3.5 text-[#0D9488]" />
+                <Smartphone className="size-3.5 text-brand" />
                 Device Registration Token *
               </Label>
               <Input
@@ -118,7 +118,7 @@ export function SendNotificationScreen() {
 
               <div className="space-y-1.5">
                 <Label htmlFor="link" className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-                  <Link2 className="size-3.5 text-[#0D9488]" />
+                  <Link2 className="size-3.5 text-brand" />
                   Redirect URL (Optional)
                 </Label>
                 <Input
@@ -133,7 +133,7 @@ export function SendNotificationScreen() {
 
             <div className="space-y-1.5">
               <Label htmlFor="imageUrl" className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-                <ImageIcon className="size-3.5 text-[#0D9488]" />
+                <ImageIcon className="size-3.5 text-brand" />
                 Image URL (Optional)
               </Label>
               <Input
@@ -167,7 +167,7 @@ export function SendNotificationScreen() {
               </Button>
               <Button
                 size="sm"
-                className="h-9 px-5 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold gap-1.5 shadow-xs cursor-pointer"
+                className="h-9 px-5 rounded-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold gap-1.5 shadow-xs cursor-pointer"
                 onClick={handleSend}
                 disabled={sending}
               >
@@ -181,7 +181,7 @@ export function SendNotificationScreen() {
         <Card className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
           <CardHeader className="px-4 py-3.5 sm:px-5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50">
             <CardTitle className="text-sm font-bold flex items-center gap-2">
-              <span className="grid size-6 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+              <span className="grid size-6 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300">
                 <Info className="size-3.5" />
               </span>
               How to Test
@@ -192,7 +192,7 @@ export function SendNotificationScreen() {
             <p>2. Copy your FCM device token from the browser console.</p>
             <p>3. Paste the token, fill in the message, and send.</p>
             <div className="pt-2 border-t border-slate-100 dark:border-zinc-800 space-y-1.5">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-brand dark:text-blue-300">
                 <Wifi className="size-3" />
                 Ephemeral Delivery
               </div>

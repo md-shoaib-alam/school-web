@@ -11,7 +11,7 @@ interface TeacherWelcomeBannerProps {
 
 export function TeacherWelcomeBanner({ userName, onOpenQRScan }: TeacherWelcomeBannerProps) {
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-gradient-to-r from-[#E6F4F1]/80 via-white to-teal-50/40 dark:from-zinc-900 dark:via-zinc-900 dark:to-teal-950/20 py-4 sm:py-5 px-4 sm:px-6 shadow-2xs">
+    <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-gradient-to-r from-brand/10 via-white to-brand/5 dark:from-zinc-900 dark:via-zinc-900 dark:to-brand/10 py-4 sm:py-5 px-4 sm:px-6 shadow-2xs">
       {/* Ambient background glows */}
       <div className="absolute -top-12 -left-8 w-56 h-56 bg-teal-200/35 dark:bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute top-1/2 left-1/3 -translate-y-1/2 w-48 h-48 bg-emerald-100/30 dark:bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -20,7 +20,7 @@ export function TeacherWelcomeBanner({ userName, onOpenQRScan }: TeacherWelcomeB
       <div className="relative z-10 flex items-center justify-between gap-3 sm:gap-6">
         {/* Left Section: Greeting & Info */}
         <div className="flex flex-col justify-center min-w-0 flex-1">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#0F766E] dark:text-[#2DD4BF]">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-brand dark:text-blue-300">
             Welcome back
           </span>
           <h1 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight leading-tight mt-0.5 truncate">
@@ -35,7 +35,7 @@ export function TeacherWelcomeBanner({ userName, onOpenQRScan }: TeacherWelcomeB
               <button
                 type="button"
                 onClick={onOpenQRScan}
-                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white font-semibold text-xs shadow-2xs transition-all active:scale-95 cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-brand hover:bg-brand/90 text-white font-semibold text-xs shadow-2xs transition-all active:scale-95 cursor-pointer whitespace-nowrap"
               >
                 <QrCode className="size-3.5 shrink-0" />
                 <span>Scan Attendance QR</span>

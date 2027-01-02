@@ -1,11 +1,12 @@
 "use client";
 
+import { useClassStudents } from "@/features/students/hooks/use-class-students";
 import { useClassOptions } from "@/features/academics/hooks/use-class-options";
 import { formatLocalDate } from '@/lib/date';
-import { useReducer, useMemo, useState } from 'react';
+import { useReducer, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, fetchAllStudents } from '@/lib/api';
+import { apiFetch } from '@/lib/api';
 import { toast } from "sonner";
 
 // Sub-components
@@ -151,13 +152,8 @@ export function TransportFeeTab({ showStudents }: { showStudents: boolean }) {
   });
   const assignments = Array.isArray(assignmentsData) ? assignmentsData : assignmentsData?.items || [];
 
-  const { data: classes = [] } = useClassOptions();
-
-  const { data: studentsData } = useQuery({
-    queryKey: ['students-min'],
-    queryFn: () => fetchAllStudents()
-  });
-  const students = useMemo(() => Array.isArray(studentsData) ? studentsData : [], [studentsData]);
+  const { data: classes = [] } = useClassOptions(assignDialogOpen);
+  const { data: students = [], isLoading: loadingStudents } = useClassStudents(assignmentData.classId, assignDialogOpen);
 
   // ── Mutations ──
   const assignMutation = useMutation<any, any, any>({
@@ -327,6 +323,7 @@ export function TransportFeeTab({ showStudents }: { showStudents: boolean }) {
         }}
         classes={classes}
         students={students}
+        loadingStudents={loadingStudents}
         routes={routes}
         onAssignSubmit={() => assignMutation.mutate(assignmentData)}
         assigning={assignMutation.isPending}

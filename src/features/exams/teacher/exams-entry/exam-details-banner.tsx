@@ -13,7 +13,7 @@ export function ExamDetailsBanner({ exam }: ExamDetailsBannerProps) {
       <CardContent className="p-4 sm:p-5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
           <div className="flex items-start sm:items-center gap-3 min-w-0">
-            <div className="size-9 sm:size-11 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] border border-[#0D9488]/20 flex items-center justify-center shrink-0">
+            <div className="size-9 sm:size-11 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 border border-brand/20 flex items-center justify-center shrink-0">
               <FileText className="size-4 sm:size-5" />
             </div>
             <div className="space-y-1 min-w-0">
@@ -22,15 +22,15 @@ export function ExamDetailsBanner({ exam }: ExamDetailsBannerProps) {
               </h3>
               <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1">
-                  <BookOpen className="size-3.5 text-[#0D9488] dark:text-[#2DD4BF]" />
+                  <BookOpen className="size-3.5 text-brand dark:text-blue-300" />
                   {exam.subjectName}
                 </span>
                 <span className="flex items-center gap-1">
-                  <Users className="size-3.5 text-[#0D9488] dark:text-[#2DD4BF]" />
+                  <Users className="size-3.5 text-brand dark:text-blue-300" />
                   {exam.className} - {exam.classSection}
                 </span>
                 <span className="flex items-center gap-1">
-                  <CalendarDays className="size-3.5 text-[#0D9488] dark:text-[#2DD4BF]" />
+                  <CalendarDays className="size-3.5 text-brand dark:text-blue-300" />
                   {formatDate(exam.date)}
                 </span>
               </div>
@@ -45,7 +45,7 @@ export function ExamDetailsBanner({ exam }: ExamDetailsBannerProps) {
                 Completed
               </Badge>
             ) : (
-              <Badge className="bg-[#E6F4F1] text-[#0F766E] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] border border-[#0D9488]/20 rounded-full px-2.5 py-0.5 text-[11px]">
+              <Badge className="bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300 border border-brand/20 rounded-full px-2.5 py-0.5 text-[11px]">
                 Draft
               </Badge>
             )}
@@ -54,7 +54,7 @@ export function ExamDetailsBanner({ exam }: ExamDetailsBannerProps) {
         <div className="flex flex-wrap items-center gap-4 mt-3.5 pt-3 border-t border-slate-100 dark:border-zinc-800 text-xs sm:text-sm">
           <span className="font-medium text-muted-foreground">
             Total Marks:{" "}
-            <span className="text-[#0D9488] dark:text-[#2DD4BF] font-bold tabular-nums">{exam.totalMarks}</span>
+            <span className="text-brand dark:text-blue-300 font-bold tabular-nums">{exam.totalMarks}</span>
           </span>
           <span className="font-medium text-muted-foreground">
             Passing Marks:{" "}

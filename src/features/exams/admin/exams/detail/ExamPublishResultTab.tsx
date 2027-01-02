@@ -303,7 +303,7 @@ export function ExamPublishResultTab({ exam, onSuccessPublished }: ExamPublishRe
                   name="publishTiming"
                   checked={publishTiming === 'now'}
                   onChange={() => setPublishTiming('now')}
-                  className="size-4 accent-[#0D9488]"
+                  className="size-4 accent-brand"
                 />
                 <span>Publish Now</span>
               </label>
@@ -314,7 +314,7 @@ export function ExamPublishResultTab({ exam, onSuccessPublished }: ExamPublishRe
                   name="publishTiming"
                   checked={publishTiming === 'schedule'}
                   onChange={() => setPublishTiming('schedule')}
-                  className="size-4 accent-[#0D9488]"
+                  className="size-4 accent-brand"
                 />
                 <span>Schedule for Later</span>
               </label>

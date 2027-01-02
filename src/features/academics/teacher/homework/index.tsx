@@ -364,7 +364,7 @@ export function TeacherAssignments({ showCompleted = false }: { showCompleted?: 
       <div className="flex flex-wrap justify-between items-center gap-2.5 sm:gap-3.5">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs min-w-0">
-            <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+            <span className="grid size-5 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 shrink-0">
               {showCompleted ? <History className="size-3.5" /> : <CalendarIcon className="size-3.5" />}
             </span>
             <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap truncate">
@@ -402,7 +402,7 @@ export function TeacherAssignments({ showCompleted = false }: { showCompleted?: 
                     size="sm"
                     className="h-9 gap-2 text-xs font-medium border-slate-200/90 dark:border-zinc-700 bg-slate-50/80 dark:bg-zinc-800/50 hover:bg-slate-100 rounded-full px-3.5 cursor-pointer"
                   >
-                    <CalendarIcon className="size-3.5 text-[#0D9488] dark:text-[#2DD4BF]" />
+                    <CalendarIcon className="size-3.5 text-brand dark:text-blue-300" />
                     {selectedCalendarDate ? format(selectedCalendarDate, "PPP") : <span>Filter by Date</span>}
                   </Button>
                 </PopoverTrigger>
@@ -446,7 +446,7 @@ export function TeacherAssignments({ showCompleted = false }: { showCompleted?: 
           <div className="space-y-5">
             {filteredAssignments.length === 0 ? (
               <div className="text-center py-16 px-4 bg-white dark:bg-zinc-900 rounded-2xl border border-dashed border-slate-200 dark:border-zinc-800 shadow-2xs text-muted-foreground">
-                <div className="size-12 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] border border-[#0D9488]/20 flex items-center justify-center mx-auto mb-3">
+                <div className="size-12 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 border border-brand/20 flex items-center justify-center mx-auto mb-3">
                   <CalendarIcon className="size-6" />
                 </div>
                 <p className="text-base font-bold text-foreground">No old homework logs found</p>

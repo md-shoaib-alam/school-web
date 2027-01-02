@@ -49,6 +49,7 @@ import { useAppStore } from "@/store/use-app-store";
 import { ClassSelect } from "@/components/ui/class-select";
 import { ErrorState } from "@/components/shared/error-state";
 import { useRosterSync } from "./use-roster-sync";
+import { studentDetailQuery } from "./student-detail-query";
 import { rosterQuery } from "./roster-query";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/graphql/keys";
@@ -197,7 +198,8 @@ function reducer(state: State, action: Action): State {
 }
 
 function AdminStudentsContent() {
-  const { currentTenantId, currentUser } = useAppStore();
+  const currentTenantId = useAppStore(store => store.currentTenantId);
+  const currentUser = useAppStore(store => store.currentUser);
   const { canCreate, canEdit, canDelete } = useModulePermissions("students");
   const queryClient = useQueryClient();
 
@@ -445,6 +447,7 @@ function AdminStudentsContent() {
   }, [studentUrlParam, editUrlParam, isNewAdmission, isImportView, isSettingsView, isReportsView, viewingStudent, currentTenantId, handleCloseView]);
 
   const handleOpenView = (student: StudentInfo) => {
+    void queryClient.prefetchQuery(studentDetailQuery(student.id, currentUser));
     setViewingStudentSnapshot(student);
     const ref = studentRefOf(student);
     router.push(profilePathOf(rosterBasePath, ref) + rosterSuffix, { scroll: false });
@@ -476,7 +479,7 @@ function AdminStudentsContent() {
             </button>
           </div>
           <div className="hidden sm:inline-flex items-center gap-2 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs">
-            <Settings className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+            <Settings className="size-3.5 text-brand dark:text-blue-400" />
             <span>Student Settings</span>
           </div>
           <div />
@@ -503,7 +506,7 @@ function AdminStudentsContent() {
               </button>
             </div>
             <div className="hidden sm:inline-flex items-center gap-2 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs">
-              <PieChart className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+              <PieChart className="size-3.5 text-brand dark:text-blue-400" />
               <span>Student Reports</span>
             </div>
             <div />
@@ -530,11 +533,11 @@ function AdminStudentsContent() {
             </button>
           </div>
           <div className="inline-flex sm:hidden items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs truncate max-w-[60%]">
-            <Sparkles className="size-3.5 text-[#0D9488] dark:text-teal-400 shrink-0" />
+            <Sparkles className="size-3.5 text-brand dark:text-blue-400 shrink-0" />
             <span className="truncate">AI Dashboard</span>
           </div>
           <div className="hidden sm:inline-flex items-center gap-2 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs">
-            <Sparkles className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+            <Sparkles className="size-3.5 text-brand dark:text-blue-400" />
             <span>Students AI Dashboard</span>
           </div>
           <div className="hidden sm:block" />
@@ -598,6 +601,7 @@ function AdminStudentsContent() {
     return (
       <div className="space-y-6">
         <StudentProfileView
+          key={viewingStudent.id}
           student={viewingStudent}
           onBack={handleCloseView}
           canEdit={canEdit}
@@ -624,7 +628,7 @@ function AdminStudentsContent() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
         <div className="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
           <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
-            <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
+            <span className="grid size-5 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300">
               <Users className="size-3.5" />
             </span>
             <h1 className="text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50">
@@ -633,7 +637,7 @@ function AdminStudentsContent() {
           </div>
 
           <span className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 text-xs font-medium text-slate-600 dark:text-zinc-300 shadow-2xs">
-            <span className="size-1.5 rounded-full bg-[#0D9488] inline-block" />
+            <span className="size-1.5 rounded-full bg-brand inline-block" />
             <span className="font-semibold text-slate-800 dark:text-zinc-100 tabular-nums">{roster.data ? totalItems : "—"}</span>
             <span className="text-slate-400 dark:text-zinc-500">enrolled</span>
           </span>

@@ -155,7 +155,7 @@ export function SuperAdminPlatformNotices() {
       {/* Compact Pill Header */}
       <div className="flex items-center justify-between gap-3">
         <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
-          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+          <span className="grid size-5 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300">
             <Bell className="size-3.5" />
           </span>
           <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
@@ -169,7 +169,7 @@ export function SuperAdminPlatformNotices() {
         {/* Left: Compose Notice */}
         <div className="lg:col-span-3 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
           <div className="px-4 py-3.5 sm:px-5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50 flex items-center gap-2.5">
-            <span className="size-8 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+            <span className="size-8 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
               <Megaphone className="size-4" />
             </span>
             <h2 className="text-sm font-bold text-foreground">Compose Notice</h2>
@@ -183,7 +183,7 @@ export function SuperAdminPlatformNotices() {
                 <Select value={targetType} onValueChange={setTargetType}>
                   <SelectTrigger className="h-9.5 text-xs rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-700 px-3.5">
                     <div className="flex items-center gap-2 truncate">
-                      <Users className="size-3.5 text-[#0D9488] shrink-0" />
+                      <Users className="size-3.5 text-brand shrink-0" />
                       <SelectValue />
                     </div>
                   </SelectTrigger>
@@ -204,7 +204,7 @@ export function SuperAdminPlatformNotices() {
                   <Select value={selectedSchool} onValueChange={setSelectedSchool}>
                     <SelectTrigger className="h-9.5 text-xs rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-700 px-3.5">
                       <div className="flex items-center gap-2 truncate">
-                        <Building2 className="size-3.5 text-[#0D9488] shrink-0" />
+                        <Building2 className="size-3.5 text-brand shrink-0" />
                         <SelectValue placeholder="Select a school" />
                       </div>
                     </SelectTrigger>
@@ -259,7 +259,7 @@ export function SuperAdminPlatformNotices() {
               <span className="text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground shrink-0">
                 Banner Preview
               </span>
-              <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] text-[11px] font-medium max-w-sm truncate">
+              <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 text-[11px] font-medium max-w-sm truncate">
                 <Bell className="size-3 shrink-0" />
                 <span className="truncate">{title || "Your notice title will appear here"}</span>
               </div>
@@ -278,7 +278,7 @@ export function SuperAdminPlatformNotices() {
             </Button>
             <Button
               size="sm"
-              className="h-9 px-5 text-xs font-semibold rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white gap-1.5 shadow-xs cursor-pointer"
+              className="h-9 px-5 text-xs font-semibold rounded-full bg-brand hover:bg-brand/90 text-white gap-1.5 shadow-xs cursor-pointer"
               onClick={handleSend}
               disabled={sending}
             >
@@ -301,18 +301,18 @@ export function SuperAdminPlatformNotices() {
         <div className="lg:col-span-2 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
           <div className="px-4 py-3.5 sm:px-5 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="size-8 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+              <span className="size-8 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
                 <History className="size-4" />
               </span>
               <h2 className="text-sm font-bold text-foreground">History</h2>
-              <span className="inline-flex items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] px-2 py-0.5 text-[10.5px] font-semibold tabular-nums">
+              <span className="inline-flex items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 px-2 py-0.5 text-[10.5px] font-semibold tabular-nums">
                 {(historyData?.platformNotices || []).length}
               </span>
             </div>
             <button
               type="button"
               onClick={() => refetchHistory()}
-              className="inline-flex items-center gap-1 h-7.5 px-2.5 rounded-full border border-slate-200/80 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] font-semibold text-muted-foreground hover:text-[#0F766E] hover:bg-[#E6F4F1]/50 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 h-7.5 px-2.5 rounded-full border border-slate-200/80 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] font-semibold text-muted-foreground hover:text-brand hover:bg-brand/10 transition-colors cursor-pointer"
             >
               <RotateCcw className="size-3" />
               <span>Refresh</span>
@@ -331,7 +331,7 @@ export function SuperAdminPlatformNotices() {
             </div>
           ) : (historyData?.platformNotices || []).length === 0 ? (
             <div className="py-14 px-4 text-center flex flex-col items-center justify-center">
-              <div className="size-11 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center mb-2.5">
+              <div className="size-11 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center mb-2.5">
                 <FileText className="size-5" />
               </div>
               <p className="text-sm font-bold text-foreground">No notices yet</p>
@@ -378,7 +378,7 @@ export function SuperAdminPlatformNotices() {
                     {notice.content}
                   </p>
                   <div className="flex items-center justify-between gap-2 pt-1 text-[10.5px] text-muted-foreground">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#E6F4F1]/70 dark:bg-[#0D9488]/15 text-[#0F766E] dark:text-[#2DD4BF] px-2 py-0.5 font-semibold">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-brand/10/70 dark:bg-brand/15 text-brand dark:text-blue-300 px-2 py-0.5 font-semibold">
                       <Users className="size-2.5" />
                       {getTargetLabel(notice.target)}
                     </span>

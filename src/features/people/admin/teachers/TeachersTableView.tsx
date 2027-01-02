@@ -6,16 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Pencil, Trash2, Eye, MoreVertical, Mail, Briefcase, GraduationCap } from "lucide-react";
 import { LazyMotion, domMax, m, AnimatePresence } from "framer-motion";
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogAction,
-  AlertDialogCancel,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { 
   DropdownMenu,
   DropdownMenuContent,
@@ -114,10 +105,10 @@ export function TeachersTableView({
                       )}
                       {canDelete && (
                         <DropdownMenuItem
-                          className="cursor-pointer text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-950/20"
+                          className="cursor-pointer rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium text-rose-600 dark:text-rose-400 focus:text-rose-600 dark:focus:text-rose-400 focus:bg-rose-500/10"
                           onSelect={() => setDeletingId(teacher.id)}
                         >
-                          <Trash2 className="mr-2 h-4 w-4" aria-hidden="true" />
+                          <Trash2 className="size-4 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true" />
                           <span>Move to Trash</span>
                         </DropdownMenuItem>
                       )}
@@ -220,10 +211,10 @@ export function TeachersTableView({
                                     <>
                                       <DropdownMenuSeparator className="my-1" />
                                       <DropdownMenuItem
-                                        className="cursor-pointer rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium text-red-600 dark:text-red-400 focus:text-red-600 dark:focus:text-red-400 focus:bg-red-50 dark:focus:bg-red-950/30"
+                                        className="cursor-pointer rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium text-rose-600 dark:text-rose-400 focus:text-rose-600 dark:focus:text-rose-400 focus:bg-rose-500/10"
                                         onSelect={() => setDeletingId(teacher.id)}
                                       >
-                                        <Trash2 className="size-4 shrink-0" aria-hidden="true" />
+                                        <Trash2 className="size-4 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true" />
                                         <span>Move to Trash</span>
                                       </DropdownMenuItem>
                                     </>
@@ -244,32 +235,23 @@ export function TeachersTableView({
       </Card>
 
       {canDelete && (
-        <AlertDialog
+        <ConfirmDialog
           open={Boolean(deletingTeacher)}
           onOpenChange={(open) => {
             if (!open) setDeletingId(null);
           }}
-        >
-          <AlertDialogContent className="rounded-3xl">
-            <AlertDialogHeader>
-              <AlertDialogTitle>Move Teacher to Trash</AlertDialogTitle>
-              <AlertDialogDescription>
-                This will move <strong>{deletingTeacher?.name}</strong> to Trash. They can be restored within 30 days before permanent deletion.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel className="rounded-full" onClick={() => setDeletingId(null)}>
-                Cancel
-              </AlertDialogCancel>
-              <AlertDialogAction
-                className="rounded-full bg-red-600 hover:bg-red-700 text-white"
-                onClick={() => deletingTeacher && onDelete(deletingTeacher.id)}
-              >
-                Move to Trash
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+          title="Move Teacher to Trash"
+          description={
+            <>
+              This will move <strong className="font-semibold text-foreground">{deletingTeacher?.name}</strong> to Trash. They can be restored within 30 days before permanent deletion.
+            </>
+          }
+          confirmLabel="Move to Trash"
+          onCancel={() => setDeletingId(null)}
+          onConfirm={() => {
+            if (deletingTeacher) onDelete(deletingTeacher.id);
+          }}
+        />
       )}
     </>
   );

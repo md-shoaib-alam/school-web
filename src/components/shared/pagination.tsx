@@ -136,9 +136,23 @@ export function Pagination({
   };
 
   return (
-    <div className="flex flex-col items-center justify-between py-4 border-t border-border/50 gap-4 sm:gap-5 mt-4">
-      {/* Top Row: Rows Selector + Page Navigation (Shared Row on Both Mobile & Desktop) */}
-      <div className={`flex items-center ${onLimitChange ? "justify-between" : "justify-center"} w-full gap-3 sm:gap-6`}>
+    <div className="flex flex-col sm:flex-row items-center justify-between py-3 border-t border-border/50 gap-3">
+      {/* Showing entries text: left on desktop, below on mobile */}
+      <p className="order-2 sm:order-1 text-xs text-muted-foreground text-center sm:text-left tabular-nums">
+        Showing{" "}
+        <span className="font-semibold text-foreground">
+          {Math.min((currentPage - 1) * itemsPerPage + 1, totalItems)}
+        </span>
+        –
+        <span className="font-semibold text-foreground">
+          {Math.min(currentPage * itemsPerPage, totalItems)}
+        </span>
+        {" of "}
+        <span className="font-semibold text-foreground">{totalItems}</span> entries
+      </p>
+
+      {/* Right side: Rows Selector + Page Navigation */}
+      <div className={`order-1 sm:order-2 flex items-center ${onLimitChange ? "justify-between sm:justify-end w-full sm:w-auto" : "justify-center"} gap-3 sm:gap-4`}>
         {onLimitChange && (
           <div className="flex items-center gap-1.5 sm:gap-2">
             <span className="hidden sm:inline text-xs text-muted-foreground whitespace-nowrap">
@@ -148,7 +162,7 @@ export function Pagination({
               value={(itemsPerPage || 15).toString()}
               onValueChange={(v) => handleLimitChange(parseInt(v))}
             >
-              <SelectTrigger className="h-8 w-[64px] sm:w-[72px] rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium px-3 shadow-2xs">
+              <SelectTrigger className="h-8 w-[64px] sm:w-[70px] rounded-full border-slate-200/90 dark:border-zinc-800 bg-card text-xs font-medium px-3">
                 <SelectValue placeholder={(itemsPerPage || 15).toString()} />
               </SelectTrigger>
               <SelectContent className="rounded-2xl p-1">
@@ -169,7 +183,7 @@ export function Pagination({
               <Button
                 variant="outline"
                 size="icon"
-                className="size-7 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs"
+                className="size-7 rounded-full border-slate-200/90 dark:border-zinc-800 bg-card"
                 disabled={currentPage <= 1}
                 onClick={() => handlePageChange(currentPage - 1)}
               >
@@ -184,7 +198,7 @@ export function Pagination({
               <Button
                 variant="outline"
                 size="icon"
-                className="size-7 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs"
+                className="size-7 rounded-full border-slate-200/90 dark:border-zinc-800 bg-card"
                 disabled={currentPage >= totalPages}
                 onClick={() => handlePageChange(currentPage + 1)}
               >
@@ -197,7 +211,7 @@ export function Pagination({
               <Button
                 variant="outline"
                 size="icon"
-                className="size-8 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs"
+                className="size-8 rounded-full border-slate-200/90 dark:border-zinc-800 bg-card"
                 disabled={currentPage <= 1}
                 onClick={() => handlePageChange(currentPage - 1)}
               >
@@ -211,7 +225,7 @@ export function Pagination({
               <Button
                 variant="outline"
                 size="icon"
-                className="size-8 rounded-full border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs"
+                className="size-8 rounded-full border-slate-200/90 dark:border-zinc-800 bg-card"
                 disabled={currentPage >= totalPages}
                 onClick={() => handlePageChange(currentPage + 1)}
               >
@@ -221,20 +235,6 @@ export function Pagination({
           </>
         )}
       </div>
-
-      {/* Showing entries text: Rendered at the bottom on both Mobile & Desktop with extra spacing */}
-      <p className="text-xs sm:text-sm text-muted-foreground text-center pt-2 sm:pt-2.5">
-        Showing{" "}
-        <span className="font-semibold text-brand dark:text-blue-400">
-          {Math.min((currentPage - 1) * itemsPerPage + 1, totalItems)}
-        </span>
-        {" to "}
-        <span className="font-semibold text-brand dark:text-blue-400">
-          {Math.min(currentPage * itemsPerPage, totalItems)}
-        </span>
-        {" of "}
-        <span className="font-medium text-foreground">{totalItems}</span> entries
-      </p>
     </div>
   );
 }

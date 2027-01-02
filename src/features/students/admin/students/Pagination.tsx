@@ -100,7 +100,7 @@ function PaginationPages({
             key={page}
             variant={currentPage === page ? "default" : "outline"}
             size="icon"
-            className={`${isMobile ? "size-7 text-xs" : "size-8 text-sm"} rounded-full ${currentPage === page ? "bg-[#0D9488] hover:bg-[#0F766E] text-white" : ""}`}
+            className={`${isMobile ? "size-7 text-xs" : "size-8 text-sm"} rounded-full ${currentPage === page ? "bg-brand hover:bg-brand/90 text-white" : ""}`}
             onClick={() => onPageChange(page)}
           >
             {page}
@@ -221,11 +221,11 @@ export function Pagination({
       {/* Showing entries text: Rendered at the bottom on both Mobile & Desktop with extra spacing */}
       <p className="text-xs sm:text-sm text-muted-foreground text-center pt-2 sm:pt-2.5">
         Showing{" "}
-        <span className="font-semibold text-[#0D9488] dark:text-teal-400">
+        <span className="font-semibold text-brand dark:text-blue-400">
           {Math.min((currentPage - 1) * itemsPerPage + 1, totalItems)}
         </span>
         {" to "}
-        <span className="font-semibold text-[#0D9488] dark:text-teal-400">
+        <span className="font-semibold text-brand dark:text-blue-400">
           {Math.min(currentPage * itemsPerPage, totalItems)}
         </span>
         {" of "}

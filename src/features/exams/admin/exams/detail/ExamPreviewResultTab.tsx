@@ -9,7 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ArrowRight } from 'lucide-react';
 import { ProcessedExam } from '../active/ActiveExamTableRow';
-import { fetchAllStudents, apiFetch } from '@/lib/api';
+import { previewResults } from "../preview-results";
+import { fetchAllStudents } from '@/lib/api';
 
 interface ExamPreviewResultTabProps {
   exam: ProcessedExam;
@@ -43,20 +44,18 @@ export function ExamPreviewResultTab({ exam, onNavigatePublish }: ExamPreviewRes
         const sections = classIds.length ? classIds : [exam.classId];
         const resultsMap: Record<string, Record<string, number>> = {};
         const resultStudentIds = new Set<string>();
-        const [rosters] = await Promise.all([
-          Promise.all(sections.map(classId => fetchAllStudents({ classId }))),
-          Promise.all(subjects.map(async sub => {
-            const res = await apiFetch(`/api/exams/results?examId=${sub.id}`, { signal });
-            if (!res.ok) throw new Error("Unable to load results");
-            const results = (await res.json()).results ?? [];
-            const marks: Record<string, number> = {};
-            for (const row of results) {
-              marks[row.studentId] = Number(row.marksObtained);
-              if (row.studentId) resultStudentIds.add(row.studentId);
-            }
-            resultsMap[sub.id] = marks;
-          })),
+        const [rosters, results] = await Promise.all([
+          Promise.all(sections.map(classId => fetchAllStudents({ classId }, signal))),
+          previewResults(subjects.map(subject => subject.id), signal),
         ]);
+        for (const subject of subjects) {
+          const marks: Record<string, number> = {};
+          for (const row of results.get(subject.id)?.values() ?? []) {
+            marks[row.studentId] = Number(row.marksObtained);
+            resultStudentIds.add(row.studentId);
+          }
+          resultsMap[subject.id] = marks;
+        }
         const studentList = rosters.flat();
         // Deduplicate students by id
         const uniqueStudentsMap = new Map<string, any>();

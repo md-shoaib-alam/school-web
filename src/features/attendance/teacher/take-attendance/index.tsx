@@ -566,7 +566,7 @@ export function TeacherAttendance({ initialClassId = "", initialDate, onBack }: 
                     type="button"
                     className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs hover:bg-slate-50 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer shrink-0"
                   >
-                    <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
+                    <span className="grid size-5 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300">
                       <Users className="size-3.5" />
                     </span>
                     <span className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-100 whitespace-nowrap">
@@ -592,7 +592,7 @@ export function TeacherAttendance({ initialClassId = "", initialDate, onBack }: 
                         }}
                         className={cn(
                           "rounded-xl text-xs font-medium cursor-pointer flex items-center justify-between",
-                          isSelected && "bg-[#E6F4F1] text-[#0F766E] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF] font-semibold"
+                          isSelected && "bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300 font-semibold"
                         )}
                       >
                         <span>{label}</span>
@@ -604,7 +604,7 @@ export function TeacherAttendance({ initialClassId = "", initialDate, onBack }: 
               </DropdownMenu>
             ) : (
               <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs shrink-0">
-                <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
+                <span className="grid size-5 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300">
                   <Users className="size-3.5" />
                 </span>
                 <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-100 whitespace-nowrap">
@@ -629,7 +629,7 @@ export function TeacherAttendance({ initialClassId = "", initialDate, onBack }: 
                     setSaved(false);
                   }
                 }}
-                className="w-full h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 shadow-2xs text-xs font-semibold text-foreground [&_svg]:text-[#0D9488] dark:[&_svg]:text-[#2DD4BF]"
+                className="w-full h-9 rounded-full bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 shadow-2xs text-xs font-semibold text-foreground [&_svg]:text-brand dark:[&_svg]:text-blue-300"
               />
             </div>
           </div>
@@ -667,17 +667,17 @@ export function TeacherAttendance({ initialClassId = "", initialDate, onBack }: 
                       className={cn(
                         "flex-1 min-w-[148px] rounded-xl border px-3 py-2.5 text-left text-xs transition-all cursor-pointer disabled:opacity-50",
                         isActive
-                          ? "border-[#0D9488] bg-[#E6F4F1]/70 dark:bg-teal-950/50 dark:border-teal-600 shadow-2xs"
-                          : "border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 hover:border-[#0D9488]/50 hover:bg-slate-50/70 dark:hover:bg-zinc-800/60"
+                          ? "border-brand bg-brand/10/70 dark:bg-brand/20 dark:border-teal-600 shadow-2xs"
+                          : "border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 hover:border-brand/50 hover:bg-slate-50/70 dark:hover:bg-zinc-800/60"
                       )}
                     >
                       <span className="flex items-center justify-between gap-1.5 text-[10.5px] font-medium text-muted-foreground">
                         <span className="inline-flex items-center gap-1">
-                          {isActive && <span className="size-1.5 rounded-full bg-[#0D9488]" />}
+                          {isActive && <span className="size-1.5 rounded-full bg-brand" />}
                           P{slot.periodNumber}
                         </span>
                         {slot.marked > 0 && (
-                          <span className="rounded-full bg-[#E6F4F1] dark:bg-teal-950 px-1.5 py-0.5 text-[9.5px] font-semibold text-[#0D9488] dark:text-teal-300 tabular-nums">
+                          <span className="rounded-full bg-brand/10 dark:bg-teal-950 px-1.5 py-0.5 text-[9.5px] font-semibold text-brand dark:text-blue-300 tabular-nums">
                             {slot.marked}
                           </span>
                         )}
@@ -788,7 +788,7 @@ export function TeacherAttendance({ initialClassId = "", initialDate, onBack }: 
         </div>
       ) : students.length === 0 ? (
         <div className="bg-white dark:bg-zinc-950 rounded-2xl border border-slate-200/80 dark:border-zinc-800/80 text-center py-16">
-          <div className="size-11 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center mx-auto mb-3">
+          <div className="size-11 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center mx-auto mb-3">
             <Users className="size-5" />
           </div>
           <p className="text-muted-foreground text-sm">
@@ -816,7 +816,7 @@ export function TeacherAttendance({ initialClassId = "", initialDate, onBack }: 
                   >
                     <div className="flex items-center justify-between gap-2.5">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="size-9 rounded-full bg-[#E6F4F1] dark:bg-teal-950/50 border border-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] font-bold text-xs flex items-center justify-center shrink-0">
+                        <div className="size-9 rounded-full bg-brand/10 dark:bg-brand/20 border border-brand/20 text-brand dark:text-blue-300 font-bold text-xs flex items-center justify-center shrink-0">
                           {getInitials(student.name)}
                         </div>
                         <div className="min-w-0 flex-1">
@@ -845,7 +845,7 @@ export function TeacherAttendance({ initialClassId = "", initialDate, onBack }: 
                             size="icon"
                             className={cn(
                               "size-8 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 shrink-0 cursor-pointer",
-                              (studentNotes[student.id] ?? record?.note) && "text-[#0D9488] dark:text-[#2DD4BF]"
+                              (studentNotes[student.id] ?? record?.note) && "text-brand dark:text-blue-300"
                             )}
                             title={(studentNotes[student.id] ?? record?.note) ? "View/edit note" : "Add note"}
                           >
@@ -942,7 +942,7 @@ export function TeacherAttendance({ initialClassId = "", initialDate, onBack }: 
                           </td>
                           <td className="px-4 py-3 whitespace-nowrap">
                             <div className="flex items-center gap-3">
-                              <div className="size-9 rounded-full bg-[#E6F4F1] dark:bg-teal-950/50 border border-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] font-bold text-xs flex items-center justify-center shrink-0">
+                              <div className="size-9 rounded-full bg-brand/10 dark:bg-brand/20 border border-brand/20 text-brand dark:text-blue-300 font-bold text-xs flex items-center justify-center shrink-0">
                                 {getInitials(student.name)}
                               </div>
                               <div className="flex items-center gap-1.5">
@@ -991,7 +991,7 @@ export function TeacherAttendance({ initialClassId = "", initialDate, onBack }: 
                                   size="icon"
                                   className={cn(
                                     "size-8 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 cursor-pointer",
-                                    (studentNotes[student.id] ?? record?.note) && "text-[#0D9488] dark:text-[#2DD4BF]"
+                                    (studentNotes[student.id] ?? record?.note) && "text-brand dark:text-blue-300"
                                   )}
                                   title={(studentNotes[student.id] ?? record?.note) ? "View/edit note" : "Add note"}
                                 >

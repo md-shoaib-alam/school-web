@@ -25,7 +25,7 @@ export function SuccessModal({ summary, onSuccess }: SuccessModalProps) {
 
         {/* Success Checkmark Icon */}
         <div className="mx-auto flex items-center justify-center pt-1">
-          <div className="size-16 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center ring-8 ring-[#E6F4F1]/50 dark:ring-[#0D9488]/10">
+          <div className="size-16 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center ring-8 ring-brand/5 dark:ring-brand/10">
             <Check className="size-8 stroke-[2.75]" />
           </div>
         </div>

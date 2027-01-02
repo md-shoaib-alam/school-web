@@ -293,7 +293,7 @@ function UserBell({ currentUserId }: { currentUserId: string }) {
           title={stale ? "Unread count may be out of date. Retrying…" : undefined}
           aria-expanded={open}
           className={cn(
-            "relative size-8.5 sm:size-9 shrink-0 rounded-xl border bg-card/80 text-foreground hover:bg-muted shadow-2xs cursor-pointer p-0 focus-visible:ring-0 focus-visible:border-brand",
+            "relative size-8.5 sm:size-9 shrink-0 rounded-full border bg-card/80 text-foreground hover:bg-muted shadow-2xs cursor-pointer p-0 focus-visible:ring-0 focus-visible:border-brand",
             open && "border-brand bg-brand/5 text-brand"
           )}
         >

@@ -5,13 +5,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Map as MapIcon, Truck, Bus, Pencil, Eye, Plus, Users, MapPin, MoreVertical } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Map as MapIcon, Truck, Bus, Pencil, Eye, Plus, Users, MapPin } from "lucide-react";
+import { RowActionsMenu } from "@/components/shared/row-actions-menu";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { formatVehicleType } from "./TransportDialogs";
@@ -202,45 +197,29 @@ export function RoutesAndVehiclesView({
                               {studentCount} {studentCount === 1 ? "Student" : "Students"}
                             </Badge>
                           </button>
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <button
-                                type="button"
-                                aria-label={`Actions for ${r.name}`}
-                                className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-slate-100 hover:text-foreground dark:hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
-                              >
-                                <MoreVertical className="size-4" />
-                              </button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent
-                              align="end"
-                              className="w-44 rounded-2xl border-slate-200/90 dark:border-zinc-800 p-1.5 shadow-lg"
-                            >
-                              <DropdownMenuItem
-                                onClick={() => router.push(`/${slug}/transport-fee/${encodeURIComponent(r.name)}`)}
-                                className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium cursor-pointer"
-                              >
-                                <Eye className="size-4 text-brand dark:text-blue-400" />
-                                View Details
-                              </DropdownMenuItem>
-                              {onViewStudents && (
-                                <DropdownMenuItem
-                                  onClick={() => onViewStudents(r.id)}
-                                  className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium cursor-pointer"
-                                >
-                                  <Users className="size-4 text-brand dark:text-blue-400" />
-                                  View Students
-                                </DropdownMenuItem>
-                              )}
-                              <DropdownMenuItem
-                                onClick={() => onEditRoute(r)}
-                                className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium cursor-pointer"
-                              >
-                                <Pencil className="size-4 text-muted-foreground" />
-                                Edit Route
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
+                          <RowActionsMenu
+                            ariaLabel={`Actions for ${r.name}`}
+                            items={[
+                              {
+                                label: "View Details",
+                                icon: <Eye />,
+                                tone: "brand",
+                                onSelect: () => router.push(`/${slug}/transport-fee/${encodeURIComponent(r.name)}`),
+                              },
+                              {
+                                label: "View Students",
+                                icon: <Users />,
+                                tone: "brand",
+                                hidden: !onViewStudents,
+                                onSelect: () => onViewStudents?.(r.id),
+                              },
+                              {
+                                label: "Edit Route",
+                                icon: <Pencil />,
+                                onSelect: () => onEditRoute(r),
+                              },
+                            ]}
+                          />
                         </div>
                       </div>
                     );
@@ -305,45 +284,29 @@ export function RoutesAndVehiclesView({
                               </button>
                             </TableCell>
                             <TableCell className="pr-6 py-3.5 text-right">
-                              <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <button
-                                    type="button"
-                                    aria-label={`Actions for ${r.name}`}
-                                    className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-slate-100 hover:text-foreground dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-                                  >
-                                    <MoreVertical className="size-4" />
-                                  </button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent
-                                  align="end"
-                                  className="w-44 rounded-2xl border-slate-200/90 dark:border-zinc-800 p-1.5 shadow-lg"
-                                >
-                                  <DropdownMenuItem
-                                    onClick={() => router.push(`/${slug}/transport-fee/${encodeURIComponent(r.name)}`)}
-                                    className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium cursor-pointer"
-                                  >
-                                    <Eye className="size-4 text-brand dark:text-blue-400" />
-                                    View Details
-                                  </DropdownMenuItem>
-                                  {onViewStudents && (
-                                    <DropdownMenuItem
-                                      onClick={() => onViewStudents(r.id)}
-                                      className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium cursor-pointer"
-                                    >
-                                      <Users className="size-4 text-brand dark:text-blue-400" />
-                                      View Students
-                                    </DropdownMenuItem>
-                                  )}
-                                  <DropdownMenuItem
-                                    onClick={() => onEditRoute(r)}
-                                    className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium cursor-pointer"
-                                  >
-                                    <Pencil className="size-4 text-muted-foreground" />
-                                    Edit Route
-                                  </DropdownMenuItem>
-                                </DropdownMenuContent>
-                              </DropdownMenu>
+                              <RowActionsMenu
+                                ariaLabel={`Actions for ${r.name}`}
+                                items={[
+                                  {
+                                    label: "View Details",
+                                    icon: <Eye />,
+                                    tone: "brand",
+                                    onSelect: () => router.push(`/${slug}/transport-fee/${encodeURIComponent(r.name)}`),
+                                  },
+                                  {
+                                    label: "View Students",
+                                    icon: <Users />,
+                                    tone: "brand",
+                                    hidden: !onViewStudents,
+                                    onSelect: () => onViewStudents?.(r.id),
+                                  },
+                                  {
+                                    label: "Edit Route",
+                                    icon: <Pencil />,
+                                    onSelect: () => onEditRoute(r),
+                                  },
+                                ]}
+                              />
                             </TableCell>
                           </TableRow>
                         );
@@ -414,29 +377,19 @@ export function RoutesAndVehiclesView({
                         <span className={`size-1.5 rounded-full shrink-0 ${isActive ? "bg-emerald-500" : "bg-rose-500"}`} />
                         {v.status}
                       </Badge>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <button
-                            type="button"
-                            aria-label={`Actions for ${v.number}`}
-                            className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-slate-200/70 hover:text-foreground dark:hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
-                          >
-                            <MoreVertical className="size-4" />
-                          </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent
-                          align="end"
-                          className="w-40 rounded-2xl border-slate-200/90 dark:border-zinc-800 p-1.5 shadow-lg"
-                        >
-                          <DropdownMenuItem
-                            onClick={() => onEditVehicle(v)}
-                            className="rounded-xl px-2.5 py-2 gap-2.5 text-[13px] font-medium cursor-pointer"
-                          >
-                            <Pencil className="size-4 text-brand dark:text-blue-400" />
-                            Edit Vehicle
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                      <RowActionsMenu
+                        ariaLabel={`Actions for ${v.number}`}
+                        contentClassName="w-40"
+                        triggerClassName="hover:bg-slate-200/70"
+                        items={[
+                          {
+                            label: "Edit Vehicle",
+                            icon: <Pencil />,
+                            tone: "brand",
+                            onSelect: () => onEditVehicle(v),
+                          },
+                        ]}
+                      />
                     </div>
                   </div>
                 );

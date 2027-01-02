@@ -26,7 +26,7 @@ export {
 // Academic Hooks
 export { 
   useClasses, useTeachers, 
-  useStudents, useParents, useNotices, useStaff, 
+  useStudents, useParents, useNotices, useStaff, useRoleDirectory,
   useCustomRoles, useFees, useAttendance,
   useCreateCustomRole, useUpdateCustomRole, useDeleteCustomRole, useAssignRoleToUser
 } from './hooks/academic.hooks'

@@ -24,7 +24,7 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import { BarChart3, TrendingUp, AlertTriangle } from "lucide-react";
-import { AttendanceRecord } from "@/types";
+import { useAppStore } from "@/store/use-app-store";
 import { AttendanceSummary, DailyAttendance, attendanceChartConfig } from "./types";
 import { SummaryCardSkeleton, ChartSkeleton } from "./SummaryComponents";
 
@@ -38,55 +38,41 @@ export function AttendanceReport() {
 
   const { data: classes = [] } = useClassOptions();
 
-  const {
-    data: records = [],
-    isPending: loading,
-    error,
-  } = useQuery({
-    queryKey: ["attendance", "report", selectedClass],
-    queryFn: async () => {
-      const params = new URLSearchParams();
+  const user = useAppStore(state => state.currentUser);
+  type Day = { date: string; present: number; absent: number; total: number };
+  const { data: days = [], isPending: loading, error } = useQuery({
+    queryKey: ["attendance", "report", user?.tenantId, user?.id, selectedClass],
+    enabled: !!user,
+    queryFn: async ({ signal }): Promise<Day[]> => {
+      const params = new URLSearchParams({ mode: "daily-report", limit: "1000" });
       if (selectedClass !== "all") params.set("classId", selectedClass);
-      params.set("limit", "1000"); // Server caps a page at 1000 — grab the full report window
-      const res = await apiFetch(`/api/attendance?${params.toString()}`);
+      const res = await apiFetch(`/api/attendance?${params}`, { signal });
       if (!res.ok) throw new Error(`Failed to fetch attendance (${res.status})`);
       const data = await res.json();
-      return (data.records || []) as AttendanceRecord[];
+      if (!Array.isArray(data.days)) throw new Error("Attendance summary unavailable");
+      return data.days;
     },
   });
 
   const summary: AttendanceSummary = useMemo(() => {
-    const present = records.filter((r) => r.status === "present").length;
-    const absent = records.filter((r) => r.status === "absent").length;
-    const total = records.length || 1;
-    return {
-      present,
-      absent,
-      total: records.length,
-      presentPct: ((present / total) * 100).toFixed(1),
-      absentPct: ((absent / total) * 100).toFixed(1),
-    };
-  }, [records]);
-
-  const dailyData: DailyAttendance[] = useMemo(() => {
-    const dateMap = new Map<
-      string,
-      { present: number; absent: number }
-    >();
-    for (const r of records) {
-      const d = new Date(r.date).toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-      });
-      const entry = dateMap.get(d) || { present: 0, absent: 0 };
-      if (r.status === "present") entry.present++;
-      else if (r.status === "absent") entry.absent++;
-      dateMap.set(d, entry);
+    let present = 0, absent = 0, total = 0;
+    for (const day of days) {
+      present += day.present;
+      absent += day.absent;
+      total += day.total;
     }
-    return Array.from(dateMap.entries())
-      .slice(-7)
-      .map(([date, data]) => ({ date, ...data }));
-  }, [records]);
+    return {
+      present, absent, total,
+      presentPct: ((present / (total || 1)) * 100).toFixed(1),
+      absentPct: ((absent / (total || 1)) * 100).toFixed(1),
+    };
+  }, [days]);
+
+  const dailyData: DailyAttendance[] = useMemo(() =>
+    days.slice(0, 7).reverse().map(({ date, present, absent }) => ({
+      date: new Date(date).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }),
+      present, absent,
+    })), [days]);
 
   const summaryCards = [
     {
@@ -148,7 +134,7 @@ export function AttendanceReport() {
           </SelectContent>
         </Select>
         <span className="inline-flex items-center h-9 px-3.5 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-semibold text-slate-600 dark:text-zinc-300 shadow-2xs shrink-0 tabular-nums">
-          {records.length.toLocaleString()} records
+          {summary.total.toLocaleString()} records
         </span>
       </div>
 

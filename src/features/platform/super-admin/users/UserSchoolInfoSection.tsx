@@ -44,7 +44,7 @@ export function UserSchoolInfoSection({
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Building2 className="size-4 text-[#0D9488]" />
+          <Building2 className="size-4 text-brand" />
           <h3 className="font-bold text-xs sm:text-sm text-foreground">
             School Information
           </h3>
@@ -57,7 +57,7 @@ export function UserSchoolInfoSection({
               variant="outline"
               size="sm"
               disabled={isSaving}
-              className="h-7.5 px-3 rounded-full border-[#0D9488]/30 bg-[#E6F4F1]/60 hover:bg-[#E6F4F1] text-[#0F766E] dark:text-[#2DD4BF] text-xs font-semibold gap-1.5 shadow-2xs cursor-pointer"
+              className="h-7.5 px-3 rounded-full border-brand/30 bg-brand/10 hover:bg-brand/10 text-brand dark:text-blue-300 text-xs font-semibold gap-1.5 shadow-2xs cursor-pointer"
             >
               <ArrowRightLeft className="size-3" />
               <span>{tenant ? "Change School" : "Assign"}</span>
@@ -96,7 +96,7 @@ export function UserSchoolInfoSection({
                   onClick={() => onRequestSchoolChange(null)}
                   className={`w-full flex items-center justify-between p-2 rounded-xl text-left text-xs transition-colors cursor-pointer ${
                     !tenant
-                      ? "bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] font-semibold"
+                      ? "bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 font-semibold"
                       : "hover:bg-accent text-foreground"
                   }`}
                 >
@@ -109,7 +109,7 @@ export function UserSchoolInfoSection({
                       <p className="text-[10px] text-muted-foreground">Global Admin / Unassigned</p>
                     </div>
                   </div>
-                  {!tenant && <Check className="size-3.5 text-[#0D9488] shrink-0" />}
+                  {!tenant && <Check className="size-3.5 text-brand shrink-0" />}
                 </button>
 
                 {filteredTenants.length === 0 ? (
@@ -124,12 +124,12 @@ export function UserSchoolInfoSection({
                         onClick={() => onRequestSchoolChange(t.id)}
                         className={`w-full flex items-center justify-between p-2 rounded-xl text-left text-xs transition-colors cursor-pointer ${
                           isCurrent
-                            ? "bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] font-semibold"
+                            ? "bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 font-semibold"
                             : "hover:bg-accent text-foreground"
                         }`}
                       >
                         <div className="flex items-center gap-2 min-w-0">
-                          <div className="size-6 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] flex items-center justify-center shrink-0">
+                          <div className="size-6 rounded-full bg-brand/10 dark:bg-brand/20 text-brand flex items-center justify-center shrink-0">
                             <Building2 className="size-3" />
                           </div>
                           <div className="truncate">
@@ -137,7 +137,7 @@ export function UserSchoolInfoSection({
                             <p className="text-[10px] text-muted-foreground truncate">{t.slug ? `/${t.slug}` : t.id}</p>
                           </div>
                         </div>
-                        {isCurrent && <Check className="size-3.5 text-[#0D9488] shrink-0" />}
+                        {isCurrent && <Check className="size-3.5 text-brand shrink-0" />}
                       </button>
                     );
                   })
@@ -171,7 +171,7 @@ export function UserSchoolInfoSection({
                 variant="outline"
                 size="sm"
                 onClick={onViewSchool}
-                className="h-7 px-3 rounded-full border-[#0D9488]/30 bg-[#E6F4F1]/60 hover:bg-[#0D9488] hover:text-white text-[#0F766E] dark:text-[#2DD4BF] text-[11px] font-semibold gap-1 transition-colors cursor-pointer"
+                className="h-7 px-3 rounded-full border-brand/30 bg-brand/10 hover:bg-brand hover:text-white text-brand dark:text-blue-300 text-[11px] font-semibold gap-1 transition-colors cursor-pointer"
               >
                 <span>View</span>
                 <ExternalLink className="size-3" />
@@ -194,7 +194,7 @@ export function UserSchoolInfoSection({
               variant="outline"
               size="sm"
               onClick={() => setIsSchoolPopoverOpen(true)}
-              className="h-7 px-3 rounded-full border-[#0D9488]/30 bg-[#E6F4F1]/60 hover:bg-[#0D9488] hover:text-white text-[#0F766E] dark:text-[#2DD4BF] text-[11px] font-semibold gap-1 transition-colors cursor-pointer"
+              className="h-7 px-3 rounded-full border-brand/30 bg-brand/10 hover:bg-brand hover:text-white text-brand dark:text-blue-300 text-[11px] font-semibold gap-1 transition-colors cursor-pointer"
             >
               <Plus className="size-3" />
               <span>Assign School</span>

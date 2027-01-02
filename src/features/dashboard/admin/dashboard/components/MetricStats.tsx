@@ -37,7 +37,7 @@ export function MetricStats({ isLoading, data }: MetricStatsProps) {
       <Card className="py-0 gap-0 rounded-2xl border border-slate-200/90 dark:border-zinc-800 shadow-2xs hover:shadow-sm transition-shadow">
         <CardContent className="p-3.5 sm:p-5">
           <div className="flex items-center gap-2.5 sm:gap-3.5">
-            <div className="size-9 sm:size-11 rounded-xl sm:rounded-2xl bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center shrink-0">
+            <div className="size-9 sm:size-11 rounded-xl sm:rounded-2xl bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
               <IndianRupee className="size-4 sm:size-5" />
             </div>
             <div className="min-w-0">

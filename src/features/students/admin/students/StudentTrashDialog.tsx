@@ -169,7 +169,7 @@ export function EntityTrashDialog({
                   variant="outline"
                   disabled={restoringId === item.logId}
                   onClick={() => void handleRestore(item)}
-                  className="h-8 rounded-full px-3.5 text-xs font-semibold gap-1.5 shrink-0 border-[#0D9488]/30 text-[#0D9488] hover:bg-[#E6F4F1] dark:text-teal-300 dark:hover:bg-teal-950/50 cursor-pointer"
+                  className="h-8 rounded-full px-3.5 text-xs font-semibold gap-1.5 shrink-0 border-brand/30 text-brand hover:bg-brand/10 dark:text-blue-300 dark:hover:bg-brand/20 cursor-pointer"
                 >
                   {restoringId === item.logId ? (
                     <Loader2 className="size-3.5 animate-spin" />

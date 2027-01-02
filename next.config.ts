@@ -2,8 +2,7 @@ import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs";
 
 // NEXT_PUBLIC_* values are embedded in client bundles at build time.
-if (process.env.NODE_ENV === "production" &&
-    (!process.env.NEXT_PUBLIC_API_URL || /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])[:/]/i.test(process.env.NEXT_PUBLIC_API_URL + "/"))) {
+if (process.env.NODE_ENV === "production" && !process.env.NEXT_PUBLIC_API_URL) {
   process.env.NEXT_PUBLIC_API_URL = "https://api.startintern.in/api";
 }
 

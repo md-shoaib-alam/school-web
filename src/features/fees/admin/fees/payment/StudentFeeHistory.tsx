@@ -99,7 +99,7 @@ export function StudentFeeHistory({ studentId, expanded = false, fees = [] }: { 
               </Badge>
             </div>
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground capitalize">
-              <span className="text-[#0D9488] dark:text-teal-300 shrink-0" aria-hidden="true">
+              <span className="text-brand dark:text-blue-300 shrink-0" aria-hidden="true">
                 {paymentMethodIcons[r.paymentMethod] || <DollarSign className="size-3.5" />}
               </span>
               <span>{r.paidDate} · {r.paymentMethod}</span>
@@ -118,7 +118,7 @@ export function StudentFeeHistory({ studentId, expanded = false, fees = [] }: { 
             )}
             <div className="flex items-center justify-between border-t border-slate-200/70 dark:border-zinc-800 pt-2.5 text-xs sm:text-sm font-semibold">
               <span className="text-muted-foreground">Amount paid</span>
-              <span className="text-[#0D9488] dark:text-teal-300 tabular-nums">
+              <span className="text-brand dark:text-blue-300 tabular-nums">
                 ₹{r.paidAmount.toLocaleString("en-IN")}
               </span>
             </div>

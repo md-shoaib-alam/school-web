@@ -29,7 +29,7 @@ export function AssignmentGrid({
   if (assignments.length === 0) {
     return (
       <div className="text-center py-16 px-4 rounded-2xl border border-dashed border-slate-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 text-muted-foreground">
-        <div className="size-12 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] flex items-center justify-center mx-auto mb-3">
+        <div className="size-12 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center mx-auto mb-3">
           <FileText className="size-6" />
         </div>
         <p className="text-base font-bold text-foreground">No homework yet</p>
@@ -49,7 +49,7 @@ export function AssignmentGrid({
             className={`rounded-2xl border bg-white dark:bg-zinc-900 shadow-2xs ${
               overdue
                 ? "border-red-200 dark:border-red-800/80"
-                : "border-slate-200/90 dark:border-zinc-800 hover:border-[#0D9488]/30"
+                : "border-slate-200/90 dark:border-zinc-800 hover:border-brand/30"
             } hover:shadow-sm transition-all`}
           >
             <CardContent className="p-5">

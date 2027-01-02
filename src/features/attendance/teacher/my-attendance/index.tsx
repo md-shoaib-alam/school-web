@@ -85,7 +85,7 @@ export function TeacherMyAttendance() {
       {/* ── 1. Page Title (desktop) ── */}
       <div className="hidden lg:flex flex-wrap items-center justify-between gap-2.5">
         <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs min-w-0">
-          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+          <span className="grid size-5 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 shrink-0">
             <CalendarCheck className="size-3.5" />
           </span>
           <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap truncate">
@@ -123,7 +123,7 @@ export function TeacherMyAttendance() {
           <div
             ref={activePill}
             aria-hidden="true"
-            className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-[#0D9488] opacity-0 shadow-2xs will-change-transform"
+            className="pointer-events-none absolute left-0 top-0 z-0 rounded-full bg-brand opacity-0 shadow-2xs will-change-transform"
           />
 
           {MOBILE_TABS.map(({ id, label, icon: Icon }) => {

@@ -27,21 +27,24 @@ const screens = {
 export default function SchoolOperations({ view, children }: { view: keyof typeof screens; children?: React.ReactNode }) {
   const [title, Icon] = screens[view];
   const source = view === "refunds" ? "cash" : view === "rides" ? "transport" : view;
-  const { currentUser, currentTenantId } = useAppStore();
+  const currentUser = useAppStore(store => store.currentUser);
+  const currentTenantId = useAppStore(store => store.currentTenantId);
   const [date, setDate] = useState(today);
   const client = useQueryClient();
   const admin = currentUser?.role === "admin" || currentUser?.role === "super_admin";
   const query = useQuery({
-    queryKey: ["school-operations", currentTenantId, currentUser?.id, source, date],
+    queryKey: ["school-operations", currentTenantId, currentUser?.id, view, view === "cash" ? date : null],
     enabled: admin && !!date,
-    queryFn: () => api.get("/school-operations", { params: { view: source, date } }),
+    queryFn: ({ signal }) => api.get("/school-operations", { signal, params: { view: source, section: view, date } }),
   });
   const [receiptVersion, setReceiptVersion] = useState(0);
   const action = useMutation({
     mutationFn: (data: Record<string, unknown>) => api.post("/school-operations", data),
     onSuccess: async (result, input) => {
       toast.success(result.created === undefined ? "Saved" : result.created + " charges created");
-      await client.invalidateQueries();
+      await client.invalidateQueries({
+        predicate: ({ queryKey }) => /^(school-operations$|fees$|fee-|transport-|family-|receipt|student-balances)/.test(String(queryKey[0])),
+      });
       if (input.kind === "receipt-rule") setReceiptVersion(n => n + 1);
     },
     onError: (error: Error) => toast.error(error.message),

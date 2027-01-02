@@ -68,7 +68,7 @@ export function TenantFilters({
         size="icon"
         className={`size-7.5 rounded-full transition-colors cursor-pointer ${
           viewMode === "grid"
-            ? "bg-white dark:bg-zinc-900 text-[#0F766E] dark:text-[#2DD4BF] shadow-2xs font-semibold"
+            ? "bg-white dark:bg-zinc-900 text-brand dark:text-blue-300 shadow-2xs font-semibold"
             : "text-muted-foreground hover:text-foreground"
         }`}
         onClick={() => onViewModeChange("grid")}
@@ -81,7 +81,7 @@ export function TenantFilters({
         size="icon"
         className={`size-7.5 rounded-full transition-colors cursor-pointer ${
           viewMode === "table"
-            ? "bg-white dark:bg-zinc-900 text-[#0F766E] dark:text-[#2DD4BF] shadow-2xs font-semibold"
+            ? "bg-white dark:bg-zinc-900 text-brand dark:text-blue-300 shadow-2xs font-semibold"
             : "text-muted-foreground hover:text-foreground"
         }`}
         onClick={() => onViewModeChange("table")}

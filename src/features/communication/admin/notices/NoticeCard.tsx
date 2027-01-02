@@ -105,7 +105,7 @@ export function NoticeCard({
                     <AlertDialogAction
                       onClick={() => onDelete(notice.id)}
                       disabled={deleting}
-                      className="rounded-full bg-red-600 hover:bg-red-700 text-white cursor-pointer"
+                      className="rounded-full bg-rose-600 hover:bg-rose-700 text-white cursor-pointer"
                     >
                       {deleting ? "Deleting…" : "Delete"}
                     </AlertDialogAction>

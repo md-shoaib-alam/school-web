@@ -24,9 +24,9 @@ import { ClassSettingsCard } from "./class-settings-card";
 import { AttendanceSettingsCard } from "./attendance-settings-card";
 
 export function AdminSchoolSettings() {
-  const { currentTenantId, currentUser } = useAppStore();
+  const currentTenantId = useAppStore(store => store.currentTenantId);
   const client = useQueryClient();
-  const queryKey = useMemo(() => ["school-settings-form", currentTenantId, currentUser?.id], [currentTenantId, currentUser?.id]);
+  const queryKey = useMemo(() => ["tenant-settings", currentTenantId], [currentTenantId]);
   const { data, error } = useQuery({
     queryKey,
     enabled: !!currentTenantId,
@@ -74,8 +74,6 @@ export function AdminSchoolSettings() {
         }
         await client.cancelQueries({ queryKey });
         client.setQueryData(queryKey, next);
-        client.setQueryData(["tenant-settings", currentTenantId], next);
-        void client.invalidateQueries({ queryKey: ["working-days", currentTenantId] });
         dispatch({
           type: "SAVE_SUCCESS",
           payload: {

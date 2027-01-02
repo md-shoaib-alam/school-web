@@ -274,7 +274,7 @@ export function ParentSubscription() {
       <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-6 shadow-2xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
-            <div className="size-10 sm:size-11 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center shrink-0">
+            <div className="size-10 sm:size-11 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
               <Sparkles className="size-5" />
             </div>
             <div className="min-w-0">
@@ -289,7 +289,7 @@ export function ParentSubscription() {
 
           <Badge
             variant="outline"
-            className="self-start sm:self-center shrink-0 rounded-full border-[#0D9488]/25 bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 px-3 py-1 text-xs font-semibold capitalize"
+            className="self-start sm:self-center shrink-0 rounded-full border-brand/25 bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 px-3 py-1 text-xs font-semibold capitalize"
           >
             {refreshPending ? "Checking renewal" : `Current: ${activeSubscription?.planName || currentPlanId}`}
           </Badge>
@@ -380,7 +380,7 @@ export function ParentSubscription() {
                       </span>
                       {typeof val === "boolean" ? (
                         val ? (
-                          <span className="inline-flex size-5 items-center justify-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
+                          <span className="inline-flex size-5 items-center justify-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300">
                             <Check className="size-3 stroke-[3]" aria-hidden />
                           </span>
                         ) : (
@@ -418,7 +418,7 @@ export function ParentSubscription() {
                     <td key={idx} className="py-3.5 px-3 text-center">
                       {typeof val === "boolean" ? (
                         val ? (
-                          <span className="inline-flex size-5 items-center justify-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
+                          <span className="inline-flex size-5 items-center justify-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300">
                             <Check className="size-3 stroke-[3]" aria-hidden />
                           </span>
                         ) : (

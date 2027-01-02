@@ -296,7 +296,7 @@ export function TeacherSubjects() {
       <div className="space-y-5">
         <Header subjects={combinedSubjects} view={view} switchView={switchView} hideControls />
         <div className="text-center py-16 px-4 bg-white dark:bg-zinc-900 rounded-2xl border border-dashed border-slate-200 dark:border-zinc-800 shadow-2xs">
-          <div className="size-12 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] border border-[#0D9488]/20 flex items-center justify-center mx-auto mb-3">
+          <div className="size-12 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 border border-brand/20 flex items-center justify-center mx-auto mb-3">
             <BookOpen className="size-6" />
           </div>
           <h3 className="text-base sm:text-lg font-bold text-foreground">No Subjects Assigned</h3>
@@ -339,7 +339,7 @@ function Header({
     <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3.5">
       <div className="flex items-center gap-2.5 min-w-0">
         <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs min-w-0">
-          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 shrink-0">
+          <span className="grid size-5 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 shrink-0">
             <BookOpen className="size-3.5" />
           </span>
           <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap truncate">
@@ -407,8 +407,8 @@ function GridView({ subjects, slotsBySubject }: { subjects: SubjectInfo[], slots
               isLiveNow 
                 ? "ring-2 ring-emerald-500/70 border-emerald-300 dark:border-emerald-800 bg-emerald-50/20 dark:bg-emerald-900/10"
                 : isHappeningToday
-                ? "border-[#0D9488]/30 bg-[#E6F4F1]/20 dark:bg-[#0D9488]/5"
-                : "border-slate-200/90 dark:border-zinc-800 hover:border-[#0D9488]/30"
+                ? "border-brand/30 bg-brand/10/20 dark:bg-brand/5"
+                : "border-slate-200/90 dark:border-zinc-800 hover:border-brand/30"
             }`}
           >
             <CardContent className="p-5 flex-1 flex flex-col">

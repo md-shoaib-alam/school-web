@@ -17,6 +17,7 @@ import { useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/graphql/keys";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { Pagination } from "@/components/shared/pagination";
+import { ErrorState } from "@/components/shared/error-state";
 import { SearchInput } from "@/components/ui/search-input";
 import { EntityTrashDialog } from "../students/StudentTrashDialog";
 import { Unlink, UserPlus, MoreHorizontal, Trash2 } from "lucide-react";
@@ -27,16 +28,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 
 // Sub-components
 import { ParentsHeader } from "./ParentsHeader";
@@ -173,7 +165,7 @@ function validateEditForm(
 }
 
 export function AdminParents() {
-  const { currentTenantId } = useAppStore();
+  const currentTenantId = useAppStore(store => store.currentTenantId);
   const queryClient = useQueryClient();
   const [viewMode, setViewMode] = useViewMode("parents", "grid");
 
@@ -202,8 +194,12 @@ export function AdminParents() {
   // Queries
   const { 
     data: parentsData, 
-    isLoading: loadingParents 
-  } = useParents(currentTenantId || undefined, search || undefined, currentPage, itemsPerPage, { enabled: !parentUrlParam });
+    isLoading: loadingParents,
+    isError: parentsError,
+    isRefetchError: parentsRefetchError,
+    error: parentsErrorObj,
+    refetch: refetchParents,
+  } = useParents(currentTenantId || undefined, search || undefined, currentPage, itemsPerPage);
 
   const { data: classes = [] } = useClassOptions(linkOpen);
 
@@ -246,13 +242,13 @@ export function AdminParents() {
   });
 
 
-  const { parents: rawParents = [], total: totalItems = 0, totalPages = 1 } = parentsData || {};
+  const { total: totalItems = 0, totalPages = 1 } = parentsData || {};
 
   const parents = useMemo(() => {
-    return rawParents.toSorted((a, b) => 
+    return (parentsData?.parents ?? []).toSorted((a, b) => 
       a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
     );
-  }, [rawParents]);
+  }, [parentsData]);
 
   // Only the first paint of the list arrives with a staggered entrance; a view switch
   // must not, or its items would fade while they are travelling to their new boxes.
@@ -324,6 +320,13 @@ export function AdminParents() {
     );
   };
 
+  // Mark inactive pages stale, but only reload the visible lists.
+  const refreshFamily = (studentId: string) => Promise.all([
+    queryClient.invalidateQueries({ queryKey: queryKeys.parents }),
+    queryClient.invalidateQueries({ queryKey: ["students-min-infinite"] }),
+    queryClient.invalidateQueries({ queryKey: ["student-detail", studentId] }),
+  ]);
+
   const handleLinkChild = async (studentId: string) => {
     if (!selectedParent) return;
     const targetParentId = selectedParent.id;
@@ -390,11 +393,10 @@ export function AdminParents() {
         dispatch({ type: 'SET_LINKING', payload: true });
         try {
           await api.post("/parents", { action: "link", parentId: targetParentId, studentId });
-          await queryClient.invalidateQueries({ queryKey: queryKeys.parents, refetchType: 'all' });
-          await queryClient.invalidateQueries({ queryKey: ['students-min-infinite'], refetchType: 'all' });
+          await refreshFamily(studentId);
           return "Student linked successfully";
         } catch (err) {
-          await queryClient.invalidateQueries({ queryKey: queryKeys.parents, refetchType: 'all' });
+          await refreshFamily(studentId);
           throw err;
         } finally { dispatch({ type: 'SET_LINKING', payload: false }); }
       })(),
@@ -455,11 +457,10 @@ export function AdminParents() {
       (async () => {
         try {
           await api.post("/parents", { action: "unlink", parentId, studentId });
-          await queryClient.invalidateQueries({ queryKey: queryKeys.parents, refetchType: 'all' });
-          await queryClient.invalidateQueries({ queryKey: ['students-min-infinite'], refetchType: 'all' });
+          await refreshFamily(studentId);
           return "Child record unlinked";
         } catch (err) {
-          await queryClient.invalidateQueries({ queryKey: queryKeys.parents, refetchType: 'all' });
+          await refreshFamily(studentId);
           throw err;
         }
       })(),
@@ -526,34 +527,41 @@ export function AdminParents() {
     }
 
     // 2. If not in current page list, fetch this specific parent by ID or username
-    let isMounted = true;
+    if (loadingParents) return;
+    if (viewingParentSnapshot?.id === parentUrlParam || (viewingParentSnapshot as any)?.username === parentUrlParam) return;
+    const controller = new AbortController();
     (async () => {
       try {
         const res = await api.get("/parents", {
-          params: { search: parentUrlParam, limit: 10 },
+          params: { reference: parentUrlParam, limit: 1 },
+          signal: controller.signal,
         });
         const items = res?.data?.items || (res as any)?.items || [];
         const match = items.find(
           (p: any) => p.id === parentUrlParam || p.username === parentUrlParam
         );
-        if (match && isMounted) {
+        if (match && !controller.signal.aborted) {
           setViewingParentSnapshot(match);
+          return;
         }
-      } catch (err) {
-        console.error("Failed to load parent from URL:", err);
+        throw new Error("Profile unavailable");
+      } catch {
+        if (controller.signal.aborted) return;
+        toast.error("Could not open the parent profile");
+        handleCloseParentProfile();
       }
     })();
 
     return () => {
-      isMounted = false;
+      controller.abort();
     };
-  }, [parentUrlParam, parents]);
+  }, [loadingParents, parentUrlParam, parents, viewingParentSnapshot]);
 
   // Derive viewing parent dynamically from the latest parents list to keep profile view synchronized reactively
   const viewingParent = useMemo(() => {
-    if (!viewingParentSnapshot) return null;
+    if (!viewingParentSnapshot || !parentUrlParam || (viewingParentSnapshot.id !== parentUrlParam && viewingParentSnapshot.username !== parentUrlParam)) return null;
     return parents.find((p) => p.id === viewingParentSnapshot.id) || viewingParentSnapshot;
-  }, [parents, viewingParentSnapshot]);
+  }, [parents, viewingParentSnapshot, parentUrlParam]);
 
   const handleOpenParentProfile = (p: ParentInfo) => {
     setViewingParentSnapshot(p);
@@ -572,7 +580,7 @@ export function AdminParents() {
     router.replace(newQuery ? `${pathname}?${newQuery}` : pathname, { scroll: false });
   };
 
-  if (loadingParents || (parentUrlParam && !viewingParent)) return <ParentSkeleton />;
+  if (parentUrlParam ? !viewingParent : loadingParents) return <ParentSkeleton />;
 
   return (
     <>
@@ -615,6 +623,7 @@ export function AdminParents() {
         />
       ) : viewingParent ? (
         <ParentProfileView
+          key={viewingParent.id}
           parent={viewingParent}
           onBack={handleCloseParentProfile}
           canEdit={true}
@@ -679,7 +688,16 @@ export function AdminParents() {
             />
           </div>
 
-          {parents.length === 0 ? (
+          {parentsRefetchError && (
+            <ErrorState compact message="Couldn’t refresh parents. Showing cached results." onRetry={() => void refetchParents()} />
+          )}
+          {parentsError && !parentsData ? (
+            <ErrorState
+              title="Failed to load parents"
+              message={parentsErrorObj instanceof Error ? parentsErrorObj.message : "Please try again."}
+              onRetry={() => void refetchParents()}
+            />
+          ) : parents.length === 0 ? (
             <ParentsEmptyState />
           ) : (
             <LayoutGroup id="parents">
@@ -750,35 +768,16 @@ export function AdminParents() {
         }}
       />
 
-      <AlertDialog open={unlinkConfirmOpen} onOpenChange={setUnlinkConfirmOpen}>
-        <AlertDialogContent className="rounded-3xl border border-slate-200/90 dark:border-zinc-800 p-6 gap-0 sm:max-w-[340px] shadow-xl">
-          <AlertDialogHeader className="items-center text-center sm:text-center p-0 gap-1.5">
-            <div className="mx-auto mb-1.5 grid size-11 place-items-center rounded-full bg-red-50 text-red-600 dark:bg-red-950/50 dark:text-red-400">
-              <Unlink className="size-5" />
-            </div>
-            <AlertDialogTitle className="text-base font-bold tracking-tight">
-              Unlink Student
-            </AlertDialogTitle>
-            <AlertDialogDescription className="text-xs text-muted-foreground leading-relaxed">
-              Are you sure you want to unlink this student from their parent?
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter className="bg-transparent p-0 pt-5 gap-2.5">
-            <AlertDialogCancel
-              onClick={() => { setUnlinkConfirmOpen(false); setUnlinkData(null); }}
-              className="h-9 rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-zinc-800 mt-0 shadow-none"
-            >
-              Cancel
-            </AlertDialogCancel>
-            <AlertDialogAction
-              onClick={executeUnlinkChild}
-              className="h-9 rounded-full bg-red-600 hover:bg-red-700 text-white px-4 text-xs font-semibold shadow-none"
-            >
-              Unlink
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={unlinkConfirmOpen}
+        onOpenChange={setUnlinkConfirmOpen}
+        title="Unlink Student"
+        description="Are you sure you want to unlink this student from their parent?"
+        confirmLabel="Unlink"
+        icon={<Unlink className="size-4.5" />}
+        onCancel={() => { setUnlinkConfirmOpen(false); setUnlinkData(null); }}
+        onConfirm={executeUnlinkChild}
+      />
 
       {!createOpen && !linkOpen && !viewingParent && (
         <button
@@ -802,7 +801,7 @@ export function AdminParents() {
         open={trashOpen}
         onOpenChange={setTrashOpen}
         onRestored={() => {
-          void queryClient.invalidateQueries({ queryKey: queryKeys.parents, refetchType: 'all' });
+          void queryClient.invalidateQueries({ queryKey: queryKeys.parents });
         }}
       />
     </>

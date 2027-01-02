@@ -138,9 +138,9 @@ export function ClassRegisterList({
                       e.stopPropagation();
                       onOpenRegister(cls);
                     }}
-                    className="h-8 rounded-full border-slate-200/90 dark:border-zinc-800 text-slate-700 dark:text-zinc-200 hover:text-[#0D9488] hover:border-[#0D9488]/40 text-xs font-semibold gap-1.5 cursor-pointer"
+                    className="h-8 rounded-full border-slate-200/90 dark:border-zinc-800 text-slate-700 dark:text-zinc-200 hover:text-brand hover:border-brand/40 text-xs font-semibold gap-1.5 cursor-pointer"
                   >
-                    <BookOpen className="size-3.5 text-[#0D9488]" />
+                    <BookOpen className="size-3.5 text-brand" />
                     Register
                   </Button>
                   <Button
@@ -150,9 +150,9 @@ export function ClassRegisterList({
                       e.stopPropagation();
                       onOpenSummary(cls);
                     }}
-                    className="h-8 rounded-full border-slate-200/90 dark:border-zinc-800 text-slate-700 dark:text-zinc-200 hover:text-[#0D9488] hover:border-[#0D9488]/40 text-xs font-semibold gap-1.5 cursor-pointer"
+                    className="h-8 rounded-full border-slate-200/90 dark:border-zinc-800 text-slate-700 dark:text-zinc-200 hover:text-brand hover:border-brand/40 text-xs font-semibold gap-1.5 cursor-pointer"
                   >
-                    <BarChart2 className="size-3.5 text-[#0D9488]" />
+                    <BarChart2 className="size-3.5 text-brand" />
                     Summary
                   </Button>
                 </div>
@@ -280,9 +280,9 @@ export function ClassRegisterList({
                               e.stopPropagation();
                               onOpenRegister(cls);
                             }}
-                            className="h-8 px-3.5 rounded-full border-slate-200/90 dark:border-zinc-800 text-slate-700 dark:text-zinc-300 hover:text-[#0D9488] dark:hover:text-teal-300 hover:border-[#0D9488]/40 hover:bg-[#E6F4F1]/50 dark:hover:bg-teal-950/30 font-medium text-xs gap-1.5 transition-all shadow-2xs cursor-pointer"
+                            className="h-8 px-3.5 rounded-full border-slate-200/90 dark:border-zinc-800 text-slate-700 dark:text-zinc-300 hover:text-brand dark:hover:text-teal-300 hover:border-brand/40 hover:bg-brand/10 dark:hover:bg-teal-950/30 font-medium text-xs gap-1.5 transition-all shadow-2xs cursor-pointer"
                           >
-                            <BookOpen className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+                            <BookOpen className="size-3.5 text-brand dark:text-blue-400" />
                             Register
                           </Button>
 
@@ -294,9 +294,9 @@ export function ClassRegisterList({
                               e.stopPropagation();
                               onOpenSummary(cls);
                             }}
-                            className="h-8 px-3.5 rounded-full border-slate-200/90 dark:border-zinc-800 text-slate-700 dark:text-zinc-300 hover:text-[#0D9488] dark:hover:text-teal-300 hover:border-[#0D9488]/40 hover:bg-[#E6F4F1]/50 dark:hover:bg-teal-950/30 font-medium text-xs gap-1.5 transition-all shadow-2xs cursor-pointer"
+                            className="h-8 px-3.5 rounded-full border-slate-200/90 dark:border-zinc-800 text-slate-700 dark:text-zinc-300 hover:text-brand dark:hover:text-teal-300 hover:border-brand/40 hover:bg-brand/10 dark:hover:bg-teal-950/30 font-medium text-xs gap-1.5 transition-all shadow-2xs cursor-pointer"
                           >
-                            <BarChart2 className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+                            <BarChart2 className="size-3.5 text-brand dark:text-blue-400" />
                             Summary
                           </Button>
                         </div>

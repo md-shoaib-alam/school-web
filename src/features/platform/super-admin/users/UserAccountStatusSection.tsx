@@ -21,7 +21,7 @@ export function UserAccountStatusSection({
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Shield className="size-4 text-[#0D9488]" />
+          <Shield className="size-4 text-brand" />
           <h3 className="font-bold text-xs sm:text-sm text-foreground">
             Account Status
           </h3>
@@ -35,7 +35,7 @@ export function UserAccountStatusSection({
           className={`h-7.5 px-3 rounded-full text-[11px] font-semibold gap-1.5 transition-colors cursor-pointer shrink-0 ${
             isActive
               ? "border-rose-200 dark:border-rose-900/50 bg-rose-50/60 hover:bg-rose-100/80 text-rose-600 dark:text-rose-400"
-              : "border-[#0D9488]/30 bg-[#E6F4F1]/60 hover:bg-[#0D9488] hover:text-white text-[#0F766E] dark:text-[#2DD4BF]"
+              : "border-brand/30 bg-brand/10 hover:bg-brand hover:text-white text-brand dark:text-blue-300"
           }`}
         >
           {toggling ? (

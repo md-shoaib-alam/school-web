@@ -196,7 +196,9 @@ export function ClassRegisterView({
   classes,
   onSelectClass,
 }: ClassRegisterViewProps) {
-  const { currentTenantName, currentTenantLogo, currentUser } = useAppStore();
+  const currentTenantName = useAppStore(store => store.currentTenantName);
+  const currentTenantLogo = useAppStore(store => store.currentTenantLogo);
+  const currentUser = useAppStore(store => store.currentUser);
   const [search, setSearch] = useUrlSearch();
   // Summary Tab State: Search & Sorting
   const [summarySearch, setSummarySearch] = useUrlSearch("summarySearch");

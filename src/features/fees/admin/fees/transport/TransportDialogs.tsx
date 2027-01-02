@@ -31,6 +31,7 @@ interface TransportDialogsProps {
   setAssignmentData: (v: any) => void;
   classes: any[];
   students: any[];
+  loadingStudents: boolean;
   routes: any[];
   onAssignSubmit: () => void;
   assigning: boolean;
@@ -55,7 +56,7 @@ interface TransportDialogsProps {
 }
 
 export function TransportDialogs({
-  assignOpen, onAssignOpenChange, assignmentData, setAssignmentData, classes, students, routes, onAssignSubmit, assigning, isEditingAssignment = false,
+  assignOpen, onAssignOpenChange, assignmentData, setAssignmentData, classes, students, loadingStudents, routes, onAssignSubmit, assigning, isEditingAssignment = false,
   routeOpen, onRouteOpenChange, routeData, setRouteData, vehicles, onRouteSubmit, addingRoute, isEditingRoute = false,
   vehicleOpen, onVehicleOpenChange, vehicleData, setVehicleData, onVehicleSubmit, registeringVehicle, isEditingVehicle = false,
 }: TransportDialogsProps) {
@@ -100,8 +101,8 @@ export function TransportDialogs({
             </div>
             <div className="grid gap-1.5">
               <Label className="text-xs font-semibold">Select Student *</Label>
-              <Select value={assignmentData.studentId} onValueChange={v => setAssignmentData((prev: any) => ({...prev, studentId: v}))} disabled={!assignmentData.classId || isEditingAssignment}>
-                <SelectTrigger className="w-full h-10 rounded-full px-4 text-xs sm:text-sm"><SelectValue placeholder={assignmentData.classId ? "Select student..." : "Pick a class first"} /></SelectTrigger>
+              <Select value={assignmentData.studentId} onValueChange={v => setAssignmentData((prev: any) => ({...prev, studentId: v}))} disabled={!assignmentData.classId || loadingStudents || isEditingAssignment}>
+                <SelectTrigger className="w-full h-10 rounded-full px-4 text-xs sm:text-sm"><SelectValue placeholder={loadingStudents ? "Loading students…" : assignmentData.classId ? "Select student..." : "Pick a class first"} /></SelectTrigger>
                 <SelectContent className="rounded-2xl">
                   {students.reduce((acc: React.ReactNode[], s: any) => {
                     if (!assignmentData.classId || s.classId === assignmentData.classId) {

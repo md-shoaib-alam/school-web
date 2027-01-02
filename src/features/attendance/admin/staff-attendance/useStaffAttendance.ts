@@ -10,7 +10,7 @@ import { AttendanceStatus, StaffAttendanceItem, AttendanceStatsData } from './ty
 
 export function useStaffAttendance(initialTab?: string) {
   const queryClient = useQueryClient();
-  const { currentTenantId } = useAppStore();
+  const currentTenantId = useAppStore(store => store.currentTenantId);
 
   const [selection, setActiveTab] = useUrlTab("teacher", ["teacher", "staff"]);
   const activeTab = initialTab || selection;
@@ -24,17 +24,21 @@ export function useStaffAttendance(initialTab?: string) {
     setPendingChanges({});
   }
 
-  // Scalable data fetching with Axios
+  // Dates share the directory. Each register still owns its live QR updates.
   const {
     data: attendanceData,
     isLoading: queryLoading,
     error,
   } = useQuery({
     queryKey: ['staff-attendance', currentTenantId, selectedDate, activeTab],
-    queryFn: async (): Promise<StaffAttendanceItem[]> => {
+    queryFn: async ({ signal }): Promise<StaffAttendanceItem[]> => {
       const [staffList, attendanceList] = await Promise.all([
-        api.get<any[]>(`/staff?role=${activeTab}&mode=min`),
-        api.get<any[]>(`/staff-attendance?date=${selectedDate}`),
+        queryClient.fetchQuery({
+          queryKey: [activeTab === 'teacher' ? 'teachers' : 'staff', 'register-directory', currentTenantId],
+          staleTime: 60_000,
+          queryFn: ({ signal }) => api.get<any[]>(`/staff?role=${activeTab}&mode=min`, { signal }),
+        }),
+        api.get<any[]>(`/staff-attendance?mode=register&date=${selectedDate}`, { signal }),
       ]);
 
       const staff = Array.isArray(staffList) ? staffList : (staffList as any).data || [];
@@ -56,11 +60,11 @@ export function useStaffAttendance(initialTab?: string) {
   const { mutate: bulkMark, isPending: isSaving } = useMutation({
     mutationFn: (data: any) => api.post('/staff-attendance', data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['staff-attendance'] });
+      // api.post already invalidates the register.
       setPendingChanges({});
       toast.success('Attendance synced successfully!');
       if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('schoolsaas_attendance_updated'));
+        window.dispatchEvent(new CustomEvent('schoolsaas_attendance_updated', { detail: { registerInvalidated: true } }));
       }
     },
     onError: (err: any) => {
@@ -69,7 +73,8 @@ export function useStaffAttendance(initialTab?: string) {
   });
 
   useEffect(() => {
-    const handleUpdate = () => {
+    const handleUpdate = (event: Event) => {
+      if ((event as CustomEvent).detail?.registerInvalidated) return;
       queryClient.invalidateQueries({ queryKey: ['staff-attendance'] });
     };
     window.addEventListener('schoolsaas_attendance_updated', handleUpdate);

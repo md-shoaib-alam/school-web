@@ -202,7 +202,7 @@ export function ParentProfileView({
         </div>
 
         <div className="hidden sm:inline-flex items-center gap-2 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs">
-          <Users className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+          <Users className="size-3.5 text-brand dark:text-blue-400" />
           <span>Parent Profile</span>
         </div>
 
@@ -210,7 +210,7 @@ export function ParentProfileView({
           {canEdit && (
             <Button
               onClick={() => startEdit("personal")}
-              className="inline-flex items-center gap-1.5 h-9 px-3 sm:px-4 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white rounded-full shadow-2xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-9 px-3 sm:px-4 text-xs font-semibold bg-brand hover:bg-brand/90 text-white rounded-full shadow-2xs cursor-pointer"
             >
               <Pencil className="size-3.5" />
               <span className="sm:hidden">Edit</span>
@@ -247,7 +247,7 @@ export function ParentProfileView({
                 disabled={!canEdit || photoSaving}
                 aria-label="Change parent photo"
                 title={canEdit ? "Click to change photo" : undefined}
-                className="group relative size-16 sm:size-[72px] rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 border border-[#0D9488]/25 flex items-center justify-center text-[#0D9488] dark:text-teal-300 text-xl sm:text-2xl font-bold shadow-xs shrink-0 overflow-hidden transition-colors enabled:cursor-pointer enabled:hover:border-[#0D9488]/60"
+                className="group relative size-16 sm:size-[72px] rounded-full bg-brand/10 dark:bg-brand/20 border border-brand/25 flex items-center justify-center text-brand dark:text-blue-300 text-xl sm:text-2xl font-bold shadow-xs shrink-0 overflow-hidden transition-colors enabled:cursor-pointer enabled:hover:border-brand/60"
               >
                 {currentParent.avatar ? (
                   <img src={currentParent.avatar} alt={currentParent.name} className="size-full object-cover" />
@@ -648,18 +648,18 @@ export function ParentProfileView({
         <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 sm:p-6 shadow-2xs">
           <div className="flex items-center justify-between gap-3 mb-5">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300">
                 <Users className="size-4" />
               </span>
               <h2 className="text-sm font-bold text-foreground truncate">All Linked Children</h2>
-              <span className="inline-flex items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 px-2 py-0.5 text-[11px] font-semibold">
+              <span className="inline-flex items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 px-2 py-0.5 text-[11px] font-semibold">
                 {currentChildren.length}
               </span>
             </div>
             {onLinkChild && (
               <button
                 onClick={() => onLinkChild(currentParent)}
-                className="inline-flex items-center gap-1.5 h-8 text-xs font-semibold text-[#0D9488] dark:text-teal-300 bg-[#E6F4F1]/70 hover:bg-[#E6F4F1] dark:bg-teal-950/40 dark:hover:bg-teal-950/70 px-3.5 rounded-full border border-[#0D9488]/25 transition-colors shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 h-8 text-xs font-semibold text-brand dark:text-blue-300 bg-brand/10 hover:bg-brand/15 dark:bg-brand/15 dark:hover:bg-brand/25 px-3.5 rounded-full border border-brand/25 transition-colors shrink-0 cursor-pointer"
               >
                 <LinkIcon className="size-3.5" /> Link Child
               </button>
@@ -677,11 +677,11 @@ export function ParentProfileView({
                 return (
                   <div
                     key={child.id}
-                    className="flex flex-col gap-3 p-4 rounded-2xl bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-200/80 dark:border-zinc-800 hover:border-[#0D9488]/40 transition-colors"
+                    className="flex flex-col gap-3 p-4 rounded-2xl bg-slate-50/70 dark:bg-zinc-800/40 border border-slate-200/80 dark:border-zinc-800 hover:border-brand/40 transition-colors"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0 flex-1">
-                        <div className="size-11 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 border border-[#0D9488]/20 flex items-center justify-center text-xs font-bold shrink-0 overflow-hidden">
+                        <div className="size-11 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 border border-brand/20 flex items-center justify-center text-xs font-bold shrink-0 overflow-hidden">
                           {childAvatar ? (
                             <img src={childAvatar} alt={child.name} className="size-full object-cover" />
                           ) : (

@@ -83,7 +83,7 @@ function PaymentView({ canCreate, studentId, selectStudent }: MakePaymentTabProp
     setCustomPaidAmount(null);
     setSiblings([]);
     try {
-      apiFetch(`/api/students/${student.id}`)
+      apiFetch(`/api/students/${encodeURIComponent(student.id)}?mode=siblings`)
         .then(res => res.json())
         .then(data => {
           if (version === loadVersion.current && data && data.siblings) {

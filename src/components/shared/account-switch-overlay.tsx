@@ -54,7 +54,7 @@ function useReducedMotion(): boolean {
 }
 
 export function AccountSwitchOverlay({ ready, boot }: { ready: boolean; boot: boolean }) {
-  const { currentUser } = useAppStore();
+  const currentUser = useAppStore(store => store.currentUser);
   const signal = useAccountSwitchSignal();
   const reduced = useReducedMotion();
 

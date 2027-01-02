@@ -180,7 +180,7 @@ export function SuperAdminRoles() {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
-        <Loader2 className="size-8 animate-spin text-[#0D9488]" />
+        <Loader2 className="size-8 animate-spin text-brand" />
         <p className="text-xs font-medium text-muted-foreground">Loading roles...</p>
       </div>
     );

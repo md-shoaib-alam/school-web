@@ -46,53 +46,64 @@ export function UpcomingEventsCard({
             ))}
           </div>
         ) : upcomingEventsList.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center py-6 border border-border bg-muted/40 rounded-xl text-center">
-            <CalendarDays className="size-7 text-muted-foreground mb-2 stroke-[1.5]" />
-            <p className="text-xs font-medium text-muted-foreground">
-              No upcoming events scheduled
+          <div className="flex-1 flex flex-col items-center justify-center px-5 py-8 text-center">
+            <div className="mb-3.5 w-14 overflow-hidden rounded-xl border border-border/80 bg-muted/60 shadow-2xs">
+              <div className="bg-brand py-1 text-[8.5px] font-bold uppercase leading-none tracking-[.16em] text-brand-foreground">
+                Next
+              </div>
+              <div className="py-2 text-[17px] font-bold leading-none tracking-tight tabular-nums text-foreground">
+                30d
+              </div>
+            </div>
+            <p className="text-[13.5px] font-semibold tracking-tight text-foreground">
+              All clear ahead
+            </p>
+            <p className="mt-1 max-w-[200px] text-[12px] leading-relaxed text-muted-foreground">
+              Upcoming events for the next 30 days will appear here.
             </p>
           </div>
         ) : (
-          <div className="space-y-2.5">
-            {upcomingEventsList.map((ev) => (
-              <button 
-                key={ev.id} 
-                type="button"
-                onClick={() => onDetailClick(ev)}
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onDetailClick(ev);
-                  }
-                }}
-                className="w-full text-left group relative p-3 bg-muted/40 hover:bg-muted border border-border/60 hover:border-border rounded-2xl transition-all duration-200 cursor-pointer hover:-translate-y-0.5 active:translate-y-0"
-              >
-                <div className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full transition-transform duration-300 group-hover:scale-y-125" style={{ backgroundColor: ev.color || EVENT_TYPE_COLORS[ev.type] || "#3b82f6" }} />
-                
-                <div className="flex justify-between items-center pl-3">
-                  <div className="space-y-1.5 min-w-0 flex-1 pr-3">
-                    <h4 className="text-sm font-semibold text-foreground leading-snug group-hover:text-primary transition-colors duration-200 truncate">
-                      {ev.title}
-                    </h4>
-                    <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                      <span className="font-medium text-foreground bg-muted border border-border px-2.5 py-0.5 rounded-full shrink-0 text-[11px]">
-                        {getFormattedDatePill(ev.date).split(" ").slice(0,2).join(" ")}
-                      </span>
-                      {ev.location && (
-                        <span className="flex items-center gap-1 truncate font-medium">
-                          <MapPin className="size-3 shrink-0 opacity-70" />
-                          {ev.location}
+          <div className="space-y-2">
+            {upcomingEventsList.map((ev) => {
+              const evColor = ev.color || EVENT_TYPE_COLORS[ev.type] || "#3b82f6";
+              return (
+                <button
+                  key={ev.id}
+                  type="button"
+                  onClick={() => onDetailClick(ev)}
+                  className="w-full text-left group p-3.5 bg-muted/40 hover:bg-muted/80 border border-border/70 hover:border-border rounded-xl transition-all duration-150 cursor-pointer"
+                >
+                  <div className="flex justify-between items-center gap-3">
+                    <div className="space-y-1.5 min-w-0 flex-1">
+                      <h4 className="text-sm font-semibold text-foreground leading-snug tracking-tight truncate">
+                        {ev.title}
+                      </h4>
+                      <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                        <span className="font-medium text-foreground bg-background/80 border border-border px-2 py-0.5 rounded-full shrink-0 text-[11px]">
+                          {getFormattedDatePill(ev.date).split(" ").slice(0, 2).join(" ")}
                         </span>
-                      )}
+                        {ev.location && (
+                          <span className="flex items-center gap-1 truncate text-[11.5px] font-medium">
+                            <MapPin className="size-3 shrink-0 opacity-70" />
+                            {ev.location}
+                          </span>
+                        )}
+                      </div>
                     </div>
+                    <span
+                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold tracking-wider border uppercase shrink-0"
+                      style={getTypeBadgeStyle(ev.type, ev.color)}
+                    >
+                      <span
+                        className="size-1.5 rounded-full shrink-0"
+                        style={{ backgroundColor: evColor }}
+                      />
+                      {EVENT_TYPE_LABELS[ev.type] || ev.type}
+                    </span>
                   </div>
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wider border border-border/50 uppercase shadow-2xs bg-card shrink-0" style={getTypeBadgeStyle(ev.type, ev.color)}>
-                    {EVENT_TYPE_LABELS[ev.type] || ev.type}
-                  </span>
-                </div>
-              </button>
-            ))}
+                </button>
+              );
+            })}
           </div>
         )}
       </div>

@@ -3,7 +3,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import type { StaffAttendanceItem } from "./types";
 import { useAppStore } from "@/store/use-app-store";
-import QRCode from 'qrcode';
 import {
   Dialog,
   DialogContent,
@@ -41,7 +40,7 @@ export function LiveAttendanceQRModal({
   onOpenChange,
   title = 'Attendance QR',
 }: LiveAttendanceQRModalProps) {
-  const { currentTenantId } = useAppStore();
+  const currentTenantId = useAppStore(store => store.currentTenantId);
   const queryClient = useQueryClient();
   const [qrSvg, setQrSvg] = useState<string>('');
   const [code, setCode] = useState<string>('');
@@ -123,6 +122,7 @@ export function LiveAttendanceQRModal({
         setCode(data.code || '');
 
         // Generate clean SVG string for crisp vector rendering
+        const QRCode = (await import('qrcode')).default;
         const svgString = await QRCode.toString(data.qrData, {
           type: 'svg',
           margin: 1,
@@ -337,7 +337,7 @@ export function LiveAttendanceQRModal({
 
               <Badge
                 variant="outline"
-                className="h-8 inline-flex items-center bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300 border-0 rounded-full text-[11px] font-semibold gap-1.5 px-2.5 sm:px-3 shrink-0"
+                className="h-8 inline-flex items-center bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300 border-0 rounded-full text-[11px] font-semibold gap-1.5 px-2.5 sm:px-3 shrink-0"
               >
                 <span className="size-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
                 <span>Live</span>

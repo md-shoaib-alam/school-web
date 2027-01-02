@@ -20,13 +20,11 @@ interface HeaderProps {
 
 export function Header({ items, resolvedScreen, layoutPref = "comprehensive", onPasswordChange }: HeaderProps) {
   const { push, replace } = useRouter();
-  const {
-    currentUser,
-    toggleSidebar,
-    currentTenantName,
-    sidebarOpen,
-    setCurrentScreen
-  } = useAppStore();
+  const currentUser = useAppStore(store => store.currentUser);
+  const toggleSidebar = useAppStore(store => store.toggleSidebar);
+  const currentTenantName = useAppStore(store => store.currentTenantName);
+  const sidebarOpen = useAppStore(store => store.sidebarOpen);
+  const setCurrentScreen = useAppStore(store => store.setCurrentScreen);
 
   const isModernUI = true;
   const [prefFromStorage, setPrefFromStorage] = useState<string | null>(null);
@@ -180,7 +178,7 @@ export function Header({ items, resolvedScreen, layoutPref = "comprehensive", on
         <ThemeToggle />
 
         {/* Subtle Divider */}
-        <div className="h-6 w-px bg-zinc-300 dark:bg-zinc-700 mx-0.5 sm:mx-1 hidden sm:block" />
+        <div className="h-6 w-px bg-border mx-0.5 sm:mx-1 hidden sm:block" />
 
         {/* User profile dropdown */}
         {(effectiveIsMinimal || isModernUI) && (

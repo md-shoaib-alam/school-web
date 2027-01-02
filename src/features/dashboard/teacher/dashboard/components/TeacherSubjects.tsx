@@ -36,13 +36,13 @@ export function TeacherSubjects({ subjects, onNavigate }: TeacherSubjectsProps) 
       {/* Header */}
       <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-zinc-800">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="size-8 rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF] border border-[#0D9488]/20 flex items-center justify-center shrink-0">
+          <div className="size-8 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 border border-brand/20 flex items-center justify-center shrink-0">
             <BookOpen className="size-4" />
           </div>
           <h2 className="text-sm sm:text-base font-bold text-foreground truncate">
             My Subjects
           </h2>
-          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] border border-[#0D9488]/20 shrink-0 tabular-nums">
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 border border-brand/20 shrink-0 tabular-nums">
             {subjects.length} {subjects.length === 1 ? 'subject' : 'subjects'}
           </span>
         </div>
@@ -50,7 +50,7 @@ export function TeacherSubjects({ subjects, onNavigate }: TeacherSubjectsProps) 
         <button
           type="button"
           onClick={() => onNavigate?.('my-subjects')}
-          className="text-xs font-semibold text-[#0D9488] dark:text-[#2DD4BF] hover:text-[#0F766E] dark:hover:text-teal-300 flex items-center gap-1 cursor-pointer transition-colors shrink-0"
+          className="text-xs font-semibold text-brand dark:text-blue-300 hover:text-brand dark:hover:text-teal-300 flex items-center gap-1 cursor-pointer transition-colors shrink-0"
         >
           View All →
         </button>

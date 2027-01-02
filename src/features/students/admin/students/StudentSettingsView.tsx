@@ -163,7 +163,7 @@ function AdminStudentsSettingsContent() {
         <div className={CARD_HEAD}>
           <TintedIcon
             icon={Sparkles}
-            tint="bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
+            tint="bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300"
           />
           <div className="flex-1 min-w-0">
             <div className="text-[14px] sm:text-[15px] font-semibold text-slate-800 dark:text-zinc-100">
@@ -200,7 +200,7 @@ function AdminStudentsSettingsContent() {
         <div className={CARD_HEAD}>
           <TintedIcon
             icon={Building2}
-            tint="bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300"
+            tint="bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300"
           />
           <div className="flex-1 min-w-0">
             <div className="text-[14px] sm:text-[15px] font-semibold text-slate-800 dark:text-zinc-100">
@@ -288,7 +288,7 @@ function AdminStudentsSettingsContent() {
         <Button
           onClick={handleSave}
           disabled={saving || isLoading}
-          className="w-full sm:w-auto min-w-[150px] bg-[#0D9488] hover:bg-[#0F766E] text-white rounded-full h-10 text-xs font-semibold shadow-2xs cursor-pointer"
+          className="w-full sm:w-auto min-w-[150px] bg-brand hover:bg-brand/90 text-white rounded-full h-10 text-xs font-semibold shadow-2xs cursor-pointer"
         >
           {saving ? (
             <>

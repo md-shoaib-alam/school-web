@@ -118,7 +118,7 @@ function dialogReducer(state: DialogState, action: DialogAction): DialogState {
 }
 
 export function AdminClasses() {
-  const { currentTenantId } = useAppStore();
+  const currentTenantId = useAppStore(store => store.currentTenantId);
   const { canCreate, canEdit, canDelete } = useModulePermissions("classes");
   const queryClient = useQueryClient();
   const { push } = useRouter();
@@ -147,10 +147,9 @@ export function AdminClasses() {
   // Fetch school/tenant settings dynamically to determine grade creation mode
   const { data: settingsData } = useQuery({
     queryKey: ["tenant-settings", currentTenantId],
-    queryFn: async () => {
-      if (!currentTenantId) return null;
-      const res = await apiFetch("/api/tenant-settings");
-      if (!res.ok) return null;
+    queryFn: async ({ signal }) => {
+      const res = await apiFetch("/api/tenant-settings", { signal });
+      if (!res.ok) throw new Error("Failed to load school settings");
       return res.json();
     },
     enabled: formOpen && !!currentTenantId,

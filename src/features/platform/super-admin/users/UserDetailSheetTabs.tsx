@@ -30,7 +30,7 @@ export function UserDetailSheetTabs({
             onClick={() => setActiveTab(tab.key)}
             className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
               active
-                ? "bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] font-semibold"
+                ? "bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 font-semibold"
                 : "text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800/70 hover:text-foreground"
             }`}
           >

@@ -281,7 +281,7 @@ export function SuperAdminAiSettings() {
     <div className="space-y-5 sm:space-y-6">
       <div className="flex items-center justify-between gap-3">
         <div className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs">
-          <span className="grid size-5 place-items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0D9488] dark:text-[#2DD4BF]">
+          <span className="grid size-5 place-items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300">
             <Sparkles className="size-3.5" />
           </span>
           <h1 className="text-[13px] sm:text-[14px] font-bold tracking-tight leading-none text-slate-900 dark:text-zinc-50 whitespace-nowrap">
@@ -476,7 +476,7 @@ export function SuperAdminAiSettings() {
                         size="sm"
                         disabled={savingProvider === p.provider || deletingProvider === p.provider}
                         onClick={() => handleSaveProvider(p)}
-                        className={`h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white gap-1.5 text-xs font-semibold cursor-pointer ${!p.hasKey ? "w-full sm:w-auto px-4" : "px-3.5"}`}
+                        className={`h-9 rounded-full bg-brand hover:bg-brand/90 text-white gap-1.5 text-xs font-semibold cursor-pointer ${!p.hasKey ? "w-full sm:w-auto px-4" : "px-3.5"}`}
                       >
                         {savingProvider === p.provider ? (
                           <Loader2 className="size-3.5 animate-spin" />
@@ -562,7 +562,7 @@ export function SuperAdminAiSettings() {
                         <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
                           <div
                             className={`h-full rounded-full transition-all ${
-                              pct >= 90 ? "bg-rose-500" : "bg-[#0D9488]"
+                              pct >= 90 ? "bg-rose-500" : "bg-brand"
                             }`}
                             style={{ width: `${pct}%` }}
                           />
@@ -592,7 +592,7 @@ export function SuperAdminAiSettings() {
                           size="sm"
                           disabled={savingQuota === s.tenantId}
                           onClick={() => handleSaveQuota(s)}
-                          className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-4 gap-1.5 text-xs font-semibold shrink-0 cursor-pointer"
+                          className="h-9 rounded-full bg-brand hover:bg-brand/90 text-white px-4 gap-1.5 text-xs font-semibold shrink-0 cursor-pointer"
                         >
                           {savingQuota === s.tenantId ? (
                             <Loader2 className="size-3.5 animate-spin" />

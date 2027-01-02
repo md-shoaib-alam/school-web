@@ -3,7 +3,6 @@ import type { StudentInfo } from "./types";
 export interface StudentOverviewTabProps {
   currentStudent: StudentInfo;
   studentDetails: any;
-  transportRoute: any;
   canEdit?: boolean;
   onEdit?: (student: StudentInfo) => void;
   onSelectStudent?: (studentId: string) => void;

@@ -13,6 +13,7 @@ import { useTeachers } from "@/lib/graphql/hooks/academic.hooks";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/graphql/keys";
 import { Pagination } from "@/components/shared/pagination";
+import { ErrorState } from "@/components/shared/error-state";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 
 // Sub-components
@@ -170,7 +171,7 @@ const initialState: State = {
 };
 
 export function AdminTeachers() {
-  const { currentTenantId } = useAppStore();
+  const currentTenantId = useAppStore(store => store.currentTenantId);
   const { canCreate, canEdit, canDelete } = useModulePermissions("teachers");
   const { headerRef, showFab } = useRosterFab();
 
@@ -188,7 +189,14 @@ export function AdminTeachers() {
   const teacherUrlParam = searchParams.get("teacher") || searchParams.get("teacherId");
 
 
-  const { data: teachersData, isLoading: loading } = useTeachers(
+  const {
+     data: teachersData,
+     isLoading: loading,
+     isError: teachersError,
+     isRefetchError: teachersRefetchError,
+     error: teachersErrorObj,
+     refetch: refetchTeachers,
+   } = useTeachers(
      currentTenantId || undefined,
      search || undefined,
      currentPage,
@@ -361,29 +369,34 @@ export function AdminTeachers() {
   useEffect(() => {
     if (!teacherUrlParam) return;
     if (viewingTeacher) return;
-    let isMounted = true;
+    if (loading) return;
+    const controller = new AbortController();
     (async () => {
       try {
-        const res = await apiFetch(`/api/teachers?tenantId=${currentTenantId}&search=${encodeURIComponent(teacherUrlParam)}`);
+        const res = await apiFetch(`/api/teachers?tenantId=${currentTenantId}&limit=1&reference=${encodeURIComponent(teacherUrlParam)}`, { signal: controller.signal });
         if (res.ok) {
           const data = await res.json();
-          const items = Array.isArray(data) ? data : data.teachers || [];
+          const items = Array.isArray(data) ? data : data.items || data.teachers || [];
           const match = items.find(
             (t: any) => t.id === teacherUrlParam || t.teacherId === teacherUrlParam || t.username === teacherUrlParam
           );
-          if (match && isMounted) {
+          if (match && !controller.signal.aborted) {
             setViewingTeacherSnapshot(match);
+            return;
           }
         }
-      } catch (err) {
-        console.error("Failed to load teacher from URL:", err);
+        throw new Error("Profile unavailable");
+      } catch {
+        if (controller.signal.aborted) return;
+        toast.error("Could not open the teacher profile");
+        handleCloseView();
       }
     })();
 
     return () => {
-      isMounted = false;
+      controller.abort();
     };
-  }, [teacherUrlParam, viewingTeacher, currentTenantId]);
+  }, [loading, teacherUrlParam, viewingTeacher, currentTenantId]);
 
   const handleOpenView = (teacher: TeacherInfo) => {
     setViewingTeacherSnapshot(teacher);
@@ -403,12 +416,13 @@ export function AdminTeachers() {
   };
 
   if (teacherUrlParam && !viewingTeacher) return <TeacherProfileSkeleton />;
-  if (loading) return <TeacherSkeleton />;
+  if (loading && !viewingTeacher) return <TeacherSkeleton />;
 
   if (viewingTeacher) {
     return (
       <div className="space-y-6">
         <TeacherProfileView
+          key={viewingTeacher.id}
           teacher={viewingTeacher}
           onBack={handleCloseView}
           canEdit={canEdit}
@@ -466,11 +480,11 @@ export function AdminTeachers() {
             </button>
           </div>
           <div className="inline-flex sm:hidden items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs truncate max-w-[60%]">
-            <Sparkles className="size-3.5 text-[#0D9488] dark:text-teal-400 shrink-0" />
+            <Sparkles className="size-3.5 text-brand dark:text-blue-400 shrink-0" />
             <span className="truncate">AI Dashboard</span>
           </div>
           <div className="hidden sm:inline-flex items-center gap-2 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs">
-            <Sparkles className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+            <Sparkles className="size-3.5 text-brand dark:text-blue-400" />
             <span>Teachers AI Dashboard</span>
           </div>
           <div className="hidden sm:block" />
@@ -557,8 +571,17 @@ export function AdminTeachers() {
         />
       </div>
 
+      {teachersRefetchError && (
+        <ErrorState compact message="Couldn’t refresh teachers. Showing cached results." onRetry={() => void refetchTeachers()} />
+      )}
       {loading ? (
         <TeacherSkeleton />
+      ) : teachersError && !teachersData ? (
+        <ErrorState
+          title="Failed to load teachers"
+          message={teachersErrorObj instanceof Error ? teachersErrorObj.message : "Please try again."}
+          onRetry={() => void refetchTeachers()}
+        />
       ) : teachers.length === 0 ? (
         <TeachersEmptyState />
       ) : (

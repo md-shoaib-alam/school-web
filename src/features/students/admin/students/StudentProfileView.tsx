@@ -1,7 +1,9 @@
 "use client";
 
 import { useUrlTab } from "@/hooks/use-url-tab";
-import { scheduleLoad } from "@/lib/schedule-load";
+import { studentDetailQuery } from "./student-detail-query";
+import { useAppStore } from "@/store/use-app-store";
+import { useProfileDocuments } from "@/features/people/hooks/use-profile-documents";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useParams } from "next/navigation";
@@ -41,10 +43,8 @@ import { apiFetch } from "@/lib/api";
 import { toast } from "sonner";
 import { CopyButton } from "@/components/ui/copy-button";
 import { DownloadButton, type DownloadState } from "@/components/ui/download-button";
-import { toJpeg } from "html-to-image";
-import { jsPDF } from "jspdf";
 import { createRoot } from "react-dom/client";
-import { AdmissionForm, type AdmissionRecord } from "@/app/admission-form/[slug]/[studentId]/admission-form";
+import type { AdmissionRecord } from "@/app/admission-form/[slug]/[studentId]/admission-form";
 import "@/app/admission-form/[slug]/[studentId]/admission-form.css";
 import type { StudentInfo } from "./types";
 import { toSquareDataUrl } from "@/lib/image-utils";
@@ -106,9 +106,10 @@ export function StudentProfileView({
   const [activeTab, setActiveTab] = useUrlTab("overview", ["overview", "academics", "attendance", "fees", "documents", "more"]);
   const [editingSection, setEditingSection] = useState<string | null>(null);
   const queryClient = useQueryClient();
+  const user = useAppStore(store => store.currentUser);
+  const details = studentDetailQuery(student.id, user);
+  const { data: studentDetails, isLoading: isDetailsLoading, isError, refetch } = useQuery(details);
 
-  const [docs, setDocs] = useState<StudentDoc[]>([]);
-  const [docsLoading, setDocsLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [docCategory, setDocCategory] = useState("other");
   const fileRef = useRef<HTMLInputElement>(null);
@@ -150,14 +151,13 @@ export function StudentProfileView({
     let root: ReturnType<typeof createRoot> | null = null;
 
     try {
-      let record: AdmissionRecord | null =
-        studentDetails && (studentDetails as any).school ? (studentDetails as AdmissionRecord) : null;
-
-      if (!record) {
-        const res = await apiFetch(`/api/students/${encodeURIComponent(student.id)}`, { cache: "no-store" });
-        if (!res.ok) throw new Error("Failed to load student record");
-        record = (await res.json()) as AdmissionRecord;
-      }
+      const [{ toJpeg }, { jsPDF }, { AdmissionForm }, data] = await Promise.all([
+        import("html-to-image"),
+        import("jspdf"),
+        import("@/app/admission-form/[slug]/[studentId]/admission-form"),
+        studentDetails ?? queryClient.fetchQuery(details),
+      ]);
+      const record = data as AdmissionRecord;
 
       if (!record?.school) {
         throw new Error("School information unavailable for PDF");
@@ -256,36 +256,6 @@ export function StudentProfileView({
     }
   };
 
-  // Fetch full student details via REST API
-  const { data: studentDetails, isLoading: isDetailsLoading } = useQuery({
-    queryKey: ["student-detail", student?.id],
-    enabled: !!student?.id,
-    queryFn: async () => {
-      const res = await apiFetch(`/api/students/${student.id}`);
-      if (!res.ok) throw new Error("Failed to load student details");
-      return res.json();
-    },
-  });
-
-  // Fetch transport routes to show the route name
-  const { data: routesData } = useQuery({
-    queryKey: ["transport-routes-min"],
-    enabled: activeTab === "overview" && !!studentDetails?.transport?.routeId,
-    queryFn: async () => {
-      try {
-        const res = await apiFetch("/api/transport-routes?mode=min");
-        if (!res.ok) return [];
-        const data = await res.json();
-        return Array.isArray(data) ? data : (data?.data && Array.isArray(data.data) ? data.data : []);
-      } catch (err) {
-        console.error("Failed to fetch transport routes:", err);
-        return [];
-      }
-    },
-  });
-
-  const routes = Array.isArray(routesData) ? routesData : [];
-
   const formatDate = (dateStr: string | null | undefined) => {
     if (!dateStr) return "–";
     try {
@@ -341,30 +311,12 @@ export function StudentProfileView({
       setPhotoSaving(false);
     }
   };
-  const transportRoute = studentDetails?.transport
-    ? routes.find((r: any) => r?.id === studentDetails.transport.routeId)
-    : null;
-
   const displayStudentId = currentStudent.username || currentStudent.rollNumber || "–";
   const displayRollNo = currentStudent.rollNumber || "–";
 
-  const loadDocs = async () => {
-    if (!currentStudent.id) { setDocs([]); return; }
-    setDocsLoading(true);
-    try {
-      const res = await apiFetch("/api/students/documents?studentId=" + currentStudent.id);
-      const data = await res.json().catch(() => ({}));
-      if (res.ok) setDocs(data.documents || []);
-    } catch {
-      toast.error("Failed to load documents");
-    } finally {
-      setDocsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (activeTab === "documents") return scheduleLoad(loadDocs);
-  }, [activeTab, currentStudent.id]);
+  const { docs, docsLoading, loadDocs } = useProfileDocuments<StudentDoc>(
+    "students", currentStudent.id, activeTab === "documents",
+  );
 
   const handleUploadDoc = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -420,7 +372,7 @@ export function StudentProfileView({
     { id: "more", label: "More", icon: MoreHorizontal },
   ] as const;
 
-  if (isLoading || isDetailsLoading) {
+  if (isLoading) {
     return <StudentProfileSkeleton />;
   }
 
@@ -448,7 +400,7 @@ export function StudentProfileView({
 
         {/* Actions Right */}
         <div className="flex items-center gap-2 ml-auto">
-          {canEdit && (
+          {canEdit && studentDetails && (
             <Button
               onClick={() => {
                 if (editingSection === "all") {
@@ -458,7 +410,7 @@ export function StudentProfileView({
                   setEditingSection("all");
                 }
               }}
-              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 text-xs font-semibold bg-[#0D9488] hover:bg-[#0F766E] text-white rounded-full shadow-2xs cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 text-xs font-semibold bg-brand hover:bg-brand/90 text-white rounded-full shadow-2xs cursor-pointer"
             >
               {editingSection === "all" ? <Check className="size-3.5" /> : <Pencil className="size-3.5" />}
               {editingSection === "all" ? "Done" : "Edit Profile"}
@@ -606,11 +558,14 @@ export function StudentProfileView({
       />
 
       {/* Tab Content Section */}
-      {activeTab === "overview" ? (
+      {activeTab === "overview" && isDetailsLoading ? (
+        <p role="status" className="py-4 text-sm text-muted-foreground">Loading profile details…</p>
+      ) : activeTab === "overview" && isError && !studentDetails ? (
+        <Button variant="outline" onClick={() => void refetch()}>Retry loading profile</Button>
+      ) : activeTab === "overview" ? (
         <StudentOverviewTab
           currentStudent={currentStudent}
           studentDetails={studentDetails}
-          transportRoute={transportRoute}
           canEdit={canEdit}
           editingSection={editingSection}
           setEditingSection={setEditingSection}
@@ -641,7 +596,7 @@ export function StudentProfileView({
                     ))}
                   </SelectContent>
                 </Select>
-                <label className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold shadow-2xs transition-colors cursor-pointer shrink-0">
+                <label className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold shadow-2xs transition-colors cursor-pointer shrink-0">
                   {uploading ? <Loader2 className="size-3.5 animate-spin" /> : <Upload className="size-3.5" />}
                   {uploading ? "Uploading..." : "Upload"}
                   <input ref={fileRef} type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.txt" onChange={handleUploadDoc} className="hidden" disabled={uploading} />
@@ -652,11 +607,11 @@ export function StudentProfileView({
 
           {docsLoading ? (
             <div className="py-14 flex items-center justify-center gap-2 text-muted-foreground text-sm">
-              <Loader2 className="size-4 animate-spin text-[#0D9488]" /> Loading documents...
+              <Loader2 className="size-4 animate-spin text-brand" /> Loading documents...
             </div>
           ) : docs.length === 0 ? (
             <div className="py-12 text-center">
-              <div className="size-11 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center mx-auto mb-2.5">
+              <div className="size-11 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center mx-auto mb-2.5">
                 <FileText className="size-5" />
               </div>
               <p className="text-sm font-semibold text-foreground">No documents on record</p>
@@ -667,7 +622,7 @@ export function StudentProfileView({
               {docs.map((doc) => (
                 <div key={doc.id} className="p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-900/50 hover:bg-slate-50 dark:hover:bg-zinc-900 transition-colors flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="size-10 rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 flex items-center justify-center shrink-0">
+                    <div className="size-10 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 flex items-center justify-center shrink-0">
                       <FileText className="size-4.5" />
                     </div>
                     <div className="min-w-0">
@@ -676,7 +631,7 @@ export function StudentProfileView({
                         <span>{formatDocSize(doc.size)}</span>
                         <span>•</span>
                         {doc.status === "verified" ? (
-                          <span className="flex items-center gap-1 text-[#0D9488] dark:text-teal-300 font-medium"><CheckCircle2 className="size-3" /> Verified</span>
+                          <span className="flex items-center gap-1 text-brand dark:text-blue-300 font-medium"><CheckCircle2 className="size-3" /> Verified</span>
                         ) : doc.status === "rejected" ? (
                           <span className="flex items-center gap-1 text-red-600 dark:text-red-400 font-medium"><XCircle className="size-3" /> Rejected</span>
                         ) : (
@@ -688,7 +643,7 @@ export function StudentProfileView({
                   <div className="flex items-center gap-1 shrink-0">
                     {canEdit && doc.status === "pending" && (
                       <>
-                        <button type="button" onClick={() => handleDocStatus(doc.id, "verified")} className="inline-flex items-center justify-center size-8 rounded-full text-[#0D9488] hover:bg-[#E6F4F1]/60 transition-colors cursor-pointer" title="Verify document"><CheckCircle2 className="size-4" /></button>
+                        <button type="button" onClick={() => handleDocStatus(doc.id, "verified")} className="inline-flex items-center justify-center size-8 rounded-full text-brand hover:bg-brand/10 transition-colors cursor-pointer" title="Verify document"><CheckCircle2 className="size-4" /></button>
                         <button type="button" onClick={() => handleDocStatus(doc.id, "rejected")} className="inline-flex items-center justify-center size-8 rounded-full text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors cursor-pointer" title="Reject document"><XCircle className="size-4" /></button>
                       </>
                     )}

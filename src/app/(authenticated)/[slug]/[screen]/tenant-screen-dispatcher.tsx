@@ -135,7 +135,7 @@ export default function TenantScreenDispatcherClient() {
   const isYearSegment = typeof rawScreen === 'string' && /^20\d{2}-\d{2,4}$/.test(rawScreen);
   const screen = isYearSegment && typeof rawDetail === 'string' ? rawDetail : rawScreen;
   const mounted = useHydrated();
-  const { currentUser } = useAppStore();
+  const currentUser = useAppStore(store => store.currentUser);
 
   // REDIRECTION LOGIC (DURING RENDER)
   if (mounted && currentUser && typeof slug === 'string' && typeof screen === 'string') {

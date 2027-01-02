@@ -306,7 +306,7 @@ function TemplatesListView({
           <h1 className="text-lg sm:text-[22px] font-bold tracking-tight font-[family-name:var(--font-lexend)] text-[#0F172A] dark:text-zinc-50">
             Reports
           </h1>
-          <span className="inline-flex items-center rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 px-2.5 py-0.5 text-[11px] font-semibold">
+          <span className="inline-flex items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 px-2.5 py-0.5 text-[11px] font-semibold">
             {templates.length} {templates.length === 1 ? "template" : "templates"}
           </span>
         </div>
@@ -318,14 +318,14 @@ function TemplatesListView({
             onClick={() => onNavigate("generate")}
             className="flex-1 sm:flex-initial h-9 gap-1.5 rounded-full border-slate-200/90 bg-white px-4 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 cursor-pointer"
           >
-            <Zap className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+            <Zap className="size-3.5 text-brand dark:text-blue-400" />
             Quick Report
           </Button>
 
           <Button
             type="button"
             onClick={() => onNavigate("create-template")}
-            className="flex-1 sm:flex-initial h-9 gap-1.5 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-4 text-xs font-semibold shadow-2xs cursor-pointer"
+            className="flex-1 sm:flex-initial h-9 gap-1.5 rounded-full bg-brand hover:bg-brand/90 text-white px-4 text-xs font-semibold shadow-2xs cursor-pointer"
           >
             <Plus className="size-3.5" />
             Create Template
@@ -353,7 +353,7 @@ function TemplatesListView({
             className={cn(
               "inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
               filterTab === "all"
-                ? "border border-[#0D9488]/40 bg-[#E6F4F1] text-[#0D9488] font-semibold dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-700"
+                ? "border border-brand/40 bg-brand/10 text-brand font-semibold dark:bg-brand/20 dark:text-blue-300 dark:border-teal-700"
                 : "border border-slate-200/90 bg-white text-slate-600 hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
             )}
           >
@@ -367,7 +367,7 @@ function TemplatesListView({
             className={cn(
               "inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
               filterTab === "row-level"
-                ? "border border-[#0D9488]/40 bg-[#E6F4F1] text-[#0D9488] font-semibold dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-700"
+                ? "border border-brand/40 bg-brand/10 text-brand font-semibold dark:bg-brand/20 dark:text-blue-300 dark:border-teal-700"
                 : "border border-slate-200/90 bg-white text-slate-600 hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
             )}
           >
@@ -381,7 +381,7 @@ function TemplatesListView({
             className={cn(
               "inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
               filterTab === "summary"
-                ? "border border-[#0D9488]/40 bg-[#E6F4F1] text-[#0D9488] font-semibold dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-700"
+                ? "border border-brand/40 bg-brand/10 text-brand font-semibold dark:bg-brand/20 dark:text-blue-300 dark:border-teal-700"
                 : "border border-slate-200/90 bg-white text-slate-600 hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
             )}
           >
@@ -462,7 +462,7 @@ function TemplatesListView({
                     type="button"
                     size="sm"
                     onClick={() => onNavigate(template.id)}
-                    className="flex-1 h-8 px-3 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold shadow-2xs gap-1.5 cursor-pointer"
+                    className="flex-1 h-8 px-3 rounded-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold shadow-2xs gap-1.5 cursor-pointer"
                   >
                     <Play className="size-3 fill-current" />
                     Generate
@@ -760,7 +760,7 @@ function CreateTemplateView({
           <Button
             type="button"
             onClick={handleSubmit}
-            className="flex-1 sm:flex-initial h-9 px-5 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold shadow-2xs cursor-pointer"
+            className="flex-1 sm:flex-initial h-9 px-5 rounded-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold shadow-2xs cursor-pointer"
           >
             {editTemplate ? "Save Changes" : "Create Template"}
           </Button>
@@ -778,7 +778,7 @@ function CreateTemplateView({
           className={cn(
             "inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
             reportType === "row-level"
-              ? "border border-[#0D9488]/40 bg-[#E6F4F1] text-[#0D9488] font-semibold dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-700"
+              ? "border border-brand/40 bg-brand/10 text-brand font-semibold dark:bg-brand/20 dark:text-blue-300 dark:border-teal-700"
               : "border border-slate-200/90 bg-white text-slate-700 hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
           )}
         >
@@ -792,7 +792,7 @@ function CreateTemplateView({
           className={cn(
             "inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
             reportType === "summary"
-              ? "border border-[#0D9488]/40 bg-[#E6F4F1] text-[#0D9488] font-semibold dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-700"
+              ? "border border-brand/40 bg-brand/10 text-brand font-semibold dark:bg-brand/20 dark:text-blue-300 dark:border-teal-700"
               : "border border-slate-200/90 bg-white text-slate-700 hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
           )}
         >
@@ -1451,14 +1451,14 @@ function GeneratedReportView({
       <div className="rounded-2xl sm:rounded-none border sm:border-0 border-slate-200/80 dark:border-zinc-800 bg-white sm:bg-transparent dark:bg-zinc-900 sm:dark:bg-transparent p-3.5 sm:p-0 shadow-2xs sm:shadow-none flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center justify-between sm:justify-start gap-2.5 min-w-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="grid size-8 sm:hidden shrink-0 place-items-center rounded-full bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300">
+            <span className="grid size-8 sm:hidden shrink-0 place-items-center rounded-full bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300">
               <FileText className="size-4" />
             </span>
             <h1 className="text-base sm:text-[24px] font-bold tracking-tight font-[family-name:var(--font-lexend)] text-[#0F172A] dark:text-zinc-50 truncate">
               {template.name}
             </h1>
           </div>
-          <span className="inline-flex sm:hidden items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#E6F4F1] text-[#0D9488] dark:bg-teal-950/60 dark:text-teal-300 whitespace-nowrap shrink-0">
+          <span className="inline-flex sm:hidden items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300 whitespace-nowrap shrink-0">
             {template.type === "summary" ? "Summary" : "Row Level"}
           </span>
         </div>
@@ -1470,14 +1470,14 @@ function GeneratedReportView({
             onClick={handleExportCSV}
             className="flex-1 sm:flex-initial h-9 px-4 gap-1.5 rounded-full border-slate-200/90 bg-white text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 cursor-pointer"
           >
-            <Download className="size-3.5 text-[#0D9488] dark:text-teal-400" />
+            <Download className="size-3.5 text-brand dark:text-blue-400" />
             Download CSV
           </Button>
 
           <Button
             type="button"
             onClick={onEdit}
-            className="flex-1 sm:flex-initial h-9 px-4 gap-1.5 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold shadow-2xs cursor-pointer"
+            className="flex-1 sm:flex-initial h-9 px-4 gap-1.5 rounded-full bg-brand hover:bg-brand/90 text-white text-xs font-semibold shadow-2xs cursor-pointer"
           >
             <Pencil className="size-3.5" />
             Edit Template
@@ -2144,7 +2144,7 @@ function QuickReportView({
                         <span className="flex items-center gap-2">
                           <TableIcon className="size-3.5 text-slate-600 dark:text-zinc-400" />
                           <span>Row Dimensions</span>
-                          <span className="inline-flex items-center justify-center rounded-full bg-[#CCFBF1] text-[#0F766E] border border-teal-200/60 px-2 py-0.2 text-[11px] font-bold">
+                          <span className="inline-flex items-center justify-center rounded-full bg-[#CCFBF1] text-brand border border-teal-200/60 px-2 py-0.2 text-[11px] font-bold">
                             {selectedRowDimensions.length}
                           </span>
                         </span>
@@ -2244,7 +2244,7 @@ function QuickReportView({
                         <span className="flex items-center gap-2">
                           <BarChart3 className="size-3.5 text-slate-600 dark:text-zinc-400" />
                           <span>Column Measures</span>
-                          <span className="inline-flex items-center justify-center rounded-full bg-[#CCFBF1] text-[#0F766E] border border-teal-200/60 px-2 py-0.2 text-[11px] font-bold">
+                          <span className="inline-flex items-center justify-center rounded-full bg-[#CCFBF1] text-brand border border-teal-200/60 px-2 py-0.2 text-[11px] font-bold">
                             {selectedColumnMeasures.length}
                           </span>
                         </span>
@@ -2374,7 +2374,7 @@ function QuickReportView({
                       <span className="flex items-center gap-2">
                         <SlidersHorizontal className="size-3.5 text-slate-600 dark:text-zinc-400" />
                         Select columns
-                        <span className="inline-flex items-center justify-center rounded-full bg-teal-50 text-teal-700 border border-teal-200 px-2 py-0.2 text-[11px] font-semibold dark:bg-teal-950 dark:border-teal-800 dark:text-teal-300">
+                        <span className="inline-flex items-center justify-center rounded-full bg-teal-50 text-teal-700 border border-teal-200 px-2 py-0.2 text-[11px] font-semibold dark:bg-teal-950 dark:border-teal-800 dark:text-blue-300">
                           {selectedColumns.length}
                         </span>
                       </span>

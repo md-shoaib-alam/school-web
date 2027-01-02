@@ -21,6 +21,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { DatePicker } from "@/components/ui/date-picker";
+import { EmptyState } from "@/components/shared/empty-state";
 import { toast } from "sonner";
 import {
   ArrowRight,
@@ -289,10 +290,20 @@ function SelectionStep({
   const { data: classes = [] } = useClassOptions<{ id: string; name: string; section: string; classLevel: string }>(body.scope === "one-class" || body.scope === "multiple-classes");
 
   const { data: roster = [], isLoading: rosterLoading } = useQuery<{ id: string; name: string; className: string }[]>({
-    queryKey: ["students", "min", "promotion-wizard", body.scope, body.fromSession],
-    queryFn: () => fetchAllStudents({ search: debounced || undefined, status: "active" }),
-    enabled: body.scope === "whole-school" || body.scope === "custom-list" || (body.scope === "single-student" && debounced.length > 1),
-    placeholderData: (prev) => prev,
+    queryKey: ["students", "min", "promotion-wizard", body.scope, body.fromSession, debounced],
+    queryFn: async ({ signal }) => {
+      if (body.scope !== "single-student") {
+        return fetchAllStudents({ search: debounced || undefined, status: "active" }, signal);
+      }
+      // The picker displays 20 matches and can exclude one selected student.
+      const params = new URLSearchParams({ mode: "min", count: "false", search: debounced, status: "active", limit: "21" });
+      const res = await apiFetch(`/api/students?${params}`, { signal });
+      if (!res.ok) throw new Error("Could not load students");
+      const data = await res.json();
+      return Array.isArray(data) ? data : data.items ?? [];
+    },
+    enabled: body.scope === "whole-school" || (body.scope === "single-student" && debounced.length > 1),
+    gcTime: 60_000,
   });
 
   // Opened from one class page, that class is the roster the run will move. The chip
@@ -386,7 +397,7 @@ function SelectionStep({
               className="h-10 pl-10 rounded-full bg-background dark:bg-zinc-900/60 border-slate-200/90 dark:border-zinc-800 focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0"
             />
           </div>
-          {debounced.length > 1 && (
+          {debounced.length > 1 && debounced === studentSearch.trim() && (
             <div className="max-h-56 overflow-y-auto no-scrollbar rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-background divide-y divide-slate-100 dark:divide-zinc-800/80">
               {roster
                 .filter((s) => !selected.some((s2) => s2.id === s.id))
@@ -482,7 +493,7 @@ function SelectionStep({
             variant="outline"
             size="sm"
             className="h-10 px-4 rounded-full border-brand/30 bg-brand/10 text-brand hover:bg-brand/15 dark:bg-brand/15 dark:text-blue-300 dark:hover:bg-brand/25 text-xs font-semibold shrink-0 cursor-pointer"
-            disabled={roster.length === 0}
+            disabled={roster.length === 0 || debounced !== studentSearch.trim()}
             onClick={() =>
               setSelected(
                 Array.from(
@@ -1310,20 +1321,13 @@ export function PromotionWizard({ run, onExit }: PromotionWizardProps) {
           />
         )}
         {step > 4 && (
-          <div className="flex flex-col items-center justify-center text-center py-14 sm:py-20 px-4">
-            <div className="size-12 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-8 ring-brand/5 dark:ring-brand/10 flex items-center justify-center mb-4">
-              <Clock className="size-5" aria-hidden="true" />
-            </div>
-            <span className="rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 px-2.5 py-0.5 text-[11px] font-semibold mb-2.5">
-              Coming soon · Step {active.n} of 7
-            </span>
-            <h2 className="text-base sm:text-lg font-bold tracking-tight text-foreground">
-              {active.title}
-            </h2>
-            <p className="text-xs text-muted-foreground mt-1 max-w-sm leading-relaxed">
-              {active.sub}. This step is still in progress — save your draft and it will be ready here when you return.
-            </p>
-          </div>
+          <EmptyState
+            icon={<Clock />}
+            pill={`Coming soon · Step ${active.n} of 7`}
+            title={active.title}
+            description={`${active.sub}. This step is still in progress — save your draft and it will be ready here when you return.`}
+            className="py-14 sm:py-20"
+          />
         )}
 
         </div>

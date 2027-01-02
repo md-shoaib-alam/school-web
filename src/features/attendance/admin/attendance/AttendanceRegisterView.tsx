@@ -80,16 +80,17 @@ export function AttendanceRegisterView({
   );
 
   // Single optimized endpoint: returns classes, selectedClass, students, month records, and SQL-aggregated summaryCounts
-  const { currentTenantId, currentUser } = useAppStore();
+  const currentTenantId = useAppStore(store => store.currentTenantId);
+  const currentUser = useAppStore(store => store.currentUser);
   const includeSummary = !periodMode && layout === "daily" && activeTab === "summary" ? "1" : "0";
   const { data: registerData, isLoading, isPlaceholderData, error, refetch } = useQuery({
     queryKey: ["attendance-register-bundle", classSlug, currentYearMonth, includeSummary, currentTenantId, currentUser?.id, periodMode],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const params = new URLSearchParams();
       if (classSlug) params.set("classSlug", classSlug);
       params.set("month", currentYearMonth);
       if (includeSummary === "1") params.set("includeSummary", "1");
-      const res = await apiFetch(`/api/attendance/register?${params.toString()}`);
+      const res = await apiFetch(`/api/attendance/register?${params.toString()}`, { signal });
       if (!res.ok) {
         throw new Error("Could not load the attendance register.");
       }
@@ -270,7 +271,7 @@ export function AttendanceRegisterView({
             onClick={onBackToAttendance}
             className="inline-flex items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs transition-colors hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer"
           >
-            <ArrowLeft className="size-3.5 text-[#0D9488]" />
+            <ArrowLeft className="size-3.5 text-brand" />
             <span>Back to Attendance</span>
           </button>
         </div>
@@ -278,7 +279,7 @@ export function AttendanceRegisterView({
           <span>Class Register</span>
         </div>
         <div className="justify-self-end">
-          <span className="inline-flex items-center h-8 px-3 rounded-full text-[11px] font-semibold bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 border border-[#0D9488]/20">
+          <span className="inline-flex items-center h-8 px-3 rounded-full text-[11px] font-semibold bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 border border-brand/20">
             {classes.length} classes
           </span>
         </div>

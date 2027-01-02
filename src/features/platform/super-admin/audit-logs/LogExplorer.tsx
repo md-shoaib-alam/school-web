@@ -436,7 +436,7 @@ export function LogExplorer({
               className={cn(
                 "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors cursor-pointer",
                 live
-                  ? "border-[#0D9488]/30 bg-[#E6F4F1] text-[#0F766E] dark:bg-[#0D9488]/20 dark:text-[#2DD4BF]"
+                  ? "border-brand/30 bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300"
                   : "border-slate-200 dark:border-zinc-700 text-muted-foreground hover:text-foreground",
               )}
               title={live ? "Fetching new events every 30 seconds" : "Streaming paused"}
@@ -456,10 +456,10 @@ export function LogExplorer({
         {/* Search Query Pill */}
         <div className="border-b border-slate-100 dark:border-zinc-800 px-3.5 py-2.5 bg-slate-50/40 dark:bg-zinc-900/30">
           <label
-            className="flex h-9.5 items-center gap-2.5 rounded-full border border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs transition-all focus-within:border-[#0D9488]/60 focus-within:ring-2 focus-within:ring-[#0D9488]/15"
+            className="flex h-9.5 items-center gap-2.5 rounded-full border border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 shadow-2xs transition-all focus-within:border-brand/60 focus-within:ring-2 focus-within:ring-brand/15"
             htmlFor="audit-query"
           >
-            <Search className="size-3.5 shrink-0 text-[#0D9488]" aria-hidden="true" />
+            <Search className="size-3.5 shrink-0 text-brand" aria-hidden="true" />
             <span className="relative h-full min-w-0 flex-1 overflow-hidden">
               <span
                 ref={mirror}
@@ -867,7 +867,7 @@ export function LogExplorer({
               <section className="space-y-1.5">
                 <h3 className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                   <span>Attributes</span>
-                  <span className="inline-flex items-center rounded-full bg-[#E6F4F1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] px-1.5 py-0.2 font-mono text-[10px] font-semibold tabular-nums">
+                  <span className="inline-flex items-center rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 px-1.5 py-0.2 font-mono text-[10px] font-semibold tabular-nums">
                     {selected.fields.length}
                   </span>
                 </h3>

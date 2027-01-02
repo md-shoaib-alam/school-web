@@ -89,7 +89,7 @@ export function AssessmentsList({
             className={`rounded-2xl border bg-white dark:bg-zinc-900 shadow-2xs ${
               isCompleted
                 ? "border-emerald-200/70 dark:border-emerald-800/60 bg-emerald-50/10 dark:bg-emerald-900/5"
-                : "border-slate-200/90 dark:border-zinc-800 hover:border-[#0D9488]/30"
+                : "border-slate-200/90 dark:border-zinc-800 hover:border-brand/30"
             } hover:shadow-sm transition-all`}
           >
             <CardContent className="p-5">
