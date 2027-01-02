@@ -1,7 +1,7 @@
 "use client";
 
-import { apiFetch } from "@/lib/api";
-import { useEffect, useState } from "react";
+import { useMyStudentProfile } from "@/features/students/hooks/use-my-profile";
+import { useEffect } from "react";
 import { useAppStore } from "@/store/use-app-store";
 import { useStudentDashboard } from "@/lib/graphql/hooks";
 import { toast } from "sonner";
@@ -62,28 +62,7 @@ export function StudentDashboard() {
     }
   }, [isError, error]);
 
-  // Simple fetch for student context (className, rollNumber)
-  const [studentInfo, setStudentInfo] = useState<{
-    className: string;
-    rollNumber: string;
-    name: string;
-  } | null>(null);
-
-  useEffect(() => {
-    if (currentUser?.email) {
-      apiFetch("/api/students/me")
-        .then((r) => r.json())
-        .then((s: any) => {
-          if (s && s.id)
-            setStudentInfo({
-              className: s.className,
-              rollNumber: s.rollNumber,
-              name: s.name,
-            });
-        })
-        .catch(() => { });
-    }
-  }, [currentUser?.email]);
+  const { data: studentInfo } = useMyStudentProfile();
 
   // Computed from GraphQL hook data
   const attendanceRate = data?.attendanceRate ?? 0;

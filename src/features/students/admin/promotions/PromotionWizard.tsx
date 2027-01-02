@@ -1,5 +1,6 @@
 "use client";
 
+import { useClassOptions } from "@/features/academics/hooks/use-class-options";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
@@ -26,6 +27,7 @@ import {
   Check,
   ChevronDown,
   ChevronLeft,
+  Clock,
   Layers,
   Lock,
   School,
@@ -127,8 +129,8 @@ function ScopeStep({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-base font-semibold">Sessions + scope</h2>
-        <p className="text-sm text-muted-foreground">
+        <h2 className="text-base sm:text-lg font-bold tracking-tight text-foreground">Sessions + scope</h2>
+        <p className="text-xs text-muted-foreground mt-0.5">
           Choose the session the students move out of, the one they move into, and who is in scope.
         </p>
       </div>
@@ -203,17 +205,17 @@ function ScopeStep({
                 onClick={() => setBody({ scope: c.key })}
                 className={`text-left rounded-2xl border p-3 sm:p-4 transition-all cursor-pointer ${
                   active
-                    ? "border-[#0D9488] ring-1 ring-[#0D9488]/30 bg-[#E6F4F1]/60 dark:bg-teal-950/30 shadow-2xs"
-                    : "border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-slate-300 dark:hover:border-zinc-700 shadow-2xs"
+                    ? "border-brand dark:border-brand ring-1 ring-brand/25 bg-brand/[0.06] dark:bg-brand/15 shadow-2xs"
+                    : "border-slate-200/90 dark:border-zinc-800 bg-card hover:border-slate-300 dark:hover:border-zinc-700 shadow-2xs"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className={active ? "text-[#0D9488] dark:text-teal-300" : "text-slate-400"}>{c.icon}</span>
+                    <span className={active ? "text-brand dark:text-blue-300" : "text-muted-foreground"}>{c.icon}</span>
                     <span className="text-sm font-semibold text-foreground">{c.title}</span>
                   </div>
                   {active && (
-                    <span className="grid size-5 place-items-center rounded-full bg-[#0D9488] text-white shrink-0">
+                    <span className="grid size-5 place-items-center rounded-full bg-brand text-white shrink-0">
                       <Check className="size-3 stroke-[2.75]" />
                     </span>
                   )}
@@ -284,18 +286,9 @@ function SelectionStep({
     return () => clearTimeout(t);
   }, [studentSearch]);
 
-  const { data: classes = [] } = useQuery<{ id: string; name: string; section: string; classLevel: string }[]>({
-    queryKey: ["classes", "min", "promotion-wizard"],
-    queryFn: async () => {
-      const res = await apiFetch("/api/classes?mode=min");
-      if (!res.ok) return [];
-      const json = await res.json();
-      return Array.isArray(json) ? json : json.items ?? [];
-    },
-    enabled: body.scope === "one-class" || body.scope === "multiple-classes",
-  });
+  const { data: classes = [] } = useClassOptions<{ id: string; name: string; section: string; classLevel: string }>(body.scope === "one-class" || body.scope === "multiple-classes");
 
-  const { data: roster = [], isFetching: rosterLoading } = useQuery<{ id: string; name: string; className: string }[]>({
+  const { data: roster = [], isLoading: rosterLoading } = useQuery<{ id: string; name: string; className: string }[]>({
     queryKey: ["students", "min", "promotion-wizard", body.scope, body.fromSession],
     queryFn: () => fetchAllStudents({ search: debounced || undefined, status: "active" }),
     enabled: body.scope === "whole-school" || body.scope === "custom-list" || (body.scope === "single-student" && debounced.length > 1),
@@ -375,8 +368,8 @@ function SelectionStep({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-base font-semibold">Pick students</h2>
-        <p className="text-sm text-muted-foreground">
+        <h2 className="text-base sm:text-lg font-bold tracking-tight text-foreground">Pick students</h2>
+        <p className="text-xs text-muted-foreground mt-0.5">
           {SCOPE_LABELS[body.scope]} — the roster you build here is what the run will promote.
         </p>
       </div>
@@ -385,16 +378,16 @@ function SelectionStep({
         <div className="rounded-xl border border-sky-200 bg-sky-50/60 dark:border-sky-900 dark:bg-sky-900/20 p-4 space-y-3">
           <p className="text-sm font-medium">Single-student promotion — find and pick exactly one student.</p>
           <div className="relative">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
             <Input
               value={studentSearch}
               onChange={(e) => setStudentSearch(e.target.value)}
               placeholder="Type a name or admission number..."
-              className="pl-8 bg-background"
+              className="h-10 pl-10 rounded-full bg-background dark:bg-zinc-900/60 border-slate-200/90 dark:border-zinc-800 focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0"
             />
           </div>
           {debounced.length > 1 && (
-            <div className="max-h-56 overflow-y-auto rounded-lg border bg-background divide-y">
+            <div className="max-h-56 overflow-y-auto no-scrollbar rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-background divide-y divide-slate-100 dark:divide-zinc-800/80">
               {roster
                 .filter((s) => !selected.some((s2) => s2.id === s.id))
                 .slice(0, 20)
@@ -441,10 +434,10 @@ function SelectionStep({
                   onClick={() =>
                     body.scope === "one-class" ? toggleSingle(c.id) : toggleClass(c.id)
                   }
-                  className={`text-sm rounded-full border px-3 py-1.5 transition-colors ${
+                  className={`text-xs font-semibold rounded-full border px-3.5 py-1.5 transition-colors cursor-pointer ${
                     on
-                      ? "border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"
-                      : "hover:bg-muted/50"
+                      ? "border-brand dark:border-brand bg-brand/10 text-brand dark:bg-brand/20 dark:text-blue-300"
+                      : "border-slate-200/90 dark:border-zinc-800 hover:bg-muted/60"
                   }`}
                 >
                   {label}
@@ -475,20 +468,20 @@ function SelectionStep({
       )}
 
       {body.scope === "whole-school" && (
-        <div className="space-y-2">
-          <FieldLabel>Every active student</FieldLabel>
-          <div className="relative">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <div className="relative flex-1 min-w-0">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
             <Input
               value={studentSearch}
               onChange={(e) => setStudentSearch(e.target.value)}
-              placeholder="Type a name or admission number..."
-              className="pl-8"
+              placeholder="Search by name or admission number..."
+              className="h-10 pl-10 rounded-full bg-background dark:bg-zinc-900/60 border-slate-200/90 dark:border-zinc-800 focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0"
             />
           </div>
           <Button
             variant="outline"
             size="sm"
+            className="h-10 px-4 rounded-full border-brand/30 bg-brand/10 text-brand hover:bg-brand/15 dark:bg-brand/15 dark:text-blue-300 dark:hover:bg-brand/25 text-xs font-semibold shrink-0 cursor-pointer"
             disabled={roster.length === 0}
             onClick={() =>
               setSelected(
@@ -500,22 +493,33 @@ function SelectionStep({
               )
             }
           >
-            {rosterLoading ? "Loading roster…" : `Add all ${roster.length} searched students`}
+            {rosterLoading ? "Loading…" : `Add all (${roster.length})`}
           </Button>
         </div>
       )}
 
-      <div className="space-y-1">
-        <p className="text-xs font-semibold tracking-wide text-muted-foreground">
-          SELECTED · {selected.length}
-        </p>
-        <div className="rounded-xl border divide-y">
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground tabular-nums">
+            Selected · {selected.length}
+          </p>
+          {selected.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setSelected([])}
+              className="text-[11px] font-semibold text-rose-500 hover:text-rose-600 dark:text-rose-400 cursor-pointer transition-colors"
+            >
+              Clear all
+            </button>
+          )}
+        </div>
+        <div className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-background/40 dark:bg-zinc-950/30 overflow-hidden">
           {selected.length === 0 ? (
-            <p className="text-sm text-muted-foreground px-4 py-6 text-center">
+            <p className="text-sm text-muted-foreground px-4 py-8 text-center">
               Nothing selected yet — pick a class, search a name, or paste a list.
             </p>
           ) : (
-            <div className="max-h-80 overflow-y-auto px-4">
+            <div className="max-h-80 overflow-y-auto no-scrollbar px-4 divide-y divide-slate-100 dark:divide-zinc-800/80">
               {selected.map((s) => (
                 <StudentRow
                   key={s.id}
@@ -574,50 +578,60 @@ function EligibilityStep({
   const pillLabel = (st: EligibilityStatus | "not-checked") =>
     st === "not-checked" ? "Not checked" : st[0].toUpperCase() + st.slice(1);
 
+  const [page, setPage] = useState(1);
+  const perPage = 10;
+  const totalPages = Math.max(1, Math.ceil(selected.length / perPage));
+  const safePage = Math.min(page, totalPages);
+  const visible = selected.slice((safePage - 1) * perPage, safePage * perPage);
+
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-base font-semibold">Review eligibility</h2>
-        <p className="text-sm text-muted-foreground">
-          Eligibility runs every applicable rule for {selected.length} students.
-        </p>
+    <div className="space-y-4 sm:space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 className="text-base sm:text-lg font-bold tracking-tight text-foreground">Review eligibility</h2>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Eligibility runs every applicable rule for {selected.length} students.
+          </p>
+        </div>
+        <Button
+          className="w-full sm:w-auto rounded-full h-9 px-5 bg-brand hover:bg-brand/90 text-white gap-2 text-xs font-semibold shrink-0 cursor-pointer"
+          onClick={onRun}
+          disabled={selected.length === 0}
+        >
+          <ShieldCheck className="size-4" />
+          {ran ? "Re-run eligibility check" : "Run eligibility check"}
+        </Button>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-4 rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-muted/30 dark:bg-zinc-900/40 overflow-hidden">
         {[
-          { label: "Eligible", value: counts.eligible, tone: "text-emerald-600" },
-          { label: "Warning", value: counts.warning, tone: "text-amber-600" },
-          { label: "Blocked", value: counts.blocked, tone: "text-red-600" },
+          { label: "Eligible", value: counts.eligible, tone: "text-emerald-600 dark:text-emerald-400" },
+          { label: "Warning", value: counts.warning, tone: "text-amber-600 dark:text-amber-400" },
+          { label: "Blocked", value: counts.blocked, tone: "text-rose-600 dark:text-rose-400" },
           { label: "Not checked", value: counts.pending, tone: "text-muted-foreground" },
-        ].map((c) => (
-          <Card key={c.label}>
-            <CardContent className="p-4">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                {c.label}
-              </p>
-              <p className={`text-2xl font-semibold ${c.tone}`}>{c.value}</p>
-            </CardContent>
-          </Card>
+        ].map((c, idx) => (
+          <div
+            key={c.label}
+            className={`px-4 py-3 sm:px-5 sm:py-3.5 border-slate-100 dark:border-zinc-800 ${
+              idx % 2 === 0 ? "border-r" : ""
+            } ${idx < 2 ? "border-b lg:border-b-0" : ""} ${idx === 1 ? "lg:border-r" : ""}`}
+          >
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              {c.label}
+            </p>
+            <p className={`text-xl sm:text-2xl font-bold tabular-nums mt-0.5 ${c.tone}`}>{c.value}</p>
+          </div>
         ))}
       </div>
 
-      <Button
-        className="w-full sm:w-auto rounded-full h-10 sm:h-9 px-5 bg-[#0D9488] hover:bg-[#0F766E] text-white gap-2 font-semibold"
-        onClick={onRun}
-        disabled={selected.length === 0}
-      >
-        <ShieldCheck className="size-4" />
-        {ran ? "Re-run eligibility check" : "Run eligibility check"}
-      </Button>
-
       {/* Mobile Eligibility Cards */}
-      <div className="sm:hidden rounded-2xl border divide-y overflow-hidden">
+      <div className="sm:hidden rounded-2xl border border-slate-200/80 dark:border-zinc-800 divide-y divide-slate-100 dark:divide-zinc-800/80 overflow-hidden">
         {selected.length === 0 ? (
           <div className="px-4 py-8 text-center text-sm text-muted-foreground">
             Select students in the previous step first.
           </div>
         ) : (
-          selected.map((s) => {
+          visible.map((s) => {
             const st = statusOf(s);
             const v = verdicts.get(s.id);
             const overridden = Boolean(overrides[s.id]);
@@ -657,26 +671,26 @@ function EligibilityStep({
       </div>
 
       {/* Desktop Eligibility Table */}
-      <div className="hidden sm:block rounded-2xl border overflow-x-auto">
+      <div className="hidden sm:block rounded-2xl border border-slate-200/80 dark:border-zinc-800 overflow-x-auto no-scrollbar">
         <table className="w-full text-sm">
-          <thead className="bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground">
+          <thead className="bg-transparent border-b border-slate-100 dark:border-zinc-800">
             <tr>
-              <th className="text-left font-medium px-4 py-2">Student</th>
-              <th className="text-left font-medium px-4 py-2">From class</th>
-              <th className="text-left font-medium px-4 py-2">Eligibility</th>
-              <th className="text-left font-medium px-4 py-2">Failed rules</th>
-              <th className="text-left font-medium px-4 py-2">Action</th>
+              <th className="h-11 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 px-4 whitespace-nowrap">Student</th>
+              <th className="h-11 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 px-4 whitespace-nowrap">From class</th>
+              <th className="h-11 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 px-4 whitespace-nowrap">Eligibility</th>
+              <th className="h-11 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 px-4 whitespace-nowrap">Failed rules</th>
+              <th className="h-11 text-right text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 px-4 whitespace-nowrap">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y">
+          <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/80">
             {selected.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-4 py-6 text-center text-muted-foreground">
+                <td colSpan={5} className="px-4 py-10 text-center text-sm text-muted-foreground">
                   Select students in the previous step first.
                 </td>
               </tr>
             ) : (
-              selected.map((s) => {
+              visible.map((s) => {
                 const st = statusOf(s);
                 const v = verdicts.get(s.id);
                 const overridden = Boolean(overrides[s.id]);
@@ -688,25 +702,30 @@ function EligibilityStep({
                       ? v.failedRules.join(", ")
                       : "All rules passed";
                 return (
-                  <tr key={s.id}>
-                    <td className="px-4 py-2">
-                      <p className="font-medium">{s.name}</p>
+                  <tr key={s.id} className="hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 transition-colors">
+                    <td className="px-4 py-2.5 whitespace-nowrap">
+                      <p className="font-semibold text-foreground">{s.name}</p>
                       <p className="text-xs text-muted-foreground">
                         {s.admissionNo ? `ADM ${s.admissionNo}` : "No admission no."}
                       </p>
                     </td>
-                    <td className="px-4 py-2 text-muted-foreground">
+                    <td className="px-4 py-2.5 text-xs text-muted-foreground whitespace-nowrap">
                       {s.className ? s.className.replace("-", " - ") : "—"}
                     </td>
-                    <td className="px-4 py-2">
-                      <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${pill(st)}`}>
+                    <td className="px-4 py-2.5 whitespace-nowrap">
+                      <span className={`text-[11px] px-2.5 py-0.5 rounded-full font-semibold ${pill(st)}`}>
                         {pillLabel(st)}
                       </span>
                     </td>
-                    <td className="px-4 py-2 text-muted-foreground">{failedText}</td>
-                    <td className="px-4 py-2">
+                    <td className="px-4 py-2.5 text-xs text-muted-foreground whitespace-nowrap">{failedText}</td>
+                    <td className="px-4 py-2.5 text-right whitespace-nowrap">
                       {ran && (st === "warning" || st === "blocked") ? (
-                        <Button variant="outline" size="sm" onClick={() => onToggleOverride(s.id)}>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-8 px-3.5 rounded-full text-xs font-semibold border-slate-200/90 dark:border-zinc-700 cursor-pointer"
+                          onClick={() => onToggleOverride(s.id)}
+                        >
                           {overridden ? "Revert override" : "Override"}
                         </Button>
                       ) : (
@@ -720,6 +739,37 @@ function EligibilityStep({
           </tbody>
         </table>
       </div>
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+          <span className="tabular-nums">
+            Showing {(safePage - 1) * perPage + 1}–{Math.min(safePage * perPage, selected.length)} of {selected.length}
+          </span>
+          <div className="flex items-center gap-1.5">
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 px-3.5 rounded-full text-xs font-semibold cursor-pointer"
+              disabled={safePage <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+            >
+              Prev
+            </Button>
+            <span className="px-2 font-semibold text-foreground tabular-nums">
+              {safePage} / {totalPages}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 px-3.5 rounded-full text-xs font-semibold cursor-pointer"
+              disabled={safePage >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            >
+              Next
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -737,60 +787,64 @@ function PlacementStep({
   setPlacement: (id: string, patch: Partial<PlacementRow>) => void;
   applyClassToAll: (classId: string) => void;
 }) {
-  const { data: classes = [], isLoading } = useQuery<{ id: string; name: string; section: string }[]>({
-    queryKey: ["classes", "min", "promotion-wizard"],
-    queryFn: async () => {
-      const res = await apiFetch("/api/classes?mode=min");
-      if (!res.ok) return [];
-      const json = await res.json();
-      return Array.isArray(json) ? json : json.items ?? [];
-    },
-  });
+  const { data: classes = [], isLoading } = useClassOptions<{ id: string; name: string; section: string }>();
 
   const labelFor = (id: string) => {
     const c = classes.find((x) => x.id === id);
     return c ? `${c.name} - ${c.section}` : "";
   };
 
+  const [page, setPage] = useState(1);
+  const perPage = 10;
+  const totalPages = Math.max(1, Math.ceil(selected.length / perPage));
+  const safePage = Math.min(page, totalPages);
+  const visible = selected.slice((safePage - 1) * perPage, safePage * perPage);
+
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-base font-semibold">Place students</h2>
+    <div className="space-y-4 sm:space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 className="text-base sm:text-lg font-bold tracking-tight text-foreground">Place students</h2>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Assign target class, roll, and registration number for {selected.length} students.
+          </p>
+        </div>
+        {!isLoading && classes.length > 0 && (
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="text-xs text-muted-foreground whitespace-nowrap">Apply to all:</span>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="h-8 rounded-full px-3.5 gap-1.5 min-w-[132px] justify-between text-xs font-medium border-slate-200/90 dark:border-zinc-700 cursor-pointer">
+                  <span className="truncate">Select class</span>
+                  <ChevronDown className="size-3.5 text-muted-foreground shrink-0" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="max-h-64 overflow-y-auto no-scrollbar rounded-2xl p-1.5 shadow-lg">
+                {classes.map((c) => (
+                  <DropdownMenuItem key={c.id} className="rounded-xl text-xs font-medium cursor-pointer" onSelect={() => applyClassToAll(c.id)}>
+                    {`${c.name} - ${c.section}`}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        )}
       </div>
 
       {isLoading ? null : classes.length === 0 ? (
-        <div className="rounded-xl border border-amber-200 bg-amber-50/60 dark:border-amber-900 dark:bg-amber-900/20 p-4 text-sm text-amber-800 dark:text-amber-300">
+        <div className="rounded-2xl border border-amber-200 bg-amber-50/60 dark:border-amber-900 dark:bg-amber-900/20 p-4 text-sm text-amber-800 dark:text-amber-300">
           No classes loaded yet for the target session.
         </div>
-      ) : (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs sm:text-sm font-medium">Apply class to all promotes:</span>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="h-9 rounded-full px-3.5 gap-1 min-w-40 justify-between">
-                Pick…
-                <ChevronDown className="size-4 text-muted-foreground" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="max-h-64 overflow-y-auto">
-              {classes.map((c) => (
-                <DropdownMenuItem key={c.id} onSelect={() => applyClassToAll(c.id)}>
-                  {`${c.name} - ${c.section}`}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      )}
+      ) : null}
 
       {/* Mobile Placement Cards */}
-      <div className="sm:hidden rounded-2xl border divide-y overflow-hidden">
+      <div className="sm:hidden rounded-2xl border border-slate-200/80 dark:border-zinc-800 divide-y divide-slate-100 dark:divide-zinc-800/80 overflow-hidden">
         {selected.length === 0 ? (
           <div className="px-4 py-8 text-center text-sm text-muted-foreground">
             Select students in the previous step first.
           </div>
         ) : (
-          selected.map((s) => {
+          visible.map((s) => {
             const p = placements[s.id] ?? defaultPlacement();
             const isPromote = p.decision === "promote";
             return (
@@ -865,76 +919,77 @@ function PlacementStep({
       </div>
 
       {/* Desktop Placement Table */}
-      <div className="hidden sm:block rounded-2xl border overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground">
+      <div className="hidden sm:block rounded-2xl border border-slate-200/80 dark:border-zinc-800 overflow-x-auto no-scrollbar">
+        <table className="w-full min-w-[680px] text-sm">
+          <thead className="bg-transparent border-b border-slate-100 dark:border-zinc-800">
             <tr>
-              <th className="text-left font-medium px-4 py-2">Student</th>
-              <th className="text-left font-medium px-4 py-2">From</th>
-              <th className="text-left font-medium px-4 py-2">Decision</th>
-              <th className="text-left font-medium px-4 py-2">To class</th>
-              <th className="text-left font-medium px-4 py-2">Roll</th>
-              <th className="text-left font-medium px-4 py-2">Reg. no.</th>
+              <th className="h-11 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 pl-4 pr-2 whitespace-nowrap">Student</th>
+              <th className="h-11 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 px-2 whitespace-nowrap">From</th>
+              <th className="h-11 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 px-2 whitespace-nowrap">Decision</th>
+              <th className="h-11 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 px-2 whitespace-nowrap">To class</th>
+              <th className="h-11 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 px-2 whitespace-nowrap">Roll</th>
+              <th className="h-11 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500 pl-2 pr-5 whitespace-nowrap">Reg. no.</th>
             </tr>
           </thead>
-          <tbody className="divide-y">
+          <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/80">
             {selected.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-4 py-6 text-center text-muted-foreground">
+                <td colSpan={6} className="px-4 py-10 text-center text-sm text-muted-foreground">
                   Select students in the previous step first.
                 </td>
               </tr>
             ) : (
-              selected.map((s) => {
+              visible.map((s) => {
                 const p = placements[s.id] ?? defaultPlacement();
                 const isPromote = p.decision === "promote";
                 return (
-                  <tr key={s.id}>
-                    <td className="px-4 py-2">
-                      <p className="font-medium">{s.name}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {s.admissionNo ? `ADM ${s.admissionNo}` : "No admission no."}
+                  <tr key={s.id} className="hover:bg-slate-50/70 dark:hover:bg-zinc-800/30 transition-colors">
+                    <td className="pl-4 pr-2 py-2.5 whitespace-nowrap">
+                      <p className="font-semibold text-foreground text-[13px] whitespace-nowrap">{s.name}</p>
+                      <p className="text-[11px] text-muted-foreground whitespace-nowrap">
+                        {s.admissionNo ? `ADM ${s.admissionNo}` : "No adm. no."}
                       </p>
                     </td>
-                    <td className="px-4 py-2 text-muted-foreground">
+                    <td className="px-2 py-2.5 text-xs text-muted-foreground whitespace-nowrap">
                       {[s.className.replace("-", " - "), s.rollNumber].filter(Boolean).join(" · ") || "—"}
                     </td>
-                    <td className="px-4 py-2">
+                    <td className="px-2 py-2.5 whitespace-nowrap">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <button
                             type="button"
-                            className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${DECISION_TONES[p.decision]}`}
+                            className={`inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full font-semibold cursor-pointer whitespace-nowrap ${DECISION_TONES[p.decision]}`}
                           >
                             {DECISIONS.find((d) => d.key === p.decision)?.label}
+                            <ChevronDown className="size-3 opacity-75 shrink-0" />
                           </button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="start">
+                        <DropdownMenuContent align="start" className="rounded-2xl p-1.5 shadow-lg">
                           {DECISIONS.map((d) => (
-                            <DropdownMenuItem key={d.key} onSelect={() => setPlacement(s.id, { decision: d.key })}>
+                            <DropdownMenuItem key={d.key} className="rounded-xl text-xs font-medium cursor-pointer" onSelect={() => setPlacement(s.id, { decision: d.key })}>
                               {d.label}
                             </DropdownMenuItem>
                           ))}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </td>
-                    <td className="px-4 py-2">
+                    <td className="px-2 py-2.5 whitespace-nowrap">
                       {isPromote ? (
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="outline" size="sm" className="gap-1 min-w-36 justify-between font-normal">
-                              <span className={p.classId ? "" : "text-muted-foreground"}>
-                                {p.classId ? labelFor(p.classId) : "Select target class"}
+                            <Button variant="outline" size="sm" className="h-8 rounded-full px-3 gap-1.5 w-[120px] justify-between font-normal text-xs bg-background dark:bg-zinc-900/60 border-slate-200/90 dark:border-zinc-800 cursor-pointer">
+                              <span className={p.classId ? "truncate" : "text-muted-foreground truncate"}>
+                                {p.classId ? labelFor(p.classId) : "Select class"}
                               </span>
-                              <ChevronDown className="size-4 text-muted-foreground" />
+                              <ChevronDown className="size-3.5 text-muted-foreground shrink-0" />
                             </Button>
                           </DropdownMenuTrigger>
-                          <DropdownMenuContent align="start" className="max-h-64 overflow-y-auto">
+                          <DropdownMenuContent align="start" className="max-h-64 overflow-y-auto no-scrollbar rounded-2xl p-1.5 shadow-lg">
                             {classes.length === 0 ? (
-                              <DropdownMenuItem disabled>No classes available</DropdownMenuItem>
+                              <DropdownMenuItem disabled className="rounded-xl text-xs">No classes available</DropdownMenuItem>
                             ) : (
                               classes.map((c) => (
-                                <DropdownMenuItem key={c.id} onSelect={() => setPlacement(s.id, { classId: c.id })}>
+                                <DropdownMenuItem key={c.id} className="rounded-xl text-xs font-medium cursor-pointer" onSelect={() => setPlacement(s.id, { classId: c.id })}>
                                   {`${c.name} - ${c.section}`}
                                 </DropdownMenuItem>
                               ))
@@ -942,25 +997,25 @@ function PlacementStep({
                           </DropdownMenuContent>
                         </DropdownMenu>
                       ) : (
-                        <span className="text-muted-foreground">Not required</span>
+                        <span className="text-xs text-muted-foreground">Not required</span>
                       )}
                     </td>
-                    <td className="px-4 py-2">
+                    <td className="px-2 py-2.5 whitespace-nowrap">
                       <Input
                         value={p.roll}
                         disabled={!isPromote}
                         onChange={(e) => setPlacement(s.id, { roll: e.target.value })}
                         placeholder="Roll"
-                        className="h-8 w-20"
+                        className="h-8 w-[64px] rounded-full px-3 text-xs tabular-nums bg-background dark:bg-zinc-900/60 border-slate-200/90 dark:border-zinc-800 focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0"
                       />
                     </td>
-                    <td className="px-4 py-2">
+                    <td className="pl-2 pr-5 py-2.5 whitespace-nowrap">
                       <Input
                         value={p.regNo}
                         disabled={!isPromote}
                         onChange={(e) => setPlacement(s.id, { regNo: e.target.value })}
                         placeholder="Reg. no."
-                        className="h-8 w-24"
+                        className="h-8 w-[84px] rounded-full px-3 text-xs tabular-nums bg-background dark:bg-zinc-900/60 border-slate-200/90 dark:border-zinc-800 focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0"
                       />
                     </td>
                   </tr>
@@ -970,6 +1025,37 @@ function PlacementStep({
           </tbody>
         </table>
       </div>
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+          <span className="tabular-nums">
+            Showing {(safePage - 1) * perPage + 1}–{Math.min(safePage * perPage, selected.length)} of {selected.length}
+          </span>
+          <div className="flex items-center gap-1.5">
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 px-3.5 rounded-full text-xs font-semibold cursor-pointer"
+              disabled={safePage <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+            >
+              Prev
+            </Button>
+            <span className="px-2 font-semibold text-foreground tabular-nums">
+              {safePage} / {totalPages}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 px-3.5 rounded-full text-xs font-semibold cursor-pointer"
+              disabled={safePage >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            >
+              Next
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -1101,24 +1187,24 @@ export function PromotionWizard({ run, onExit }: PromotionWizardProps) {
           <button
             type="button"
             onClick={onExit}
-            className="inline-flex items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 shadow-2xs transition-colors hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-card px-3.5 text-xs font-semibold text-foreground shadow-2xs transition-colors hover:bg-muted/60 cursor-pointer whitespace-nowrap"
           >
-            <ChevronLeft className="size-3.5 stroke-[2.25] text-slate-500 dark:text-zinc-400" />
+            <ChevronLeft className="size-3.5 stroke-[2.25] text-muted-foreground" />
             <span>Back<span className="hidden sm:inline"> to promotion hub</span></span>
           </button>
         </div>
 
-        <div className="hidden sm:inline-flex items-center gap-2 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 text-xs font-semibold text-slate-800 dark:text-zinc-100 shadow-2xs">
-          <span>New Promotion</span>
-          <span className="rounded-full bg-[#E6F4F1] dark:bg-teal-950/60 text-[#0D9488] dark:text-teal-300 px-2 py-0.5 text-[11px] font-semibold">
+        <div className="inline-flex items-center gap-2 h-9 rounded-full border border-slate-200/90 dark:border-zinc-800 bg-card px-3.5 sm:px-4 text-xs font-semibold text-foreground shadow-2xs">
+          <span className="hidden sm:inline">New Promotion</span>
+          <span className="rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums">
             Step {step}/7
           </span>
         </div>
 
-        <div />
+        <div className="hidden sm:block" />
       </div>
 
-      <div className="grid lg:grid-cols-[240px_1fr] gap-4 lg:gap-6">
+      <div className="grid lg:grid-cols-[248px_1fr] gap-4 lg:gap-6">
         {/* Mobile compact horizontal step pills */}
         <div className="lg:hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
           {WIZARD_STEPS.map((s) => {
@@ -1133,17 +1219,19 @@ export function PromotionWizard({ run, onExit }: PromotionWizardProps) {
                 onClick={() => live && setStep(s.n)}
                 className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold border transition-colors ${
                   active
-                    ? "bg-[#E6F4F1] dark:bg-teal-950/60 border-[#0D9488]/30 text-[#0D9488] dark:text-teal-300"
+                    ? "bg-brand/10 dark:bg-brand/20 border-brand/30 text-brand dark:text-blue-300"
                     : done
-                      ? "bg-white dark:bg-zinc-900 border-slate-200/90 dark:border-zinc-800 text-foreground"
-                      : "bg-white/70 dark:bg-zinc-900/60 border-slate-200/70 dark:border-zinc-800 text-muted-foreground"
+                      ? "bg-card border-slate-200/90 dark:border-zinc-800 text-foreground"
+                      : "bg-card/60 border-slate-200/70 dark:border-zinc-800 text-muted-foreground"
                 } ${!live ? "opacity-55" : "cursor-pointer"}`}
               >
                 <span
                   className={`size-4.5 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 ${
-                    done || active
-                      ? "bg-[#0D9488] text-white"
-                      : "bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400"
+                    done
+                      ? "bg-brand/15 text-brand dark:bg-brand/25 dark:text-blue-300"
+                      : active
+                        ? "bg-brand text-white"
+                        : "bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400"
                   }`}
                 >
                   {done ? <Check className="size-2.5" /> : s.n}
@@ -1155,7 +1243,7 @@ export function PromotionWizard({ run, onExit }: PromotionWizardProps) {
         </div>
 
         {/* Desktop Step rail */}
-        <aside className="hidden lg:block rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3 shadow-2xs h-fit">
+        <aside className="hidden lg:block lg:sticky lg:top-6 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-card p-3 shadow-2xs h-fit">
           <ol className="space-y-1">
             {WIZARD_STEPS.map((s) => {
               const done = s.n < step;
@@ -1166,23 +1254,27 @@ export function PromotionWizard({ run, onExit }: PromotionWizardProps) {
                     type="button"
                     disabled={!live}
                     onClick={() => live && setStep(s.n)}
-                    className={`w-full text-left rounded-xl px-3 py-2 flex items-start gap-3 transition-colors ${
+                    className={`w-full text-left rounded-xl px-3 py-2.5 flex items-start gap-3 transition-colors ${
                       s.n === step
-                        ? "bg-[#E6F4F1]/80 dark:bg-teal-950/40"
-                        : "hover:bg-slate-50 dark:hover:bg-zinc-800/60"
-                    } ${!live ? "opacity-55" : "cursor-pointer"}`}
+                        ? "bg-brand/10 dark:bg-brand/15 cursor-pointer"
+                        : live
+                          ? "hover:bg-muted/60 cursor-pointer"
+                          : "opacity-50 cursor-not-allowed"
+                    }`}
                   >
                     <span
-                      className={`size-6 rounded-full text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5 ${
-                        done || s.n === step
-                          ? "bg-[#0D9488] text-white"
-                          : "bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400"
+                      className={`size-6 rounded-full text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5 tabular-nums ${
+                        done
+                          ? "bg-brand/15 text-brand dark:bg-brand/25 dark:text-blue-300"
+                          : s.n === step
+                            ? "bg-brand text-white"
+                            : "bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400"
                       }`}
                     >
                       {done ? <Check className="size-3.5" /> : s.n}
                     </span>
                     <span className="min-w-0">
-                      <span className={`block text-xs font-semibold ${s.n === step ? "text-[#0D9488] dark:text-teal-300" : "text-foreground"}`}>
+                      <span className={`block text-xs font-semibold ${s.n === step ? "text-brand dark:text-blue-300" : "text-foreground"}`}>
                         {s.title}
                       </span>
                       <span className="block text-[11px] text-muted-foreground truncate">{s.sub}</span>
@@ -1196,7 +1288,8 @@ export function PromotionWizard({ run, onExit }: PromotionWizardProps) {
         </aside>
 
       {/* Step body */}
-      <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-6 shadow-2xs space-y-5 sm:space-y-6 min-w-0">
+      <div className="flex flex-col rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-card shadow-2xs min-w-0 overflow-hidden">
+        <div className="flex-1 p-4 sm:p-6 space-y-5">
         {step === 1 && <ScopeStep body={form} setBody={setBody} currentYearName={currentYearName} />}
         {step === 2 && <SelectionStep body={form} selected={selected} setSelected={setSelected} />}
         {step === 3 && (
@@ -1217,19 +1310,25 @@ export function PromotionWizard({ run, onExit }: PromotionWizardProps) {
           />
         )}
         {step > 4 && (
-          <Card>
-            <CardContent className="p-8 text-center space-y-1">
-              <h2 className="text-base font-semibold">
-                {active.n}. {active.title} — {active.sub}
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                This step's design is the next slice. Save the draft and it will be here when you return.
-              </p>
-            </CardContent>
-          </Card>
+          <div className="flex flex-col items-center justify-center text-center py-14 sm:py-20 px-4">
+            <div className="size-12 rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 ring-8 ring-brand/5 dark:ring-brand/10 flex items-center justify-center mb-4">
+              <Clock className="size-5" aria-hidden="true" />
+            </div>
+            <span className="rounded-full bg-brand/10 dark:bg-brand/20 text-brand dark:text-blue-300 px-2.5 py-0.5 text-[11px] font-semibold mb-2.5">
+              Coming soon · Step {active.n} of 7
+            </span>
+            <h2 className="text-base sm:text-lg font-bold tracking-tight text-foreground">
+              {active.title}
+            </h2>
+            <p className="text-xs text-muted-foreground mt-1 max-w-sm leading-relaxed">
+              {active.sub}. This step is still in progress — save your draft and it will be ready here when you return.
+            </p>
+          </div>
         )}
 
-        <div className="flex items-center justify-between border-t border-slate-100 dark:border-zinc-800 pt-5">
+        </div>
+
+        <div className="px-4 sm:px-6 py-4 bg-card flex items-center justify-between border-t border-slate-100 dark:border-zinc-800">
           <Button
             variant="outline"
             onClick={saveDraft}
@@ -1250,7 +1349,7 @@ export function PromotionWizard({ run, onExit }: PromotionWizardProps) {
             )}
             {step < 7 && (
               <Button
-                className="h-9 rounded-full bg-[#0D9488] hover:bg-[#0F766E] text-white px-5 text-xs font-semibold gap-1.5 shadow-2xs cursor-pointer disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:opacity-100"
+                className="h-9 rounded-full bg-brand hover:bg-brand/90 text-white px-5 text-xs font-semibold gap-1.5 shadow-2xs cursor-pointer disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:opacity-100"
                 disabled={!canAdvance}
                 onClick={() => setStep(step + 1)}
               >

@@ -3,7 +3,9 @@
 import { useUrlSearch } from "@/hooks/use-url-search";
 import { useUrlTab } from "@/hooks/use-url-tab";
 import { apiFetch } from "@/lib/api";
-import { useReducer, useEffect, useCallback, useRef } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { TicketItem, StaffMember } from "./types";
+import { useReducer, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
@@ -27,10 +29,6 @@ export function AdminTickets() {
 
   const [statusFilter, setStatusFilter] = useUrlTab("all", ["all", "open", "in_progress", "on_hold", "resolved", "closed"]);
   const {
-    tickets,
-    staffList,
-    loading,
-
     priorityFilter,
     categoryFilter,
     createOpen,
@@ -49,44 +47,33 @@ export function AdminTickets() {
 
   // ── Fetching ──
 
-  const latestRequest = useRef(0);
-  const fetchTickets = useCallback(async () => {
-    if (!currentTenantId) return;
-    const requestId = ++latestRequest.current;
-    try {
-      const params = new URLSearchParams({ tenantId: currentTenantId });
+  const client = useQueryClient();
+  const scope = ["admin-tickets", currentTenantId, currentUser?.id];
+  const fetchTickets = () => client.invalidateQueries({ queryKey: scope });
+  const { data: tickets = [], isLoading: loading, error } = useQuery({
+    queryKey: [...scope, statusFilter, priorityFilter, categoryFilter],
+    enabled: !!currentTenantId,
+    staleTime: 15_000,
+    queryFn: async ({ signal }): Promise<TicketItem[]> => {
+      const params = new URLSearchParams({ tenantId: currentTenantId! });
       if (statusFilter !== "all") params.set("status", statusFilter);
       if (priorityFilter !== "all") params.set("priority", priorityFilter);
       if (categoryFilter !== "all") params.set("category", categoryFilter);
-      const res = await apiFetch(`/api/tickets?${params.toString()}`);
-      if (res.ok) {
-        const tickets = await res.json();
-        if (requestId === latestRequest.current) dispatch({ type: "SET_TICKETS", tickets });
-      }
-    } catch {
-      if (requestId === latestRequest.current) toast.error("Failed to fetch tickets");
-    } finally {
-      if (requestId === latestRequest.current) dispatch({ type: "SET_LOADING", loading: false });
-    }
-  }, [currentTenantId, statusFilter, priorityFilter, categoryFilter]);
-
-  const fetchStaff = useCallback(async () => {
-    if (!currentTenantId) return;
-    try {
-      const res = await apiFetch(`/api/staff?tenantId=${currentTenantId}`);
-      if (res.ok) {
-        dispatch({ type: "SET_STAFF_LIST", staff: await res.json() });
-      }
-    } catch {}
-  }, [currentTenantId]);
-
-  useEffect(() => {
-    dispatch({ type: "SET_LOADING", loading: true });
-    fetchTickets();
-    return () => { latestRequest.current++; };
-  }, [fetchTickets]);
-
-  useEffect(() => { void fetchStaff(); }, [fetchStaff]);
+      const res = await apiFetch(`/api/tickets?${params}`, { signal });
+      if (!res.ok) throw new Error("Failed to fetch tickets");
+      return res.json();
+    },
+  });
+  useEffect(() => { if (error) toast.error("Failed to fetch tickets"); }, [error]);
+  const { data: staffList = [] } = useQuery({
+    queryKey: ["staff", "ticket-assignees", currentTenantId, currentUser?.id],
+    enabled: !!currentTenantId && detailOpen,
+    queryFn: async ({ signal }): Promise<StaffMember[]> => {
+      const res = await apiFetch(`/api/staff?tenantId=${currentTenantId}`, { signal });
+      if (!res.ok) throw new Error("Failed to load assignees");
+      return res.json();
+    },
+  });
 
   // ── Handlers ──
 

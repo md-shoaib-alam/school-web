@@ -1,8 +1,8 @@
 "use client";
 
 
-import { apiFetch } from "@/lib/api";
-import { useState, useEffect } from "react";
+import { useRoleNotices } from "../../use-role-notices";
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -18,7 +18,6 @@ interface Notice {
   createdAt: string;
 }
 
-const ROLE_FILTER = ["all", "student"];
 
 const priorityConfig: Record<string, { bg: string; label: string }> = {
   urgent: {
@@ -48,21 +47,8 @@ const formatNoticeDate = (dateStr: string) => {
 };
 
 export function StudentNotices() {
-  const [notices, setNotices] = useState<Notice[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data: notices = [], isLoading: loading } = useRoleNotices<Notice>();
 
-  useEffect(() => {
-    apiFetch("/api/notices")
-      .then((res) => res.json())
-      .then((data: Notice[]) => {
-        const filtered = Array.isArray(data)
-          ? data.filter((n) => ROLE_FILTER.includes(n.targetRole))
-          : [];
-        setNotices(filtered);
-      })
-      .catch(() => setNotices([]))
-      .finally(() => setLoading(false));
-  }, []);
 
   if (loading) {
     return (

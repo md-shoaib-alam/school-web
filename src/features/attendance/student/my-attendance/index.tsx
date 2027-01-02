@@ -2,10 +2,11 @@
 
 
 import { apiFetch } from "@/lib/api";
+import { useMyStudentProfile } from "@/features/students/hooks/use-my-profile";
 import { useQuery } from "@tanstack/react-query";
 import { useState, useMemo } from "react";
 import { useAppStore } from "@/store/use-app-store";
-import type { StudentInfo, AttendanceRecord } from "@/types";
+import type { AttendanceRecord } from "@/types";
 
 export function StudentAttendance() {
   const { currentUser } = useAppStore();
@@ -26,14 +27,7 @@ export function StudentAttendance() {
     }
   }, [baseDate]);
 
-  const { data: student, isPending: profileLoading } = useQuery({
-    queryKey: ["students", "me"],
-    queryFn: async () => {
-      const res = await apiFetch("/api/students/me");
-      if (!res.ok) throw new Error("Failed to fetch student profile");
-      return (await res.json()) as StudentInfo;
-    },
-  });
+  const { data: student, isPending: profileLoading } = useMyStudentProfile();
 
   const { data: attendanceData = [], isLoading: attendanceLoading } = useQuery({
     queryKey: ["attendance", "mine", student?.id],

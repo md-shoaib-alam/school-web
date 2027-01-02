@@ -1,6 +1,8 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
+import { useAppStore } from "@/store/use-app-store";
 import { apiFetch } from "@/lib/api";
 import {
   Card,
@@ -29,30 +31,24 @@ import { ChartSkeleton, TableSkeleton } from "./SummaryComponents";
 
 export function AcademicReport() {
   const [recharts, setRecharts] = useState<typeof import("recharts") | null>(null);
-  const [gradeDistribution, setGradeDistribution] = useState<{ grade: string; count: number }[]>([]);
-  const [subjectAverages, setSubjectAverages] = useState<SubjectAverage[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const user = useAppStore(state => state.currentUser);
+  const { data, isLoading: loading, error: reportError } = useQuery({
+    queryKey: ["academic-report", user?.tenantId, user?.id],
+    staleTime: 30_000,
+    queryFn: async (): Promise<{
+      gradeDistribution: { grade: string; count: number }[];
+      subjectAverages: SubjectAverage[];
+    }> => {
+      const res = await apiFetch("/api/reports/academics");
+      if (!res.ok) throw new Error("Failed to fetch academic report");
+      return res.json();
+    },
+  });
+  const error = !data && reportError?.message;
+  const { gradeDistribution = [], subjectAverages = [] } = data ?? {};
 
   useEffect(() => {
     import("recharts").then(setRecharts);
-  }, []);
-
-  useEffect(() => {
-    async function fetchReport() {
-      try {
-        const res = await apiFetch("/api/reports/academics");
-        if (!res.ok) throw new Error("Failed to fetch academic report");
-        const data = await res.json();
-        setGradeDistribution(data.gradeDistribution);
-        setSubjectAverages(data.subjectAverages);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "Unknown error");
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchReport();
   }, []);
 
   const totalGraded = gradeDistribution.reduce((sum, g) => sum + g.count, 0);

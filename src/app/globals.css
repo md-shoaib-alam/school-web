@@ -770,4 +770,9 @@ button:disabled,
     text-wrap: pretty;
   }
 }
-
+/* The same account overlay is server-rendered and hydrated in place. */
+html:not([data-switching]) [data-switch-boot] { display: none; }
+.switch-initials::before { content: var(--switch-initials); }
+.switch-name::before { content: var(--switch-name); }
+.switch-role::before { content: var(--switch-role); }
+.switch-school::before { content: var(--switch-school); }

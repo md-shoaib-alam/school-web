@@ -1,5 +1,6 @@
 "use client";
 
+import { useClassOptions } from "@/features/academics/hooks/use-class-options";
 import { useState, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api";
@@ -23,7 +24,7 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import { BarChart3, TrendingUp, AlertTriangle } from "lucide-react";
-import { ClassInfo, AttendanceRecord } from "@/types";
+import { AttendanceRecord } from "@/types";
 import { AttendanceSummary, DailyAttendance, attendanceChartConfig } from "./types";
 import { SummaryCardSkeleton, ChartSkeleton } from "./SummaryComponents";
 
@@ -35,14 +36,7 @@ export function AttendanceReport() {
     import("recharts").then(setRecharts);
   }, []);
 
-  const { data: classes = [] } = useQuery({
-    queryKey: ["classes", "min"],
-    queryFn: async () => {
-      const res = await apiFetch("/api/classes?mode=min");
-      if (!res.ok) return [];
-      return (await res.json()) as ClassInfo[];
-    },
-  });
+  const { data: classes = [] } = useClassOptions();
 
   const {
     data: records = [],

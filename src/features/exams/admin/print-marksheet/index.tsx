@@ -1,5 +1,6 @@
 'use client';
 
+import { useClassOptions } from "@/features/academics/hooks/use-class-options";
 import { useState, useMemo, useEffect, Suspense } from 'react';
 import Image from 'next/image';
 import { Card } from '@/components/ui/card';
@@ -8,7 +9,7 @@ import {
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
-import { api, apiFetch } from '@/lib/api';
+import { apiFetch } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAcademicYears } from '@/features/academics/hooks/use-academic-years';
@@ -81,18 +82,6 @@ export function AdminPrintMarksheetContent() {
     }
   });
 
-  const { data: metadata } = useQuery({
-    queryKey: ['classes-subjects-min-print'],
-    queryFn: async () => {
-      const [classes, subjects] = await Promise.all([
-        api.get('/classes?mode=min'),
-        api.get('/subjects?mode=min')
-      ]);
-      return { classes, subjects };
-    },
-    staleTime: 10 * 60 * 1000,
-  });
-
   const exams = useMemo(() => {
     const data = examsData?.data || (Array.isArray(examsData) ? examsData : []);
     return (data as ExamRecord[]).filter(
@@ -100,7 +89,7 @@ export function AdminPrintMarksheetContent() {
     );
   }, [examsData]);
 
-  const classes = metadata?.classes || [];
+  const { data: classes = [] } = useClassOptions();
 
   const publishedFiltered = useMemo(() => {
     return exams.filter(exam => {

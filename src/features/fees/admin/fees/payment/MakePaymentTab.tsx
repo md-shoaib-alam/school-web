@@ -1,5 +1,6 @@
 "use client";
 
+import { useClassOptions } from "@/features/academics/hooks/use-class-options";
 import { DocumentPreview } from "../receipts/DocumentPreview";
 import { allPages } from '@/lib/all-pages';
 import { feeSummary } from '@/features/fees/lib/fee-balances';
@@ -10,7 +11,6 @@ import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/components/shared/error-state';
 import { toast } from "sonner";
-import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
 import { useCreateFeeReceipt, useFeeConcessions } from '@/features/fees/hooks/use-fees';
 import type { StudentOption, ClassOption, FeeItem } from '../types';
@@ -65,38 +65,11 @@ function PaymentView({ canCreate, studentId, selectStudent }: MakePaymentTabProp
   const [manualPayOpen, setManualPayOpen] = useState(false);
   const [successAmount, setSuccessAmount] = useState(0);
 
-  const { data: classes = [] } = useQuery<ClassOption[]>({
-    queryKey: ['classes'],
-    queryFn: async () => {
-      const res = await apiFetch('/api/classes?mode=min');
-      return res.json();
-    }
-  });
+  const { data: classes = [] } = useClassOptions<ClassOption>(!studentId);
 
   const [siblings, setSiblings] = useState<{ id: string; name: string; className: string }[]>([]);
 
   const [lookupAttempt, setLookupAttempt] = useState(0);
-  useEffect(() => {
-    if (!studentId) return;
-    const controller = new AbortController();
-    const { signal } = controller;
-    const params = new URLSearchParams({ mode: "student-balances", studentId, page: "1", limit: "1" });
-    setLoadFailed(false);
-    apiFetch("/api/fees?" + params, { signal })
-      .then(async res => {
-        if (!res.ok) throw new Error();
-        const { items } = await res.json();
-        const student = items?.[0];
-        if (student?.id !== studentId) throw new Error();
-        if (!signal.aborted) await handleSelectStudent(student);
-      })
-      .catch(() => { if (!signal.aborted) setLoadFailed(true); });
-    return () => {
-      controller.abort();
-      loadVersion.current++;
-    };
-  }, [studentId, lookupAttempt]);
-
   const handleSelectStudent = async (student: StudentOption) => {
     const version = ++loadVersion.current;
     setSkipped(new Set());
@@ -129,6 +102,26 @@ function PaymentView({ canCreate, studentId, selectStudent }: MakePaymentTabProp
   };
 
   const loadFees = (id: string) => allPages<FeeItem>(`/api/fees?studentId=${id}`);
+  useEffect(() => {
+    if (!studentId) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const params = new URLSearchParams({ mode: "student-balances", studentId, page: "1", limit: "1" });
+    apiFetch("/api/fees?" + params, { signal })
+      .then(async res => {
+        if (!res.ok) throw new Error();
+        const { items } = await res.json();
+        const student = items?.[0];
+        if (student?.id !== studentId) throw new Error();
+        if (!signal.aborted) await handleSelectStudent(student);
+      })
+      .catch(() => { if (!signal.aborted) setLoadFailed(true); });
+    return () => {
+      controller.abort();
+      loadVersion.current++;
+    };
+  }, [studentId, lookupAttempt]);
+
   const pendingFees = useMemo(() => fees.filter(f =>
     ["pending", "overdue", "partially_paid"].includes(f.status) &&
     Math.round((f.amount - f.concession - f.paidAmount) * 100) > 0
@@ -216,7 +209,7 @@ function PaymentView({ canCreate, studentId, selectStudent }: MakePaymentTabProp
           message="This student could not be loaded for this school."
           onBack={() => selectStudent("")}
           backLabel="Back to list"
-          onRetry={() => setLookupAttempt(n => n + 1)}
+          onRetry={() => { setLoadFailed(false); setLookupAttempt(n => n + 1); }}
           retryLabel="Retry"
         />
       );

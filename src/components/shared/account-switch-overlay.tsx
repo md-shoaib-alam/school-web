@@ -53,7 +53,7 @@ function useReducedMotion(): boolean {
   );
 }
 
-export function AccountSwitchOverlay({ ready }: { ready: boolean }) {
+export function AccountSwitchOverlay({ ready, boot }: { ready: boolean; boot: boolean }) {
   const { currentUser } = useAppStore();
   const signal = useAccountSwitchSignal();
   const reduced = useReducedMotion();
@@ -97,13 +97,14 @@ export function AccountSwitchOverlay({ ready }: { ready: boolean }) {
     if (wrongAccount) clearAccountSwitch();
   }, [wrongAccount]);
 
-  if (!signal || wrongAccount || dismissed) return null;
+  if ((!boot && !signal) || wrongAccount || dismissed) return null;
 
   const exitDuration = reduced ? 0 : EXIT_MS / 1000;
-  const initials = initialsOf(signal.name);
+  const initials = signal ? initialsOf(signal.name) : null;
 
   return (
     <motion.div
+      data-switch-boot={boot || undefined}
       role="status"
       aria-live="polite"
       aria-busy={!leaving}
@@ -225,7 +226,7 @@ export function AccountSwitchOverlay({ ready }: { ready: boolean }) {
 
           {/* Inner Glass Monogram / Check Morph */}
           <motion.div
-            initial={reduced ? false : { scale: 0.85, opacity: 0 }}
+            initial={false}
             animate={completing ? { scale: 1.04, opacity: 1 } : { scale: 1, opacity: 1 }}
             transition={{ type: 'spring', stiffness: 320, damping: 24 }}
             className={cn(
@@ -249,13 +250,13 @@ export function AccountSwitchOverlay({ ready }: { ready: boolean }) {
               ) : (
                 <motion.span
                   key="initials"
-                  initial={reduced ? false : { opacity: 0 }}
+                  initial={false}
                   animate={{ opacity: 1 }}
                   exit={{ scale: 0.8, opacity: 0 }}
                   transition={{ duration: 0.14 }}
                   className="text-2xl sm:text-3xl font-bold tracking-tight"
                 >
-                  {initials}
+                  {boot ? <span className="switch-initials" /> : initials}
                 </motion.span>
               )}
             </AnimatePresence>
@@ -267,7 +268,7 @@ export function AccountSwitchOverlay({ ready }: { ready: boolean }) {
           <AnimatePresence mode="wait" initial={false}>
             <motion.p
               key={completing ? 'ready' : 'loading'}
-              initial={reduced ? false : { y: '100%', opacity: 0 }}
+              initial={false}
               animate={{ y: '0%', opacity: 1 }}
               exit={reduced ? { opacity: 0 } : { y: '-100%', opacity: 0 }}
               transition={{ duration: reduced ? 0 : 0.24, ease: [0.16, 1, 0.3, 1] }}
@@ -287,7 +288,7 @@ export function AccountSwitchOverlay({ ready }: { ready: boolean }) {
         {/* Masked upward typographic reveal: Incoming Name */}
         <div className="mt-2 sm:mt-3 max-w-full overflow-hidden px-2">
           <motion.h2
-            initial={reduced ? false : { y: '100%', opacity: 0 }}
+            initial={false}
             animate={{ y: '0%', opacity: 1 }}
             transition={{
               duration: reduced ? 0 : 0.44,
@@ -296,14 +297,14 @@ export function AccountSwitchOverlay({ ready }: { ready: boolean }) {
             }}
             className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-foreground leading-[1.1] break-words"
           >
-            {signal.name}
+            {boot ? <span className="switch-name" /> : signal?.name}
           </motion.h2>
         </div>
 
         {/* Masked upward typographic reveal: Role & School */}
         <div className="mt-3 sm:mt-4 max-w-full overflow-hidden px-4">
           <motion.p
-            initial={reduced ? false : { y: '100%', opacity: 0 }}
+            initial={false}
             animate={{ y: '0%', opacity: 1 }}
             transition={{
               duration: reduced ? 0 : 0.38,
@@ -313,9 +314,10 @@ export function AccountSwitchOverlay({ ready }: { ready: boolean }) {
             className="text-sm sm:text-base font-medium text-muted-foreground leading-relaxed"
           >
             <span className="text-brand dark:text-blue-400 font-semibold">
-              {roleLabels[signal.role]}
+              {signal ? roleLabels[signal.role] : <span className="switch-role" />}
             </span>
-            {signal.tenantName && (
+            {boot && <span className="switch-school" />}
+            {signal?.tenantName && (
               <>
                 <span aria-hidden="true" className="mx-2 text-muted-foreground/40">
                   /
@@ -329,7 +331,7 @@ export function AccountSwitchOverlay({ ready }: { ready: boolean }) {
 
       {/* Minimal bottom status indicator */}
       <motion.div
-        initial={reduced ? false : { opacity: 0, y: 8 }}
+        initial={false}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: reduced ? 0 : 0.32, delay: reduced ? 0 : 0.18, ease: [0.16, 1, 0.3, 1] }}
         className="relative z-10 inline-flex items-center gap-2 text-[11px] sm:text-xs font-medium text-muted-foreground"

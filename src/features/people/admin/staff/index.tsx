@@ -215,7 +215,7 @@ export function AdminStaff() {
     12
   );
   
-  const { data: roles = [] } = useCustomRoles(currentTenantId || undefined);
+  const { data: roles = [] } = useCustomRoles(dialogOpen || viewingMember ? currentTenantId || undefined : undefined);
 
   // --- Mutations ---
   const { mutateAsync: createUser } = useGraphQLMutation<{ createUser: { id: string, name: string } }, any>(CREATE_USER);

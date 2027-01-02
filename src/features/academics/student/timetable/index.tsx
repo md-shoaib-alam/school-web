@@ -2,6 +2,7 @@
 
 import { useUrlTab } from "@/hooks/use-url-tab";
 import { api } from "@/lib/api";
+import { useMyStudentProfile } from "@/features/students/hooks/use-my-profile";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -33,14 +34,7 @@ export function StudentTimetable() {
   const [viewMode, setViewMode] = useUrlTab("grid", ["grid", "list", "day"]);
   const [selectedDay, setSelectedDay] = useUrlTab(getNow().dayKey || "monday", DAYS, "day");
 
-  const { data: targetStudent, isLoading: studentsLoading } = useQuery({
-    queryKey: ["student-profile-me"],
-    queryFn: async () => {
-      const res = await api.get<any>("/students/me");
-      return res;
-    },
-    staleTime: 5 * 60 * 1000,
-  });
+  const { data: targetStudent, isLoading: studentsLoading } = useMyStudentProfile();
 
   const student = targetStudent || null;
   const classId = student?.classId;

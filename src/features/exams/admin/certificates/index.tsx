@@ -1,5 +1,6 @@
 'use client';
 
+import { useClassOptions } from "@/features/academics/hooks/use-class-options";
 import { useState, useRef } from 'react';
 import { format, parseISO } from 'date-fns';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -141,27 +142,21 @@ export function AdminCertificates() {
 
   const certificates = certificatesData?.items || [];
 
-  const { data: classes = [] } = useQuery({
-    queryKey: ['classes', 'min'],
-    queryFn: async () => {
-      const res = await apiFetch('/api/classes?mode=min');
-      if (!res.ok) return [];
-      return res.json();
-    },
-  });
+  const { data: classes = [] } = useClassOptions(generateOpen);
 
-  const { data: students = [], isFetching: studentsLoading } = useQuery({
+  const { data: students = [], isLoading: studentsLoading } = useQuery({
     queryKey: ['students', 'min', selectedClassId],
     queryFn: async () => {
       if (!selectedClassId) return [];
       return fetchAllStudents({ classId: selectedClassId });
     },
-    enabled: !!selectedClassId,
+    enabled: generateOpen && !!selectedClassId,
   });
 
   // Fetch tenant details (name, address, etc.) for certificate rendering
   const { data: tenantData } = useQuery({
-    queryKey: ['tenant-settings', 'profile'],
+    queryKey: ['tenant-settings', currentTenantId],
+    enabled: !!viewCert && !!currentTenantId,
     queryFn: async () => {
       const res = await apiFetch('/api/tenant-settings');
       if (!res.ok) return {};

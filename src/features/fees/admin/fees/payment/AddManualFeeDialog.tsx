@@ -44,7 +44,7 @@ export function AddManualFeeDialog({
   student,
   onSuccess,
 }: AddManualFeeDialogProps) {
-  const { data: categories = [] } = useFeeCategories("min");
+  const { data: categories = [] } = useFeeCategories(open);
 
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("custom");
   const [customType, setCustomType] = useState<string>("");

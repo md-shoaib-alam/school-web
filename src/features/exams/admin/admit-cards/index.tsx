@@ -1,5 +1,6 @@
 'use client';
 
+import { useClassOptions } from "@/features/academics/hooks/use-class-options";
 import { useState, useEffect, useCallback, useRef, useMemo, useReducer } from 'react';
 import { useReactToPrint } from 'react-to-print';
 import { Card, CardContent } from '@/components/ui/card';
@@ -12,7 +13,7 @@ import { AdmitCardUpgradeCard } from '../../../billing/admin/subscription/AdmitC
 import {
   Printer, Loader2, School, Download, Crown, IdCard,
 } from 'lucide-react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { toast } from "sonner";
 import { api, apiFetch } from '@/lib/api';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -200,7 +201,6 @@ export function AdminAdmitCards() {
   const { data: detailData, isLoading: isDetailLoading } = useTenantMetadata(currentTenantId || "");
   const tenant = detailData?.tenant;
 
-  const queryClient = useQueryClient();
   const singleCardRef = useRef<HTMLDivElement>(null);
   const allCardsRef = useRef<HTMLDivElement>(null);
   const todayDateString = useMemo(() => getTodayDateString(), []);
@@ -235,18 +235,7 @@ export function AdminAdmitCards() {
     preparingPrint,
   } = state;
 
-  const { data: classes = [], isLoading: loadingClasses } = useQuery({
-    queryKey: ['classes-min'],
-    queryFn: async () => {
-      const data = await api.get('/classes?mode=min');
-      return data.map((c: any) => ({
-        id: c.id,
-        name: c.name,
-        section: c.section,
-      }));
-    },
-    staleTime: 10 * 60 * 1000,
-  });
+  const { data: classes = [], isLoading: loadingClasses } = useClassOptions();
 
   const { data: classData, isLoading: loadingClassData, refetch: refetchClassData } = useQuery({
     queryKey: ['admit-card-data', selectedClassId],
@@ -526,7 +515,7 @@ export function AdminAdmitCards() {
           classes={classes}
           loadingClasses={loadingClasses}
           loadingClassData={loadingClassData}
-          onSyncData={() => { queryClient.invalidateQueries({ queryKey: ['admit-card-data', selectedClassId] }); refetchClassData(); }}
+          onSyncData={() => { void refetchClassData(); }}
         />
 
         {!selectedClassId && (

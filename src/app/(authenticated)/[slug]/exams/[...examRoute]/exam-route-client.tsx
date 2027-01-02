@@ -8,10 +8,9 @@ import { hasPermission } from '@/lib/permissions';
 import { ScreenSkeleton } from '@/components/ui/full-page-skeleton';
 import type { DetailTabType } from '@/features/exams/admin/exams/detail/ExamDetailView';
 
-const LoadingScreen = () => <ScreenSkeleton />;
+
 const AdminExams = dynamic(
-  () => import('@/features/exams/admin/exams').then((m) => m.AdminExams),
-  { loading: LoadingScreen }
+  () => import('@/features/exams/admin/exams').then((m) => m.AdminExams)
 );
 
 const emptySubscribe = () => () => {};

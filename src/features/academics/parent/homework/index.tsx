@@ -1,10 +1,9 @@
 "use client";
 
 import { useUrlTab } from "@/hooks/use-url-tab";
-import { scheduleLoad } from "@/lib/schedule-load";
+import { useHomework, type StudentSubmission } from "../../use-homework";
 import { useSelectedChild } from "@/features/students/hooks/use-selected-child";
-import { apiFetch } from "@/lib/api";
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { useAppStore } from "@/store/use-app-store";
 import { useParentDashboard } from "@/lib/graphql/hooks";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -36,12 +35,6 @@ import { DailyDiaryPlanner } from "@/components/shared/daily-diary-planner";
 
 type HomeworkStatus = "active" | "submitted" | "overdue";
 
-interface StudentSubmission {
-  id: string;
-  status: string;
-  submittedAt: string;
-  assignmentId: string;
-}
 
 interface EnrichedHomework extends AssignmentInfo {
   status: HomeworkStatus;
@@ -108,37 +101,10 @@ export function ParentHomework() {
 
 /* ─── Child Homework View ─── */
 function ChildHomeworkView({ student }: { student: StudentInfo }) {
-  const [loading, setLoading] = useState(true);
-  const [homeworks, setHomeworks] = useState<AssignmentInfo[]>([]);
-  const [submissions, setSubmissions] = useState<StudentSubmission[]>([]);
   const [viewMode, setViewMode] = useUrlTab("list", ["list", "diary"]);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
 
-  const fetchChildData = useCallback(async () => {
-    setLoading(true);
-    try {
-      const [homeworkRes, submissionsRes] = await Promise.all([
-        apiFetch(`/api/homework?classId=${student.classId}`),
-        apiFetch(`/api/submissions?studentId=${student.id}`).catch(() => null)
-      ]);
-
-      const homeworkData = await homeworkRes.json();
-      setHomeworks(Array.isArray(homeworkData) ? homeworkData : []);
-
-      if (submissionsRes && submissionsRes.ok) {
-        const subsJson = await submissionsRes.json();
-        setSubmissions(subsJson.data || []);
-      } else {
-        setSubmissions([]);
-      }
-    } catch (e) {
-      console.error("Failed to fetch homework data", e);
-    } finally {
-      setLoading(false);
-    }
-  }, [student.id, student.classId]);
-
-  useEffect(() => scheduleLoad(fetchChildData), [fetchChildData]);
+  const { homeworks, submissions, loading } = useHomework(student);
 
   const enrichedHomeworks: EnrichedHomework[] = useMemo(() => {
     const now = new Date();

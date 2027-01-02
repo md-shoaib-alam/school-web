@@ -1,5 +1,6 @@
 "use client";
 
+import { useClassOptions } from "@/features/academics/hooks/use-class-options";
 import { formatLocalDate } from '@/lib/date';
 import { useReducer, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -150,13 +151,7 @@ export function TransportFeeTab({ showStudents }: { showStudents: boolean }) {
   });
   const assignments = Array.isArray(assignmentsData) ? assignmentsData : assignmentsData?.items || [];
 
-  const { data: classes = [] } = useQuery({
-    queryKey: ['classes-min'],
-    queryFn: async () => {
-      const res = await apiFetch('/api/classes?mode=min');
-      return res.json();
-    }
-  });
+  const { data: classes = [] } = useClassOptions();
 
   const { data: studentsData } = useQuery({
     queryKey: ['students-min'],

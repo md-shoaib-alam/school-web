@@ -1,9 +1,6 @@
-import { TicketItem, TicketDetail, StaffMember, CreateFormData } from "./types";
+import { TicketDetail, CreateFormData } from "./types";
 
 export interface TicketsState {
-  tickets: TicketItem[];
-  staffList: StaffMember[];
-  loading: boolean;
   priorityFilter: string;
   categoryFilter: string;
   createOpen: boolean;
@@ -21,9 +18,6 @@ export interface TicketsState {
 }
 
 export type TicketsAction =
-  | { type: "SET_TICKETS"; tickets: TicketItem[] }
-  | { type: "SET_STAFF_LIST"; staff: StaffMember[] }
-  | { type: "SET_LOADING"; loading: boolean }
   | { type: "SET_PRIORITY_FILTER"; priority: string }
   | { type: "SET_CATEGORY_FILTER"; category: string }
   | { type: "SET_CREATE_OPEN"; open: boolean }
@@ -48,9 +42,6 @@ export const emptyCreateForm: CreateFormData = {
 };
 
 export const initialState: TicketsState = {
-  tickets: [],
-  staffList: [],
-  loading: true,
   priorityFilter: "all",
   categoryFilter: "all",
   createOpen: false,
@@ -69,12 +60,6 @@ export const initialState: TicketsState = {
 
 export function ticketsReducer(state: TicketsState, action: TicketsAction): TicketsState {
   switch (action.type) {
-    case "SET_TICKETS":
-      return { ...state, tickets: action.tickets, loading: false };
-    case "SET_STAFF_LIST":
-      return { ...state, staffList: action.staff };
-    case "SET_LOADING":
-      return { ...state, loading: action.loading };
     case "SET_PRIORITY_FILTER":
       return { ...state, priorityFilter: action.priority };
     case "SET_CATEGORY_FILTER":

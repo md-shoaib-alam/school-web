@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import { apiFetch } from "@/lib/api";
 import { useAppStore } from "@/store/use-app-store";
@@ -37,19 +38,18 @@ type OverdueRow = {
   dueDate: string;
 };
 
+type FeePage = {
+  summary: FeeSummary & { recordCount: number };
+  typeBreakdown: FeeTypeBreakdown[];
+  overdue: { total: number; items: OverdueRow[] };
+};
+
 const OVERDUE_PAGE_SIZE = 10;
 
 export function FeeReport() {
   const router = useRouter();
-  const { currentTenantSlug } = useAppStore();
+  const { currentTenantSlug, currentUser } = useAppStore();
   const [recharts, setRecharts] = useState<typeof import("recharts") | null>(null);
-  const [summary, setSummary] = useState<FeeSummary>({ totalFees: 0, collected: 0, pending: 0 });
-  const [recordCount, setRecordCount] = useState(0);
-  const [typeBreakdown, setTypeBreakdown] = useState<FeeTypeBreakdown[]>([]);
-  const [overdueTotal, setOverdueTotal] = useState(0);
-  const [overdueRows, setOverdueRows] = useState<OverdueRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [overduePage, setOverduePage] = useState(1);
   const [sendingReminders, setSendingReminders] = useState(false);
   const [confirmReminders, setConfirmReminders] = useState(false);
@@ -87,39 +87,24 @@ export function FeeReport() {
     import("recharts").then(setRecharts);
   }, []);
 
-  useEffect(() => {
-    async function fetchReport() {
-      try {
-        const res = await apiFetch("/api/reports/fees");
-        if (!res.ok) throw new Error("Failed to fetch fees");
-        const data = await res.json();
-        setSummary(data.summary);
-        setRecordCount(data.summary.recordCount);
-        setTypeBreakdown(data.typeBreakdown);
-        setOverdueTotal(data.overdue.total);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "Unknown error");
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchReport();
-  }, []);
-
-  useEffect(() => {
-    async function fetchOverdue() {
-      const res = await apiFetch(
-        `/api/reports/fees?limit=${OVERDUE_PAGE_SIZE}&page=${overduePage}`
-      );
-      if (!res.ok) return;
-      const data = await res.json();
-      setOverdueRows(data.overdue.items);
-      setOverdueTotal(data.overdue.total);
-    }
-    fetchOverdue();
-  }, [overduePage]);
-
-  const displayedOverdue = overdueRows;
+  // The paged response already includes the summary and chart.
+  const { data, isLoading: loading, error: reportError, isPlaceholderData } = useQuery<FeePage>({
+    queryKey: ["fees", "report", currentUser?.tenantId, currentUser?.id, overduePage],
+    staleTime: 15_000,
+    placeholderData: (previous, query) =>
+      query?.queryKey[2] === currentUser?.tenantId && query?.queryKey[3] === currentUser?.id ? previous : undefined,
+    queryFn: async (): Promise<FeePage> => {
+      const res = await apiFetch(`/api/reports/fees?limit=${OVERDUE_PAGE_SIZE}&page=${overduePage}`);
+      if (!res.ok) throw new Error("Failed to fetch fees");
+      return res.json();
+    },
+  });
+  const error = !data && reportError?.message;
+  const summary = data?.summary ?? { totalFees: 0, collected: 0, pending: 0 };
+  const recordCount = data?.summary.recordCount ?? 0;
+  const typeBreakdown = data?.typeBreakdown ?? [];
+  const overdueTotal = data?.overdue.total ?? 0;
+  const displayedOverdue = data?.overdue.items ?? [];
   const overdueTotalPages = Math.max(1, Math.ceil(overdueTotal / OVERDUE_PAGE_SIZE));
 
 
@@ -325,7 +310,7 @@ export function FeeReport() {
           </div>
         </CardHeader>
         <CardContent className="p-0">
-          {loading ? (
+          {loading || isPlaceholderData ? (
             <TableSkeleton rows={4} />
           ) : overdueTotal === 0 ? (
             <div className="text-center py-10 text-muted-foreground">
