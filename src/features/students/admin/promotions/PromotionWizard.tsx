@@ -140,7 +140,7 @@ function ScopeStep({
           <FieldLabel>From session</FieldLabel>
           <div className="relative">
             <Select value={body.fromSession} onValueChange={(v) => setBody({ fromSession: v })} disabled>
-              <SelectTrigger className="w-full h-10 rounded-full border-slate-200/90 dark:border-zinc-700 bg-slate-50/70 dark:bg-zinc-900/50 px-4 text-xs font-medium">
+              <SelectTrigger className="data-[size=default]:h-10 w-full rounded-full border-slate-200/90 dark:border-zinc-800 bg-muted/40 dark:bg-zinc-900/50 px-4 text-xs font-medium">
                 <SelectValue placeholder="Current session" />
               </SelectTrigger>
               <SelectContent className="rounded-2xl p-1">
@@ -161,7 +161,7 @@ function ScopeStep({
             value={body.toSession || "none"}
             onValueChange={(v) => setBody({ toSession: v === "none" ? "" : v })}
           >
-            <SelectTrigger className="w-full h-10 rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 text-xs font-medium shadow-2xs">
+            <SelectTrigger className="data-[size=default]:h-10 w-full rounded-full border-slate-200/90 dark:border-zinc-800 bg-background dark:bg-zinc-900/60 dark:hover:bg-zinc-900 px-4 text-xs font-medium shadow-2xs focus-visible:border-brand dark:focus-visible:border-brand focus-visible:ring-0">
               <SelectValue placeholder="Select a session..." />
             </SelectTrigger>
             <SelectContent className="rounded-2xl p-1">
@@ -175,7 +175,7 @@ function ScopeStep({
         </div>
       </div>
 
-      <div className="flex flex-col gap-2 max-w-xs">
+      <div className="flex flex-col gap-2 w-full sm:max-w-xs">
         <FieldLabel>Effective date</FieldLabel>
         <div className="w-full">
           <DatePicker
@@ -185,7 +185,7 @@ function ScopeStep({
               setBody({ effectiveDate: d ? d.toISOString().slice(0, 10) : "" });
             }}
             placeholder="Select a date..."
-            className="w-full h-10 rounded-full border-slate-200/90 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 text-xs font-medium justify-start shadow-2xs"
+            className="w-full h-10 rounded-full border-slate-200/90 dark:border-zinc-800 bg-background dark:bg-zinc-900/60 px-4 text-xs font-medium justify-start shadow-2xs"
           />
         </div>
         <p className="text-xs text-muted-foreground leading-relaxed">
@@ -195,7 +195,7 @@ function ScopeStep({
 
       <div className="space-y-2.5">
         <FieldLabel>Scope</FieldLabel>
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
           {SCOPE_CARDS.map((c) => {
             const active = body.scope === c.key;
             return (
@@ -1328,28 +1328,28 @@ export function PromotionWizard({ run, onExit }: PromotionWizardProps) {
 
         </div>
 
-        <div className="px-4 sm:px-6 py-4 bg-card flex items-center justify-between border-t border-slate-100 dark:border-zinc-800">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-card flex items-center justify-between gap-2 border-t border-slate-100 dark:border-zinc-800">
           <Button
             variant="outline"
             onClick={saveDraft}
             disabled={saving}
-            className="h-9 rounded-full px-4 text-xs font-semibold border-slate-200/90 dark:border-zinc-700 shadow-2xs cursor-pointer"
+            className="h-9 rounded-full px-3.5 sm:px-4 text-xs font-semibold border-slate-200/90 dark:border-zinc-700 shadow-2xs cursor-pointer shrink-0"
           >
-            {saving ? "Saving..." : "Save as draft"}
+            {saving ? "Saving..." : <span>Save<span className="hidden sm:inline"> as draft</span></span>}
           </Button>
-          <div className="flex gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {step > 1 && (
               <Button
                 variant="outline"
                 onClick={() => setStep(step - 1)}
-                className="h-9 rounded-full px-4 text-xs font-semibold border-slate-200/90 dark:border-zinc-700 cursor-pointer"
+                className="h-9 rounded-full px-3.5 sm:px-4 text-xs font-semibold border-slate-200/90 dark:border-zinc-700 cursor-pointer"
               >
                 Back
               </Button>
             )}
             {step < 7 && (
               <Button
-                className="h-9 rounded-full bg-brand hover:bg-brand/90 text-white px-5 text-xs font-semibold gap-1.5 shadow-2xs cursor-pointer disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:opacity-100"
+                className="h-9 rounded-full bg-brand hover:bg-brand/90 text-white px-4 sm:px-5 text-xs font-semibold gap-1.5 shadow-2xs cursor-pointer disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 disabled:opacity-100"
                 disabled={!canAdvance}
                 onClick={() => setStep(step + 1)}
               >
